@@ -7,6 +7,23 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class StudentEducation extends Model
 {
+    protected $table = 'student_educations';
+
+    protected static function booted(): void
+    {
+        static::saving(function (StudentEducation $education): void {
+            if ($education->is_current_nup_enrolment) {
+                $userId = $education->relationLoaded('studentProfile')
+                    ? $education->studentProfile?->user_id
+                    : StudentProfile::query()->whereKey($education->student_profile_id)->value('user_id');
+
+                $education->nup_current_key = $userId;
+            } else {
+                $education->nup_current_key = null;
+            }
+        });
+    }
+
     protected $fillable = [
         'student_profile_id',
         'institution',
