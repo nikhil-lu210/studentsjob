@@ -1,4 +1,5 @@
 @php
+    $studentProfile = $studentProfile ?? null;
     $appFilters = [
         'all' => 'ALL',
         'interview' => 'INTERVIEWS',
@@ -9,6 +10,8 @@
 
 <div class="max-w-7xl mx-auto space-y-6">
     <div class="max-w-7xl mx-auto space-y-6">
+        <x-student.documents-apply-gate :profile="$studentProfile" />
+
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div>
                 <span class="font-mono text-xs text-muted uppercase tracking-wider">Verified Submission Ledger</span>

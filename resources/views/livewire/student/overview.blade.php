@@ -13,6 +13,8 @@
 
 <div class="max-w-7xl mx-auto space-y-6">
     <div class="max-w-7xl mx-auto space-y-8">
+        <x-student.documents-apply-gate :profile="$studentProfile" />
+
         @if (($studentProfile?->documents_status ?? null) === DocumentsStatus::Rejected && filled($studentProfile?->documents_rejection_reason))
             <x-ui.card class="border-amber-200 bg-amber-50/80">
                 <p class="font-mono text-[11px] uppercase tracking-wider text-amber-900">Identity documents rejected</p>
@@ -20,7 +22,7 @@
                     {{ $studentProfile->documents_rejection_reason }}
                 </p>
                 <p class="mt-2 text-xs text-amber-900/80">
-                    Update your passport or residence documents and resubmit for review. New applications stay locked until approved.
+                    Update your passport or residence documents and resubmit for review.
                 </p>
             </x-ui.card>
         @endif

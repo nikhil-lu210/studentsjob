@@ -8,6 +8,11 @@ use App\Models\User;
 
 class StudentCanApply
 {
+    public const APPLY_BLOCKED_MESSAGE = 'You cannot submit new applications until your documents are re-approved. Current placements are unaffected.';
+
+    /**
+     * Gates new job applications only. Active placements and offers do not depend on this check.
+     */
     public static function check(?User $user): bool
     {
         if ($user === null || ! $user->hasRole(Role::Student->value)) {

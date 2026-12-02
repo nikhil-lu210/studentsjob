@@ -81,8 +81,10 @@ Use the **institution (NUP) as the trusted intermediary**:
 |---|:-:|:-:|:-:|:-:|:-:|:-:|
 | View landing / how it works | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Register | ✅ | n/a | n/a | n/a | n/a | n/a |
-| Browse published jobs | ❌ | ✅ (eligible only) | own only | ✅ | ✅ | ❌ |
-| Apply to jobs | ❌ | ✅ | ❌ | ❌ | ❌ | ❌ |
+| Browse student portal (profile complete) | ❌ | ✅ | ❌ | ❌ | ❌ | ❌ |
+| Browse published jobs (full platform) | ❌ | ✅ (eligible only) | own only | ✅ | ✅ | ❌ |
+| Apply to jobs (docs approved) | ❌ | ✅* | ❌ | ❌ | ❌ | ❌ |
+| Review student identity documents | ❌ | ❌ | ❌ | ✅ | ✅ | ❌ |
 | Post jobs | ❌ | ❌ | ✅ (if approved) | ✅ (on behalf, optional) | ❌ | ❌ |
 | Approve employers | ❌ | ❌ | ❌ | ✅ | ✅ | ❌ |
 | Moderate listings | ❌ | ❌ | ❌ | ✅ | ✅ | ❌ |
@@ -93,6 +95,8 @@ Use the **institution (NUP) as the trusted intermediary**:
 | View audit log | ❌ | ❌ | ❌ | ✅ | ✅ | ❌ |
 
 > **Rule:** every route, Livewire component and Filament resource must be protected by role/permission middleware and policies. Never rely on hidden UI alone.
+
+\* **Apply** also requires `StudentCanApply` (`profile_completed_at` + `documents_status = approved`). Pending or rejected documents still allow portal browse; placements in progress are not cancelled by a document re-open.
 
 ---
 
@@ -105,8 +109,8 @@ Use the **institution (NUP) as the trusted intermediary**:
 ### 4.2 Job categories
 `part_time`, `full_time`, `internship`
 
-### 4.3 Student status (drives legal rules)
-`eu` or `third_country`. The compliance engine uses this to decide which rules apply. **Verify actual rules before launch.**
+### 4.3 Student status (drives legal rules and identity documents)
+`cypriot`, `eu`, or `third_country`. Onboarding identity requirements are defined in `config/student_documents.php`. The compliance engine (future) will use status for work-hour and sector rules. **Verify actual rules before launch.**
 
 ### 4.4 Academic periods
 Stored in `academic_terms` with `type` = `term` or `holiday`, `starts_on`, `ends_on`. The active period decides which weekly cap applies.
@@ -135,14 +139,14 @@ Employer vetting  ──┘                                                     
             TAM survey (research evaluation)
 ```
 
-### Stage 1: Student onboarding
-1. Student opens `/register/student` and enters an email.
-2. System checks the domain against `allowed_domains` (e.g. `nup.ac.cy`). Non-matching domains are **rejected** with a clear message.
-3. Laravel sends a verification link (`MustVerifyEmail`).
-4. After verification, the student completes the profile: name, programme, year of study, **student status (EU / third-country)**, languages, skills, preferred job categories and sectors.
-5. Student fills the **weekly availability grid** (Mon–Sun time blocks marked available or busy, e.g. lectures).
-6. Account gets the **NUP Verified** badge. Optionally, Career Services confirms enrolment manually.
-7. Verification **expires each semester**. A scheduled job reminds the student to re-verify. Expired students cannot apply.
+### Stage 1: Student onboarding (implemented)
+1. Student registers via Fortify; `student` Spatie role is assigned.
+2. Custom branded verification email; after verify, student is sent to `/student/onboarding`.
+3. Livewire multi-step wizard saves drafts (`onboarding_step`); incomplete students are redirected from student portal routes (Livewire upload/update exempt).
+4. **Student status** on identity step: `cypriot`, `eu`, or `third_country`. Required passport + uploads come from **`config/student_documents.php`** (Cypriot students skip the second residence document; EU and third-country each have config-driven labels and fields).
+5. On submit: `profile_completed_at` is set and `documents_status = pending`. Student may **browse** the portal; **new applications** stay blocked until Career Services / Super Admin **approve** documents in Filament (reject with reason → student fixes identity and resubmits → `pending` again).
+6. Re-opening identity documents (edit/re-upload) or staff rejection blocks **new applications only** via `StudentCanApply`; active placements are unaffected.
+7. **Later roadmap (not in this phase):** domain allow-list, weekly availability grid, semester re-verification, NUP Verified badge lifecycle beyond document approve/reject.
 
 ### Stage 2: Employer onboarding and vetting
 1. Employer opens `/register/employer` and submits: business name, sector, registration number, Paphos address, contact person, phone, email, optional document upload.

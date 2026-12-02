@@ -25,10 +25,11 @@ Working labels for the prototype (synthetic data only):
 
 | `student_status` | Second identity document (working name) |
 |---|---|
+| `cypriot` | None (passport + student ID only; no residence upload in this prototype) |
 | `third_country` | Alien Registration Card (ARC) — number + upload required |
 | `eu` | EU / EEA registration certificate (or equivalent Cyprus registration document) — number + upload required |
 
-Passport + Student ID remain required for both statuses. Until official names are confirmed, UI copy uses these working labels and a short “confirm with registry” comment in code/config so strings are easy to swap.
+Passport + Student ID remain required for all statuses. **All labels and required fields live in `config/student_documents.php`** — no hard-coded document rules in PHP outside that config. Until official names are confirmed, UI copy uses these working labels and a short “confirm with registry” comment in code/config so strings are easy to swap.
 
 ## End-to-end flow
 
@@ -80,7 +81,7 @@ Without Livewire + upload exceptions, the wizard cannot save drafts or upload fi
 | Field | Notes |
 |---|---|
 | `user_id` | Unique FK |
-| `student_status` | Required early: `eu` \| `third_country` — drives second-document rules |
+| `student_status` | Required early: `cypriot` \| `eu` \| `third_country` — drives config-driven second-document rules |
 | `passport_no` | **Encrypted** cast; required for completion |
 | `passport_no_hash` | HMAC-SHA256 (app key); unique index for uniqueness checks |
 | `residence_doc_no` | **Encrypted** cast; required for completion. Stores ARC number when `third_country`, or EU registration-certificate number when `eu` |

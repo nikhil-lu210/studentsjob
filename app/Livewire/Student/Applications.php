@@ -61,6 +61,7 @@ class Applications extends Component
                 'institutes' => collect(DemoCatalog::institutes()),
                 'students' => collect(DemoCatalog::students()),
                 'auditLogs' => collect(DemoCatalog::auditLogs()),
+                'studentProfile' => Auth::user()?->studentProfile,
             ],
             'Student Portal',
         );
