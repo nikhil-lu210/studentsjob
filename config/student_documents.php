@@ -13,20 +13,33 @@ return [
     |
     */
 
-    'identity_document' => [
-        'label' => 'Passport or national ID',
-        'number_attribute' => 'passport_no',
-        'upload_attribute' => 'passport_document_path',
-    ],
+    'residence_upload_label' => 'Residence document path',
 
-    'student_id' => [
-        'label' => 'Student ID',
-        'attribute' => 'student_id',
-    ],
-
-    'house_address' => [
-        'label' => 'House address',
-        'attribute' => 'house_address',
+    'required_for_all' => [
+        [
+            'attribute' => 'passport_no',
+            'label' => 'Passport or national ID number',
+            'review_label' => 'Passport or national ID',
+            'rules' => ['string', 'max:64'],
+            'mask_in_review' => true,
+        ],
+        [
+            'attribute' => 'passport_document_path',
+            'label' => 'Passport document path',
+            'rules' => ['string', 'max:500'],
+            'upload' => true,
+            'include_in_review' => false,
+        ],
+        [
+            'attribute' => 'student_id',
+            'label' => 'Student ID',
+            'rules' => ['string', 'max:64'],
+        ],
+        [
+            'attribute' => 'house_address',
+            'label' => 'House address',
+            'rules' => ['string', 'max:500'],
+        ],
     ],
 
     'statuses' => [

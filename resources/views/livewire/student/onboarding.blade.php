@@ -15,14 +15,34 @@
                 <flux:select.option value="third_country">{{ __('Third country') }}</flux:select.option>
             </flux:select>
 
-            <flux:input wire:model="passport_no" :label="__('Passport or national ID number')" data-test="passport-no" />
-            <flux:input wire:model="student_id" :label="__('Student ID')" data-test="student-id" />
-            <flux:input wire:model="house_address" :label="__('House address')" data-test="house-address" />
-            <flux:input wire:model="passport_document_path" :label="__('Passport document path')" data-test="passport-document-path" />
+            <flux:input
+                wire:model="passport_no"
+                :label="__($identityFieldLabels['passport_no'] ?? 'Passport or national ID number')"
+                data-test="passport-no"
+            />
+            <flux:input
+                wire:model="student_id"
+                :label="__($identityFieldLabels['student_id'] ?? 'Student ID')"
+                data-test="student-id"
+            />
+            <flux:input
+                wire:model="house_address"
+                :label="__($identityFieldLabels['house_address'] ?? 'House address')"
+                data-test="house-address"
+            />
+            <flux:input
+                wire:model="passport_document_path"
+                :label="__($identityFieldLabels['passport_document_path'] ?? 'Passport document path')"
+                data-test="passport-document-path"
+            />
 
             @if ($residenceDocumentLabel)
                 <flux:input wire:model="residence_doc_no" :label="$residenceDocumentLabel" data-test="residence-doc-no" />
-                <flux:input wire:model="residence_document_path" :label="__('Residence document path')" data-test="residence-document-path" />
+                <flux:input
+                    wire:model="residence_document_path"
+                    :label="__($residenceUploadLabel)"
+                    data-test="residence-document-path"
+                />
             @endif
 
             <flux:button type="button" wire:click="saveIdentity" data-test="save-identity">
@@ -34,6 +54,22 @@
             <flux:text>
                 {{ __('Step :step — additional wizard steps will expand in later tasks.', ['step' => $onboardingStep]) }}
             </flux:text>
+        </flux:card>
+    @endif
+
+    @if (count($identityReview) > 0)
+        <flux:card class="space-y-3" data-test="identity-review-summary">
+            <flux:heading size="sm">{{ __('Identity review') }}</flux:heading>
+            <dl class="space-y-2">
+                @foreach ($identityReview as $item)
+                    <div class="flex flex-col gap-0.5 sm:flex-row sm:gap-4">
+                        <dt class="min-w-48 text-sm font-medium text-muted">{{ $item['label'] }}</dt>
+                        <dd class="text-sm" data-test="review-{{ $item['attribute'] }}">
+                            {{ $item['value'] ?? __('Not provided') }}
+                        </dd>
+                    </div>
+                @endforeach
+            </dl>
         </flux:card>
     @endif
 

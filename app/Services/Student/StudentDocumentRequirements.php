@@ -11,7 +11,48 @@ class StudentDocumentRequirements
 {
     public function identityDocumentLabel(): string
     {
-        return (string) config('student_documents.identity_document.label');
+        foreach ($this->requiredForAllFields() as $field) {
+            if (($field['attribute'] ?? null) === 'passport_no') {
+                return (string) ($field['review_label'] ?? $field['label'] ?? 'Passport or national ID');
+            }
+        }
+
+        return 'Passport or national ID';
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    public function requiredForAllFields(): array
+    {
+        $fields = config('student_documents.required_for_all', []);
+
+        return is_array($fields) ? array_values($fields) : [];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function identityFieldLabels(): array
+    {
+        $labels = [];
+
+        foreach ($this->requiredForAllFields() as $field) {
+            $attribute = $field['attribute'] ?? null;
+
+            if ($attribute === null) {
+                continue;
+            }
+
+            $labels[$attribute] = (string) ($field['label'] ?? $attribute);
+        }
+
+        return $labels;
+    }
+
+    public function residenceUploadLabel(): string
+    {
+        return (string) config('student_documents.residence_upload_label', 'Residence document path');
     }
 
     /**
@@ -63,28 +104,58 @@ class StudentDocumentRequirements
     {
         $rules = [
             'student_status' => ['required', Rule::enum(StudentStatus::class)],
-            'passport_no' => ['required', 'string', 'max:64'],
-            'student_id' => ['required', 'string', 'max:64'],
-            'house_address' => ['required', 'string', 'max:500'],
         ];
 
         $uploadRule = $requireUploads ? ['required', 'string', 'max:500'] : ['nullable', 'string', 'max:500'];
 
-        $rules['passport_document_path'] = $uploadRule;
+        foreach ($this->requiredForAllFields() as $field) {
+            $attribute = $field['attribute'] ?? null;
+
+            if ($attribute === null) {
+                continue;
+            }
+
+            $fieldRules = $field['rules'] ?? ['string', 'max:255'];
+
+            if (! empty($field['upload'])) {
+                $rules[$attribute] = $requireUploads
+                    ? array_merge(['required'], $fieldRules)
+                    : array_merge(['nullable'], $fieldRules);
+
+                continue;
+            }
+
+            $rules[$attribute] = array_merge(['required'], $fieldRules);
+        }
+
+        $residenceNumber = $this->residenceNumberAttribute();
+        $residenceUpload = $this->residenceUploadAttribute();
 
         if ($status === null) {
-            $rules['residence_doc_no'] = ['nullable', 'string', 'max:64'];
-            $rules['residence_document_path'] = $uploadRule;
+            if ($residenceNumber !== null) {
+                $rules[$residenceNumber] = ['nullable', 'string', 'max:64'];
+            }
+            if ($residenceUpload !== null) {
+                $rules[$residenceUpload] = $uploadRule;
+            }
 
             return $rules;
         }
 
         if ($this->requiresResidenceDocument($status)) {
-            $rules['residence_doc_no'] = ['required', 'string', 'max:64'];
-            $rules['residence_document_path'] = $uploadRule;
+            if ($residenceNumber !== null) {
+                $rules[$residenceNumber] = ['required', 'string', 'max:64'];
+            }
+            if ($residenceUpload !== null) {
+                $rules[$residenceUpload] = $uploadRule;
+            }
         } else {
-            $rules['residence_doc_no'] = ['nullable', 'prohibited'];
-            $rules['residence_document_path'] = ['nullable', 'prohibited'];
+            if ($residenceNumber !== null) {
+                $rules[$residenceNumber] = ['nullable', 'prohibited'];
+            }
+            if ($residenceUpload !== null) {
+                $rules[$residenceUpload] = ['nullable', 'prohibited'];
+            }
         }
 
         return $rules;
@@ -138,31 +209,45 @@ class StudentDocumentRequirements
      */
     public function reviewSummary(StudentProfile $profile): array
     {
-        $items = [
-            [
-                'label' => $this->identityDocumentLabel(),
-                'attribute' => 'passport_no',
-                'value' => $profile->passport_no !== null ? '••••' : null,
-            ],
-            [
-                'label' => (string) config('student_documents.student_id.label'),
-                'attribute' => 'student_id',
-                'value' => $profile->student_id,
-            ],
-            [
-                'label' => (string) config('student_documents.house_address.label'),
-                'attribute' => 'house_address',
-                'value' => $profile->house_address,
-            ],
-        ];
+        $items = [];
+
+        foreach ($this->requiredForAllFields() as $field) {
+            if (($field['include_in_review'] ?? true) === false) {
+                continue;
+            }
+
+            $attribute = $field['attribute'] ?? null;
+
+            if ($attribute === null) {
+                continue;
+            }
+
+            $label = (string) ($field['review_label'] ?? $field['label'] ?? $attribute);
+            $value = $profile->getAttribute($attribute);
+
+            if (! empty($field['mask_in_review'])) {
+                $value = $value !== null && $value !== '' ? '••••' : null;
+            } else {
+                $value = $value === null || $value === '' ? null : (string) $value;
+            }
+
+            $items[] = [
+                'label' => $label,
+                'attribute' => $attribute,
+                'value' => $value,
+            ];
+        }
 
         $status = $profile->student_status;
 
         if ($status !== null && $this->requiresResidenceDocument($status)) {
+            $residence = $this->forStatus($status)['residence_document'];
+            $attribute = $residence['number_attribute'] ?? 'residence_doc_no';
+
             $items[] = [
                 'label' => (string) $this->residenceDocumentLabel($status),
-                'attribute' => 'residence_doc_no',
-                'value' => $profile->residence_doc_no !== null ? '••••' : null,
+                'attribute' => $attribute,
+                'value' => $profile->getAttribute($attribute) !== null ? '••••' : null,
             ];
         }
 
@@ -174,14 +259,48 @@ class StudentDocumentRequirements
      */
     protected function commonRequiredAttributes(): array
     {
-        $identity = config('student_documents.identity_document', []);
+        $attributes = [];
 
-        return [
-            $identity['number_attribute'] ?? 'passport_no',
-            $identity['upload_attribute'] ?? 'passport_document_path',
-            config('student_documents.student_id.attribute') ?? 'student_id',
-            config('student_documents.house_address.attribute') ?? 'house_address',
-        ];
+        foreach ($this->requiredForAllFields() as $field) {
+            $attribute = $field['attribute'] ?? null;
+
+            if ($attribute !== null) {
+                $attributes[] = $attribute;
+            }
+        }
+
+        return $attributes;
+    }
+
+    protected function residenceNumberAttribute(): ?string
+    {
+        return $this->residenceFieldKey('number_attribute');
+    }
+
+    protected function residenceUploadAttribute(): ?string
+    {
+        return $this->residenceFieldKey('upload_attribute');
+    }
+
+    protected function residenceFieldKey(string $key): ?string
+    {
+        $statuses = config('student_documents.statuses', []);
+
+        foreach ($statuses as $statusConfig) {
+            $residence = $statusConfig['residence_document'] ?? null;
+
+            if (! is_array($residence)) {
+                continue;
+            }
+
+            $attribute = $residence[$key] ?? null;
+
+            if ($attribute !== null) {
+                return $attribute;
+            }
+        }
+
+        return null;
     }
 
     protected function attributeIsEmpty(StudentProfile $profile, string $attribute): bool

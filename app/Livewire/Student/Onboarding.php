@@ -214,9 +214,11 @@ class Onboarding extends Component
 
         return view('livewire.student.onboarding', [
             'identityReview' => $profile !== null ? $requirements->reviewSummary($profile) : [],
+            'identityFieldLabels' => $requirements->identityFieldLabels(),
             'residenceDocumentLabel' => $this->student_status !== null
                 ? $requirements->residenceDocumentLabel(StudentStatus::tryFrom($this->student_status))
                 : null,
+            'residenceUploadLabel' => $requirements->residenceUploadLabel(),
         ])
             ->layout('layouts.auth', [
                 'title' => __('Student onboarding'),
