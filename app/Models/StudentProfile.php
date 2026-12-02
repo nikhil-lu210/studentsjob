@@ -4,16 +4,23 @@ namespace App\Models;
 
 use App\Enums\DocumentsStatus;
 use App\Enums\StudentStatus;
+use App\Services\Identifiers\IdentifierHasher;
 use Database\Factories\StudentProfileFactory;
+use Illuminate\Contracts\Encryption\DecryptException;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Crypt;
+use Illuminate\Validation\ValidationException;
 use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
 
 class StudentProfile extends Model
 {
+    public const IDENTIFIER_UNIQUENESS_MESSAGE = 'These details could not be used. Please contact Career Services.';
+
     /** @use HasFactory<StudentProfileFactory> */
     use HasFactory;
 
@@ -46,12 +53,17 @@ class StudentProfile extends Model
         'documents_rejection_reason',
     ];
 
+    protected static function booted(): void
+    {
+        static::saving(function (StudentProfile $profile): void {
+            $profile->assertIdentifierHashesAreUnique();
+        });
+    }
+
     protected function casts(): array
     {
         return [
             'student_status' => StudentStatus::class,
-            'passport_no' => 'encrypted',
-            'residence_doc_no' => 'encrypted',
             'has_no_job_experience' => 'boolean',
             'onboarding_step' => 'integer',
             'profile_completed_at' => 'datetime',
@@ -83,6 +95,119 @@ class StudentProfile extends Model
     public function isComplete(): bool
     {
         return $this->profile_completed_at !== null;
+    }
+
+    /**
+     * @return array<string, list<string>>
+     */
+    public static function identifierUniquenessErrors(
+        ?string $passportNo,
+        ?string $residenceDocNo,
+        ?int $ignoreProfileId = null,
+    ): array {
+        $hasher = app(IdentifierHasher::class);
+        $errors = [];
+
+        if ($passportNo !== null && $passportNo !== '') {
+            $hash = $hasher->hashRaw($passportNo);
+
+            if (static::query()
+                ->where('passport_no_hash', $hash)
+                ->when($ignoreProfileId !== null, fn ($query) => $query->whereKeyNot($ignoreProfileId))
+                ->exists()) {
+                $errors['passport_no'] = [self::IDENTIFIER_UNIQUENESS_MESSAGE];
+            }
+        }
+
+        if ($residenceDocNo !== null && $residenceDocNo !== '') {
+            $hash = $hasher->hashRaw($residenceDocNo);
+
+            if (static::query()
+                ->where('residence_doc_no_hash', $hash)
+                ->when($ignoreProfileId !== null, fn ($query) => $query->whereKeyNot($ignoreProfileId))
+                ->exists()) {
+                $errors['residence_doc_no'] = [self::IDENTIFIER_UNIQUENESS_MESSAGE];
+            }
+        }
+
+        return $errors;
+    }
+
+    protected function passportNo(): Attribute
+    {
+        return Attribute::make(
+            get: fn (?string $value) => $this->decryptIdentifier($value),
+            set: fn (?string $value) => $this->prepareIdentifierAttributes($value, 'passport_no', 'passport_no_hash'),
+        );
+    }
+
+    protected function residenceDocNo(): Attribute
+    {
+        return Attribute::make(
+            get: fn (?string $value) => $this->decryptIdentifier($value),
+            set: fn (?string $value) => $this->prepareIdentifierAttributes($value, 'residence_doc_no', 'residence_doc_no_hash'),
+        );
+    }
+
+    protected function decryptIdentifier(?string $value): ?string
+    {
+        if ($value === null) {
+            return null;
+        }
+
+        try {
+            return Crypt::decryptString($value);
+        } catch (DecryptException) {
+            return null;
+        }
+    }
+
+    /**
+     * @return array<string, string|null>|string|null
+     */
+    protected function prepareIdentifierAttributes(?string $value, string $column, string $hashColumn): array|string|null
+    {
+        if ($value === null || $value === '') {
+            return [
+                $column => null,
+                $hashColumn => null,
+            ];
+        }
+
+        $hasher = app(IdentifierHasher::class);
+        $normalized = $hasher->normalize($value);
+
+        return [
+            $column => Crypt::encryptString($normalized),
+            $hashColumn => $hasher->hash($normalized),
+        ];
+    }
+
+    protected function assertIdentifierHashesAreUnique(): void
+    {
+        $errors = [];
+
+        if ($this->isDirty('passport_no_hash') && $this->passport_no_hash !== null) {
+            if (static::query()
+                ->where('passport_no_hash', $this->passport_no_hash)
+                ->when($this->exists, fn ($query) => $query->whereKeyNot($this->getKey()))
+                ->exists()) {
+                $errors['passport_no'] = [self::IDENTIFIER_UNIQUENESS_MESSAGE];
+            }
+        }
+
+        if ($this->isDirty('residence_doc_no_hash') && $this->residence_doc_no_hash !== null) {
+            if (static::query()
+                ->where('residence_doc_no_hash', $this->residence_doc_no_hash)
+                ->when($this->exists, fn ($query) => $query->whereKeyNot($this->getKey()))
+                ->exists()) {
+                $errors['residence_doc_no'] = [self::IDENTIFIER_UNIQUENESS_MESSAGE];
+            }
+        }
+
+        if ($errors !== []) {
+            throw ValidationException::withMessages($errors);
+        }
     }
 
     public function getActivitylogOptions(): LogOptions

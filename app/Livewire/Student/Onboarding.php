@@ -112,6 +112,24 @@ class Onboarding extends Component
         ]);
     }
 
+    /**
+     * @param  array{passport_no?: ?string, residence_doc_no?: ?string}  $identifiers
+     */
+    protected function validateUniqueIdentifiers(array $identifiers): void
+    {
+        $profile = $this->profile();
+
+        $errors = StudentProfile::identifierUniquenessErrors(
+            $identifiers['passport_no'] ?? null,
+            $identifiers['residence_doc_no'] ?? null,
+            $profile?->id,
+        );
+
+        if ($errors !== []) {
+            throw ValidationException::withMessages($errors);
+        }
+    }
+
     public function render()
     {
         return view('livewire.student.onboarding')

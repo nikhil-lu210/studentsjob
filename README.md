@@ -375,7 +375,7 @@ offered ──► declined (by student)
 ## 9. Non-functional requirements
 
 - **Privacy and GDPR-minded:** collect minimum data; consent for research; data export and delete; no real data in the prototype.
-- **Security:** role policies on everything, CSRF, rate limiting, validated uploads (type and size), private file storage, hashed passwords, 2FA optional for staff.
+- **Security:** role policies on everything, CSRF, rate limiting, validated uploads (type and size), private file storage, hashed passwords, 2FA optional for staff. Student passport and residence numbers use `IDENTIFIER_HASH_KEY` (separate from `APP_KEY`) for HMAC uniqueness; rotating that key invalidates existing hashes — plan a re-hash migration before rotation in production.
 - **Auditability:** all approvals, moderation, rule changes and suspensions are logged with actor, time and reason.
 - **Explainability:** match scores and compliance verdicts must always show reasons in plain language.
 - **Configurability:** domains, rules, weights and terms live in DB or config so another university can reuse the platform (RQ4).
