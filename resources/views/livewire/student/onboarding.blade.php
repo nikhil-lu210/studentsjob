@@ -6,11 +6,38 @@
         </flux:text>
     </div>
 
-    <flux:card>
-        <flux:text>
-            {{ __('Step :step — wizard content will expand in later tasks.', ['step' => $onboardingStep]) }}
-        </flux:text>
+    @if ($onboardingStep === 1)
+        <flux:card class="space-y-4" data-test="onboarding-identity-step">
+            <flux:select wire:model.live="student_status" data-test="student-status">
+                <flux:select.option value="">{{ __('Select status') }}</flux:select.option>
+                <flux:select.option value="cypriot">{{ __('Cypriot') }}</flux:select.option>
+                <flux:select.option value="eu">{{ __('EU / EEA') }}</flux:select.option>
+                <flux:select.option value="third_country">{{ __('Third country') }}</flux:select.option>
+            </flux:select>
 
+            <flux:input wire:model="passport_no" :label="__('Passport or national ID number')" data-test="passport-no" />
+            <flux:input wire:model="student_id" :label="__('Student ID')" data-test="student-id" />
+            <flux:input wire:model="house_address" :label="__('House address')" data-test="house-address" />
+            <flux:input wire:model="passport_document_path" :label="__('Passport document path')" data-test="passport-document-path" />
+
+            @if ($residenceDocumentLabel)
+                <flux:input wire:model="residence_doc_no" :label="$residenceDocumentLabel" data-test="residence-doc-no" />
+                <flux:input wire:model="residence_document_path" :label="__('Residence document path')" data-test="residence-document-path" />
+            @endif
+
+            <flux:button type="button" wire:click="saveIdentity" data-test="save-identity">
+                {{ __('Save identity') }}
+            </flux:button>
+        </flux:card>
+    @else
+        <flux:card>
+            <flux:text>
+                {{ __('Step :step — additional wizard steps will expand in later tasks.', ['step' => $onboardingStep]) }}
+            </flux:text>
+        </flux:card>
+    @endif
+
+    <flux:card>
         <div class="mt-4 flex gap-3">
             <flux:button type="button" wire:click="saveDraft" data-test="save-onboarding-draft">
                 {{ __('Save draft') }}

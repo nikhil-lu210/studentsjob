@@ -2,7 +2,9 @@
 
 namespace App\Livewire\Student;
 
+use App\Enums\StudentStatus;
 use App\Models\StudentProfile;
+use App\Services\Student\StudentDocumentRequirements;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -15,12 +17,33 @@ class Onboarding extends Component
     /** @var list<array<string, mixed>> */
     public array $educations = [];
 
+    public ?string $student_status = null;
+
+    public ?string $passport_no = null;
+
+    public ?string $residence_doc_no = null;
+
+    public ?string $student_id = null;
+
+    public ?string $house_address = null;
+
+    public ?string $passport_document_path = null;
+
+    public ?string $residence_document_path = null;
+
     public function mount(): void
     {
         $profile = $this->profile();
 
         if ($profile !== null) {
             $this->onboardingStep = $profile->onboarding_step;
+            $this->student_status = $profile->student_status?->value;
+            $this->passport_no = $profile->passport_no;
+            $this->residence_doc_no = $profile->residence_doc_no;
+            $this->student_id = $profile->student_id;
+            $this->house_address = $profile->house_address;
+            $this->passport_document_path = $profile->passport_document_path;
+            $this->residence_document_path = $profile->residence_document_path;
             $this->educations = $profile->educations()
                 ->orderBy('id')
                 ->get()
@@ -38,6 +61,61 @@ class Onboarding extends Component
                 ->values()
                 ->all();
         }
+    }
+
+    public function saveIdentity(StudentDocumentRequirements $requirements): void
+    {
+        $status = $this->student_status !== null
+            ? StudentStatus::tryFrom($this->student_status)
+            : null;
+
+        $this->validate($requirements->identityValidationRules($status));
+
+        $this->validateUniqueIdentifiers([
+            'passport_no' => $this->passport_no,
+            'residence_doc_no' => $status !== null && $requirements->requiresResidenceDocument($status)
+                ? $this->residence_doc_no
+                : null,
+        ]);
+
+        $profile = $this->profile() ?? $this->createProfile();
+
+        $attributes = [
+            'student_status' => $status,
+            'passport_no' => $this->passport_no,
+            'student_id' => $this->student_id,
+            'house_address' => $this->house_address,
+            'passport_document_path' => $this->passport_document_path,
+            'onboarding_step' => max($profile->onboarding_step, 2),
+        ];
+
+        if ($status !== null && $requirements->requiresResidenceDocument($status)) {
+            $attributes['residence_doc_no'] = $this->residence_doc_no;
+            $attributes['residence_document_path'] = $this->residence_document_path;
+            $attributes['residence_doc_type'] = $requirements->residenceDocumentType($status);
+        } else {
+            $attributes['residence_doc_no'] = null;
+            $attributes['residence_document_path'] = null;
+            $attributes['residence_doc_type'] = null;
+        }
+
+        $profile->update($attributes);
+
+        $this->onboardingStep = max($this->onboardingStep, 2);
+    }
+
+    /**
+     * @return list<array{label: string, attribute: string, value: ?string}>
+     */
+    public function identityReviewSummary(StudentDocumentRequirements $requirements): array
+    {
+        $profile = $this->profile();
+
+        if ($profile === null) {
+            return [];
+        }
+
+        return $requirements->reviewSummary($profile);
     }
 
     public function saveEducations(): void
@@ -130,9 +208,16 @@ class Onboarding extends Component
         }
     }
 
-    public function render()
+    public function render(StudentDocumentRequirements $requirements)
     {
-        return view('livewire.student.onboarding')
+        $profile = $this->profile();
+
+        return view('livewire.student.onboarding', [
+            'identityReview' => $profile !== null ? $requirements->reviewSummary($profile) : [],
+            'residenceDocumentLabel' => $this->student_status !== null
+                ? $requirements->residenceDocumentLabel(StudentStatus::tryFrom($this->student_status))
+                : null,
+        ])
             ->layout('layouts.auth', [
                 'title' => __('Student onboarding'),
             ]);

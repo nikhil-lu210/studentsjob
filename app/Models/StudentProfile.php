@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\DocumentsStatus;
 use App\Enums\StudentStatus;
 use App\Services\Identifiers\IdentifierHasher;
+use App\Services\Student\StudentDocumentRequirements;
 use Database\Factories\StudentProfileFactory;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Database\Eloquent\Casts\Attribute;
@@ -95,6 +96,11 @@ class StudentProfile extends Model
     public function isComplete(): bool
     {
         return $this->profile_completed_at !== null;
+    }
+
+    public function meetsIdentityDocumentRequirements(): bool
+    {
+        return app(StudentDocumentRequirements::class)->profileMeetsIdentityRequirements($this);
     }
 
     /**
