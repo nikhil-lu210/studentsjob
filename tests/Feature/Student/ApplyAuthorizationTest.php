@@ -11,7 +11,7 @@ use App\Support\Student\StudentCanApply;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Spatie\Permission\Models\Role as RoleModel;
-use Symfony\Component\HttpKernel\Exception\HttpException;
+use Illuminate\Auth\Access\AuthorizationException;
 use Tests\TestCase;
 
 class ApplyAuthorizationTest extends TestCase
@@ -59,7 +59,7 @@ class ApplyAuthorizationTest extends TestCase
     {
         $user = $this->studentWithProfile(fn ($factory) => $factory->completed()->create());
 
-        $this->expectException(HttpException::class);
+        $this->expectException(AuthorizationException::class);
 
         app(ApplyToJob::class)->apply($user, 'job-demo-1');
     }

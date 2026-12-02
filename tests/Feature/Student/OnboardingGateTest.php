@@ -9,7 +9,9 @@ use App\Models\StudentProfile;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
+use Livewire\Drawer\Utils;
 use Livewire\Livewire;
+use Livewire\Mechanisms\HandleRequests\EndpointResolver;
 use Spatie\Permission\Models\Role as RoleModel;
 use Tests\TestCase;
 
@@ -81,6 +83,42 @@ class OnboardingGateTest extends TestCase
         $this->actingAs($user)
             ->get(route('student.applications'))
             ->assertRedirect(route('student.onboarding'));
+    }
+
+    public function test_incomplete_verified_student_cannot_update_applications_via_livewire(): void
+    {
+        $user = $this->incompleteStudent();
+
+        $this->assertNotNull($user->email_verified_at);
+
+        $html = $this->actingAs($this->completeStudent())
+            ->get(route('student.applications'))
+            ->assertOk()
+            ->getContent();
+
+        $applicationsSnapshot = json_encode(
+            Utils::extractAttributeDataFromHtml($html, 'wire:snapshot'),
+            JSON_THROW_ON_ERROR,
+        );
+
+        $this->actingAs($user)
+            ->withHeader('X-Livewire', 'true')
+            ->postJson(ltrim(EndpointResolver::updatePath(), '/'), [
+                'components' => [
+                    [
+                        'snapshot' => $applicationsSnapshot,
+                        'updates' => [],
+                        'calls' => [
+                            [
+                                'method' => 'openModal',
+                                'params' => [],
+                                'path' => '',
+                            ],
+                        ],
+                    ],
+                ],
+            ])
+            ->assertForbidden();
     }
 
     public function test_profile_complete_middleware_is_registered_for_livewire_requests(): void

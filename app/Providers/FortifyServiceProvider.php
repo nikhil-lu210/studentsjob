@@ -12,7 +12,10 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Laravel\Fortify\Fortify;
+use Illuminate\Support\Facades\Route;
 use Livewire\Livewire;
+use Livewire\Mechanisms\HandleRequests\EndpointResolver;
+use Livewire\Mechanisms\HandleRequests\RequireLivewireHeaders;
 
 class FortifyServiceProvider extends ServiceProvider
 {
@@ -43,7 +46,18 @@ class FortifyServiceProvider extends ServiceProvider
         Livewire::addPersistentMiddleware([
             RequirePassword::class,
             EnsureStudentProfileComplete::class,
+            'student.profile.complete',
         ]);
+
+        Livewire::setUpdateRoute(function ($handle) {
+            return Route::post(EndpointResolver::updatePath(), $handle)
+                ->middleware([
+                    'web',
+                    EnsureStudentProfileComplete::class,
+                    RequireLivewireHeaders::class,
+                ])
+                ->name('livewire.update');
+        });
     }
 
     /**

@@ -98,9 +98,7 @@ class EnsureStudentProfileComplete
                 return false;
             }
 
-            $snapshot = json_decode((string) ($componentPayload['snapshot'] ?? ''), true);
-
-            if (! is_array($snapshot) || ! $this->snapshotIsOnboarding($snapshot)) {
+            if (! $this->componentPayloadIsOnboarding($componentPayload)) {
                 return false;
             }
         }
@@ -109,26 +107,61 @@ class EnsureStudentProfileComplete
     }
 
     /**
+     * @param  array<string, mixed>  $componentPayload
+     */
+    protected function componentPayloadIsOnboarding(array $componentPayload): bool
+    {
+        $requestName = $componentPayload['name'] ?? null;
+
+        if (is_string($requestName) && $this->livewireComponentNameIsOnboarding($requestName)) {
+            return true;
+        }
+
+        $snapshot = json_decode((string) ($componentPayload['snapshot'] ?? ''), true);
+
+        return is_array($snapshot) && $this->snapshotIsOnboarding($snapshot);
+    }
+
+    /**
+     * @return list<string>
+     */
+    protected function onboardingLivewireComponentNames(): array
+    {
+        return [
+            Onboarding::class,
+            'student.onboarding',
+            class_basename(Onboarding::class),
+        ];
+    }
+
+    protected function livewireComponentNameIsOnboarding(string $name): bool
+    {
+        return in_array($name, $this->onboardingLivewireComponentNames(), true);
+    }
+
+    /**
      * @param  array<string, mixed>  $snapshot
      */
     protected function snapshotIsOnboarding(array $snapshot): bool
     {
-        $name = strtolower((string) data_get($snapshot, 'memo.name', ''));
+        $name = (string) data_get($snapshot, 'memo.name', '');
 
-        if (str_contains($name, 'onboarding')) {
+        if ($name !== '' && $this->livewireComponentNameIsOnboarding($name)) {
             return true;
         }
 
         $memo = $snapshot['memo'] ?? [];
+
+        if (! is_array($memo)) {
+            return false;
+        }
+
         foreach ($memo as $value) {
-            if (is_string($value) && str_contains($value, Onboarding::class)) {
+            if ($value === Onboarding::class) {
                 return true;
             }
         }
 
-        $encoded = strtolower(json_encode($snapshot, JSON_THROW_ON_ERROR));
-
-        return str_contains($encoded, 'student.onboarding')
-            || str_contains($encoded, class_basename(Onboarding::class));
+        return false;
     }
 }
