@@ -40,7 +40,7 @@ class Students extends Component
 
     public function render()
     {
-                return $this->portalView(
+        return $this->portalView(
             'livewire.admin.students',
             'students',
             'Students',

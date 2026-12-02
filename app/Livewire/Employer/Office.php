@@ -40,7 +40,7 @@ class Office extends Component
 
     public function render()
     {
-                return $this->portalView(
+        return $this->portalView(
             'livewire.employer.office',
             'office',
             'Office',

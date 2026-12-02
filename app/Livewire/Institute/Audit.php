@@ -40,7 +40,7 @@ class Audit extends Component
 
     public function render()
     {
-                return $this->portalView(
+        return $this->portalView(
             'livewire.institute.audit',
             'audit',
             'Audit',

@@ -67,6 +67,8 @@ class Onboarding extends Component
         if ($profile !== null) {
             $this->hydrateFromProfile($profile);
         }
+
+        $this->ensureStepCollections();
     }
 
     public function updatedStudentStatus(): void
@@ -77,6 +79,12 @@ class Onboarding extends Component
     public function goToStep(int $step): void
     {
         $this->onboardingStep = max(1, min(6, $step));
+        $this->ensureStepCollections();
+    }
+
+    public function previousStep(): void
+    {
+        $this->goToStep($this->onboardingStep - 1);
     }
 
     public function saveIdentity(
@@ -376,27 +384,98 @@ class Onboarding extends Component
 
     public function addEducation(): void
     {
-        $this->educations[] = [
-            'institution' => '',
-            'programme' => null,
-            'is_current_nup_enrolment' => false,
-        ];
+        $this->educations[] = $this->blankEducation();
+    }
+
+    public function removeEducation(int $index): void
+    {
+        unset($this->educations[$index]);
+        $this->educations = array_values($this->educations);
+
+        if ($this->educations === []) {
+            $this->educations[] = $this->blankEducation();
+        }
     }
 
     public function addExperience(): void
     {
-        $this->experiences[] = [
-            'employer_name' => '',
-            'title' => '',
-        ];
+        $this->experiences[] = $this->blankExperience();
+    }
+
+    public function removeExperience(int $index): void
+    {
+        unset($this->experiences[$index]);
+        $this->experiences = array_values($this->experiences);
     }
 
     public function addSkill(): void
     {
-        $this->skills[] = [
+        $this->skills[] = $this->blankSkill();
+    }
+
+    public function removeSkill(int $index): void
+    {
+        unset($this->skills[$index]);
+        $this->skills = array_values($this->skills);
+
+        if ($this->skills === []) {
+            $this->skills[] = $this->blankSkill();
+        }
+    }
+
+    /**
+     * @return array{institution: string, programme: string, level: string, field_of_study: string, start_year: string, end_year: string, is_current: bool, is_current_nup_enrolment: bool}
+     */
+    protected function blankEducation(): array
+    {
+        return [
+            'institution' => '',
+            'programme' => '',
+            'level' => '',
+            'field_of_study' => '',
+            'start_year' => '',
+            'end_year' => '',
+            'is_current' => false,
+            'is_current_nup_enrolment' => false,
+        ];
+    }
+
+    /**
+     * @return array{employer_name: string, title: string, start_date: string, end_date: string, is_current: bool, description: string}
+     */
+    protected function blankExperience(): array
+    {
+        return [
+            'employer_name' => '',
+            'title' => '',
+            'start_date' => '',
+            'end_date' => '',
+            'is_current' => false,
+            'description' => '',
+        ];
+    }
+
+    /**
+     * @return array{name: string, type: string, skill_id: null}
+     */
+    protected function blankSkill(): array
+    {
+        return [
             'name' => '',
             'type' => 'skill',
+            'skill_id' => null,
         ];
+    }
+
+    protected function ensureStepCollections(): void
+    {
+        if ($this->educations === []) {
+            $this->educations[] = $this->blankEducation();
+        }
+
+        if ($this->skills === []) {
+            $this->skills[] = $this->blankSkill();
+        }
     }
 
     protected function hydrateFromProfile(StudentProfile $profile): void
@@ -643,6 +722,24 @@ class Onboarding extends Component
     {
         $profile = $this->profile();
 
+        $stepLabels = [
+            1 => __('Identity'),
+            2 => __('Education'),
+            3 => __('Experience'),
+            4 => __('Skills'),
+            5 => __('Contact'),
+            6 => __('Review'),
+        ];
+
+        $stepDescriptions = [
+            1 => __('Confirm your status and upload required identity documents.'),
+            2 => __('Add your studies and mark your current NUP enrolment.'),
+            3 => __('Share past roles, or confirm you have no work experience yet.'),
+            4 => __('List skills employers can match against.'),
+            5 => __('How we and employers can reach you.'),
+            6 => __('Check everything once, then submit for document review.'),
+        ];
+
         return view('livewire.student.onboarding', [
             'identityReview' => $profile !== null ? $requirements->reviewSummary($profile) : [],
             'identityFieldLabels' => $requirements->identityFieldLabels(),
@@ -650,16 +747,11 @@ class Onboarding extends Component
                 ? $requirements->residenceDocumentLabel(StudentStatus::tryFrom($this->student_status))
                 : null,
             'residenceUploadLabel' => $requirements->residenceUploadLabel(),
-            'stepLabels' => [
-                1 => __('Identity'),
-                2 => __('Education'),
-                3 => __('Experience'),
-                4 => __('Skills'),
-                5 => __('Contact'),
-                6 => __('Review & submit'),
-            ],
+            'stepLabels' => $stepLabels,
+            'stepDescriptions' => $stepDescriptions,
+            'progressPercent' => (int) round(($this->onboardingStep / 6) * 100),
         ])
-            ->layout('layouts.auth', [
+            ->layout('layouts.onboarding', [
                 'title' => __('Student onboarding'),
             ]);
     }

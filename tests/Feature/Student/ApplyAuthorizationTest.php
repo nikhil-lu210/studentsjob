@@ -8,10 +8,10 @@ use App\Livewire\Student\Applications;
 use App\Models\StudentProfile;
 use App\Models\User;
 use App\Support\Student\StudentCanApply;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Spatie\Permission\Models\Role as RoleModel;
-use Illuminate\Auth\Access\AuthorizationException;
 use Tests\TestCase;
 
 class ApplyAuthorizationTest extends TestCase

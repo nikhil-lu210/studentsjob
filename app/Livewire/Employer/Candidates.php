@@ -40,7 +40,7 @@ class Candidates extends Component
 
     public function render()
     {
-                return $this->portalView(
+        return $this->portalView(
             'livewire.employer.candidates',
             'candidates',
             'Candidates',

@@ -40,7 +40,7 @@ class Overview extends Component
 
     public function render()
     {
-                return $this->portalView(
+        return $this->portalView(
             'livewire.admin.overview',
             'overview',
             'Overview',

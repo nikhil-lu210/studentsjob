@@ -40,7 +40,7 @@ class Governance extends Component
 
     public function render()
     {
-                return $this->portalView(
+        return $this->portalView(
             'livewire.admin.governance',
             'governance',
             'Governance',

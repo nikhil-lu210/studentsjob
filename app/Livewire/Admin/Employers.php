@@ -40,7 +40,7 @@ class Employers extends Component
 
     public function render()
     {
-                return $this->portalView(
+        return $this->portalView(
             'livewire.admin.employers',
             'employers',
             'Employers',

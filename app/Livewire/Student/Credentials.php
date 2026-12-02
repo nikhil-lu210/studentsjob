@@ -40,7 +40,7 @@ class Credentials extends Component
 
     public function render()
     {
-                return $this->portalView(
+        return $this->portalView(
             'livewire.student.credentials',
             'credentials',
             'Credentials',
