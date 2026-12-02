@@ -6,8 +6,10 @@ use App\Enums\Role;
 use App\Livewire\Student\Onboarding;
 use App\Models\StudentProfile;
 use App\Models\User;
+use App\Services\Student\StudentDocumentStorage;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Livewire\Livewire;
@@ -123,5 +125,37 @@ class DocumentUploadTest extends TestCase
         $this->assertSame(hash('sha256', $oldContents), $profile->documents_last_reviewed_file_hash);
         $this->assertNotSame($oldPath, $profile->passport_document_path);
         Storage::disk('private')->assertMissing($oldPath);
+    }
+
+    public function test_rejects_file_larger_than_five_megabytes(): void
+    {
+        $user = $this->studentWithProfile();
+        $padding = StudentDocumentStorage::MAX_BYTES - strlen("%PDF-1.4\n") + 1;
+        $tooLarge = UploadedFile::fake()->createWithContent(
+            'oversize.pdf',
+            "%PDF-1.4\n".str_repeat('x', $padding),
+        );
+
+        Livewire::actingAs($user)
+            ->test(Onboarding::class)
+            ->set('passport_document_upload', $tooLarge)
+            ->call('saveDraft')
+            ->assertHasErrors(['passport_document_upload']);
+    }
+
+    public function test_upload_rate_limit_uses_caller_error_key(): void
+    {
+        $user = $this->studentWithProfile();
+        $key = 'student-document-upload|'.$user->id;
+
+        for ($i = 0; $i < 10; $i++) {
+            RateLimiter::hit($key, 60);
+        }
+
+        Livewire::actingAs($user)
+            ->test(Onboarding::class)
+            ->set('residence_document_upload', $this->validPdfUpload())
+            ->call('saveDraft')
+            ->assertHasErrors(['residence_document_upload']);
     }
 }

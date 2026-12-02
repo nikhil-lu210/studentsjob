@@ -47,7 +47,7 @@ class StudentDocumentStorage
         ?string $existingPath,
         string $errorKey,
     ): string {
-        $this->assertUploadRateLimit($profile->user_id);
+        $this->assertUploadRateLimit($profile->user_id, $errorKey);
 
         $mime = $this->detectMimeWithFinfo($file);
 
@@ -69,6 +69,12 @@ class StudentDocumentStorage
 
         $disk = Storage::disk($this->disk());
 
+        $file->storeAs(
+            'student-documents/'.$profile->user_id,
+            $storedName,
+            ['disk' => $this->disk()],
+        );
+
         if ($existingPath !== null && $existingPath !== '' && $disk->exists($existingPath)) {
             if ($profile->documents_reviewed_at !== null) {
                 $profile->documents_last_reviewed_file_hash = hash('sha256', $disk->get($existingPath));
@@ -77,12 +83,6 @@ class StudentDocumentStorage
 
             $disk->delete($existingPath);
         }
-
-        $file->storeAs(
-            'student-documents/'.$profile->user_id,
-            $storedName,
-            ['disk' => $this->disk()],
-        );
 
         return $storedPath;
     }
@@ -111,13 +111,13 @@ class StudentDocumentStorage
         };
     }
 
-    protected function assertUploadRateLimit(int $userId): void
+    protected function assertUploadRateLimit(int $userId, string $errorKey): void
     {
         $key = 'student-document-upload|'.$userId;
 
         if (RateLimiter::tooManyAttempts($key, 10)) {
             throw ValidationException::withMessages([
-                'passport_document_upload' => [__('Too many uploads. Please wait a moment and try again.')],
+                $errorKey => [__('Too many uploads. Please wait a moment and try again.')],
             ]);
         }
 
