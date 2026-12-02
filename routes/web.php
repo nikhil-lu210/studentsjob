@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\DashboardRedirectController;
+use App\Http\Controllers\Student\DocumentController;
 use App\Livewire\Admin\Employers as AdminEmployers;
 use App\Livewire\Admin\Governance as AdminGovernance;
 use App\Livewire\Admin\Institutes as AdminInstitutes;
@@ -22,6 +23,7 @@ use App\Livewire\Student\Applications as StudentApplications;
 use App\Livewire\Student\Credentials as StudentCredentials;
 use App\Livewire\Student\Jobs as StudentJobs;
 use App\Livewire\Student\Office as StudentOffice;
+use App\Livewire\Student\Onboarding as StudentOnboarding;
 use App\Livewire\Student\Overview as StudentOverview;
 use Illuminate\Support\Facades\Route;
 
@@ -31,12 +33,21 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('dashboard', DashboardRedirectController::class)->name('dashboard');
 
     Route::middleware(['role:student|alumni'])->prefix('student')->name('student.')->group(function () {
-        Route::livewire('/', StudentOverview::class)->name('overview');
-        Route::livewire('/jobs', StudentJobs::class)->name('jobs');
-        Route::livewire('/applications', StudentApplications::class)->name('applications');
-        Route::livewire('/credentials', StudentCredentials::class)->name('credentials');
-        Route::livewire('/office', StudentOffice::class)->name('office');
+        Route::livewire('/onboarding', StudentOnboarding::class)->name('onboarding');
+        Route::get('/documents/{studentProfile}/{kind}', [DocumentController::class, 'download'])
+            ->name('documents.download');
     });
+
+    Route::middleware(['role:student|alumni', 'student.profile.complete'])
+        ->prefix('student')
+        ->name('student.')
+        ->group(function () {
+            Route::livewire('/', StudentOverview::class)->name('overview');
+            Route::livewire('/jobs', StudentJobs::class)->name('jobs');
+            Route::livewire('/applications', StudentApplications::class)->name('applications');
+            Route::livewire('/credentials', StudentCredentials::class)->name('credentials');
+            Route::livewire('/office', StudentOffice::class)->name('office');
+        });
 
     Route::middleware(['role:employer'])->prefix('employer')->name('employer.')->group(function () {
         Route::livewire('/', EmployerOverview::class)->name('overview');
