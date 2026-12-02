@@ -19,6 +19,26 @@ class ViewStudentProfile extends ViewRecord
     protected function getHeaderActions(): array
     {
         return [
+            Action::make('downloadPassport')
+                ->label('Download passport')
+                ->icon('heroicon-o-arrow-down-tray')
+                ->color('gray')
+                ->visible(fn (StudentProfile $record): bool => filled($record->passport_document_path))
+                ->url(fn (StudentProfile $record): string => route('staff.documents.download', [
+                    'studentProfile' => $record,
+                    'kind' => 'passport',
+                ]))
+                ->openUrlInNewTab(),
+            Action::make('downloadResidence')
+                ->label('Download residence')
+                ->icon('heroicon-o-arrow-down-tray')
+                ->color('gray')
+                ->visible(fn (StudentProfile $record): bool => filled($record->residence_document_path))
+                ->url(fn (StudentProfile $record): string => route('staff.documents.download', [
+                    'studentProfile' => $record,
+                    'kind' => 'residence',
+                ]))
+                ->openUrlInNewTab(),
             Action::make('approve')
                 ->color('success')
                 ->requiresConfirmation()

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\StudentProfiles\Schemas;
 
+use App\Models\StudentProfile;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
@@ -29,6 +30,24 @@ class StudentProfileInfolist
                         TextEntry::make('documents_rejection_reason')
                             ->label('Rejection reason')
                             ->columnSpanFull(),
+                    ]),
+                Section::make('Identity documents')
+                    ->columns(2)
+                    ->schema([
+                        TextEntry::make('passport_document_path')
+                            ->label('Passport document')
+                            ->formatStateUsing(fn (?string $state): string => filled($state) ? 'Download' : '—')
+                            ->url(fn (StudentProfile $record): ?string => filled($record->passport_document_path)
+                                ? route('staff.documents.download', ['studentProfile' => $record, 'kind' => 'passport'])
+                                : null)
+                            ->openUrlInNewTab(),
+                        TextEntry::make('residence_document_path')
+                            ->label('Residence document')
+                            ->formatStateUsing(fn (?string $state): string => filled($state) ? 'Download' : '—')
+                            ->url(fn (StudentProfile $record): ?string => filled($record->residence_document_path)
+                                ? route('staff.documents.download', ['studentProfile' => $record, 'kind' => 'residence'])
+                                : null)
+                            ->openUrlInNewTab(),
                     ]),
             ]);
     }

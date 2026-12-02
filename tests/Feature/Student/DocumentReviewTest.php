@@ -10,6 +10,7 @@ use App\Services\Student\StudentDocumentReviewer;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 use Spatie\Permission\Models\Role as RoleModel;
 use Tests\TestCase;
 
@@ -26,9 +27,67 @@ class DocumentReviewTest extends TestCase
         config(['student_documents.storage_disk' => 'private']);
         Storage::fake('private');
 
-        foreach ([Role::Student, Role::Institute, Role::Superadmin] as $role) {
+        foreach ([Role::Student, Role::Institute, Role::Superadmin, Role::Employer] as $role) {
             RoleModel::findOrCreate($role->value);
         }
+    }
+
+    public function test_approve_sets_review_metadata_and_logs_documents_approved_activity(): void
+    {
+        [, $profile] = $this->studentWithDocument('approve-me.pdf', 'zeta');
+        $staff = User::factory()->create();
+        $staff->assignRole(Role::Institute->value);
+
+        app(StudentDocumentReviewer::class)->approve($staff, $profile);
+
+        $profile->refresh();
+
+        $this->assertSame(DocumentsStatus::Approved, $profile->documents_status);
+        $this->assertSame($staff->id, $profile->documents_reviewed_by);
+        $this->assertNotNull($profile->documents_reviewed_at);
+        $this->assertNull($profile->documents_rejection_reason);
+
+        $this->assertDatabaseHas('activity_log', [
+            'event' => 'documents_approved',
+            'subject_type' => StudentProfile::class,
+            'subject_id' => $profile->id,
+            'causer_id' => $staff->id,
+        ]);
+
+        $this->assertReviewActivityExcludesSensitiveIdentifiers($profile);
+    }
+
+    public function test_reject_with_empty_reason_fails_validation(): void
+    {
+        [, $profile] = $this->studentWithDocument('empty-reason.pdf', 'eta');
+        $staff = User::factory()->create();
+        $staff->assignRole(Role::Superadmin->value);
+
+        $this->expectException(ValidationException::class);
+
+        try {
+            app(StudentDocumentReviewer::class)->reject($staff, $profile, '   ');
+        } catch (ValidationException $exception) {
+            $this->assertArrayHasKey('reason', $exception->errors());
+
+            throw $exception;
+        }
+    }
+
+    public function test_non_staff_cannot_download_via_staff_route(): void
+    {
+        [$student, $profile] = $this->studentWithDocument('no-staff.pdf', 'theta');
+
+        $this->actingAs($student)
+            ->get(route('staff.documents.download', ['studentProfile' => $profile->id, 'kind' => 'passport']))
+            ->assertForbidden();
+
+        $employer = User::factory()->create();
+        $employer->assignRole(Role::Employer->value);
+
+        $this->actingAs($employer)
+            ->get(route('staff.documents.download', ['studentProfile' => $profile->id, 'kind' => 'passport']))
+            ->assertForbidden();
     }
 
     public function test_student_cannot_download_another_students_document(): void
@@ -81,6 +140,8 @@ class DocumentReviewTest extends TestCase
             ->get(route('student.overview'))
             ->assertOk()
             ->assertSee(self::REJECTION_REASON, false);
+
+        $this->assertReviewActivityExcludesSensitiveIdentifiers($profile);
     }
 
     public function test_resubmit_after_rejection_returns_to_pending(): void
@@ -134,5 +195,16 @@ class DocumentReviewTest extends TestCase
         ]);
 
         return [$user, $profile];
+    }
+
+    private function assertReviewActivityExcludesSensitiveIdentifiers(StudentProfile $profile): void
+    {
+        $payload = json_encode(DB::table('activity_log')->get()->all(), JSON_THROW_ON_ERROR);
+
+        $this->assertStringNotContainsString($profile->passport_no, $payload);
+
+        if (filled($profile->residence_doc_no)) {
+            $this->assertStringNotContainsString($profile->residence_doc_no, $payload);
+        }
     }
 }
