@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Student;
 
 use App\Http\Controllers\Controller;
 use App\Models\StudentProfile;
+use App\Services\Student\DocumentAccessLogger;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
@@ -11,6 +12,10 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class DocumentController extends Controller
 {
+    public function __construct(
+        private readonly DocumentAccessLogger $documentAccessLogger,
+    ) {}
+
     public function download(Request $request, StudentProfile $studentProfile, string $kind): StreamedResponse
     {
         Gate::authorize('viewOwnDocument', [$studentProfile, $kind]);
@@ -23,6 +28,11 @@ class DocumentController extends Controller
 
         if ($path === null || ! Storage::disk('local')->exists($path)) {
             abort(404);
+        }
+
+        $user = $request->user();
+        if ($user !== null) {
+            $this->documentAccessLogger->logDownload($user, $studentProfile, $kind, $request);
         }
 
         return Storage::disk('local')->download($path, $kind.'-document.pdf');

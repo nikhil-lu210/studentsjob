@@ -9,11 +9,15 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Spatie\Activitylog\LogOptions;
+use Spatie\Activitylog\Traits\LogsActivity;
 
 class StudentProfile extends Model
 {
     /** @use HasFactory<StudentProfileFactory> */
     use HasFactory;
+
+    use LogsActivity;
 
     protected $fillable = [
         'user_id',
@@ -79,5 +83,26 @@ class StudentProfile extends Model
     public function isComplete(): bool
     {
         return $this->profile_completed_at !== null;
+    }
+
+    public function getActivitylogOptions(): LogOptions
+    {
+        return LogOptions::defaults()
+            ->logOnly([
+                'student_status',
+                'residence_doc_type',
+                'student_id',
+                'house_address',
+                'emergency_contact_name',
+                'preferred_contact_method',
+                'has_no_job_experience',
+                'onboarding_step',
+                'profile_completed_at',
+                'documents_status',
+                'documents_reviewed_at',
+                'documents_reviewed_by',
+                'documents_rejection_reason',
+            ])
+            ->dontSubmitEmptyLogs();
     }
 }
