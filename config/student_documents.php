@@ -13,7 +13,9 @@ return [
     |
     */
 
-    'residence_upload_label' => 'Residence document path',
+    'storage_disk' => 'private',
+
+    'residence_upload_label' => 'Residence document',
 
     'required_for_all' => [
         [
@@ -25,7 +27,7 @@ return [
         ],
         [
             'attribute' => 'passport_document_path',
-            'label' => 'Passport document path',
+            'label' => 'Passport document',
             'rules' => ['string', 'max:500'],
             'upload' => true,
             'include_in_review' => false,

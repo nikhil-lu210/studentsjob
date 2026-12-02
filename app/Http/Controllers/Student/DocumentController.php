@@ -26,7 +26,9 @@ class DocumentController extends Controller
             default => null,
         };
 
-        if ($path === null || ! Storage::disk('local')->exists($path)) {
+        $disk = (string) config('student_documents.storage_disk', 'private');
+
+        if ($path === null || ! Storage::disk($disk)->exists($path)) {
             abort(404);
         }
 
@@ -35,6 +37,6 @@ class DocumentController extends Controller
             $this->documentAccessLogger->logDownload($user, $studentProfile, $kind, $request);
         }
 
-        return Storage::disk('local')->download($path, $kind.'-document.pdf');
+        return Storage::disk($disk)->download($path, $kind.'-document.pdf');
     }
 }

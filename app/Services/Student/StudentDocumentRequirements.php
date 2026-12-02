@@ -106,8 +106,6 @@ class StudentDocumentRequirements
             'student_status' => ['required', Rule::enum(StudentStatus::class)],
         ];
 
-        $uploadRule = $requireUploads ? ['required', 'string', 'max:500'] : ['nullable', 'string', 'max:500'];
-
         foreach ($this->requiredForAllFields() as $field) {
             $attribute = $field['attribute'] ?? null;
 
@@ -115,28 +113,19 @@ class StudentDocumentRequirements
                 continue;
             }
 
-            $fieldRules = $field['rules'] ?? ['string', 'max:255'];
-
             if (! empty($field['upload'])) {
-                $rules[$attribute] = $requireUploads
-                    ? array_merge(['required'], $fieldRules)
-                    : array_merge(['nullable'], $fieldRules);
-
                 continue;
             }
 
+            $fieldRules = $field['rules'] ?? ['string', 'max:255'];
             $rules[$attribute] = array_merge(['required'], $fieldRules);
         }
 
         $residenceNumber = $this->residenceNumberAttribute();
-        $residenceUpload = $this->residenceUploadAttribute();
 
         if ($status === null) {
             if ($residenceNumber !== null) {
                 $rules[$residenceNumber] = ['nullable', 'string', 'max:64'];
-            }
-            if ($residenceUpload !== null) {
-                $rules[$residenceUpload] = $uploadRule;
             }
 
             return $rules;
@@ -146,15 +135,9 @@ class StudentDocumentRequirements
             if ($residenceNumber !== null) {
                 $rules[$residenceNumber] = ['required', 'string', 'max:64'];
             }
-            if ($residenceUpload !== null) {
-                $rules[$residenceUpload] = $uploadRule;
-            }
         } else {
             if ($residenceNumber !== null) {
                 $rules[$residenceNumber] = ['nullable', 'prohibited'];
-            }
-            if ($residenceUpload !== null) {
-                $rules[$residenceUpload] = ['nullable', 'prohibited'];
             }
         }
 

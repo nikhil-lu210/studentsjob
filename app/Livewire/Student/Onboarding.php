@@ -5,13 +5,19 @@ namespace App\Livewire\Student;
 use App\Enums\StudentStatus;
 use App\Models\StudentProfile;
 use App\Services\Student\StudentDocumentRequirements;
+use App\Services\Student\StudentDocumentStorage;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Livewire\Component;
+use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
+use Livewire\Features\SupportFileUploads\WithFileUploads;
 
 class Onboarding extends Component
 {
+    use WithFileUploads;
+
     public int $onboardingStep = 1;
 
     /** @var list<array<string, mixed>> */
@@ -30,6 +36,10 @@ class Onboarding extends Component
     public ?string $passport_document_path = null;
 
     public ?string $residence_document_path = null;
+
+    public ?TemporaryUploadedFile $passport_document_upload = null;
+
+    public ?TemporaryUploadedFile $residence_document_upload = null;
 
     public function mount(): void
     {
@@ -63,13 +73,33 @@ class Onboarding extends Component
         }
     }
 
-    public function saveIdentity(StudentDocumentRequirements $requirements): void
-    {
+    public function saveIdentity(
+        StudentDocumentRequirements $requirements,
+        StudentDocumentStorage $storage,
+    ): void {
         $status = $this->student_status !== null
             ? StudentStatus::tryFrom($this->student_status)
             : null;
 
-        $this->validate($requirements->identityValidationRules($status));
+        $rules = $requirements->identityValidationRules($status);
+        $rules['passport_document_upload'] = [
+            Rule::requiredIf(fn (): bool => $this->passport_document_path === null || $this->passport_document_path === ''),
+            'nullable',
+        ];
+        $rules['passport_document_path'] = ['nullable', 'string', 'max:500'];
+
+        if ($status !== null && $requirements->requiresResidenceDocument($status)) {
+            $rules['residence_document_upload'] = [
+                Rule::requiredIf(fn (): bool => $this->residence_document_path === null || $this->residence_document_path === ''),
+                'nullable',
+            ];
+            $rules['residence_document_path'] = ['nullable', 'string', 'max:500'];
+        } else {
+            $rules['residence_document_upload'] = ['nullable', 'prohibited'];
+            $rules['residence_document_path'] = ['nullable', 'prohibited'];
+        }
+
+        $this->validate($rules);
 
         $this->validateUniqueIdentifiers([
             'passport_no' => $this->passport_no,
@@ -79,6 +109,8 @@ class Onboarding extends Component
         ]);
 
         $profile = $this->profile() ?? $this->createProfile();
+
+        $this->promotePendingUploads($profile, $storage);
 
         $attributes = [
             'student_status' => $status,
@@ -166,15 +198,40 @@ class Onboarding extends Component
         $this->onboardingStep = max($this->onboardingStep, 3);
     }
 
-    public function saveDraft(): void
+    public function saveDraft(StudentDocumentStorage $storage): void
     {
         $profile = $this->profile() ?? $this->createProfile();
 
+        $this->promotePendingUploads($profile, $storage);
+
         $profile->update([
             'onboarding_step' => $this->onboardingStep,
+            'passport_document_path' => $this->passport_document_path,
+            'residence_document_path' => $this->residence_document_path,
         ]);
 
         $this->dispatch('portal-toast', message: __('Draft saved.'));
+    }
+
+    protected function promotePendingUploads(StudentProfile $profile, StudentDocumentStorage $storage): void
+    {
+        if ($this->passport_document_upload !== null) {
+            $this->passport_document_path = $storage->storePassport(
+                $profile,
+                $this->passport_document_upload,
+                $this->passport_document_path,
+            );
+            $this->passport_document_upload = null;
+        }
+
+        if ($this->residence_document_upload !== null) {
+            $this->residence_document_path = $storage->storeResidence(
+                $profile,
+                $this->residence_document_upload,
+                $this->residence_document_path,
+            );
+            $this->residence_document_upload = null;
+        }
     }
 
     protected function profile(): ?StudentProfile

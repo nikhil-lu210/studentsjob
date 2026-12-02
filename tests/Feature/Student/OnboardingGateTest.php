@@ -140,13 +140,13 @@ class OnboardingGateTest extends TestCase
 
     public function test_incomplete_student_can_download_own_document_stub(): void
     {
-        Storage::fake('local');
+        Storage::fake('private');
 
         $user = $this->incompleteStudent();
-        Storage::disk('local')->put('student-docs/passport.pdf', 'synthetic');
+        Storage::disk('private')->put('student-documents/test/passport.pdf', 'synthetic');
 
         $profile = StudentProfile::factory()->incomplete()->for($user)->create([
-            'passport_document_path' => 'student-docs/passport.pdf',
+            'passport_document_path' => 'student-documents/test/passport.pdf',
         ]);
 
         $this->actingAs($user)

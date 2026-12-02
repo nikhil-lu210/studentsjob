@@ -30,19 +30,37 @@
                 :label="__($identityFieldLabels['house_address'] ?? 'House address')"
                 data-test="house-address"
             />
-            <flux:input
-                wire:model="passport_document_path"
-                :label="__($identityFieldLabels['passport_document_path'] ?? 'Passport document path')"
-                data-test="passport-document-path"
-            />
+            <flux:field class="space-y-1" data-test="passport-document-upload">
+                <flux:label>{{ __($identityFieldLabels['passport_document_path'] ?? 'Passport document') }}</flux:label>
+                <input
+                    type="file"
+                    wire:model="passport_document_upload"
+                    accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"
+                    class="block w-full text-sm"
+                />
+            </flux:field>
+            @if ($passport_document_path)
+                <flux:text class="text-sm text-muted" data-test="passport-document-stored">
+                    {{ __('Passport document on file.') }}
+                </flux:text>
+            @endif
 
             @if ($residenceDocumentLabel)
                 <flux:input wire:model="residence_doc_no" :label="$residenceDocumentLabel" data-test="residence-doc-no" />
-                <flux:input
-                    wire:model="residence_document_path"
-                    :label="__($residenceUploadLabel)"
-                    data-test="residence-document-path"
-                />
+                <flux:field class="space-y-1" data-test="residence-document-upload">
+                    <flux:label>{{ __($residenceUploadLabel) }}</flux:label>
+                    <input
+                        type="file"
+                        wire:model="residence_document_upload"
+                        accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"
+                        class="block w-full text-sm"
+                    />
+                </flux:field>
+                @if ($residence_document_path)
+                    <flux:text class="text-sm text-muted" data-test="residence-document-stored">
+                        {{ __('Residence document on file.') }}
+                    </flux:text>
+                @endif
             @endif
 
             <flux:button type="button" wire:click="saveIdentity" data-test="save-identity">

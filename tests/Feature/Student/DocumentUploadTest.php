@@ -1,0 +1,127 @@
+<?php
+
+namespace Tests\Feature\Student;
+
+use App\Enums\Role;
+use App\Livewire\Student\Onboarding;
+use App\Models\StudentProfile;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Livewire\Livewire;
+use Spatie\Permission\Models\Role as RoleModel;
+use Tests\TestCase;
+
+class DocumentUploadTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        RoleModel::findOrCreate(Role::Student->value);
+
+        config([
+            'livewire.temporary_file_upload.disk' => 'private',
+            'student_documents.storage_disk' => 'private',
+        ]);
+
+        Storage::fake('private');
+    }
+
+    protected function studentWithProfile(): User
+    {
+        $user = User::factory()->create();
+        $user->assignRole(Role::Student->value);
+        StudentProfile::factory()->incomplete()->for($user)->create();
+
+        return $user;
+    }
+
+    protected function validPdfUpload(string $clientName = 'passport-scan.pdf'): UploadedFile
+    {
+        return UploadedFile::fake()->createWithContent(
+            $clientName,
+            "%PDF-1.4\n".$clientName,
+        );
+    }
+
+    public function test_passport_upload_uses_opaque_storage_path(): void
+    {
+        $user = $this->studentWithProfile();
+
+        Livewire::actingAs($user)
+            ->test(Onboarding::class)
+            ->set('passport_document_upload', $this->validPdfUpload('evil;../name.pdf'))
+            ->call('saveDraft')
+            ->assertHasNoErrors();
+
+        $path = $user->studentProfile->fresh()->passport_document_path;
+
+        $this->assertNotNull($path);
+        $this->assertStringStartsWith('student-documents/'.$user->id.'/', $path);
+        $this->assertStringNotContainsString('evil', $path);
+        $this->assertStringNotContainsString('name.pdf', $path);
+        $this->assertMatchesRegularExpression(
+            '/student-documents\/\d+\/[0-9a-f\-]{36}\.pdf$/',
+            $path,
+        );
+        Storage::disk('private')->assertExists($path);
+    }
+
+    public function test_draft_save_persists_pending_temp_upload(): void
+    {
+        $user = $this->studentWithProfile();
+
+        Livewire::actingAs($user)
+            ->test(Onboarding::class)
+            ->set('passport_document_upload', $this->validPdfUpload())
+            ->call('saveDraft');
+
+        $this->assertNotNull($user->studentProfile->fresh()->passport_document_path);
+    }
+
+    public function test_rejects_invalid_mime_type(): void
+    {
+        $user = $this->studentWithProfile();
+
+        $textFile = UploadedFile::fake()->createWithContent('looks-like.pdf', 'plain text body');
+
+        Livewire::actingAs($user)
+            ->test(Onboarding::class)
+            ->set('passport_document_upload', $textFile)
+            ->call('saveDraft')
+            ->assertHasErrors(['passport_document_upload']);
+    }
+
+    public function test_replacing_reviewed_document_stores_previous_file_hash(): void
+    {
+        $user = $this->studentWithProfile();
+        $oldContents = '%PDF-1.4 old-reviewed';
+        $oldPath = 'student-documents/'.$user->id.'/'.Str::uuid()->toString().'.pdf';
+
+        Storage::disk('private')->put($oldPath, $oldContents);
+
+        $profile = $user->studentProfile;
+        $profile->update([
+            'passport_document_path' => $oldPath,
+            'documents_reviewed_at' => now(),
+        ]);
+
+        Livewire::actingAs($user)
+            ->test(Onboarding::class)
+            ->set('passport_document_path', $oldPath)
+            ->set('passport_document_upload', $this->validPdfUpload())
+            ->call('saveDraft')
+            ->assertHasNoErrors();
+
+        $profile = $profile->fresh();
+
+        $this->assertSame(hash('sha256', $oldContents), $profile->documents_last_reviewed_file_hash);
+        $this->assertNotSame($oldPath, $profile->passport_document_path);
+        Storage::disk('private')->assertMissing($oldPath);
+    }
+}

@@ -9,12 +9,15 @@ use App\Models\StudentProfile;
 use App\Models\User;
 use App\Services\Student\StudentDocumentRequirements;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use Spatie\Permission\Models\Role as RoleModel;
+use Tests\Feature\Student\Concerns\InteractsWithStudentDocumentUploads;
 use Tests\TestCase;
 
 class DocumentRequirementsByStatusTest extends TestCase
 {
+    use InteractsWithStudentDocumentUploads;
     use RefreshDatabase;
 
     protected function setUp(): void
@@ -22,6 +25,13 @@ class DocumentRequirementsByStatusTest extends TestCase
         parent::setUp();
 
         RoleModel::findOrCreate(Role::Student->value);
+
+        config([
+            'livewire.temporary_file_upload.disk' => 'private',
+            'student_documents.storage_disk' => 'private',
+        ]);
+
+        Storage::fake('private');
     }
 
     protected function studentWithProfile(): User
@@ -43,9 +53,7 @@ class DocumentRequirementsByStatusTest extends TestCase
             'passport_no' => 'AB123456',
             'student_id' => 'NUP1001',
             'house_address' => '1 Synthetic Street, Paphos',
-            'passport_document_path' => 'student-docs/passport.pdf',
             'residence_doc_no' => 'EU99001',
-            'residence_document_path' => 'student-docs/residence.pdf',
         ], $overrides);
     }
 
@@ -53,8 +61,7 @@ class DocumentRequirementsByStatusTest extends TestCase
     {
         $user = $this->studentWithProfile();
 
-        Livewire::actingAs($user)
-            ->test(Onboarding::class)
+        $this->withPassportUpload(Livewire::actingAs($user)->test(Onboarding::class))
             ->set($this->identityPayload([
                 'student_status' => StudentStatus::Cypriot->value,
                 'residence_doc_no' => null,
@@ -84,7 +91,7 @@ class DocumentRequirementsByStatusTest extends TestCase
                 'residence_document_path' => null,
             ]))
             ->call('saveIdentity')
-            ->assertHasErrors(['residence_doc_no', 'residence_document_path']);
+            ->assertHasErrors(['residence_doc_no', 'residence_document_upload']);
     }
 
     public function test_eu_saves_residence_document_type_from_config(): void
@@ -92,8 +99,7 @@ class DocumentRequirementsByStatusTest extends TestCase
         $user = $this->studentWithProfile();
         $requirements = app(StudentDocumentRequirements::class);
 
-        Livewire::actingAs($user)
-            ->test(Onboarding::class)
+        $this->withRequiredIdentityUploads(Livewire::actingAs($user)->test(Onboarding::class))
             ->set($this->identityPayload([
                 'student_status' => StudentStatus::Eu->value,
             ]))
@@ -113,15 +119,14 @@ class DocumentRequirementsByStatusTest extends TestCase
     {
         $user = $this->studentWithProfile();
 
-        Livewire::actingAs($user)
-            ->test(Onboarding::class)
+        $this->withPassportUpload(Livewire::actingAs($user)->test(Onboarding::class))
             ->set($this->identityPayload([
                 'student_status' => StudentStatus::ThirdCountry->value,
                 'residence_doc_no' => 'ARC-55001',
                 'residence_document_path' => null,
             ]))
             ->call('saveIdentity')
-            ->assertHasErrors(['residence_document_path']);
+            ->assertHasErrors(['residence_document_upload']);
     }
 
     public function test_third_country_saves_arc_residence_type_from_config(): void
@@ -129,8 +134,7 @@ class DocumentRequirementsByStatusTest extends TestCase
         $user = $this->studentWithProfile();
         $requirements = app(StudentDocumentRequirements::class);
 
-        Livewire::actingAs($user)
-            ->test(Onboarding::class)
+        $this->withRequiredIdentityUploads(Livewire::actingAs($user)->test(Onboarding::class))
             ->set($this->identityPayload([
                 'student_status' => StudentStatus::ThirdCountry->value,
                 'residence_doc_no' => 'ARC-55001',
@@ -151,8 +155,7 @@ class DocumentRequirementsByStatusTest extends TestCase
         $user = $this->studentWithProfile();
         $requirements = app(StudentDocumentRequirements::class);
 
-        Livewire::actingAs($user)
-            ->test(Onboarding::class)
+        $this->withPassportUpload(Livewire::actingAs($user)->test(Onboarding::class))
             ->set($this->identityPayload([
                 'student_status' => StudentStatus::Cypriot->value,
                 'residence_doc_no' => null,
