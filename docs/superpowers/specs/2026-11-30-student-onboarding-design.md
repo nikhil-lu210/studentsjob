@@ -38,7 +38,7 @@ Register (assign Spatie role: student)
   → Custom verification email
   → Verify link → email_verified_at set
   → Redirect to /student/onboarding
-       ├─ Save draft anytime (resume via onboarding_step)
+       ├─ Save your draft anytime (resume via onboarding_step)
        └─ Incomplete → blocked from student dashboard routes
   → Submit complete wizard
        → profile_completed_at set

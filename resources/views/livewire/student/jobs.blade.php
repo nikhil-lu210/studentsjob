@@ -18,6 +18,8 @@
 
 <div class="max-w-7xl mx-auto space-y-6">
     <div class="max-w-7xl mx-auto space-y-6">
+        <x-student.documents-apply-gate :profile="$studentProfile ?? null" />
+
         <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div>
                 <span class="font-mono text-xs text-muted uppercase tracking-wider">Campus-Vetted Feed</span>
@@ -131,7 +133,9 @@
                     </div>
                     <div class="flex items-center justify-between gap-2">
                         <span class="text-muted">YOUR ELIGIBILITY</span>
-                        <span class="text-ink text-right">✓ 100% LEGALLY ELIGIBLE</span>
+                        <span @class(['text-ink text-right' => $canApply, 'text-muted text-right' => ! $canApply])>
+                            {{ $canApply ? '✓ 100% LEGALLY ELIGIBLE' : 'Applications paused — documents review' }}
+                        </span>
                     </div>
                     <div class="flex items-center justify-between gap-2">
                         <span class="text-muted">COMPENSATION</span>
@@ -153,9 +157,19 @@
                     <button type="button" class="px-4 py-3 bg-paper border border-hairline rounded-xl shadow-soft hover:border-ink text-xs font-mono text-ink transition-colors">
                         SAVE ROLE
                     </button>
-                    <button type="button" class="flex-1 py-3 px-4 bg-ink text-paper text-sm font-medium rounded-xl shadow-soft hover:bg-neutral-800 transition-colors font-mono text-xs">
-                        Submit 1-Click Verified Application →
-                    </button>
+                    @if ($canApply)
+                        <button
+                            type="button"
+                            wire:click="apply('{{ $drawerJob['id'] }}')"
+                            class="flex-1 py-3 px-4 bg-ink text-paper text-sm font-medium rounded-xl shadow-soft hover:bg-neutral-800 transition-colors font-mono text-xs"
+                        >
+                            Submit 1-Click Verified Application →
+                        </button>
+                    @else
+                        <p class="flex-1 rounded-xl border border-hairline bg-subtle/60 px-4 py-3 text-xs text-ink leading-relaxed">
+                            {{ \App\Support\Student\StudentCanApply::APPLY_BLOCKED_MESSAGE }}
+                        </p>
+                    @endif
                 </div>
             </x-slot:footer>
         @endif

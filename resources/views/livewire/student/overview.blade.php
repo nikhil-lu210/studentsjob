@@ -9,6 +9,7 @@
 
 @php
     use App\Enums\DocumentsStatus;
+    $documentsApproved = ($studentProfile?->documents_status ?? null) === DocumentsStatus::Approved;
 @endphp
 
 <div class="max-w-7xl mx-auto space-y-6">
@@ -31,15 +32,23 @@
             <div class="space-y-1.5">
                 <div class="inline-flex items-center gap-2 font-mono text-[11px] text-muted">
                     <span class="w-1.5 h-1.5 rounded-full bg-ink"></span>
-                    <span>REGISTRAR &amp; WORK-ELIGIBILITY STATUS: VERIFIED</span>
+                    <span>
+                        REGISTRAR &amp; WORK-ELIGIBILITY STATUS:
+                        {{ $documentsApproved ? 'VERIFIED' : 'PENDING REVIEW' }}
+                    </span>
                 </div>
                 <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight text-ink">
                     Welcome back, {{ $userName }}
                 </h1>
                 <p class="text-xs sm:text-sm text-muted max-w-2xl leading-relaxed">
-                    Your enrollment and statutory work authorization are pre-verified by
-                    <strong class="font-medium text-ink">Polytechnic Institute</strong>.
-                    Every eligible role matches your legal right to work.
+                    @if ($documentsApproved)
+                        Your enrollment and statutory work authorization are pre-verified by
+                        <strong class="font-medium text-ink">Polytechnic Institute</strong>.
+                        Every eligible role matches your legal right to work.
+                    @else
+                        Your profile is complete and your identity documents are under institute review.
+                        You can browse the portal, but new applications stay locked until documents are approved.
+                    @endif
                 </p>
             </div>
             <div class="flex flex-wrap items-center gap-3 shrink-0">
@@ -152,7 +161,9 @@
                 <x-ui.card class="space-y-4">
                     <div class="flex items-center justify-between">
                         <span class="font-mono text-[11px] uppercase text-muted">Institutional Seal</span>
-                        <x-ui.badge tone="ink">HASH VERIFIED</x-ui.badge>
+                        <x-ui.badge :tone="$documentsApproved ? 'ink' : 'subtle'">
+                            {{ $documentsApproved ? 'HASH VERIFIED' : 'PENDING REVIEW' }}
+                        </x-ui.badge>
                     </div>
                     <div>
                         <h3 class="text-sm font-semibold text-ink">Automatic Legal Screening Active</h3>
@@ -185,7 +196,9 @@
                     </div>
                     <div class="flex justify-between gap-2 font-mono">
                         <span class="text-muted">YOUR ELIGIBILITY</span>
-                        <span class="text-ink">✓ 100% LEGALLY ELIGIBLE</span>
+                        <span @class(['text-ink' => $canApply, 'text-muted' => ! $canApply])>
+                            {{ $canApply ? '✓ 100% LEGALLY ELIGIBLE' : 'Applications paused — documents review' }}
+                        </span>
                     </div>
                     <div class="flex justify-between gap-2 font-mono">
                         <span class="text-muted">HOURS</span>
@@ -195,12 +208,19 @@
                 <p class="text-sm text-ink/90 leading-relaxed">{{ $drawerJob['summary'] }}</p>
             </div>
             <x-slot:footer>
-                <button
-                    type="button"
-                    class="w-full py-3 px-4 bg-ink text-paper text-sm font-medium rounded-xl shadow-soft hover:bg-neutral-800 transition-colors font-mono text-xs"
-                >
-                    Submit 1-Click Verified Application →
-                </button>
+                @if ($canApply)
+                    <button
+                        type="button"
+                        wire:click="apply('{{ $drawerJob['id'] }}')"
+                        class="w-full py-3 px-4 bg-ink text-paper text-sm font-medium rounded-xl shadow-soft hover:bg-neutral-800 transition-colors font-mono text-xs"
+                    >
+                        Submit 1-Click Verified Application →
+                    </button>
+                @else
+                    <p class="w-full rounded-xl border border-hairline bg-subtle/60 px-4 py-3 text-xs text-ink leading-relaxed">
+                        {{ \App\Support\Student\StudentCanApply::APPLY_BLOCKED_MESSAGE }}
+                    </p>
+                @endif
             </x-slot:footer>
         @endif
     </x-portal.drawer>

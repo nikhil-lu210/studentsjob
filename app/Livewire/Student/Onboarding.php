@@ -6,6 +6,7 @@ use App\Enums\StudentStatus;
 use App\Models\StudentProfile;
 use App\Services\Student\StudentDocumentRequirements;
 use App\Services\Student\StudentDocumentStorage;
+use App\Services\Student\StudentOnboardingCompletion;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -22,6 +23,12 @@ class Onboarding extends Component
 
     /** @var list<array<string, mixed>> */
     public array $educations = [];
+
+    /** @var list<array<string, mixed>> */
+    public array $experiences = [];
+
+    /** @var list<array<string, mixed>> */
+    public array $skills = [];
 
     public ?string $student_status = null;
 
@@ -41,42 +48,43 @@ class Onboarding extends Component
 
     public ?TemporaryUploadedFile $residence_document_upload = null;
 
+    public bool $has_no_job_experience = false;
+
+    public ?string $phone = null;
+
+    public ?string $secondary_phone = null;
+
+    public ?string $emergency_contact_name = null;
+
+    public ?string $emergency_contact_phone = null;
+
+    public ?string $preferred_contact_method = null;
+
     public function mount(): void
     {
         $profile = $this->profile();
 
         if ($profile !== null) {
-            $this->onboardingStep = $profile->onboarding_step;
-            $this->student_status = $profile->student_status?->value;
-            $this->passport_no = $profile->passport_no;
-            $this->residence_doc_no = $profile->residence_doc_no;
-            $this->student_id = $profile->student_id;
-            $this->house_address = $profile->house_address;
-            $this->passport_document_path = $profile->passport_document_path;
-            $this->residence_document_path = $profile->residence_document_path;
-            $this->educations = $profile->educations()
-                ->orderBy('id')
-                ->get()
-                ->map(fn ($education) => [
-                    'id' => $education->id,
-                    'institution' => $education->institution,
-                    'programme' => $education->programme,
-                    'level' => $education->level,
-                    'field_of_study' => $education->field_of_study,
-                    'start_year' => $education->start_year,
-                    'end_year' => $education->end_year,
-                    'is_current' => $education->is_current,
-                    'is_current_nup_enrolment' => $education->is_current_nup_enrolment,
-                ])
-                ->values()
-                ->all();
+            $this->hydrateFromProfile($profile);
         }
+    }
+
+    public function updatedStudentStatus(): void
+    {
+        $this->clearResidenceFieldsWhenNotRequired();
+    }
+
+    public function goToStep(int $step): void
+    {
+        $this->onboardingStep = max(1, min(6, $step));
     }
 
     public function saveIdentity(
         StudentDocumentRequirements $requirements,
         StudentDocumentStorage $storage,
     ): void {
+        $this->clearResidenceFieldsWhenNotRequired();
+
         $status = $this->student_status !== null
             ? StudentStatus::tryFrom($this->student_status)
             : null;
@@ -86,17 +94,14 @@ class Onboarding extends Component
             Rule::requiredIf(fn (): bool => $this->passport_document_path === null || $this->passport_document_path === ''),
             'nullable',
         ];
-        $rules['passport_document_path'] = ['nullable', 'string', 'max:500'];
 
         if ($status !== null && $requirements->requiresResidenceDocument($status)) {
             $rules['residence_document_upload'] = [
                 Rule::requiredIf(fn (): bool => $this->residence_document_path === null || $this->residence_document_path === ''),
                 'nullable',
             ];
-            $rules['residence_document_path'] = ['nullable', 'string', 'max:500'];
         } else {
             $rules['residence_document_upload'] = ['nullable', 'prohibited'];
-            $rules['residence_document_path'] = ['nullable', 'prohibited'];
         }
 
         $this->validate($rules);
@@ -108,8 +113,11 @@ class Onboarding extends Component
                 : null,
         ]);
 
+        $this->validateUniqueStudentId();
+
         $profile = $this->profile() ?? $this->createProfile();
 
+        $this->sanitizeDocumentPaths($profile, $storage);
         $this->promotePendingUploads($profile, $storage);
 
         $attributes = [
@@ -134,20 +142,6 @@ class Onboarding extends Component
         $profile->update($attributes);
 
         $this->onboardingStep = max($this->onboardingStep, 2);
-    }
-
-    /**
-     * @return list<array{label: string, attribute: string, value: ?string}>
-     */
-    public function identityReviewSummary(StudentDocumentRequirements $requirements): array
-    {
-        $profile = $this->profile();
-
-        if ($profile === null) {
-            return [];
-        }
-
-        return $requirements->reviewSummary($profile);
     }
 
     public function saveEducations(): void
@@ -177,40 +171,291 @@ class Onboarding extends Component
         $profile = $this->profile() ?? $this->createProfile();
 
         DB::transaction(function () use ($profile): void {
-            $profile->educations()->delete();
-
-            foreach ($this->educations as $row) {
-                $profile->educations()->create([
-                    'institution' => $row['institution'],
-                    'programme' => $row['programme'] ?? null,
-                    'level' => $row['level'] ?? null,
-                    'field_of_study' => $row['field_of_study'] ?? null,
-                    'start_year' => $row['start_year'] ?? null,
-                    'end_year' => $row['end_year'] ?? null,
-                    'is_current' => ! empty($row['is_current']),
-                    'is_current_nup_enrolment' => ! empty($row['is_current_nup_enrolment']),
-                ]);
-            }
-
+            $this->persistEducations($profile);
             $profile->update(['onboarding_step' => max($profile->onboarding_step, 3)]);
         });
 
         $this->onboardingStep = max($this->onboardingStep, 3);
     }
 
-    public function saveDraft(StudentDocumentStorage $storage): void
+    public function saveExperience(): void
     {
+        if ($this->has_no_job_experience) {
+            $this->validate(['has_no_job_experience' => ['boolean']]);
+        } else {
+            $this->validate([
+                'experiences' => ['required', 'array', 'min:1'],
+                'experiences.*.employer_name' => ['required', 'string', 'max:255'],
+                'experiences.*.title' => ['required', 'string', 'max:255'],
+                'experiences.*.start_date' => ['nullable', 'date'],
+                'experiences.*.end_date' => ['nullable', 'date'],
+                'experiences.*.is_current' => ['boolean'],
+                'experiences.*.description' => ['nullable', 'string', 'max:2000'],
+            ]);
+        }
+
         $profile = $this->profile() ?? $this->createProfile();
 
-        $this->promotePendingUploads($profile, $storage);
+        DB::transaction(function () use ($profile): void {
+            $profile->update(['has_no_job_experience' => $this->has_no_job_experience]);
 
-        $profile->update([
-            'onboarding_step' => $this->onboardingStep,
-            'passport_document_path' => $this->passport_document_path,
-            'residence_document_path' => $this->residence_document_path,
+            $profile->experiences()->delete();
+
+            if (! $this->has_no_job_experience) {
+                foreach ($this->experiences as $row) {
+                    $profile->experiences()->create([
+                        'employer_name' => $row['employer_name'],
+                        'title' => $row['title'],
+                        'start_date' => $row['start_date'] ?? null,
+                        'end_date' => $row['end_date'] ?? null,
+                        'is_current' => ! empty($row['is_current']),
+                        'description' => $row['description'] ?? null,
+                    ]);
+                }
+            }
+
+            $profile->update(['onboarding_step' => max($profile->onboarding_step, 4)]);
+        });
+
+        $this->onboardingStep = max($this->onboardingStep, 4);
+    }
+
+    public function saveSkills(): void
+    {
+        $this->validate([
+            'skills' => ['required', 'array', 'min:1'],
+            'skills.*.name' => ['required', 'string', 'max:255'],
+            'skills.*.type' => ['required', Rule::in(['skill', 'other_experience'])],
         ]);
 
+        $profile = $this->profile() ?? $this->createProfile();
+
+        DB::transaction(function () use ($profile): void {
+            $profile->skills()->delete();
+
+            foreach ($this->skills as $row) {
+                $profile->skills()->create([
+                    'name' => $row['name'],
+                    'type' => $row['type'],
+                    'skill_id' => $row['skill_id'] ?? null,
+                ]);
+            }
+
+            $profile->update(['onboarding_step' => max($profile->onboarding_step, 5)]);
+        });
+
+        $this->onboardingStep = max($this->onboardingStep, 5);
+    }
+
+    public function saveContact(): void
+    {
+        $this->validate([
+            'phone' => ['required', 'string', 'max:32'],
+            'secondary_phone' => ['required', 'string', 'max:32'],
+            'emergency_contact_name' => ['required', 'string', 'max:255'],
+            'emergency_contact_phone' => ['required', 'string', 'max:32'],
+            'preferred_contact_method' => ['required', Rule::in(['email', 'phone', 'whatsapp'])],
+        ]);
+
+        $profile = $this->profile() ?? $this->createProfile();
+
+        $profile->update([
+            'phone' => $this->phone,
+            'secondary_phone' => $this->secondary_phone,
+            'emergency_contact_name' => $this->emergency_contact_name,
+            'emergency_contact_phone' => $this->emergency_contact_phone,
+            'preferred_contact_method' => $this->preferred_contact_method,
+            'onboarding_step' => max($profile->onboarding_step, 6),
+        ]);
+
+        $this->onboardingStep = max($this->onboardingStep, 6);
+    }
+
+    public function submitProfile(
+        StudentOnboardingCompletion $completion,
+        StudentDocumentRequirements $requirements,
+        StudentDocumentStorage $storage,
+    ): void {
+        if ($this->profile()?->isComplete()) {
+            $this->redirect(route('student.overview'), navigate: true);
+
+            return;
+        }
+
+        $this->saveIdentity($requirements, $storage);
+        $this->saveEducations();
+        $this->saveExperience();
+        $this->saveSkills();
+        $this->saveContact();
+
+        $profile = $this->profile()?->fresh(['educations', 'experiences', 'skills']);
+
+        if ($profile === null) {
+            throw ValidationException::withMessages([
+                'onboarding' => [__('Unable to submit your profile. Please try again.')],
+            ]);
+        }
+
+        $missing = $completion->missingCompletionMessages($profile);
+
+        if ($missing !== []) {
+            throw ValidationException::withMessages([
+                'onboarding' => $missing,
+            ]);
+        }
+
+        $completion->markSubmitted($profile);
+
+        $this->redirect(route('student.overview'), navigate: true);
+    }
+
+    /**
+     * @return list<array{label: string, attribute: string, value: ?string}>
+     */
+    public function identityReviewSummary(StudentDocumentRequirements $requirements): array
+    {
+        $profile = $this->profile();
+
+        if ($profile === null) {
+            return [];
+        }
+
+        return $requirements->reviewSummary($profile);
+    }
+
+    public function saveDraft(StudentDocumentStorage $storage): void
+    {
+        $this->clearResidenceFieldsWhenNotRequired();
+
+        $profile = $this->profile() ?? $this->createProfile();
+
+        $this->sanitizeDocumentPaths($profile, $storage);
+        $this->promotePendingUploads($profile, $storage);
+
+        $status = $this->student_status !== null
+            ? StudentStatus::tryFrom($this->student_status)
+            : null;
+
+        $attributes = [
+            'onboarding_step' => $this->onboardingStep,
+            'student_status' => $status,
+            'passport_no' => $this->passport_no,
+            'student_id' => $this->student_id,
+            'house_address' => $this->house_address,
+            'passport_document_path' => $this->passport_document_path,
+            'has_no_job_experience' => $this->has_no_job_experience,
+            'phone' => $this->phone,
+            'secondary_phone' => $this->secondary_phone,
+            'emergency_contact_name' => $this->emergency_contact_name,
+            'emergency_contact_phone' => $this->emergency_contact_phone,
+            'preferred_contact_method' => $this->preferred_contact_method,
+        ];
+
+        $requirements = app(StudentDocumentRequirements::class);
+
+        if ($status !== null && $requirements->requiresResidenceDocument($status)) {
+            $attributes['residence_doc_no'] = $this->residence_doc_no;
+            $attributes['residence_document_path'] = $this->residence_document_path;
+            $attributes['residence_doc_type'] = $requirements->residenceDocumentType($status);
+        } else {
+            $attributes['residence_doc_no'] = null;
+            $attributes['residence_document_path'] = null;
+            $attributes['residence_doc_type'] = null;
+        }
+
+        $profile->update($attributes);
+
+        DB::transaction(function () use ($profile): void {
+            $this->persistEducations($profile, requireInstitution: false);
+            $this->persistExperiences($profile);
+            $this->persistSkills($profile);
+        });
+
         $this->dispatch('portal-toast', message: __('Draft saved.'));
+    }
+
+    public function addEducation(): void
+    {
+        $this->educations[] = [
+            'institution' => '',
+            'programme' => null,
+            'is_current_nup_enrolment' => false,
+        ];
+    }
+
+    public function addExperience(): void
+    {
+        $this->experiences[] = [
+            'employer_name' => '',
+            'title' => '',
+        ];
+    }
+
+    public function addSkill(): void
+    {
+        $this->skills[] = [
+            'name' => '',
+            'type' => 'skill',
+        ];
+    }
+
+    protected function hydrateFromProfile(StudentProfile $profile): void
+    {
+        $this->onboardingStep = $profile->onboarding_step;
+        $this->student_status = $profile->student_status?->value;
+        $this->passport_no = $profile->passport_no;
+        $this->residence_doc_no = $profile->residence_doc_no;
+        $this->student_id = $profile->student_id;
+        $this->house_address = $profile->house_address;
+        $this->passport_document_path = $profile->passport_document_path;
+        $this->residence_document_path = $profile->residence_document_path;
+        $this->has_no_job_experience = (bool) $profile->has_no_job_experience;
+        $this->phone = $profile->phone;
+        $this->secondary_phone = $profile->secondary_phone;
+        $this->emergency_contact_name = $profile->emergency_contact_name;
+        $this->emergency_contact_phone = $profile->emergency_contact_phone;
+        $this->preferred_contact_method = $profile->preferred_contact_method;
+        $this->educations = $profile->educations()
+            ->orderBy('id')
+            ->get()
+            ->map(fn ($education) => [
+                'id' => $education->id,
+                'institution' => $education->institution,
+                'programme' => $education->programme,
+                'level' => $education->level,
+                'field_of_study' => $education->field_of_study,
+                'start_year' => $education->start_year,
+                'end_year' => $education->end_year,
+                'is_current' => $education->is_current,
+                'is_current_nup_enrolment' => $education->is_current_nup_enrolment,
+            ])
+            ->values()
+            ->all();
+        $this->experiences = $profile->experiences()
+            ->orderBy('id')
+            ->get()
+            ->map(fn ($row) => [
+                'id' => $row->id,
+                'employer_name' => $row->employer_name,
+                'title' => $row->title,
+                'start_date' => $row->start_date?->format('Y-m-d'),
+                'end_date' => $row->end_date?->format('Y-m-d'),
+                'is_current' => $row->is_current,
+                'description' => $row->description,
+            ])
+            ->values()
+            ->all();
+        $this->skills = $profile->skills()
+            ->orderBy('id')
+            ->get()
+            ->map(fn ($row) => [
+                'id' => $row->id,
+                'name' => $row->name,
+                'type' => $row->type,
+                'skill_id' => $row->skill_id,
+            ])
+            ->values()
+            ->all();
     }
 
     protected function promotePendingUploads(StudentProfile $profile, StudentDocumentStorage $storage): void
@@ -234,6 +479,117 @@ class Onboarding extends Component
         }
     }
 
+    protected function sanitizeDocumentPaths(StudentProfile $profile, StudentDocumentStorage $storage): void
+    {
+        $userId = $profile->user_id;
+
+        $this->passport_document_path = $storage->resolveExistingPath(
+            $userId,
+            $this->passport_document_path,
+            $profile->passport_document_path,
+        );
+
+        $this->residence_document_path = $storage->resolveExistingPath(
+            $userId,
+            $this->residence_document_path,
+            $profile->residence_document_path,
+        );
+    }
+
+    protected function clearResidenceFieldsWhenNotRequired(): void
+    {
+        $status = $this->student_status !== null
+            ? StudentStatus::tryFrom($this->student_status)
+            : null;
+
+        if ($status === null) {
+            return;
+        }
+
+        $requirements = app(StudentDocumentRequirements::class);
+
+        if (! $requirements->requiresResidenceDocument($status)) {
+            $this->residence_doc_no = null;
+            $this->residence_document_path = null;
+            $this->residence_document_upload = null;
+        }
+    }
+
+    protected function persistEducations(StudentProfile $profile, bool $requireInstitution = true): void
+    {
+        $profile->educations()->delete();
+
+        foreach ($this->educations as $row) {
+            $institution = trim((string) ($row['institution'] ?? ''));
+
+            if ($requireInstitution && $institution === '') {
+                continue;
+            }
+
+            if (! $requireInstitution && $institution === '') {
+                continue;
+            }
+
+            $profile->educations()->create([
+                'institution' => $institution,
+                'programme' => $row['programme'] ?? null,
+                'level' => $row['level'] ?? null,
+                'field_of_study' => $row['field_of_study'] ?? null,
+                'start_year' => $row['start_year'] ?? null,
+                'end_year' => $row['end_year'] ?? null,
+                'is_current' => ! empty($row['is_current']),
+                'is_current_nup_enrolment' => ! empty($row['is_current_nup_enrolment']),
+            ]);
+        }
+    }
+
+    protected function persistExperiences(StudentProfile $profile): void
+    {
+        if ($this->has_no_job_experience) {
+            $profile->experiences()->delete();
+
+            return;
+        }
+
+        $profile->experiences()->delete();
+
+        foreach ($this->experiences as $row) {
+            $employer = trim((string) ($row['employer_name'] ?? ''));
+
+            if ($employer === '') {
+                continue;
+            }
+
+            $profile->experiences()->create([
+                'employer_name' => $employer,
+                'title' => $row['title'] ?? '',
+                'start_date' => $row['start_date'] ?? null,
+                'end_date' => $row['end_date'] ?? null,
+                'is_current' => ! empty($row['is_current']),
+                'description' => $row['description'] ?? null,
+            ]);
+        }
+    }
+
+    protected function persistSkills(StudentProfile $profile): void
+    {
+        $profile->skills()->delete();
+
+        foreach ($this->skills as $row) {
+            $name = trim((string) ($row['name'] ?? ''));
+
+            if ($name === '') {
+                continue;
+            }
+
+            $profile->skills()->create([
+                'name' => $name,
+                'type' => $row['type'] ?? 'skill',
+                'skill_id' => $row['skill_id'] ?? null,
+            ]);
+        }
+    }
+
     protected function profile(): ?StudentProfile
     {
         return Auth::user()?->studentProfile;
@@ -241,10 +597,14 @@ class Onboarding extends Component
 
     protected function createProfile(): StudentProfile
     {
-        return StudentProfile::query()->create([
+        $profile = StudentProfile::query()->create([
             'user_id' => Auth::id(),
             'onboarding_step' => $this->onboardingStep,
         ]);
+
+        Auth::user()?->unsetRelation('studentProfile');
+
+        return $profile;
     }
 
     /**
@@ -265,6 +625,20 @@ class Onboarding extends Component
         }
     }
 
+    protected function validateUniqueStudentId(): void
+    {
+        $profile = $this->profile();
+
+        $errors = StudentProfile::studentIdUniquenessErrors(
+            $this->student_id,
+            $profile?->id,
+        );
+
+        if ($errors !== []) {
+            throw ValidationException::withMessages($errors);
+        }
+    }
+
     public function render(StudentDocumentRequirements $requirements)
     {
         $profile = $this->profile();
@@ -276,6 +650,14 @@ class Onboarding extends Component
                 ? $requirements->residenceDocumentLabel(StudentStatus::tryFrom($this->student_status))
                 : null,
             'residenceUploadLabel' => $requirements->residenceUploadLabel(),
+            'stepLabels' => [
+                1 => __('Identity'),
+                2 => __('Education'),
+                3 => __('Experience'),
+                4 => __('Skills'),
+                5 => __('Contact'),
+                6 => __('Review & submit'),
+            ],
         ])
             ->layout('layouts.auth', [
                 'title' => __('Student onboarding'),

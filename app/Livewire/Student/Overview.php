@@ -2,8 +2,10 @@
 
 namespace App\Livewire\Student;
 
+use App\Actions\Student\ApplyToJob;
 use App\Livewire\Concerns\InteractsWithPortal;
 use App\Support\Demo\DemoCatalog;
+use App\Support\Student\StudentCanApply;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 
@@ -39,6 +41,12 @@ class Overview extends Component
         $this->modalOpen = true;
     }
 
+    public function apply(string $jobId, ApplyToJob $applyToJob): void
+    {
+        $applyToJob->apply(Auth::user(), $jobId);
+        $this->toast(__('Application submitted.'));
+    }
+
     public function render()
     {
         return $this->portalView(
@@ -55,6 +63,7 @@ class Overview extends Component
                 'students' => collect(DemoCatalog::students()),
                 'auditLogs' => collect(DemoCatalog::auditLogs()),
                 'studentProfile' => Auth::user()?->studentProfile,
+                'canApply' => StudentCanApply::check(Auth::user()),
             ],
             'Student Portal',
         );

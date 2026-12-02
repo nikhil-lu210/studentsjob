@@ -22,6 +22,8 @@ class StudentProfile extends Model
 {
     public const IDENTIFIER_UNIQUENESS_MESSAGE = 'These details could not be used. Please contact Career Services.';
 
+    public const STUDENT_ID_UNIQUENESS_MESSAGE = 'This student ID is already in use. Please check the number or contact Career Services.';
+
     /** @use HasFactory<StudentProfileFactory> */
     use HasFactory;
 
@@ -145,6 +147,25 @@ class StudentProfile extends Model
         return $errors;
     }
 
+    /**
+     * @return array<string, list<string>>
+     */
+    public static function studentIdUniquenessErrors(?string $studentId, ?int $ignoreProfileId = null): array
+    {
+        if ($studentId === null || $studentId === '') {
+            return [];
+        }
+
+        if (static::query()
+            ->where('student_id', $studentId)
+            ->when($ignoreProfileId !== null, fn ($query) => $query->whereKeyNot($ignoreProfileId))
+            ->exists()) {
+            return ['student_id' => [self::STUDENT_ID_UNIQUENESS_MESSAGE]];
+        }
+
+        return [];
+    }
+
     protected function passportNo(): Attribute
     {
         return Attribute::make(
@@ -260,9 +281,6 @@ class StudentProfile extends Model
             ->logOnly([
                 'student_status',
                 'residence_doc_type',
-                'student_id',
-                'house_address',
-                'emergency_contact_name',
                 'preferred_contact_method',
                 'has_no_job_experience',
                 'onboarding_step',

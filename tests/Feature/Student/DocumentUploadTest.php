@@ -143,6 +143,16 @@ class DocumentUploadTest extends TestCase
             ->assertHasErrors(['passport_document_upload']);
     }
 
+    public function test_storage_rejects_foreign_document_path_for_user(): void
+    {
+        $user = $this->studentWithProfile();
+        $storage = app(StudentDocumentStorage::class);
+        $ownedPath = 'student-documents/'.$user->id.'/a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11.pdf';
+
+        $this->assertSame($ownedPath, $storage->resolveExistingPath($user->id, 'student-documents/99999/evil.pdf', $ownedPath));
+        $this->assertNull($storage->resolveExistingPath($user->id, 'student-documents/99999/evil.pdf', null));
+    }
+
     public function test_upload_rate_limit_uses_caller_error_key(): void
     {
         $user = $this->studentWithProfile();

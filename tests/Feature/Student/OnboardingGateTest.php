@@ -129,6 +129,26 @@ class OnboardingGateTest extends TestCase
         );
     }
 
+    public function test_incomplete_student_can_open_profile_settings(): void
+    {
+        $user = $this->incompleteStudent();
+
+        $this->actingAs($user)
+            ->get(route('profile.edit'))
+            ->assertOk();
+    }
+
+    public function test_incomplete_student_can_delete_account_via_settings_livewire(): void
+    {
+        $user = $this->incompleteStudent();
+
+        Livewire::actingAs($user)
+            ->test('settings.delete-user-form')
+            ->set('password', 'password')
+            ->call('deleteUser')
+            ->assertRedirect('/');
+    }
+
     public function test_incomplete_student_can_logout(): void
     {
         $user = $this->incompleteStudent();

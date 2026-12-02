@@ -30,7 +30,12 @@ class StudentDocumentStorage
         TemporaryUploadedFile $file,
         ?string $existingPath = null,
     ): string {
-        return $this->storeForProfile($profile, $file, $existingPath, 'passport_document_upload');
+        return $this->storeForProfile(
+            $profile,
+            $file,
+            $this->resolveExistingPath($profile->user_id, $existingPath, $profile->passport_document_path),
+            'passport_document_upload',
+        );
     }
 
     public function storeResidence(
@@ -38,7 +43,36 @@ class StudentDocumentStorage
         TemporaryUploadedFile $file,
         ?string $existingPath = null,
     ): string {
-        return $this->storeForProfile($profile, $file, $existingPath, 'residence_document_upload');
+        return $this->storeForProfile(
+            $profile,
+            $file,
+            $this->resolveExistingPath($profile->user_id, $existingPath, $profile->residence_document_path),
+            'residence_document_upload',
+        );
+    }
+
+    public function isValidPathForUser(int $userId, ?string $path): bool
+    {
+        if ($path === null || $path === '') {
+            return false;
+        }
+
+        $pattern = '/\Astudent-documents\/'.preg_quote((string) $userId, '/').'\/[0-9a-f\-]{36}\.(pdf|jpg|png)\z/i';
+
+        return (bool) preg_match($pattern, $path);
+    }
+
+    public function resolveExistingPath(int $userId, ?string $clientPath, ?string $storedPath): ?string
+    {
+        if ($this->isValidPathForUser($userId, $clientPath)) {
+            return $clientPath;
+        }
+
+        if ($this->isValidPathForUser($userId, $storedPath)) {
+            return $storedPath;
+        }
+
+        return null;
     }
 
     public function storeForProfile(

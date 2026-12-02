@@ -14,17 +14,16 @@ class StudentAccountPurger
         $profile = $user->studentProfile;
 
         if ($profile !== null) {
-            $this->anonymiseDocumentAccessActivity($profile);
+            $this->anonymiseProfileActivity($profile);
             $profile->delete();
         }
 
         $this->purgeUserDocumentDirectory($user->id);
     }
 
-    protected function anonymiseDocumentAccessActivity(StudentProfile $profile): void
+    protected function anonymiseProfileActivity(StudentProfile $profile): void
     {
         DB::table('activity_log')
-            ->where('log_name', 'student_documents')
             ->where('subject_type', $profile->getMorphClass())
             ->where('subject_id', $profile->id)
             ->update([

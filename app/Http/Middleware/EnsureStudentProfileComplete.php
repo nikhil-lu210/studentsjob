@@ -3,9 +3,14 @@
 namespace App\Http\Middleware;
 
 use App\Enums\Role;
+use App\Livewire\Settings\DeleteUserForm;
+use App\Livewire\Settings\Profile as SettingsProfile;
+use App\Livewire\Settings\Security as SettingsSecurity;
 use App\Livewire\Student\Onboarding;
 use Closure;
 use Illuminate\Http\Request;
+use Livewire\Mechanisms\HandleComponents\Checksum;
+use Livewire\Mechanisms\HandleComponents\CorruptComponentPayloadException;
 use Livewire\Mechanisms\HandleRequests\EndpointResolver;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -57,6 +62,9 @@ class EnsureStudentProfileComplete
             'verification.verify',
             'verification.send',
             'logout',
+            'profile.edit',
+            'security.edit',
+            'appearance.edit',
         )) {
             return true;
         }
@@ -65,7 +73,7 @@ class EnsureStudentProfileComplete
             return true;
         }
 
-        if ($this->isLivewireUpdateRequest($request) && $this->livewireUpdateTargetsOnboardingOnly($request)) {
+        if ($this->isLivewireUpdateRequest($request) && $this->livewireUpdateTargetsExemptComponentsOnly($request)) {
             return true;
         }
 
@@ -85,7 +93,7 @@ class EnsureStudentProfileComplete
         return $request->is(ltrim(EndpointResolver::updatePath(), '/'));
     }
 
-    protected function livewireUpdateTargetsOnboardingOnly(Request $request): bool
+    protected function livewireUpdateTargetsExemptComponentsOnly(Request $request): bool
     {
         $components = $request->input('components', []);
 
@@ -98,7 +106,7 @@ class EnsureStudentProfileComplete
                 return false;
             }
 
-            if (! $this->componentPayloadIsOnboarding($componentPayload)) {
+            if (! $this->componentPayloadIsExempt($componentPayload)) {
                 return false;
             }
         }
@@ -109,17 +117,40 @@ class EnsureStudentProfileComplete
     /**
      * @param  array<string, mixed>  $componentPayload
      */
-    protected function componentPayloadIsOnboarding(array $componentPayload): bool
+    protected function componentPayloadIsExempt(array $componentPayload): bool
     {
-        $requestName = $componentPayload['name'] ?? null;
+        $snapshotRaw = $componentPayload['snapshot'] ?? null;
 
-        if (is_string($requestName) && $this->livewireComponentNameIsOnboarding($requestName)) {
-            return true;
+        if (! is_string($snapshotRaw) || $snapshotRaw === '') {
+            return false;
         }
 
-        $snapshot = json_decode((string) ($componentPayload['snapshot'] ?? ''), true);
+        $snapshot = json_decode($snapshotRaw, true);
 
-        return is_array($snapshot) && $this->snapshotIsOnboarding($snapshot);
+        if (! is_array($snapshot)) {
+            return false;
+        }
+
+        try {
+            Checksum::verify($snapshot);
+        } catch (CorruptComponentPayloadException) {
+            return false;
+        }
+
+        $name = (string) data_get($snapshot, 'memo.name', '');
+
+        return $name !== '' && $this->livewireComponentNameIsExempt($name);
+    }
+
+    /**
+     * @return list<string>
+     */
+    protected function exemptLivewireComponentNames(): array
+    {
+        return [
+            ...$this->onboardingLivewireComponentNames(),
+            ...$this->settingsLivewireComponentNames(),
+        ];
     }
 
     /**
@@ -134,34 +165,26 @@ class EnsureStudentProfileComplete
         ];
     }
 
-    protected function livewireComponentNameIsOnboarding(string $name): bool
+    /**
+     * @return list<string>
+     */
+    protected function settingsLivewireComponentNames(): array
     {
-        return in_array($name, $this->onboardingLivewireComponentNames(), true);
+        return [
+            SettingsProfile::class,
+            'settings.profile',
+            class_basename(SettingsProfile::class),
+            SettingsSecurity::class,
+            'settings.security',
+            class_basename(SettingsSecurity::class),
+            DeleteUserForm::class,
+            'settings.delete-user-form',
+            class_basename(DeleteUserForm::class),
+        ];
     }
 
-    /**
-     * @param  array<string, mixed>  $snapshot
-     */
-    protected function snapshotIsOnboarding(array $snapshot): bool
+    protected function livewireComponentNameIsExempt(string $name): bool
     {
-        $name = (string) data_get($snapshot, 'memo.name', '');
-
-        if ($name !== '' && $this->livewireComponentNameIsOnboarding($name)) {
-            return true;
-        }
-
-        $memo = $snapshot['memo'] ?? [];
-
-        if (! is_array($memo)) {
-            return false;
-        }
-
-        foreach ($memo as $value) {
-            if ($value === Onboarding::class) {
-                return true;
-            }
-        }
-
-        return false;
+        return in_array($name, $this->exemptLivewireComponentNames(), true);
     }
 }
