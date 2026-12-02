@@ -58,6 +58,7 @@ class StudentProfile extends Model
     {
         static::saving(function (StudentProfile $profile): void {
             $profile->assertIdentifierHashesAreUnique();
+            $profile->reopenDocumentsIfIdentityChanged();
         });
     }
 
@@ -76,6 +77,11 @@ class StudentProfile extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function documentsReviewedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'documents_reviewed_by');
     }
 
     public function educations(): HasMany
@@ -187,6 +193,38 @@ class StudentProfile extends Model
             $column => Crypt::encryptString($normalized),
             $hashColumn => $hasher->hash($normalized),
         ];
+    }
+
+    protected function reopenDocumentsIfIdentityChanged(): void
+    {
+        if (! $this->isDirty([
+            'passport_no_hash',
+            'residence_doc_no_hash',
+            'passport_document_path',
+            'residence_document_path',
+        ])) {
+            return;
+        }
+
+        $status = $this->documents_status;
+
+        if ($status === null) {
+            return;
+        }
+
+        if ($status === DocumentsStatus::Approved) {
+            $this->documents_status = DocumentsStatus::Pending;
+            $this->documents_reviewed_at = null;
+            $this->documents_reviewed_by = null;
+            $this->documents_rejection_reason = null;
+
+            return;
+        }
+
+        if ($status === DocumentsStatus::Rejected) {
+            $this->documents_status = DocumentsStatus::Pending;
+            $this->documents_rejection_reason = null;
+        }
     }
 
     protected function assertIdentifierHashesAreUnique(): void

@@ -7,8 +7,24 @@
     $userName = auth()->user()?->name ?? 'Student';
 @endphp
 
+@php
+    use App\Enums\DocumentsStatus;
+@endphp
+
 <div class="max-w-7xl mx-auto space-y-6">
     <div class="max-w-7xl mx-auto space-y-8">
+        @if (($studentProfile?->documents_status ?? null) === DocumentsStatus::Rejected && filled($studentProfile?->documents_rejection_reason))
+            <x-ui.card class="border-amber-200 bg-amber-50/80">
+                <p class="font-mono text-[11px] uppercase tracking-wider text-amber-900">Identity documents rejected</p>
+                <p class="mt-2 text-sm text-amber-950 leading-relaxed">
+                    {{ $studentProfile->documents_rejection_reason }}
+                </p>
+                <p class="mt-2 text-xs text-amber-900/80">
+                    Update your passport or residence documents and resubmit for review. New applications stay locked until approved.
+                </p>
+            </x-ui.card>
+        @endif
+
         <x-ui.card class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
             <div class="space-y-1.5">
                 <div class="inline-flex items-center gap-2 font-mono text-[11px] text-muted">

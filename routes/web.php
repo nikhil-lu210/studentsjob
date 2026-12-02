@@ -65,6 +65,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::livewire('/audit', InstituteAudit::class)->name('audit');
     });
 
+    Route::middleware(['role:institute|superadmin'])
+        ->get('/staff/student-documents/{studentProfile}/{kind}', [DocumentController::class, 'staffDownload'])
+        ->name('staff.documents.download');
+
     Route::middleware(['role:superadmin'])->prefix('admin')->name('admin.')->group(function () {
         Route::livewire('/', AdminOverview::class)->name('overview');
         Route::livewire('/institutes', AdminInstitutes::class)->name('institutes');

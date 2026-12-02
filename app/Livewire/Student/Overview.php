@@ -4,6 +4,7 @@ namespace App\Livewire\Student;
 
 use App\Livewire\Concerns\InteractsWithPortal;
 use App\Support\Demo\DemoCatalog;
+use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 
 class Overview extends Component
@@ -40,7 +41,7 @@ class Overview extends Component
 
     public function render()
     {
-                return $this->portalView(
+        return $this->portalView(
             'livewire.student.overview',
             'overview',
             'Overview',
@@ -53,6 +54,7 @@ class Overview extends Component
                 'institutes' => collect(DemoCatalog::institutes()),
                 'students' => collect(DemoCatalog::students()),
                 'auditLogs' => collect(DemoCatalog::auditLogs()),
+                'studentProfile' => Auth::user()?->studentProfile,
             ],
             'Student Portal',
         );

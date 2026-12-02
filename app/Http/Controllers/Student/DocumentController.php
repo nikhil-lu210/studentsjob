@@ -20,6 +20,18 @@ class DocumentController extends Controller
     {
         Gate::authorize('viewOwnDocument', [$studentProfile, $kind]);
 
+        return $this->streamDocument($request, $studentProfile, $kind);
+    }
+
+    public function staffDownload(Request $request, StudentProfile $studentProfile, string $kind): StreamedResponse
+    {
+        Gate::authorize('viewStudentDocument', [$studentProfile, $kind]);
+
+        return $this->streamDocument($request, $studentProfile, $kind);
+    }
+
+    protected function streamDocument(Request $request, StudentProfile $studentProfile, string $kind): StreamedResponse
+    {
         $path = match ($kind) {
             'passport' => $studentProfile->passport_document_path,
             'residence' => $studentProfile->residence_document_path,
