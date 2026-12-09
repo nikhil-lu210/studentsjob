@@ -1,7 +1,7 @@
 # Student job detail page (Hashids URL) — Design
 
 **Date:** 2026-12-09  
-**Status:** Approved for planning  
+**Status:** Implemented  
 **Approach:** Dedicated Livewire show page; opaque Hashids in the URL (not sequential or raw `JOB-1001`)
 
 ## Goal
