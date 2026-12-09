@@ -1,0 +1,170 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\EmploymentType;
+use App\Enums\PayPeriod;
+use App\Support\Jobs\JobPayFormatter;
+use Database\Factories\JobListingFactory;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Validation\ValidationException;
+
+class JobListing extends Model
+{
+    /** @use HasFactory<JobListingFactory> */
+    use HasFactory;
+
+    protected $fillable = [
+        'employer_id',
+        'sector_id',
+        'title',
+        'company_name',
+        'location',
+        'employment_type',
+        'sponsorship_offered',
+        'is_unpaid',
+        'is_student_eligible',
+        'is_recommended',
+        'is_published',
+        'published_at',
+        'summary',
+        'description',
+        'responsibilities',
+        'requirements',
+        'pay_min',
+        'pay_max',
+        'currency',
+        'pay_period',
+        'scheduled_hours_per_week',
+        'starts_on',
+        'ends_on',
+        'scenario_key',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'employment_type' => EmploymentType::class,
+            'pay_period' => PayPeriod::class,
+            'sponsorship_offered' => 'boolean',
+            'is_unpaid' => 'boolean',
+            'is_student_eligible' => 'boolean',
+            'is_recommended' => 'boolean',
+            'is_published' => 'boolean',
+            'published_at' => 'datetime',
+            'responsibilities' => 'array',
+            'requirements' => 'array',
+            'pay_min' => 'decimal:2',
+            'pay_max' => 'decimal:2',
+            'starts_on' => 'date',
+            'ends_on' => 'date',
+            'scheduled_hours_per_week' => 'integer',
+        ];
+    }
+
+    protected static function booted(): void
+    {
+        static::saving(function (JobListing $listing): void {
+            $listing->assertPayRules();
+        });
+    }
+
+    public function sector(): BelongsTo
+    {
+        return $this->belongsTo(Sector::class);
+    }
+
+    /**
+     * Single published rule: flag on, published_at set, and not in the future.
+     *
+     * @param  Builder<JobListing>  $query
+     * @return Builder<JobListing>
+     */
+    public function scopePublished(Builder $query): Builder
+    {
+        return $query
+            ->where('is_published', true)
+            ->whereNotNull('published_at')
+            ->where('published_at', '<=', now());
+    }
+
+    /**
+     * Catalogue / apply visibility: published and not past ends_on.
+     * Stays open through the whole of ends_on (app timezone). Future starts_on does not hide.
+     *
+     * @param  Builder<JobListing>  $query
+     * @return Builder<JobListing>
+     */
+    public function scopeOpenToStudents(Builder $query): Builder
+    {
+        $today = now()->timezone(config('app.timezone'))->toDateString();
+
+        return $query
+            ->published()
+            ->where(function (Builder $inner) use ($today): void {
+                $inner->whereNull('ends_on')
+                    ->orWhereDate('ends_on', '>=', $today);
+            });
+    }
+
+    public function isCurrentlyPublished(): bool
+    {
+        return $this->is_published
+            && $this->published_at !== null
+            && $this->published_at->lte(now());
+    }
+
+    public function isOpenToStudents(): bool
+    {
+        if (! $this->isCurrentlyPublished()) {
+            return false;
+        }
+
+        if ($this->ends_on === null) {
+            return true;
+        }
+
+        $today = now()->timezone(config('app.timezone'))->startOfDay();
+
+        return $this->ends_on->copy()->startOfDay()->gte($today);
+    }
+
+    public function payLabel(): string
+    {
+        return app(JobPayFormatter::class)->format($this);
+    }
+
+    public function assertPayRules(): void
+    {
+        if ($this->is_unpaid) {
+            if ($this->pay_min !== null || $this->pay_max !== null || $this->pay_period !== null) {
+                throw ValidationException::withMessages([
+                    'pay_min' => __('An unpaid role must not have pay figures or a pay period.'),
+                ]);
+            }
+
+            return;
+        }
+
+        if ($this->pay_min === null) {
+            throw ValidationException::withMessages([
+                'pay_min' => __('A paid role needs a minimum pay amount.'),
+            ]);
+        }
+
+        if ($this->pay_period === null) {
+            throw ValidationException::withMessages([
+                'pay_period' => __('A paid role needs a pay period (hourly, daily, or monthly).'),
+            ]);
+        }
+
+        if ($this->pay_max !== null && (float) $this->pay_max < (float) $this->pay_min) {
+            throw ValidationException::withMessages([
+                'pay_max' => __('Maximum pay cannot be below minimum pay.'),
+            ]);
+        }
+    }
+}
