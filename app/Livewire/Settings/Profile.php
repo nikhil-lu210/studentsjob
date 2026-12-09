@@ -3,6 +3,8 @@
 namespace App\Livewire\Settings;
 
 use App\Concerns\ProfileValidationRules;
+use App\Enums\Role;
+use App\Support\Auth\UniversityEmailGate;
 use Flux\Flux;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Support\Facades\Auth;
@@ -32,12 +34,24 @@ class Profile extends Component
     /**
      * Update the profile information for the currently authenticated user.
      */
-    public function updateProfileInformation(): void
+    public function updateProfileInformation(UniversityEmailGate $universityEmailGate): void
     {
         $user = Auth::user();
 
         if (config('fortify.lowercase_usernames')) {
             $this->email = Str::lower($this->email);
+        }
+
+        if ($user->hasRole(Role::Student->value)) {
+            $evaluation = $universityEmailGate->evaluate($this->email);
+
+            if (! $evaluation->approved || $evaluation->normalizedEmail === null) {
+                $this->addError('email', $evaluation->message);
+
+                return;
+            }
+
+            $this->email = $evaluation->normalizedEmail;
         }
 
         $validated = $this->validate($this->profileRules($user->id));

@@ -2,7 +2,7 @@
 
 **Purpose:** Hand-off notes for future Cursor sessions. This file describes what the product is, which features/pages exist and how mature they are, what Cursor has already built, and the conventions / constraints agents should preserve.
 
-**Last updated:** 2026-12-09 (job listings DB)  
+**Last updated:** 2026-12-09 (university email registration + job listings DB)  
 **Primary branch for recent work:** `develop`  
 **Working environment:** Laragon on Windows (`c:\laragon\www\studentsjob`), local host often `studentsjob.test`
 
@@ -56,12 +56,12 @@ Portal route prefixes: `/student`, `/employer`, `/institute`, `/admin`, plus Fil
 | Page / feature | Route | Status |
 |---|---|---|
 | Login | `/login` | Real (Fortify) |
-| Register | `/register` | Real — creates `student` role only (other roles on UI are presentational) |
+| Register | `/register` | Real — student only; approved university email domain required; employer/institute tabs presentational |
 | Verify email | `/email/verify` + branded mail | Real |
 | Forgot / reset password | Fortify routes | Real |
 | Confirm password | auth views | Real |
 | Two-factor challenge | Fortify + settings | Real (starter-kit surface) |
-| Settings → Profile | `/settings/profile` | Real |
+| Settings → Profile | `/settings/profile` | Real — student email changes use the same university-domain gate |
 | Settings → Appearance | `/settings/appearance` | Real |
 | Settings → Security (password / 2FA) | `/settings/security` | Real |
 | Delete account (+ student data purge) | settings delete form | Real for student purge path |
@@ -88,6 +88,7 @@ Portal route prefixes: `/student`, `/employer`, `/institute`, `/admin`, plus Fil
 | One current NUP enrolment | `nup_current_key` |
 | Activity log (privacy-safe) | Profile/document events without plaintext IDs |
 | Staff approve / reject | Filament at `/staff` + staff document download |
+| University email domain gate | Self-register + student profile email; exact host; Super Admin manages institutions/domains in Filament |
 | Job detail by Hashids | `/student/jobs/{hash}` full page; apply gated |
 | DB job listings + sectors | `job_listings` / `sectors`; student browse from DB; `DemoCatalog::jobs()` unused on student Jobs/Overview/detail |
 
@@ -111,6 +112,7 @@ Portal route prefixes: `/student`, `/employer`, `/institute`, `/admin`, plus Fil
 | Staff panel | `/staff` | **Real** (Filament) |
 | Document review list | `/staff/student-profiles` (Filament resource) | **Real** — navigation label “Document review” |
 | View profile + Approve / Reject | Filament view page | **Real** |
+| Institutions + email domains | `/staff/institutions` | **Real** — Super Admin only; active toggles; exact-host domains |
 | Staff document download | `/staff/student-documents/{profile}/{kind}` | **Real** |
 
 ### 3.6 Employer portal (mostly UI + demo)
@@ -150,9 +152,9 @@ Document **review** for production-shaped work is on Filament `/staff`, not thes
 
 ### 3.9 Data model already in DB
 
-**Real student domain models:** `User`, `StudentProfile`, `StudentEducation`, `StudentExperience`, `Skill`, `StudentSkill`, `Sector`, `JobListing`, plus Spatie permission + activity log tables.
+**Real student domain models:** `User`, `StudentProfile`, `StudentEducation`, `StudentExperience`, `Skill`, `StudentSkill`, `Sector`, `JobListing`, `Institution`, `InstitutionEmailDomain`, plus Spatie permission + activity log tables.
 
-**Not built yet as domain tables:** Application/placement persistence, Employer org, Institute org, compliance rules, availability grid, surveys (Laravel queue table remains `jobs`; vacancies are `job_listings`).
+**Not built yet as domain tables:** Application/placement persistence, Employer org (Admin/Institute Livewire institutes still DemoCatalog), compliance rules, availability grid, surveys (Laravel queue table remains `jobs`; vacancies are `job_listings`).
 
 ### 3.10 Demo catalog surfaces (shared fake data)
 
@@ -256,11 +258,11 @@ Register (role: student)
 - Complete + docs pending/rejected → browse OK; apply blocked with clear messaging (`StudentCanApply::APPLY_BLOCKED_MESSAGE`).
 - Rejected docs can show reason; student can re-upload / resubmit.
 
-### Jobs today are still demo data
+### Jobs / applications status
 
-- Catalog: `App\Support\Demo\DemoCatalog`.
-- No real `jobs` DB table / employer posting workflow yet for the student detail flow.
-- Apply action is a Gate-protected stub (`App\Actions\Student\ApplyToJob`).
+- Student Jobs / Overview / detail read published `job_listings` (open-to-students rule + business timezone for `ends_on`).
+- `DemoCatalog::jobs()` is unused on those student pages; other portals may still use DemoCatalog.
+- Apply is Gate-protected and does not claim success until applications persist (`ApplyToJob`).
 
 ### Design tokens / UI
 
@@ -281,6 +283,8 @@ Register (role: student)
 ```
 IDENTIFIER_HASH_KEY=   # required; generate a dedicated 32-byte hex secret
 # HASHIDS_JOBS_SALT=   # optional; defaults to APP_KEY + :student-jobs
+# REGISTRATION_SUPPORT_EMAIL= / REGISTRATION_SUPPORT_LABEL=  # app-wide rejected-email contact
+# APP_BUSINESS_TIMEZONE=Asia/Nicosia  # listing calendar days; app timezone stays UTC
 ```
 
 If `IDENTIFIER_HASH_KEY` is missing, onboarding uniqueness hashing fails — clear config after setting it.
@@ -297,11 +301,14 @@ If `IDENTIFIER_HASH_KEY` is missing, onboarding uniqueness hashing fails — cle
 | Job id encoding | `app/Support/Jobs/JobIdEncoder.php` |
 | Apply gate | `app/Support/Student/StudentCanApply.php` |
 | Apply action | `app/Actions/Student/ApplyToJob.php` |
+| University email gate | `app/Support/Auth/UniversityEmailGate.php`, `config/registration.php` |
+| Institutions (Filament) | `app/Filament/Resources/Institutions/` |
 | Document config | `config/student_documents.php` |
 | Hashids | `config/hashids.php` |
 | Demo jobs/apps | `app/Support/Demo/DemoCatalog.php` |
 | Student routes | `routes/web.php` (`student.*` group) |
 | Student tests | `tests/Feature/Student/` |
+| Auth / registration tests | `tests/Feature/Auth/` |
 | Design specs | `docs/superpowers/specs/` |
 | Implementation plans | `docs/superpowers/plans/` |
 
@@ -311,11 +318,11 @@ If `IDENTIFIER_HASH_KEY` is missing, onboarding uniqueness hashing fails — cle
 
 From onboarding / product specs (still open or later phases):
 
-- Real jobs DB + employer posting → student apply persistence
-- Domain gating (`allowed_domains`) and semester re-verification
+- Employer job posting → student apply persistence (applications table)
+- Semester re-verification of university email; alumni self-registration path
 - Weekly availability grid + match scoring
 - Full compliance engine (term vs holiday hour caps as DB rules)
-- Employer / Institute onboarding flows
+- Employer / Institute onboarding flows; wire Admin Livewire institutes off DemoCatalog
 - Survey / research export module
 - Final Civil Registry / NUP document labels (working labels in config until confirmed)
 - Replacing remaining drawers on Employer / Institute / Admin demo screens
@@ -355,4 +362,4 @@ When starting a new Cursor chat on this repo:
 
 ## 10. One-line status
 
-**Student Stage 1 is real:** verify email → mandatory onboarding → gated portal → staff document review → Hashids job detail page. **Student jobs/applications content is still demo data on real pages.** Employer, Institute, Admin Livewire portals are UI shells on `DemoCatalog`. Filament `/staff` document review is real. Compliance engine, availability matching, surveys, and persisted Job/Application domain tables are not built yet.
+**Student Stage 1 is real:** approved university email register → verify email → mandatory onboarding → gated portal → staff document review → DB job listings + Hashids detail. Applications list is still demo; apply does not persist yet. Employer, Institute, Admin Livewire portals remain DemoCatalog shells. Filament `/staff` has document review + Super Admin institutions/domains. Alumni path, compliance engine, availability matching, and surveys are not built yet.

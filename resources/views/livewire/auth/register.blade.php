@@ -53,7 +53,7 @@
                 if (role === 'student') {
                     this.student.name = 'Alex Mercer';
                     this.student.id = 'STU-2026-8492';
-                    this.student.email = 'alex.mercer@polytechnic.edu';
+                    this.student.email = 'alex.mercer@harbour-uni.test';
                     this.student.institute = 'Polytechnic Institute';
                     this.student.cohort = 'Enrolled Master\'s / PhD Student';
                     this.student.workAuth = 'Student Visa — Term-Time Compliant (Max 20 hrs/wk)';
@@ -118,13 +118,36 @@
                     </div>
                 @endif
 
-                <form method="POST" action="{{ route('register.store') }}" class="space-y-4">
+                <form
+                    method="POST"
+                    action="{{ route('register.store') }}"
+                    class="space-y-4"
+                    x-on:submit="if (role !== 'student') { $event.preventDefault() }"
+                >
                     @csrf
 
                     <input type="hidden" name="name" :value="resolvedName()">
                     <input type="hidden" name="email" :value="resolvedEmail()">
 
                     <div x-show="role === 'student'" class="space-y-4">
+                        <div class="space-y-1.5">
+                            <label class="block font-mono text-[11px] uppercase tracking-wider text-muted">
+                                {{ __('University student email') }}
+                            </label>
+                            <p class="text-xs text-muted leading-relaxed">
+                                {{ __('Use the email address your university gave you. Personal email addresses are not accepted.') }}
+                            </p>
+                            <input
+                                type="email"
+                                x-model="student.email"
+                                placeholder="alex.mercer@polytechnic.edu"
+                                autocomplete="username"
+                                class="w-full px-3.5 py-2.5 text-sm bg-paper border border-hairline rounded-lg shadow-soft placeholder:text-neutral-400 focus:border-ink focus:outline-none transition-colors @error('email') border-red-500 @enderror"
+                            />
+                            @error('email')
+                                <p class="text-xs font-mono text-red-600">{{ $message }}</p>
+                            @enderror
+                        </div>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div class="space-y-1.5">
                                 <label class="block font-mono text-[11px] uppercase tracking-wider text-muted">
@@ -148,20 +171,6 @@
                                     class="w-full px-3.5 py-2.5 text-sm bg-paper border border-hairline rounded-lg shadow-soft placeholder:text-neutral-400 focus:border-ink focus:outline-none transition-colors"
                                 />
                             </div>
-                        </div>
-                        <div class="space-y-1.5">
-                            <div class="flex items-center justify-between">
-                                <label class="block font-mono text-[11px] uppercase tracking-wider text-muted">
-                                    {{ __('Official University / Alumni Email') }}
-                                </label>
-                                <span class="font-mono text-[10px] text-muted">.EDU / .AC.*</span>
-                            </div>
-                            <input
-                                type="email"
-                                x-model="student.email"
-                                placeholder="alex.mercer@polytechnic.edu"
-                                class="w-full px-3.5 py-2.5 text-sm bg-paper border border-hairline rounded-lg shadow-soft placeholder:text-neutral-400 focus:border-ink focus:outline-none transition-colors @error('email') border-red-500 @enderror"
-                            />
                         </div>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div class="space-y-1.5">
@@ -327,11 +336,16 @@
                     <button
                         type="submit"
                         data-test="register-user-button"
+                        x-bind:disabled="role !== 'student'"
+                        x-bind:class="role !== 'student' ? 'opacity-50 cursor-not-allowed' : ''"
                         class="w-full py-3 px-4 bg-ink text-paper text-sm font-medium rounded-lg shadow-soft hover:bg-neutral-800 transition-all flex items-center justify-center gap-2"
                     >
-                        <span x-text="submitLabel()"></span>
-                        <span>→</span>
+                        <span x-text="role === 'student' ? submitLabel() : '{{ __('Student registration only for now') }}'"></span>
+                        <span x-show="role === 'student'">→</span>
                     </button>
+                    <p x-show="role !== 'student'" x-cloak class="text-xs text-muted text-center leading-relaxed">
+                        {{ __('Employer and institute accounts are set up by staff. Use the Student tab to create a student account with your university email.') }}
+                    </p>
                 </form>
 
                 <div class="pt-4 border-t border-hairline flex items-center justify-between text-xs">

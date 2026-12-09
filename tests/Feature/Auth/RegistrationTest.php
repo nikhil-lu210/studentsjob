@@ -2,6 +2,8 @@
 
 namespace Tests\Feature\Auth;
 
+use App\Models\Institution;
+use App\Models\InstitutionEmailDomain;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Fortify\Features;
 use Tests\TestCase;
@@ -26,9 +28,16 @@ class RegistrationTest extends TestCase
 
     public function test_new_users_can_register(): void
     {
+        $institution = Institution::factory()->create();
+        InstitutionEmailDomain::factory()->create([
+            'institution_id' => $institution->id,
+            'domain' => 'polytechnic.edu',
+            'is_active' => true,
+        ]);
+
         $response = $this->post(route('register.store'), [
             'name' => 'John Doe',
-            'email' => 'test@example.com',
+            'email' => 'test@polytechnic.edu',
             'password' => 'password',
             'password_confirmation' => 'password',
         ]);
