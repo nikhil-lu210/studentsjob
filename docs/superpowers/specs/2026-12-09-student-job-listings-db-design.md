@@ -66,7 +66,7 @@ Student catalogue visibility and apply use one reusable rule: **`openToStudents`
 
 ```text
 published
-AND (ends_on IS NULL OR ends_on >= today in app timezone)
+AND (ends_on IS NULL OR ends_on >= today in business timezone)
 ```
 
 Behaviour:
@@ -74,7 +74,7 @@ Behaviour:
 1. **Hide from list and Overview** when ended (same omission as unpublished for browse).
 2. **Detail by Hashids → 404** when ended (same status as unpublished / missing — do not reveal that the role “used to exist”).
 3. **ApplyToJob** uses the same `isOpenToStudents()` check (ended → not found).
-4. A listing **stays open through the whole of its last day** (`ends_on >= today`, date-only, app timezone).
+4. A listing **stays open through the whole of its last day** (`ends_on >= today`, date-only, **business timezone** via `config('app.business_timezone')` / `BusinessClock`, default `Asia/Nicosia`). App-wide timezone stays **UTC**.
 5. A **future `starts_on` does not hide** the listing from the catalogue.
 6. `ends_on = null` means open-ended.
 7. Do **not** auto-flip `is_published`; keep an audit trail of intentional publish vs natural expiry.

@@ -6,6 +6,7 @@ use App\Enums\EmploymentType;
 use App\Enums\PayPeriod;
 use App\Models\JobListing;
 use App\Models\Sector;
+use App\Support\BusinessClock;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Validation\ValidationException;
@@ -61,9 +62,9 @@ class JobListingPublishedScopeTest extends TestCase
         }
     }
 
-    public function test_open_to_students_stays_open_through_last_day_in_app_timezone(): void
+    public function test_open_to_students_stays_open_through_last_day_in_business_timezone(): void
     {
-        Carbon::setTestNow(Carbon::parse('2026-12-09 23:45:00', config('app.timezone')));
+        Carbon::setTestNow(Carbon::parse('2026-12-09 23:45:00', BusinessClock::timezone()));
 
         $sector = Sector::factory()->create();
 
@@ -84,6 +85,38 @@ class JobListingPublishedScopeTest extends TestCase
         $this->assertNotContains('ended-yesterday', $openKeys);
         $this->assertTrue($lastDay->fresh()->isOpenToStudents());
         $this->assertFalse($endedYesterday->fresh()->isOpenToStudents());
+    }
+
+    public function test_open_to_students_last_day_follows_cyprus_not_utc_when_dates_differ(): void
+    {
+        $this->assertSame('UTC', config('app.timezone'));
+        $this->assertSame('Asia/Nicosia', config('app.business_timezone'));
+
+        // 22:30 UTC is still 9 Dec in UTC, but already 10 Dec 00:30 in Cyprus (EET, UTC+2).
+        Carbon::setTestNow(Carbon::parse('2026-12-09 22:30:00', 'UTC'));
+
+        $this->assertSame('2026-12-09', now()->timezone('UTC')->toDateString());
+        $this->assertSame('2026-12-10', BusinessClock::todayDateString());
+
+        $sector = Sector::factory()->create();
+
+        $endedOnUtcCalendar = JobListing::factory()->published()->create([
+            'sector_id' => $sector->id,
+            'scenario_key' => 'ends-09-utc-still',
+            'ends_on' => '2026-12-09',
+        ]);
+        $openOnCyprusDay = JobListing::factory()->published()->create([
+            'sector_id' => $sector->id,
+            'scenario_key' => 'ends-10-cyprus',
+            'ends_on' => '2026-12-10',
+        ]);
+
+        $openKeys = JobListing::query()->openToStudents()->pluck('scenario_key')->all();
+
+        $this->assertNotContains('ends-09-utc-still', $openKeys);
+        $this->assertContains('ends-10-cyprus', $openKeys);
+        $this->assertFalse($endedOnUtcCalendar->fresh()->isOpenToStudents());
+        $this->assertTrue($openOnCyprusDay->fresh()->isOpenToStudents());
     }
 
     public function test_open_to_students_does_not_hide_future_start_date(): void

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\EmploymentType;
 use App\Enums\PayPeriod;
+use App\Support\BusinessClock;
 use App\Support\Jobs\JobPayFormatter;
 use Database\Factories\JobListingFactory;
 use Illuminate\Database\Eloquent\Builder;
@@ -93,14 +94,14 @@ class JobListing extends Model
 
     /**
      * Catalogue / apply visibility: published and not past ends_on.
-     * Stays open through the whole of ends_on (app timezone). Future starts_on does not hide.
+     * Stays open through the whole of ends_on (business timezone). Future starts_on does not hide.
      *
      * @param  Builder<JobListing>  $query
      * @return Builder<JobListing>
      */
     public function scopeOpenToStudents(Builder $query): Builder
     {
-        $today = now()->timezone(config('app.timezone'))->toDateString();
+        $today = BusinessClock::todayDateString();
 
         return $query
             ->published()
@@ -127,9 +128,7 @@ class JobListing extends Model
             return true;
         }
 
-        $today = now()->timezone(config('app.timezone'))->startOfDay();
-
-        return $this->ends_on->copy()->startOfDay()->gte($today);
+        return $this->ends_on->copy()->startOfDay()->gte(BusinessClock::today());
     }
 
     public function payLabel(): string
