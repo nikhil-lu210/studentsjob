@@ -12,6 +12,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Livewire\Livewire;
 use Spatie\Permission\Models\Role as RoleModel;
 use Tests\TestCase;
@@ -45,9 +46,15 @@ class DocumentUploadTest extends TestCase
 
     protected function validPdfUpload(string $clientName = 'passport-scan.pdf'): UploadedFile
     {
+        $pdf = "%PDF-1.4\n"
+            ."1 0 obj<< /Type /Catalog /Pages 2 0 R >>endobj\n"
+            ."2 0 obj<< /Type /Pages /Kids [] /Count 0 >>endobj\n"
+            ."trailer<< /Root 1 0 R >>\n"
+            ."%%EOF\n";
+
         return UploadedFile::fake()->createWithContent(
             $clientName,
-            "%PDF-1.4\n".$clientName,
+            $pdf,
         );
     }
 
@@ -97,6 +104,44 @@ class DocumentUploadTest extends TestCase
             ->set('passport_document_upload', $textFile)
             ->call('saveDraft')
             ->assertHasErrors(['passport_document_upload']);
+    }
+
+    public function test_rejects_script_or_text_renamed_as_pdf(): void
+    {
+        $user = $this->studentWithProfile();
+
+        $scriptAsPdf = UploadedFile::fake()->createWithContent(
+            'passport.pdf',
+            "<script>alert('xss')</script>\nnot a real pdf",
+        );
+
+        Livewire::actingAs($user)
+            ->test(Onboarding::class)
+            ->set('passport_document_upload', $scriptAsPdf)
+            ->call('saveDraft')
+            ->assertHasErrors(['passport_document_upload'])
+            ->assertSee(__('The file must be a PDF, JPG, or PNG.'), false);
+
+        $this->assertNull($user->studentProfile->fresh()->passport_document_path);
+    }
+
+    public function test_mime_detection_falls_back_to_content_when_path_unreadable(): void
+    {
+        $pdf = "%PDF-1.4\n"
+            ."1 0 obj<< /Type /Catalog /Pages 2 0 R >>endobj\n"
+            ."2 0 obj<< /Type /Pages /Kids [] /Count 0 >>endobj\n"
+            ."trailer<< /Root 1 0 R >>\n"
+            ."%%EOF\n";
+
+        $file = \Mockery::mock(TemporaryUploadedFile::class);
+        $file->shouldReceive('getRealPath')->andReturn(sys_get_temp_dir().DIRECTORY_SEPARATOR.'missing-livewire-upload-'.uniqid('', true).'.pdf');
+        $file->shouldReceive('get')->andReturn($pdf);
+
+        $storage = app(StudentDocumentStorage::class);
+        $method = new \ReflectionMethod(StudentDocumentStorage::class, 'detectMimeWithFinfo');
+        $method->setAccessible(true);
+
+        $this->assertSame('application/pdf', $method->invoke($storage, $file));
     }
 
     public function test_replacing_reviewed_document_stores_previous_file_hash(): void

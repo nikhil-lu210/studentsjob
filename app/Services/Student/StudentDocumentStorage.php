@@ -123,14 +123,29 @@ class StudentDocumentStorage
 
     protected function detectMimeWithFinfo(TemporaryUploadedFile $file): string
     {
+        $finfo = new \finfo(FILEINFO_MIME_TYPE);
         $path = $file->getRealPath();
 
-        if (! is_readable($path)) {
+        // Prefer path-based detection; fall back to buffering contents when the
+        // Livewire temp path is briefly unreadable (flake source in feature tests).
+        if (is_string($path) && $path !== '' && is_readable($path)) {
+            $mime = $finfo->file($path);
+            if (is_string($mime) && $mime !== '' && $mime !== 'application/octet-stream') {
+                return $mime;
+            }
+        }
+
+        try {
+            $contents = $file->get();
+        } catch (\Throwable) {
             return 'application/octet-stream';
         }
 
-        $finfo = new \finfo(FILEINFO_MIME_TYPE);
-        $mime = $finfo->file($path);
+        if (! is_string($contents) || $contents === '') {
+            return 'application/octet-stream';
+        }
+
+        $mime = $finfo->buffer($contents);
 
         return is_string($mime) && $mime !== '' ? $mime : 'application/octet-stream';
     }

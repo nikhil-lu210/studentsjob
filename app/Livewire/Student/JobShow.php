@@ -4,7 +4,7 @@ namespace App\Livewire\Student;
 
 use App\Actions\Student\ApplyToJob;
 use App\Livewire\Concerns\InteractsWithPortal;
-use App\Support\Demo\DemoCatalog;
+use App\Models\JobListing;
 use App\Support\Jobs\JobIdEncoder;
 use App\Support\Student\StudentCanApply;
 use Illuminate\Support\Facades\Auth;
@@ -16,41 +16,47 @@ class JobShow extends Component
 
     public string $hash;
 
-    /** @var array<string, mixed> */
-    public array $job = [];
+    public int $jobListingId;
 
     public function mount(string $hash, JobIdEncoder $encoder): void
     {
-        $job = $encoder->findJob($hash);
+        $listing = $encoder->findPublished($hash);
 
-        if ($job === null) {
+        if ($listing === null) {
             abort(404);
         }
 
         $this->hash = $hash;
-        $this->job = $job;
+        $this->jobListingId = $listing->id;
     }
 
     public function apply(ApplyToJob $applyToJob): void
     {
-        $applyToJob->apply(Auth::user(), (string) $this->job['id']);
-        $this->toast(__('Application submitted.'));
+        $listing = JobListing::query()->with('sector')->findOrFail($this->jobListingId);
+
+        $applyToJob->apply(Auth::user(), $listing);
     }
 
     public function render()
     {
-        $applications = collect(DemoCatalog::applications());
-        $hasApplied = $applications->contains(fn ($app) => $app['role'] === ($this->job['title'] ?? null));
+        $listing = JobListing::query()
+            ->with('sector')
+            ->findOrFail($this->jobListingId);
+
+        if (! $listing->isCurrentlyPublished()) {
+            abort(404);
+        }
 
         return $this->portalView(
             'livewire.student.job-show',
             'jobs',
             'Jobs',
-            (string) ($this->job['title'] ?? 'Job detail'),
+            (string) $listing->title,
             [
-                'hasApplied' => $hasApplied,
+                'job' => $listing,
                 'studentProfile' => Auth::user()?->studentProfile,
                 'canApply' => StudentCanApply::check(Auth::user()),
+                'applicationsLive' => (bool) config('student_applications.live'),
                 'jobHash' => $this->hash,
             ],
             'Student Portal',

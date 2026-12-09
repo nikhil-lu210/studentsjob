@@ -6,10 +6,12 @@ use App\Actions\Student\ApplyToJob;
 use App\Enums\DocumentsStatus;
 use App\Enums\Role;
 use App\Enums\StudentStatus;
-use App\Livewire\Student\Applications;
+use App\Livewire\Student\JobShow;
 use App\Livewire\Student\Onboarding;
+use App\Models\JobListing;
 use App\Models\StudentProfile;
 use App\Models\User;
+use App\Support\Jobs\JobIdEncoder;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
@@ -101,8 +103,10 @@ class OnboardingWizardTest extends TestCase
             ->get(route('student.overview'))
             ->assertOk();
 
+        $listing = JobListing::factory()->published()->create();
+
         $this->expectException(AuthorizationException::class);
-        app(ApplyToJob::class)->apply($user, 'job-demo-1');
+        app(ApplyToJob::class)->apply($user, $listing);
     }
 
     public function test_save_draft_persists_identity_fields_not_only_document_paths(): void
@@ -186,9 +190,14 @@ class OnboardingWizardTest extends TestCase
             ->call('saveContact')
             ->call('submitProfile');
 
+        config(['student_applications.live' => true]);
+
+        $listing = JobListing::factory()->published()->create();
+        $hash = app(JobIdEncoder::class)->encode($listing->id);
+
         Livewire::actingAs($user)
-            ->test(Applications::class)
-            ->call('apply', jobId: 'job-demo-1')
+            ->test(JobShow::class, ['hash' => $hash])
+            ->call('apply')
             ->assertForbidden();
     }
 }

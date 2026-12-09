@@ -2,7 +2,6 @@
 
 namespace App\Livewire\Student;
 
-use App\Actions\Student\ApplyToJob;
 use App\Livewire\Concerns\InteractsWithPortal;
 use App\Support\Demo\DemoCatalog;
 use Illuminate\Support\Facades\Auth;
@@ -38,12 +37,6 @@ class Applications extends Component
     public function openModal(): void
     {
         $this->modalOpen = true;
-    }
-
-    public function apply(string $jobId, ApplyToJob $applyToJob): void
-    {
-        $applyToJob->apply(Auth::user(), $jobId);
-        $this->toast(__('Application submitted.'));
     }
 
     public function render()

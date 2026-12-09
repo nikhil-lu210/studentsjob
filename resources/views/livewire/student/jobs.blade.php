@@ -1,18 +1,11 @@
 @php
     $filterOptions = [
         'all' => 'ALL',
-        'full-time' => 'FULL-TIME',
-        'part-time' => 'PART-TIME (≤20H)',
-        'visa' => 'SPONSORSHIP',
-        'saved' => 'SAVED',
+        'part_time' => 'PART-TIME',
+        'full_time' => 'FULL-TIME',
+        'internship' => 'INTERNSHIP',
+        'sponsorship' => 'SPONSORSHIP',
     ];
-    $filteredJobs = $jobs->filter(function (array $job) use ($filter) {
-        return match ($filter) {
-            'all' => true,
-            'saved' => in_array('saved', $job['filter'] ?? [], true),
-            default => in_array($filter, $job['filter'] ?? [], true),
-        };
-    });
 @endphp
 
 <div class="max-w-7xl mx-auto space-y-6">
@@ -35,9 +28,6 @@
                     ])
                 >
                     {{ $label }}
-                    @if ($key === 'all')
-                        ({{ str_pad((string) $jobs->count(), 2, '0', STR_PAD_LEFT) }})
-                    @endif
                 </button>
             @endforeach
         </div>
@@ -46,82 +36,86 @@
     <x-ui.card class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
         <p class="text-sm text-muted font-mono text-[11px] flex items-center gap-2">
             <span class="w-1.5 h-1.5 rounded-full bg-ink"></span>
-            SHOWING ELIGIBLE ROLES FIRST — LOCKED ROLES REQUIRE SPONSORSHIP OR FULL-TIME RIGHTS
+            SHOWING PUBLISHED ROLES — LOCKED ROLES ARE NOT OPEN FOR STUDENT APPLICATIONS YET
         </p>
     </x-ui.card>
 
     <div class="space-y-3.5">
-        @forelse ($filteredJobs as $job)
-            @php
-                $hasApplied = $applications->contains(fn ($app) => $app['role'] === $job['title']);
-                $eligible = (bool) ($job['eligible'] ?? false);
-            @endphp
-            @if ($eligible)
+        @forelse ($jobs as $job)
+            @if ($job->is_student_eligible)
                 <a
-                    href="{{ route('student.jobs.show', ['hash' => $job['hash']]) }}"
+                    href="{{ route('student.jobs.show', ['hash' => $job->hash]) }}"
                     wire:navigate
                     class="block p-5 sm:p-6 bg-paper border border-hairline rounded-2xl shadow-soft transition-all hover:shadow-card hover:border-ink/40"
-                    data-test="job-card-{{ $job['id'] }}"
+                    data-test="job-card-{{ $job->id }}"
                 >
                     <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                         <div class="space-y-2 max-w-2xl">
                             <div class="flex flex-wrap items-center gap-2">
-                                <x-ui.badge :tone="$job['visa'] ? 'ink' : 'subtle'">{{ strtoupper($job['type']) }}</x-ui.badge>
-                                <span class="font-mono text-[11px] text-muted">{{ $job['institute'] }}</span>
+                                <x-ui.badge :tone="$job->sponsorship_offered ? 'ink' : 'subtle'">{{ strtoupper($job->employment_type->label()) }}</x-ui.badge>
+                                <span class="font-mono text-[11px] text-muted">{{ $job->sector?->name }}</span>
                             </div>
-                            <h3 class="text-lg font-semibold text-ink">{{ $job['title'] }}</h3>
+                            <h3 class="text-lg font-semibold text-ink">{{ $job->title }}</h3>
+                            @if (filled($job->summary))
+                                <p class="text-sm text-muted leading-relaxed">{{ $job->summary }}</p>
+                            @endif
                             <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
-                                <span class="font-medium text-ink">{{ $job['company'] }}</span>
+                                <span class="font-medium text-ink">{{ $job->company_name }}</span>
                                 <span>•</span>
-                                <span>{{ $job['location'] }}</span>
+                                <span>{{ $job->location }}</span>
                                 <span>•</span>
-                                <span class="font-mono text-ink">{{ $job['salary'] }}</span>
+                                <span class="font-mono text-ink">{{ $job->payLabel() }}</span>
                             </div>
                         </div>
                         <div class="flex items-center justify-between lg:justify-end gap-3 pt-3 lg:pt-0 border-t lg:border-t-0 border-hairline shrink-0">
-                            @if (in_array('saved', $job['filter'] ?? [], true))
-                                <span class="px-3 py-2 text-xs font-mono rounded-lg border border-hairline bg-subtle text-ink">★ SAVED</span>
-                            @endif
-                            @if ($hasApplied)
-                                <x-ui.badge tone="subtle">✓ APPLIED</x-ui.badge>
-                            @else
-                                <x-ui.badge tone="ink">VIEW &amp; APPLY →</x-ui.badge>
-                            @endif
+                            <x-ui.badge tone="ink">VIEW →</x-ui.badge>
                         </div>
                     </div>
                 </a>
             @else
-                <article class="p-5 sm:p-6 bg-paper border border-hairline rounded-2xl shadow-soft opacity-60 cursor-not-allowed">
+                <article
+                    class="p-5 sm:p-6 bg-paper border border-hairline rounded-2xl shadow-soft opacity-60"
+                    data-test="job-card-locked-{{ $job->id }}"
+                >
                     <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                         <div class="space-y-2 max-w-2xl">
                             <div class="flex flex-wrap items-center gap-2">
-                                <x-ui.badge :tone="$job['visa'] ? 'ink' : 'subtle'">{{ strtoupper($job['type']) }}</x-ui.badge>
-                                <x-ui.badge tone="subtle">🔒 LOCKED</x-ui.badge>
-                                <span class="font-mono text-[11px] text-muted">{{ $job['institute'] }}</span>
+                                <x-ui.badge :tone="$job->sponsorship_offered ? 'ink' : 'subtle'">{{ strtoupper($job->employment_type->label()) }}</x-ui.badge>
+                                <x-ui.badge tone="subtle">LOCKED</x-ui.badge>
+                                <span class="font-mono text-[11px] text-muted">{{ $job->sector?->name }}</span>
                             </div>
-                            <h3 class="text-lg font-semibold text-ink">{{ $job['title'] }}</h3>
+                            <h3 class="text-lg font-semibold text-ink">{{ $job->title }}</h3>
+                            @if (filled($job->summary))
+                                <p class="text-sm text-muted leading-relaxed">{{ $job->summary }}</p>
+                            @endif
                             <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
-                                <span class="font-medium text-ink">{{ $job['company'] }}</span>
+                                <span class="font-medium text-ink">{{ $job->company_name }}</span>
                                 <span>•</span>
-                                <span>{{ $job['location'] }}</span>
+                                <span>{{ $job->location }}</span>
                                 <span>•</span>
-                                <span class="font-mono text-ink">{{ $job['salary'] }}</span>
+                                <span class="font-mono text-ink">{{ $job->payLabel() }}</span>
                             </div>
-                            <p class="text-[11px] font-mono text-muted">Not eligible under current term-time work-right seal.</p>
+                            <p class="text-[11px] font-mono text-muted">This role isn’t open for student applications right now.</p>
                         </div>
                         <div class="shrink-0">
-                            <x-ui.badge tone="subtle">INELIGIBLE</x-ui.badge>
+                            <x-ui.badge tone="subtle">NOT OPEN</x-ui.badge>
                         </div>
                     </div>
                 </article>
             @endif
         @empty
             <x-ui.card class="text-center space-y-3 py-12">
-                <p class="font-mono text-xs text-muted">No verified jobs match your current filter.</p>
+                <p class="font-mono text-xs text-muted">No published jobs match this filter.</p>
                 <button type="button" wire:click="$set('filter', 'all')" class="px-4 py-2 bg-ink text-paper text-xs font-mono rounded-lg">
-                    SHOW ALL VERIFIED JOBS
+                    SHOW ALL JOBS
                 </button>
             </x-ui.card>
         @endforelse
     </div>
+
+    @if ($jobs->hasPages())
+        <div class="pt-2">
+            {{ $jobs->links() }}
+        </div>
+    @endif
 </div>

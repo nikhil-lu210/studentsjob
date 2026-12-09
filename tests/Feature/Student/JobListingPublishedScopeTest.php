@@ -1,0 +1,170 @@
+<?php
+
+namespace Tests\Feature\Student;
+
+use App\Enums\EmploymentType;
+use App\Enums\PayPeriod;
+use App\Models\JobListing;
+use App\Models\Sector;
+use Carbon\Carbon;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Validation\ValidationException;
+use Tests\TestCase;
+
+class JobListingPublishedScopeTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function tearDown(): void
+    {
+        Carbon::setTestNow();
+        parent::tearDown();
+    }
+
+    public function test_published_scope_matches_every_flag_and_date_combination(): void
+    {
+        Carbon::setTestNow('2026-12-09 12:00:00');
+
+        $sector = Sector::factory()->create();
+
+        $cases = [
+            'true_past' => ['is_published' => true, 'published_at' => now()->subHour(), 'expect' => true],
+            'true_now' => ['is_published' => true, 'published_at' => now(), 'expect' => true],
+            'true_future' => ['is_published' => true, 'published_at' => now()->addHour(), 'expect' => false],
+            'true_null' => ['is_published' => true, 'published_at' => null, 'expect' => false],
+            'false_past' => ['is_published' => false, 'published_at' => now()->subHour(), 'expect' => false],
+            'false_future' => ['is_published' => false, 'published_at' => now()->addHour(), 'expect' => false],
+            'false_null' => ['is_published' => false, 'published_at' => null, 'expect' => false],
+        ];
+
+        foreach ($cases as $key => $case) {
+            JobListing::factory()->create([
+                'sector_id' => $sector->id,
+                'scenario_key' => 'published-scope-'.$key,
+                'is_published' => $case['is_published'],
+                'published_at' => $case['published_at'],
+            ]);
+        }
+
+        $publishedKeys = JobListing::query()
+            ->published()
+            ->pluck('scenario_key')
+            ->all();
+
+        foreach ($cases as $key => $case) {
+            $scenario = 'published-scope-'.$key;
+            if ($case['expect']) {
+                $this->assertContains($scenario, $publishedKeys, $key.' should be published');
+            } else {
+                $this->assertNotContains($scenario, $publishedKeys, $key.' should not be published');
+            }
+        }
+    }
+
+    public function test_open_to_students_stays_open_through_last_day_in_app_timezone(): void
+    {
+        Carbon::setTestNow(Carbon::parse('2026-12-09 23:45:00', config('app.timezone')));
+
+        $sector = Sector::factory()->create();
+
+        $lastDay = JobListing::factory()->published()->create([
+            'sector_id' => $sector->id,
+            'scenario_key' => 'ends-today',
+            'ends_on' => '2026-12-09',
+        ]);
+        $endedYesterday = JobListing::factory()->published()->create([
+            'sector_id' => $sector->id,
+            'scenario_key' => 'ended-yesterday',
+            'ends_on' => '2026-12-08',
+        ]);
+
+        $openKeys = JobListing::query()->openToStudents()->pluck('scenario_key')->all();
+
+        $this->assertContains('ends-today', $openKeys);
+        $this->assertNotContains('ended-yesterday', $openKeys);
+        $this->assertTrue($lastDay->fresh()->isOpenToStudents());
+        $this->assertFalse($endedYesterday->fresh()->isOpenToStudents());
+    }
+
+    public function test_open_to_students_does_not_hide_future_start_date(): void
+    {
+        Carbon::setTestNow('2026-12-09 12:00:00');
+
+        $listing = JobListing::factory()->published()->create([
+            'scenario_key' => 'starts-next-month',
+            'starts_on' => '2027-01-15',
+            'ends_on' => null,
+        ]);
+
+        $this->assertTrue(
+            JobListing::query()->openToStudents()->whereKey($listing->id)->exists()
+        );
+        $this->assertTrue($listing->fresh()->isOpenToStudents());
+    }
+
+    public function test_paid_job_requires_minimum_and_rejects_max_below_min(): void
+    {
+        $sector = Sector::factory()->create();
+
+        $this->expectException(ValidationException::class);
+
+        JobListing::factory()->create([
+            'sector_id' => $sector->id,
+            'is_unpaid' => false,
+            'pay_min' => null,
+            'pay_max' => 10,
+            'pay_period' => PayPeriod::Hourly,
+        ]);
+    }
+
+    public function test_paid_job_rejects_maximum_below_minimum(): void
+    {
+        $sector = Sector::factory()->create();
+
+        $this->expectException(ValidationException::class);
+
+        JobListing::factory()->create([
+            'sector_id' => $sector->id,
+            'is_unpaid' => false,
+            'pay_min' => 12,
+            'pay_max' => 10,
+            'pay_period' => PayPeriod::Hourly,
+        ]);
+    }
+
+    public function test_unpaid_job_must_not_have_pay_figures(): void
+    {
+        $sector = Sector::factory()->create();
+
+        $this->expectException(ValidationException::class);
+
+        JobListing::factory()->create([
+            'sector_id' => $sector->id,
+            'employment_type' => EmploymentType::Internship,
+            'is_unpaid' => true,
+            'pay_min' => 5,
+            'pay_max' => null,
+            'pay_period' => PayPeriod::Hourly,
+        ]);
+    }
+
+    public function test_pay_label_builds_from_numeric_fields_and_period(): void
+    {
+        $listing = JobListing::factory()->make([
+            'is_unpaid' => false,
+            'pay_min' => 8,
+            'pay_max' => 10,
+            'currency' => 'EUR',
+            'pay_period' => PayPeriod::Hourly,
+        ]);
+
+        $this->assertSame('€8–10/hour', $listing->payLabel());
+    }
+
+    public function test_unpaid_internship_pay_label(): void
+    {
+        $listing = JobListing::factory()->unpaidInternship()->make();
+
+        $this->assertSame('Unpaid internship', $listing->payLabel());
+    }
+}

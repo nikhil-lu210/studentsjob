@@ -1,7 +1,7 @@
 @php
-    $eligible = (bool) ($job['eligible'] ?? false);
-    $responsibilities = $job['responsibilities'] ?? [];
-    $requirements = $job['requirements'] ?? [];
+    $eligible = (bool) $job->is_student_eligible;
+    $responsibilities = $job->responsibilities ?? [];
+    $requirements = $job->requirements ?? [];
 @endphp
 
 <div class="max-w-4xl mx-auto space-y-6">
@@ -21,43 +21,41 @@
     <x-ui.card class="space-y-6">
         <div class="space-y-3">
             <div class="flex flex-wrap items-center gap-2">
-                <x-ui.badge :tone="$job['visa'] ? 'ink' : 'subtle'">{{ strtoupper($job['type']) }}</x-ui.badge>
+                <x-ui.badge :tone="$job->sponsorship_offered ? 'ink' : 'subtle'">{{ strtoupper($job->employment_type->label()) }}</x-ui.badge>
                 @if (! $eligible)
                     <x-ui.badge tone="subtle">🔒 LOCKED</x-ui.badge>
-                @elseif ($hasApplied)
-                    <x-ui.badge tone="subtle">✓ APPLIED</x-ui.badge>
                 @endif
-                @if ($job['visa'] ?? false)
+                @if ($job->sponsorship_offered)
                     <x-ui.badge tone="subtle">SPONSORSHIP</x-ui.badge>
                 @endif
             </div>
 
-            <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight text-ink">{{ $job['title'] }}</h1>
+            <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight text-ink">{{ $job->title }}</h1>
             <p class="text-sm text-muted">
-                <span class="font-medium text-ink">{{ $job['company'] }}</span>
+                <span class="font-medium text-ink">{{ $job->company_name }}</span>
                 <span class="mx-1.5">•</span>
-                {{ $job['location'] }}
+                {{ $job->location }}
                 <span class="mx-1.5">•</span>
-                <span class="font-mono text-ink">{{ $job['salary'] }}</span>
+                <span class="font-mono text-ink">{{ $job->payLabel() }}</span>
             </p>
         </div>
 
         <div class="grid gap-3 sm:grid-cols-3">
             <div class="rounded-xl border border-hairline bg-subtle/70 px-4 py-3">
-                <p class="font-mono text-[10px] uppercase tracking-wider text-muted">Hours</p>
-                <p class="mt-1 text-sm font-medium text-ink">{{ $job['hours'] }}</p>
+                <p class="font-mono text-[10px] uppercase tracking-wider text-muted">Hours a week</p>
+                <p class="mt-1 text-sm font-medium text-ink">{{ $job->scheduled_hours_per_week }}</p>
             </div>
             <div class="rounded-xl border border-hairline bg-subtle/70 px-4 py-3">
-                <p class="font-mono text-[10px] uppercase tracking-wider text-muted">Institute</p>
-                <p class="mt-1 text-sm font-medium text-ink">{{ $job['institute'] }}</p>
+                <p class="font-mono text-[10px] uppercase tracking-wider text-muted">Sector</p>
+                <p class="mt-1 text-sm font-medium text-ink">{{ $job->sector?->name }}</p>
             </div>
             <div class="rounded-xl border border-hairline bg-subtle/70 px-4 py-3">
                 <p class="font-mono text-[10px] uppercase tracking-wider text-muted">Eligibility</p>
                 <p class="mt-1 text-sm font-medium text-ink">
                     @if (! $eligible)
-                        Not eligible under current seal
+                        This role isn’t open for student applications right now.
                     @elseif ($canApply)
-                        Legally eligible to apply
+                        Documents approved — you can prepare to apply
                     @else
                         Documents under review
                     @endif
@@ -67,7 +65,7 @@
 
         <div class="space-y-2">
             <h2 class="text-sm font-semibold text-ink">{{ __('Role overview') }}</h2>
-            <p class="text-sm text-ink/90 leading-relaxed">{{ $job['description'] ?? $job['summary'] }}</p>
+            <p class="text-sm text-ink/90 leading-relaxed">{{ $job->description }}</p>
         </div>
 
         @if (count($responsibilities) > 0)
@@ -92,12 +90,6 @@
             </div>
         @endif
 
-        <div class="rounded-xl border border-hairline bg-subtle px-4 py-3 space-y-1.5 text-xs font-mono">
-            <p class="text-ink font-semibold">ATTACHED AUTOMATICALLY ON APPLY</p>
-            <p class="text-muted">1. Verified CV (Career Office stamped)</p>
-            <p class="text-muted">2. Work-Right Attestation</p>
-        </div>
-
         <div class="flex flex-col-reverse gap-3 border-t border-hairline pt-5 sm:flex-row sm:items-center sm:justify-between">
             <a
                 href="{{ route('student.jobs') }}"
@@ -109,25 +101,20 @@
 
             <div class="flex flex-wrap gap-2 sm:justify-end">
                 @if (! $eligible)
-                    <p class="rounded-lg border border-hairline bg-subtle px-4 py-2.5 text-xs text-muted">
-                        {{ __('This role is locked for your current work-right status.') }}
+                    <p class="max-w-md rounded-lg border border-hairline bg-subtle px-4 py-2.5 text-xs text-ink leading-relaxed">
+                        {{ __('This role isn’t open for student applications right now.') }}
                     </p>
-                @elseif ($hasApplied)
-                    <span class="inline-flex items-center rounded-lg border border-hairline bg-subtle px-4 py-2.5 text-xs font-mono text-ink">
-                        {{ __('Application already submitted') }}
-                    </span>
-                @elseif ($canApply)
-                    <button
-                        type="button"
-                        wire:click="apply"
-                        class="inline-flex items-center justify-center rounded-lg bg-ink px-5 py-2.5 text-xs font-mono text-paper shadow-soft hover:bg-neutral-800 transition-all"
-                        data-test="apply-job"
-                    >
-                        {{ __('Submit verified application') }} →
-                    </button>
-                @else
+                @elseif (! $canApply)
                     <p class="max-w-md rounded-lg border border-hairline bg-subtle px-4 py-2.5 text-xs text-ink leading-relaxed">
                         {{ \App\Support\Student\StudentCanApply::APPLY_BLOCKED_MESSAGE }}
+                    </p>
+                @elseif ($applicationsLive)
+                    <p class="max-w-md rounded-lg border border-hairline bg-subtle px-4 py-2.5 text-xs text-ink leading-relaxed">
+                        {{ \App\Actions\Student\ApplyToJob::NOT_PERSISTED_MESSAGE }}
+                    </p>
+                @else
+                    <p class="max-w-md rounded-lg border border-hairline bg-subtle px-4 py-2.5 text-xs text-ink leading-relaxed">
+                        {{ \App\Actions\Student\ApplyToJob::NOT_LIVE_MESSAGE }}
                     </p>
                 @endif
             </div>

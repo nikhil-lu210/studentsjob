@@ -1,6 +1,8 @@
 @php
-    $eligibleCount = $jobs->where('eligible', true)->count();
-    $recommended = $jobs->where('eligible', true)->take(3);
+    use App\Models\JobListing;
+
+    $eligibleCount = JobListing::query()->openToStudents()->where('is_student_eligible', true)->count();
+    $recommended = $jobs;
     $recentApps = $applications->take(3);
     $interviewCount = $applications->where('filter', 'interview')->count();
     $reviewCount = $applications->where('filter', 'review')->count();
@@ -92,40 +94,36 @@
                         <p class="text-xs text-muted">Pre-screened for your academic cohort and legal work permit</p>
                     </div>
                     <a href="{{ route('student.jobs') }}" wire:navigate class="font-mono text-xs underline underline-offset-4 hover:opacity-75 text-ink">
-                        View all ({{ $jobs->count() }}) →
+                        Browse all jobs →
                     </a>
                 </div>
 
                 <div class="space-y-3">
                     @forelse ($recommended as $job)
-                        @php
-                            $hasApplied = $applications->contains(fn ($app) => $app['role'] === $job['title']);
-                        @endphp
                         <a
-                            href="{{ route('student.jobs.show', ['hash' => $job['hash']]) }}"
+                            href="{{ route('student.jobs.show', ['hash' => $job->hash]) }}"
                             wire:navigate
                             class="block w-full text-left p-5 bg-paper border border-hairline rounded-2xl shadow-soft hover:shadow-card hover:border-ink/40 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-                            data-test="overview-job-{{ $job['id'] }}"
+                            data-test="overview-job-{{ $job->id }}"
                         >
                             <div class="space-y-1.5 min-w-0">
                                 <div class="flex flex-wrap items-center gap-2">
-                                    <x-ui.badge :tone="$job['visa'] ? 'ink' : 'subtle'">{{ strtoupper($job['type']) }}</x-ui.badge>
-                                    <span class="font-mono text-[11px] text-muted">{{ $job['hours'] }}</span>
+                                    <x-ui.badge :tone="$job->sponsorship_offered ? 'ink' : 'subtle'">{{ strtoupper($job->employment_type->label()) }}</x-ui.badge>
+                                    <span class="font-mono text-[11px] text-muted">{{ $job->scheduled_hours_per_week }}h / week</span>
                                 </div>
-                                <h3 class="text-base font-semibold text-ink">{{ $job['title'] }}</h3>
-                                <p class="text-xs text-muted">{{ $job['company'] }} • {{ $job['location'] }}</p>
+                                <h3 class="text-base font-semibold text-ink">{{ $job->title }}</h3>
+                                <p class="text-xs text-muted">{{ $job->company_name }} • {{ $job->location }}</p>
                             </div>
                             <div class="shrink-0">
-                                @if ($hasApplied)
-                                    <x-ui.badge tone="subtle">✓ APPLIED</x-ui.badge>
-                                @else
-                                    <x-ui.badge tone="ink">REVIEW →</x-ui.badge>
-                                @endif
+                                <x-ui.badge tone="ink">REVIEW →</x-ui.badge>
                             </div>
                         </a>
                     @empty
-                        <x-ui.card padding="true" class="text-center">
-                            <p class="font-mono text-xs text-muted">No eligible roles at this time.</p>
+                        <x-ui.card padding="true" class="text-center space-y-3">
+                            <p class="font-mono text-xs text-muted">No recommended jobs right now.</p>
+                            <a href="{{ route('student.jobs') }}" wire:navigate class="inline-block font-mono text-xs underline underline-offset-4 text-ink">
+                                Browse all jobs
+                            </a>
                         </x-ui.card>
                     @endforelse
                 </div>

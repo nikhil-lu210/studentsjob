@@ -3,6 +3,7 @@
 namespace App\Livewire\Student;
 
 use App\Livewire\Concerns\InteractsWithPortal;
+use App\Models\JobListing;
 use App\Support\Demo\DemoCatalog;
 use App\Support\Jobs\JobIdEncoder;
 use App\Support\Student\StudentCanApply;
@@ -15,11 +16,19 @@ class Overview extends Component
 
     public function render(JobIdEncoder $encoder)
     {
-        $jobs = collect(DemoCatalog::jobs())->map(function (array $job) use ($encoder) {
-            $job['hash'] = $encoder->encode($job['id']);
+        $jobs = JobListing::query()
+            ->openToStudents()
+            ->with('sector')
+            ->where('is_recommended', true)
+            ->where('is_student_eligible', true)
+            ->orderByDesc('published_at')
+            ->limit(3)
+            ->get()
+            ->map(function (JobListing $job) use ($encoder) {
+                $job->setAttribute('hash', $encoder->encode($job->id));
 
-            return $job;
-        });
+                return $job;
+            });
 
         return $this->portalView(
             'livewire.student.overview',
