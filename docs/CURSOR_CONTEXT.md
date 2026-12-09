@@ -1,0 +1,357 @@
+# Cursor project context — NUP Student Jobs
+
+**Purpose:** Hand-off notes for future Cursor sessions. This file describes what the product is, which features/pages exist and how mature they are, what Cursor has already built, and the conventions / constraints agents should preserve.
+
+**Last updated:** 2026-12-09  
+**Primary branch for recent work:** `develop`  
+**Working environment:** Laragon on Windows (`c:\laragon\www\studentsjob`), local host often `studentsjob.test`
+
+---
+
+## 1. What this project is
+
+**NUP Student Jobs** is a research prototype: an institutionally verified student employment platform for Neapolis University Pafos (NUP) and Paphos employers.
+
+Core idea: the university is the trust intermediary. Students get institutional verification; employers are vetted; legal work-hour / eligibility rules should eventually be enforced in software.
+
+This is also an MSc dissertation artefact (Design Science Research). **All demo and test data is synthetic.** Treat identifiers (passport, residence docs) as production-sensitive even when fake.
+
+Canonical product vision lives in [`README.md`](../README.md). Note: parts of the README still describe an earlier stack (Laravel 12 / Livewire 3 / Breeze / Filament 3). **Trust the code and this file for current stack.**
+
+---
+
+## 2. Current tech stack (as implemented)
+
+| Layer | Choice |
+|---|---|
+| Framework | **Laravel 13** (PHP 8.3+) |
+| Auth | **Laravel Fortify** + email verification |
+| UI | Blade + **Livewire 4** + Tailwind + Flux (onboarding later switched some Flux inputs to native for reliability) |
+| Roles | `spatie/laravel-permission` |
+| Staff review | **Filament** (Career Services / Superadmin document approve–reject) |
+| Audit | `spatie/laravel-activitylog` (privacy-safe; no plaintext passport/residence numbers) |
+| Opaque job URLs | `vinkla/hashids` (`JobIdEncoder`, `config/hashids.php` connection `jobs`) |
+| Identifier uniqueness | HMAC via `IDENTIFIER_HASH_KEY` (not `APP_KEY`) |
+| Testing | PHPUnit feature tests under `tests/Feature/Student/` |
+| Formatting | Laravel Pint |
+
+Roles in code (`App\Enums\Role`): `superadmin`, `institute`, `employer`, `student`, `alumni`.
+
+Portal route prefixes: `/student`, `/employer`, `/institute`, `/admin`, plus Filament staff panel at `/staff`.
+
+---
+
+## 3. Features & pages already done
+
+**Maturity legend**
+
+| Tag | Meaning |
+|---|---|
+| **Real** | Backed by DB models, gates, and tests; production-shaped behaviour |
+| **UI + demo** | Real Livewire page with polished portal UI, but data from `DemoCatalog` (not persisted) |
+| **Shell** | Route + portal chrome exists; demo drawers / placeholder content |
+
+### 3.1 Auth & account (Real)
+
+| Page / feature | Route | Status |
+|---|---|---|
+| Login | `/login` | Real (Fortify) |
+| Register | `/register` | Real — creates `student` role only (other roles on UI are presentational) |
+| Verify email | `/email/verify` + branded mail | Real |
+| Forgot / reset password | Fortify routes | Real |
+| Confirm password | auth views | Real |
+| Two-factor challenge | Fortify + settings | Real (starter-kit surface) |
+| Settings → Profile | `/settings/profile` | Real |
+| Settings → Appearance | `/settings/appearance` | Real |
+| Settings → Security (password / 2FA) | `/settings/security` | Real |
+| Delete account (+ student data purge) | settings delete form | Real for student purge path |
+| Role-based dashboard redirect | `/dashboard` | Real → sends user to their portal overview |
+
+### 3.2 Public site
+
+| Page / feature | Route | Status |
+|---|---|---|
+| Marketing / home | `/` (`Home\Index`) | **UI + demo** — audience toggles, demo jobs, job drawer (not Hashids student detail) |
+
+### 3.3 Student portal — features that are Real
+
+| Feature | Notes |
+|---|---|
+| Email verify → force onboarding | Incomplete profiles cannot enter portal routes |
+| Onboarding wizard (6 steps) | Identity → Education → Experience → Skills → Contact → Review; save/resume |
+| Profile tables | `student_profiles`, educations, experiences, skills, pivot |
+| Config-driven identity docs | `config/student_documents.php` by `cypriot` / `eu` / `third_country` |
+| Private document uploads | Opaque filenames; student download of own files |
+| Soft unlock / apply gate | Browse after complete; apply only if `documents_status = approved` |
+| Document re-open | New applications blocked; active placements not unwound |
+| Identifier privacy | Encrypted + HMAC (`IDENTIFIER_HASH_KEY`); uniqueness without leaking numbers |
+| One current NUP enrolment | `nup_current_key` |
+| Activity log (privacy-safe) | Profile/document events without plaintext IDs |
+| Staff approve / reject | Filament at `/staff` + staff document download |
+| Job detail by Hashids | `/student/jobs/{hash}` full page; apply gated |
+
+### 3.4 Student pages (routes)
+
+| Page | Route | Name | Status | Notes |
+|---|---|---|---|---|
+| Onboarding | `/student/onboarding` | `student.onboarding` | **Real** | Dedicated `layouts.onboarding` |
+| Overview / dashboard | `/student` | `student.overview` | **Mixed** | Real profile/docs banners + apply gate; recommended jobs from demo catalog; links to Hashids detail |
+| Jobs list | `/student/jobs` | `student.jobs` | **Mixed** | Real filters/UI + apply gate banner; job cards from `DemoCatalog`; eligible → Hashids detail |
+| Job detail | `/student/jobs/{hash}` | `student.jobs.show` | **Mixed** | Real page + Gate apply; job body from demo catalog |
+| Applications | `/student/applications` | `student.applications` | **UI + demo** | Demo applications list; apply stub still Gate-protected; still uses drawer pattern |
+| Credentials / work-right | `/student/credentials` | `student.credentials` | **UI + demo** | Seal / credential presentation with demo data |
+| Career office | `/student/office` | `student.office` | **Shell / UI + demo** | Portal page with demo-style content |
+| Own document download | `/student/documents/{profile}/{kind}` | `student.documents.download` | **Real** | Authorized private file download |
+
+### 3.5 Staff / Career Services (Filament)
+
+| Page / feature | Route | Status |
+|---|---|---|
+| Staff panel | `/staff` | **Real** (Filament) |
+| Document review list | `/staff/student-profiles` (Filament resource) | **Real** — navigation label “Document review” |
+| View profile + Approve / Reject | Filament view page | **Real** |
+| Staff document download | `/staff/student-documents/{profile}/{kind}` | **Real** |
+
+### 3.6 Employer portal (mostly UI + demo)
+
+| Page | Route | Status |
+|---|---|---|
+| Overview | `/employer` | UI + demo |
+| Candidates | `/employer/candidates` | UI + demo |
+| Jobs | `/employer/jobs` | UI + demo |
+| Institutes | `/employer/institutes` | UI + demo |
+| Office | `/employer/office` | UI + demo |
+
+No real employer onboarding, job posting persistence, or candidate pipeline yet.
+
+### 3.7 Institute (Career Services Livewire portal — mostly UI + demo)
+
+| Page | Route | Status |
+|---|---|---|
+| Overview | `/institute` | UI + demo |
+| Employers | `/institute/employers` | UI + demo |
+| Jobs | `/institute/jobs` | UI + demo |
+| Registry | `/institute/registry` | UI + demo |
+| Audit | `/institute/audit` | UI + demo |
+
+Document **review** for production-shaped work is on Filament `/staff`, not these Livewire shells.
+
+### 3.8 Superadmin Livewire portal (mostly UI + demo)
+
+| Page | Route | Status |
+|---|---|---|
+| Overview | `/admin` | UI + demo |
+| Institutes | `/admin/institutes` | UI + demo |
+| Employers | `/admin/employers` | UI + demo |
+| Students | `/admin/students` | UI + demo |
+| Jobs | `/admin/jobs` | UI + demo |
+| Governance | `/admin/governance` | UI + demo |
+
+### 3.9 Data model already in DB
+
+**Real student domain models:** `User`, `StudentProfile`, `StudentEducation`, `StudentExperience`, `Skill`, `StudentSkill`, plus Spatie permission + activity log tables.
+
+**Not built yet as domain tables:** persisted Job, Application, Employer org, Institute org, compliance rules, availability grid, surveys (queue `jobs` table from Laravel is unrelated).
+
+### 3.10 Demo catalog surfaces (shared fake data)
+
+`App\Support\Demo\DemoCatalog` currently feeds: jobs, applications, candidates, employers, institutes, students, audit logs — used across student browse pages and all employer/institute/admin shells.
+
+---
+
+## 4. What Cursor has done so far
+
+Work was driven through Superpowers-style **design specs → plans → implementation commits**, mostly on the **Student** path. Employer / Institute / Admin areas still largely use **demo catalog / shell Livewire pages**.
+
+### 4.1 Foundation (pre-onboarding Cursor work)
+
+- Dynamic roles & permissions feature (`Feature/dynamic-roles permissions` merged toward `develop`).
+- Multi-role Livewire portal shells (Student, Employer, Institute, Admin) with shared portal layout, demo data (`DemoCatalog`), drawers on many non-student screens.
+- Cleanup of older unrelated HTML/ML notebook artefacts from the repo history.
+
+### 4.2 Student onboarding + hardening (major Cursor delivery)
+
+**Specs / plans**
+
+- [`docs/superpowers/specs/2026-11-30-student-onboarding-design.md`](superpowers/specs/2026-11-30-student-onboarding-design.md)
+- [`docs/superpowers/plans/2026-11-30-student-onboarding-hardening.md`](superpowers/plans/2026-11-30-student-onboarding-hardening.md)
+
+**Approach chosen with the user**
+
+- Livewire multi-step wizard (not a separate SPA).
+- Save/resume drafts.
+- Soft unlock after profile complete: **browse OK**, **apply only after document approval**.
+- Config-driven identity documents by `student_status` (`cypriot` / `eu` / `third_country`).
+- Greenfield + harden (server gates, encrypted identifiers, private files, staff review, retention).
+
+**Implemented behaviour**
+
+1. Register → Spatie role `student` → custom branded verify-email → `/student/onboarding`.
+2. Mandatory wizard steps: identity/docs, education, experience, skills, contact.
+3. `EnsureStudentProfileComplete` middleware on student portal HTTP + Livewire allow-list so drafts/uploads work.
+4. `StudentCanApply` Gate (`student-can-apply`) blocks new applications until `documents_status === approved`.
+5. Document rules live only in `config/student_documents.php`.
+6. Passport / residence numbers: encrypted casts + HMAC hashes (`IDENTIFIER_HASH_KEY`); generic uniqueness error copy.
+7. Private disk uploads with opaque filenames; student + staff download routes.
+8. Filament staff approve/reject for Career Services / Superadmin.
+9. Document re-open: blocks **new** applications only; does not unwind active placements.
+10. One current NUP enrolment via `nup_current_key`.
+11. Privacy-safe activity logging.
+12. Account deletion purges student data / orphan files.
+13. Onboarding UI polish (native inputs where Flux was invisible; dedicated onboarding layout; step navigation / progress).
+
+**Key commits (representative)**
+
+- `9e770b4` profile-complete gates + apply authorization  
+- `7ba7a12` identifier hashing with dedicated secret  
+- `e7b5fa1` / `754e319` config-driven document rules  
+- `e6eda3f` private document storage  
+- `9a14170` Filament staff review  
+- `4a12907` document re-open vs applications  
+- `d49040c` purge on account delete  
+- `403c3dc` wizard completion + security gap fixes  
+- `eb080e3` onboarding step navigation / progress  
+
+**Tests:** broad coverage under `tests/Feature/Student/` (gates, wizard, uploads, review, identifiers, activity log privacy, apply auth, account deletion, etc.).
+
+### 4.3 Student job detail page (latest Cursor delivery)
+
+**Specs / plans**
+
+- [`docs/superpowers/specs/2026-12-09-student-job-detail-page-design.md`](superpowers/specs/2026-12-09-student-job-detail-page-design.md) — status: Implemented  
+- [`docs/superpowers/plans/2026-12-09-student-job-detail-page.md`](superpowers/plans/2026-12-09-student-job-detail-page.md)
+
+**Decision:** full page (not modal/drawer); opaque Hashids URL; same page from Jobs list and Overview.
+
+**Implemented**
+
+- Route: `GET /student/jobs/{hash}` → `App\Livewire\Student\JobShow` (`student.jobs.show`).
+- `App\Support\Jobs\JobIdEncoder` encodes catalog ids like `JOB-1001` → Hashids (never put raw `JOB-####` in the path).
+- Jobs + Overview cards navigate with `wire:navigate`; student job drawers removed.
+- `DemoCatalog` jobs expanded with `description`, `responsibilities`, `requirements`.
+- Apply on show page uses existing `ApplyToJob` + `StudentCanApply`.
+- Invalid hash → 404.
+- Tests: `tests/Feature/Student/JobShowTest.php`.
+
+**Commit:** `7047492` `feat(student): open jobs on Hashids detail page instead of drawer`
+
+---
+
+## 5. Architecture Cursor should keep in mind
+
+### Student access ladder
+
+```
+Register (role: student)
+  → Email verified
+  → Complete onboarding wizard (profile_completed_at)
+  → Browse portal
+  → documents_status = approved → may apply to jobs
+```
+
+### Soft unlock
+
+- Incomplete profile → forced to `/student/onboarding` (except allow-listed Livewire/auth/doc routes).
+- Complete + docs pending/rejected → browse OK; apply blocked with clear messaging (`StudentCanApply::APPLY_BLOCKED_MESSAGE`).
+- Rejected docs can show reason; student can re-upload / resubmit.
+
+### Jobs today are still demo data
+
+- Catalog: `App\Support\Demo\DemoCatalog`.
+- No real `jobs` DB table / employer posting workflow yet for the student detail flow.
+- Apply action is a Gate-protected stub (`App\Actions\Student\ApplyToJob`).
+
+### Design tokens / UI
+
+- Student portal uses ink / paper / hairline / subtle tokens and mono labels.
+- Prefer matching existing portal components (`x-ui.*`, `x-student.*`, layouts) over inventing a new visual system.
+- For new branded marketing surfaces, follow the user’s frontend design rules; for portal work, **preserve the established portal language**.
+
+### Privacy / security invariants
+
+- Never log plaintext passport or residence numbers.
+- Never hard-code document requirements outside `config/student_documents.php`.
+- HMAC uses `IDENTIFIER_HASH_KEY`.
+- Job public URLs use Hashids, not sequential or raw catalog ids.
+- Synthetic data only in demos/tests.
+
+### Required env
+
+```
+IDENTIFIER_HASH_KEY=   # required; generate a dedicated 32-byte hex secret
+# HASHIDS_JOBS_SALT=   # optional; defaults to APP_KEY + :student-jobs
+```
+
+If `IDENTIFIER_HASH_KEY` is missing, onboarding uniqueness hashing fails — clear config after setting it.
+
+---
+
+## 6. Important paths
+
+| Area | Path |
+|---|---|
+| Student Livewire | `app/Livewire/Student/` |
+| Onboarding | `app/Livewire/Student/Onboarding.php` + views |
+| Job detail | `JobShow.php`, `resources/views/livewire/student/job-show.blade.php` |
+| Job id encoding | `app/Support/Jobs/JobIdEncoder.php` |
+| Apply gate | `app/Support/Student/StudentCanApply.php` |
+| Apply action | `app/Actions/Student/ApplyToJob.php` |
+| Document config | `config/student_documents.php` |
+| Hashids | `config/hashids.php` |
+| Demo jobs/apps | `app/Support/Demo/DemoCatalog.php` |
+| Student routes | `routes/web.php` (`student.*` group) |
+| Student tests | `tests/Feature/Student/` |
+| Design specs | `docs/superpowers/specs/` |
+| Implementation plans | `docs/superpowers/plans/` |
+
+---
+
+## 7. What is intentionally not done yet
+
+From onboarding / product specs (still open or later phases):
+
+- Real jobs DB + employer posting → student apply persistence
+- Domain gating (`allowed_domains`) and semester re-verification
+- Weekly availability grid + match scoring
+- Full compliance engine (term vs holiday hour caps as DB rules)
+- Employer / Institute onboarding flows
+- Survey / research export module
+- Final Civil Registry / NUP document labels (working labels in config until confirmed)
+- Replacing remaining drawers on Employer / Institute / Admin demo screens
+- README stack section sync to Laravel 13 / Livewire 4 / Fortify / Filament 5
+
+---
+
+## 8. How Cursor has been working with the user
+
+Typical loop on this project:
+
+1. Clarify requirements (often multiple-choice approaches).
+2. Write a design spec under `docs/superpowers/specs/`.
+3. Get explicit user approval (“Yes” / “Approved”).
+4. Write an implementation plan under `docs/superpowers/plans/`.
+5. Implement (often task-by-task / subagent-driven for large hardening).
+6. Add PHPUnit coverage for gates and critical paths.
+7. Commit with focused `feat(student):` / `fix(student):` / `docs:` messages (user asked for commits as part of approved plans).
+
+Do **not** invent large features without a short design pass when the change is behavioural. Do **not** commit unless the user (or an approved plan that includes a commit step) asks for it.
+
+---
+
+## 9. Quick “continue from here” checklist
+
+When starting a new Cursor chat on this repo:
+
+1. Read this file + the relevant spec under `docs/superpowers/specs/`.
+2. Prefer extending Student flows that already have real models/gates over rewriting demo shells.
+3. Keep soft-unlock semantics: browse ≠ apply.
+4. Keep identifiers private and document rules config-driven.
+5. For student job links, always go through `JobIdEncoder` / `student.jobs.show`.
+6. Run targeted tests: `php artisan test --filter=Student` (or a specific `*Test`).
+7. Run Pint on touched PHP: `vendor/bin/pint --dirty`.
+
+---
+
+## 10. One-line status
+
+**Student Stage 1 is real:** verify email → mandatory onboarding → gated portal → staff document review → Hashids job detail page. **Student jobs/applications content is still demo data on real pages.** Employer, Institute, Admin Livewire portals are UI shells on `DemoCatalog`. Filament `/staff` document review is real. Compliance engine, availability matching, surveys, and persisted Job/Application domain tables are not built yet.
