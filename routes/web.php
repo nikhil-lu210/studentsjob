@@ -22,6 +22,7 @@ use App\Livewire\Institute\Registry as InstituteRegistry;
 use App\Livewire\Student\Applications as StudentApplications;
 use App\Livewire\Student\Credentials as StudentCredentials;
 use App\Livewire\Student\Jobs as StudentJobs;
+use App\Livewire\Student\JobShow as StudentJobShow;
 use App\Livewire\Student\Office as StudentOffice;
 use App\Livewire\Student\Onboarding as StudentOnboarding;
 use App\Livewire\Student\Overview as StudentOverview;
@@ -44,6 +45,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->group(function () {
             Route::livewire('/', StudentOverview::class)->name('overview');
             Route::livewire('/jobs', StudentJobs::class)->name('jobs');
+            Route::livewire('/jobs/{hash}', StudentJobShow::class)->name('jobs.show');
             Route::livewire('/applications', StudentApplications::class)->name('applications');
             Route::livewire('/credentials', StudentCredentials::class)->name('credentials');
             Route::livewire('/office', StudentOffice::class)->name('office');

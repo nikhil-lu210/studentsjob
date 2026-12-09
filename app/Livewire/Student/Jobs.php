@@ -2,9 +2,9 @@
 
 namespace App\Livewire\Student;
 
-use App\Actions\Student\ApplyToJob;
 use App\Livewire\Concerns\InteractsWithPortal;
 use App\Support\Demo\DemoCatalog;
+use App\Support\Jobs\JobIdEncoder;
 use App\Support\Student\StudentCanApply;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
@@ -15,53 +15,27 @@ class Jobs extends Component
 
     public string $filter = 'all';
 
-    public bool $drawerOpen = false;
-
-    public bool $modalOpen = false;
-
-    public ?string $selectedId = null;
-
     public function mount(): void
     {
         $this->filter = (string) request()->query('filter', request()->query('section', request()->query('action', 'all')));
-
-        if (in_array($this->filter, ['create', 'onboard'], true)) {
-            $this->modalOpen = true;
-        }
     }
 
-    public function openDrawer(?string $id = null): void
+    public function render(JobIdEncoder $encoder)
     {
-        $this->selectedId = $id;
-        $this->drawerOpen = true;
-    }
+        $jobs = collect(DemoCatalog::jobs())->map(function (array $job) use ($encoder) {
+            $job['hash'] = $encoder->encode($job['id']);
 
-    public function openModal(): void
-    {
-        $this->modalOpen = true;
-    }
+            return $job;
+        });
 
-    public function apply(string $jobId, ApplyToJob $applyToJob): void
-    {
-        $applyToJob->apply(Auth::user(), $jobId);
-        $this->toast(__('Application submitted.'));
-    }
-
-    public function render()
-    {
         return $this->portalView(
             'livewire.student.jobs',
             'jobs',
             'Jobs',
             'Jobs Workspace',
             [
-                'jobs' => collect(DemoCatalog::jobs()),
+                'jobs' => $jobs,
                 'applications' => collect(DemoCatalog::applications()),
-                'candidates' => collect(DemoCatalog::candidates()),
-                'employers' => collect(DemoCatalog::employers()),
-                'institutes' => collect(DemoCatalog::institutes()),
-                'students' => collect(DemoCatalog::students()),
-                'auditLogs' => collect(DemoCatalog::auditLogs()),
                 'studentProfile' => Auth::user()?->studentProfile,
                 'canApply' => StudentCanApply::check(Auth::user()),
             ],

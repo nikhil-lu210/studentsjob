@@ -101,10 +101,11 @@
                         @php
                             $hasApplied = $applications->contains(fn ($app) => $app['role'] === $job['title']);
                         @endphp
-                        <button
-                            type="button"
-                            wire:click="openDrawer('{{ $job['id'] }}')"
-                            class="w-full text-left p-5 bg-paper border border-hairline rounded-2xl shadow-soft hover:shadow-card hover:border-ink/40 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                        <a
+                            href="{{ route('student.jobs.show', ['hash' => $job['hash']]) }}"
+                            wire:navigate
+                            class="block w-full text-left p-5 bg-paper border border-hairline rounded-2xl shadow-soft hover:shadow-card hover:border-ink/40 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                            data-test="overview-job-{{ $job['id'] }}"
                         >
                             <div class="space-y-1.5 min-w-0">
                                 <div class="flex flex-wrap items-center gap-2">
@@ -121,7 +122,7 @@
                                     <x-ui.badge tone="ink">REVIEW →</x-ui.badge>
                                 @endif
                             </div>
-                        </button>
+                        </a>
                     @empty
                         <x-ui.card padding="true" class="text-center">
                             <p class="font-mono text-xs text-muted">No eligible roles at this time.</p>
@@ -176,52 +177,4 @@
             </div>
         </div>
     </div>
-
-    @php $drawerJob = $selectedId ? $jobs->firstWhere('id', $selectedId) : null; @endphp
-    <x-portal.drawer wire:model="drawerOpen" :title="$drawerJob['title'] ?? 'Role detail'">
-        @if ($drawerJob)
-            <div class="space-y-5">
-                <div class="flex flex-wrap items-center gap-2 font-mono text-xs">
-                    <x-ui.badge :tone="$drawerJob['visa'] ? 'ink' : 'subtle'">{{ strtoupper($drawerJob['type']) }}</x-ui.badge>
-                    <span class="text-muted">{{ $drawerJob['id'] }}</span>
-                </div>
-                <div>
-                    <p class="font-mono text-xs text-muted uppercase">{{ $drawerJob['company'] }}</p>
-                    <p class="text-sm text-muted mt-1">{{ $drawerJob['location'] }} • {{ $drawerJob['salary'] }}</p>
-                </div>
-                <x-ui.card class="space-y-2 text-xs">
-                    <div class="flex justify-between gap-2 font-mono">
-                        <span class="text-muted">INSTITUTE</span>
-                        <span class="text-ink text-right">{{ $drawerJob['institute'] }}</span>
-                    </div>
-                    <div class="flex justify-between gap-2 font-mono">
-                        <span class="text-muted">YOUR ELIGIBILITY</span>
-                        <span @class(['text-ink' => $canApply, 'text-muted' => ! $canApply])>
-                            {{ $canApply ? '✓ 100% LEGALLY ELIGIBLE' : 'Applications paused — documents review' }}
-                        </span>
-                    </div>
-                    <div class="flex justify-between gap-2 font-mono">
-                        <span class="text-muted">HOURS</span>
-                        <span class="text-ink">{{ $drawerJob['hours'] }}</span>
-                    </div>
-                </x-ui.card>
-                <p class="text-sm text-ink/90 leading-relaxed">{{ $drawerJob['summary'] }}</p>
-            </div>
-            <x-slot:footer>
-                @if ($canApply)
-                    <button
-                        type="button"
-                        wire:click="apply('{{ $drawerJob['id'] }}')"
-                        class="w-full py-3 px-4 bg-ink text-paper text-sm font-medium rounded-xl shadow-soft hover:bg-neutral-800 transition-colors font-mono text-xs"
-                    >
-                        Submit 1-Click Verified Application →
-                    </button>
-                @else
-                    <p class="w-full rounded-xl border border-hairline bg-subtle/60 px-4 py-3 text-xs text-ink leading-relaxed">
-                        {{ \App\Support\Student\StudentCanApply::APPLY_BLOCKED_MESSAGE }}
-                    </p>
-                @endif
-            </x-slot:footer>
-        @endif
-    </x-portal.drawer>
 </div>
