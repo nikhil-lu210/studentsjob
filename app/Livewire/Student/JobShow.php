@@ -8,44 +8,33 @@ use App\Models\JobListing;
 use App\Support\Jobs\JobIdEncoder;
 use App\Support\Student\StudentCanApply;
 use Illuminate\Support\Facades\Auth;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 
 class JobShow extends Component
 {
     use InteractsWithPortal;
 
+    #[Locked]
     public string $hash;
-
-    public int $jobListingId;
 
     public function mount(string $hash, JobIdEncoder $encoder): void
     {
-        $listing = $encoder->findPublished($hash);
-
-        if ($listing === null) {
+        if ($encoder->findPublished($hash) === null) {
             abort(404);
         }
 
         $this->hash = $hash;
-        $this->jobListingId = $listing->id;
     }
 
-    public function apply(ApplyToJob $applyToJob): void
+    public function apply(ApplyToJob $applyToJob, JobIdEncoder $encoder): void
     {
-        $listing = JobListing::query()->with('sector')->findOrFail($this->jobListingId);
-
-        $applyToJob->apply(Auth::user(), $listing);
+        $applyToJob->apply(Auth::user(), $this->resolveOpenListing($encoder));
     }
 
-    public function render()
+    public function render(JobIdEncoder $encoder)
     {
-        $listing = JobListing::query()
-            ->with('sector')
-            ->findOrFail($this->jobListingId);
-
-        if (! $listing->isCurrentlyPublished()) {
-            abort(404);
-        }
+        $listing = $this->resolveOpenListing($encoder);
 
         return $this->portalView(
             'livewire.student.job-show',
@@ -61,5 +50,16 @@ class JobShow extends Component
             ],
             'Student Portal',
         );
+    }
+
+    protected function resolveOpenListing(JobIdEncoder $encoder): JobListing
+    {
+        $listing = $encoder->findPublished($this->hash);
+
+        if ($listing === null) {
+            abort(404);
+        }
+
+        return $listing;
     }
 }

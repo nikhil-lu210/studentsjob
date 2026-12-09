@@ -8,6 +8,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 
@@ -51,6 +52,23 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->configureDefaults();
         $this->configureGates();
+        $this->warnIfRegistrationSupportEmailIsPlaceholder();
+    }
+
+    protected function warnIfRegistrationSupportEmailIsPlaceholder(): void
+    {
+        if (! $this->app->environment('production')) {
+            return;
+        }
+
+        $email = (string) config('registration.support_email');
+        $placeholder = (string) config('registration.placeholder_support_email');
+
+        if ($email === '' || $email === $placeholder) {
+            Log::critical(
+                'REGISTRATION_SUPPORT_EMAIL is still the placeholder ('.$placeholder.'). Set a real careers/support address before production traffic.'
+            );
+        }
     }
 
     protected function configureGates(): void

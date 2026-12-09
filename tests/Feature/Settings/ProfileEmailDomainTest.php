@@ -80,4 +80,31 @@ class ProfileEmailDomainTest extends TestCase
         $this->assertSame('alex.mercer+new@polytechnic.edu', $user->email);
         $this->assertNull($user->email_verified_at);
     }
+
+    public function test_student_taken_email_uses_same_generic_message_as_registration(): void
+    {
+        $institution = Institution::factory()->create();
+        InstitutionEmailDomain::factory()->create([
+            'institution_id' => $institution->id,
+            'domain' => 'polytechnic.edu',
+            'is_active' => true,
+        ]);
+
+        User::factory()->create(['email' => 'taken@polytechnic.edu']);
+
+        $user = User::factory()->create(['email' => 'alex@polytechnic.edu']);
+        $user->assignRole(Role::Student->value);
+
+        $message = app(UniversityEmailGate::class)->defaultRejectionMessage();
+
+        $this->actingAs($user);
+
+        Livewire::test(Profile::class)
+            ->set('name', $user->name)
+            ->set('email', 'taken@polytechnic.edu')
+            ->call('updateProfileInformation')
+            ->assertHasErrors(['email' => $message]);
+
+        $this->assertSame('alex@polytechnic.edu', $user->fresh()->email);
+    }
 }

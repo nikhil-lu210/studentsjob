@@ -15,7 +15,6 @@ use Filament\Schemas\Schema;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
-use Illuminate\Validation\ValidationException;
 
 class EmailDomainsRelationManager extends RelationManager
 {
@@ -73,15 +72,8 @@ class EmailDomainsRelationManager extends RelationManager
      */
     protected function normalizeDomainData(array $data): array
     {
-        $normalized = app(UniversityEmailGate::class)->normalizeDomain((string) ($data['domain'] ?? ''));
-
-        if ($normalized === null) {
-            throw ValidationException::withMessages([
-                'domain' => __('Enter a valid email domain host (letters, numbers, dots, hyphens).'),
-            ]);
-        }
-
-        $data['domain'] = $normalized;
+        $data['domain'] = app(UniversityEmailGate::class)
+            ->assertApprovingDomainAllowed((string) ($data['domain'] ?? ''));
 
         return $data;
     }

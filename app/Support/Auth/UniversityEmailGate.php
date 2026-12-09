@@ -4,6 +4,7 @@ namespace App\Support\Auth;
 
 use App\Models\InstitutionEmailDomain;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 class UniversityEmailGate
 {
@@ -74,6 +75,42 @@ class UniversityEmailGate
         return Str::after($normalized, '@');
     }
 
+    /**
+     * Validate a domain host for Super Admin approval lists.
+     *
+     * @throws ValidationException
+     */
+    public function assertApprovingDomainAllowed(string $domain): string
+    {
+        $normalized = $this->normalizeDomain($domain);
+
+        if ($normalized === null) {
+            throw ValidationException::withMessages([
+                'domain' => __('Enter a valid email domain host (letters, numbers, dots, hyphens).'),
+            ]);
+        }
+
+        if (! str_contains($normalized, '.')) {
+            throw ValidationException::withMessages([
+                'domain' => __('Use a full domain with a dot (for example university.edu), not a single word.'),
+            ]);
+        }
+
+        if ($this->isBlockedPublicSuffix($normalized)) {
+            throw ValidationException::withMessages([
+                'domain' => __('That looks like a shared public suffix (for example ac.cy), not a full university domain. Add the full host students use.'),
+            ]);
+        }
+
+        if ($this->isBlockedFreeMailDomain($normalized)) {
+            throw ValidationException::withMessages([
+                'domain' => __('Free mail providers cannot be approved for student registration.'),
+            ]);
+        }
+
+        return $normalized;
+    }
+
     public function evaluate(string $email): UniversityEmailEvaluation
     {
         $normalized = $this->normalize($email);
@@ -128,5 +165,21 @@ class UniversityEmailGate
             '/^(?:[a-z0-9](?:[a-z0-9\-]*[a-z0-9])?\.)+[a-z]{2,}$|^[a-z0-9](?:[a-z0-9\-]*[a-z0-9])?$/',
             $domain,
         );
+    }
+
+    protected function isBlockedPublicSuffix(string $domain): bool
+    {
+        /** @var list<string> $suffixes */
+        $suffixes = config('registration.blocked_public_suffixes', []);
+
+        return in_array($domain, $suffixes, true);
+    }
+
+    protected function isBlockedFreeMailDomain(string $domain): bool
+    {
+        /** @var list<string> $providers */
+        $providers = config('registration.blocked_free_mail_domains', []);
+
+        return in_array($domain, $providers, true);
     }
 }

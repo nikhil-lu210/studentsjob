@@ -128,7 +128,7 @@ class JobListing extends Model
             return true;
         }
 
-        return $this->ends_on->copy()->startOfDay()->gte(BusinessClock::today());
+        return $this->ends_on->toDateString() >= BusinessClock::todayDateString();
     }
 
     public function payLabel(): string
@@ -151,6 +151,18 @@ class JobListing extends Model
         if ($this->pay_min === null) {
             throw ValidationException::withMessages([
                 'pay_min' => __('A paid role needs a minimum pay amount.'),
+            ]);
+        }
+
+        if ((float) $this->pay_min <= 0) {
+            throw ValidationException::withMessages([
+                'pay_min' => __('A paid role needs a pay amount greater than zero.'),
+            ]);
+        }
+
+        if ($this->pay_max !== null && (float) $this->pay_max <= 0) {
+            throw ValidationException::withMessages([
+                'pay_max' => __('Maximum pay must be greater than zero.'),
             ]);
         }
 

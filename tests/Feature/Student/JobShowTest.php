@@ -11,6 +11,7 @@ use App\Models\User;
 use App\Support\Jobs\JobIdEncoder;
 use App\Support\Student\StudentCanApply;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Livewire\Features\SupportLockedProperties\CannotUpdateLockedPropertyException;
 use Livewire\Livewire;
 use Spatie\Permission\Models\Role as RoleModel;
 use Tests\TestCase;
@@ -82,6 +83,38 @@ class JobShowTest extends TestCase
 
         $this->assertSame($listing->id, $encoder->decode($hash));
         $this->assertTrue($encoder->findPublished($hash)?->is($listing));
+    }
+
+    public function test_job_show_hash_is_locked_against_client_tampering(): void
+    {
+        $user = $this->studentWithProfile(fn ($factory) => $factory->documentsApproved()->create());
+        $listing = JobListing::factory()->published()->create();
+        $other = JobListing::factory()->published()->create();
+        $hash = app(JobIdEncoder::class)->encode($listing->id);
+        $otherHash = app(JobIdEncoder::class)->encode($other->id);
+
+        try {
+            Livewire::actingAs($user)
+                ->test(JobShow::class, ['hash' => $hash])
+                ->set('hash', $otherHash);
+
+            $this->fail('Expected CannotUpdateLockedPropertyException when tampering with locked hash.');
+        } catch (CannotUpdateLockedPropertyException $exception) {
+            $this->assertSame('hash', $exception->property);
+            $this->assertStringContainsString('hash', strtolower($exception->getMessage()));
+        }
+    }
+
+    public function test_job_show_does_not_expose_numeric_listing_id_as_public_property(): void
+    {
+        $user = $this->studentWithProfile(fn ($factory) => $factory->documentsApproved()->create());
+        $listing = JobListing::factory()->published()->create();
+        $hash = app(JobIdEncoder::class)->encode($listing->id);
+
+        $component = Livewire::actingAs($user)
+            ->test(JobShow::class, ['hash' => $hash]);
+
+        $this->assertArrayNotHasKey('jobListingId', $component->instance()->all());
     }
 
     public function test_apply_on_show_page_is_forbidden_when_documents_pending(): void

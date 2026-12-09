@@ -5,7 +5,6 @@ namespace App\Livewire\Student;
 use App\Enums\EmploymentType;
 use App\Livewire\Concerns\InteractsWithPortal;
 use App\Models\JobListing;
-use App\Support\Demo\DemoCatalog;
 use App\Support\Jobs\JobIdEncoder;
 use App\Support\Student\StudentCanApply;
 use Illuminate\Support\Facades\Auth;
@@ -57,7 +56,6 @@ class Jobs extends Component
             'Jobs Workspace',
             [
                 'jobs' => $jobs,
-                'applications' => collect(DemoCatalog::applications()),
                 'studentProfile' => Auth::user()?->studentProfile,
                 'canApply' => StudentCanApply::check(Auth::user()),
             ],

@@ -4,6 +4,7 @@ namespace App\Livewire\Settings;
 
 use App\Concerns\ProfileValidationRules;
 use App\Enums\Role;
+use App\Models\User;
 use App\Support\Auth\UniversityEmailGate;
 use Flux\Flux;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
@@ -52,9 +53,25 @@ class Profile extends Component
             }
 
             $this->email = $evaluation->normalizedEmail;
-        }
 
-        $validated = $this->validate($this->profileRules($user->id));
+            if (
+                User::query()
+                    ->where('email', $this->email)
+                    ->whereKeyNot($user->id)
+                    ->exists()
+            ) {
+                $this->addError('email', $universityEmailGate->defaultRejectionMessage());
+
+                return;
+            }
+
+            $validated = $this->validate([
+                'name' => $this->nameRules(),
+                'email' => ['required', 'string', 'email', 'max:255'],
+            ]);
+        } else {
+            $validated = $this->validate($this->profileRules($user->id));
+        }
 
         $user->fill($validated);
 

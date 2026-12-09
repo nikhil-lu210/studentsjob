@@ -8,6 +8,7 @@ use App\Filament\Resources\Institutions\Pages\CreateInstitution;
 use App\Filament\Resources\Institutions\Pages\EditInstitution;
 use App\Filament\Resources\Institutions\RelationManagers\EmailDomainsRelationManager;
 use App\Models\Institution;
+use App\Models\InstitutionEmailDomain;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
@@ -95,6 +96,34 @@ class InstitutionFilamentAccessTest extends TestCase
             'institution_id' => $institution->id,
             'domain' => 'coastal.test',
             'is_active' => true,
+        ]);
+
+        $this->assertDatabaseHas('activity_log', [
+            'subject_type' => InstitutionEmailDomain::class,
+            'causer_id' => $user->id,
+            'event' => 'created',
+        ]);
+    }
+
+    public function test_institution_changes_are_activity_logged(): void
+    {
+        $user = User::factory()->create();
+        $user->assignRole(Role::Superadmin->value);
+        $this->actingAs($user);
+
+        $institution = Institution::factory()->create(['name' => 'Old Name']);
+        $institution->update(['name' => 'New Name']);
+        $institution->delete();
+
+        $this->assertDatabaseHas('activity_log', [
+            'subject_type' => Institution::class,
+            'causer_id' => $user->id,
+            'event' => 'updated',
+        ]);
+        $this->assertDatabaseHas('activity_log', [
+            'subject_type' => Institution::class,
+            'causer_id' => $user->id,
+            'event' => 'deleted',
         ]);
     }
 }

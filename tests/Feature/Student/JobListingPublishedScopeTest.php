@@ -135,6 +135,50 @@ class JobListingPublishedScopeTest extends TestCase
         $this->assertTrue($listing->fresh()->isOpenToStudents());
     }
 
+    public function test_is_open_to_students_matches_scope_in_timezone_west_of_utc(): void
+    {
+        config(['app.business_timezone' => 'America/New_York']);
+        Carbon::setTestNow(Carbon::parse('2026-12-10 02:30:00', 'UTC'));
+
+        // Still 9 Dec evening in New York while UTC is already 10 Dec.
+        $this->assertSame('2026-12-09', BusinessClock::todayDateString());
+        $this->assertSame('2026-12-10', now()->timezone('UTC')->toDateString());
+
+        $sector = Sector::factory()->create();
+        $open = JobListing::factory()->published()->create([
+            'sector_id' => $sector->id,
+            'scenario_key' => 'ends-09-ny',
+            'ends_on' => '2026-12-09',
+        ]);
+        $closed = JobListing::factory()->published()->create([
+            'sector_id' => $sector->id,
+            'scenario_key' => 'ended-08-ny',
+            'ends_on' => '2026-12-08',
+        ]);
+
+        $openKeys = JobListing::query()->openToStudents()->pluck('scenario_key')->all();
+
+        $this->assertContains('ends-09-ny', $openKeys);
+        $this->assertNotContains('ended-08-ny', $openKeys);
+        $this->assertTrue($open->fresh()->isOpenToStudents());
+        $this->assertFalse($closed->fresh()->isOpenToStudents());
+    }
+
+    public function test_paid_job_rejects_zero_or_negative_pay(): void
+    {
+        $sector = Sector::factory()->create();
+
+        $this->expectException(ValidationException::class);
+
+        JobListing::factory()->create([
+            'sector_id' => $sector->id,
+            'is_unpaid' => false,
+            'pay_min' => 0,
+            'pay_max' => 10,
+            'pay_period' => PayPeriod::Hourly,
+        ]);
+    }
+
     public function test_paid_job_requires_minimum_and_rejects_max_below_min(): void
     {
         $sector = Sector::factory()->create();

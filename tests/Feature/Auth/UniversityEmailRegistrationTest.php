@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Support\Auth\UniversityEmailGate;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Validation\ValidationException;
 use Laravel\Fortify\Features;
 use Tests\TestCase;
 
@@ -106,6 +107,41 @@ class UniversityEmailRegistrationTest extends TestCase
         $this->assertStringNotContainsString('help@campus.example', $evaluation->message);
     }
 
+    public function test_default_rejection_message_mentions_sign_in_or_reset(): void
+    {
+        $message = app(UniversityEmailGate::class)->defaultRejectionMessage();
+
+        $this->assertStringContainsString('Already registered? Sign in or reset your password.', $message);
+    }
+
+    public function test_admin_domain_form_rejects_public_suffix_and_free_mail(): void
+    {
+        $gate = app(UniversityEmailGate::class);
+
+        try {
+            $gate->assertApprovingDomainAllowed('ac.cy');
+            $this->fail('Expected public suffix rejection.');
+        } catch (ValidationException $exception) {
+            $this->assertArrayHasKey('domain', $exception->errors());
+        }
+
+        try {
+            $gate->assertApprovingDomainAllowed('gmail.com');
+            $this->fail('Expected free-mail rejection.');
+        } catch (ValidationException $exception) {
+            $this->assertArrayHasKey('domain', $exception->errors());
+        }
+
+        try {
+            $gate->assertApprovingDomainAllowed('university');
+            $this->fail('Expected single-word rejection.');
+        } catch (ValidationException $exception) {
+            $this->assertArrayHasKey('domain', $exception->errors());
+        }
+
+        $this->assertSame('harbour-uni.test', $gate->assertApprovingDomainAllowed('Harbour-Uni.Test.'));
+    }
+
     public function test_register_rejects_unapproved_domain_with_friendly_message(): void
     {
         $gate = app(UniversityEmailGate::class);
@@ -170,29 +206,80 @@ class UniversityEmailRegistrationTest extends TestCase
         $this->assertTrue(User::query()->where('email', 'alex.mercer+tag@polytechnic.edu')->first()->hasRole('student'));
     }
 
-    public function test_registration_is_rate_limited_to_five_attempts_per_minute_per_ip(): void
+    public function test_thirty_distinct_failed_addresses_from_one_ip_are_not_blocked(): void
     {
-        $key = 'register:127.0.0.1';
-        RateLimiter::clear($key);
+        RateLimiter::clear('register:ip:'.sha1('127.0.0.1'));
 
-        $this->approveDomain('polytechnic.edu');
+        $message = (string) config('registration.rate_limit_message');
 
-        for ($i = 0; $i < 5; $i++) {
-            $this->post(route('register.store'), [
+        for ($i = 0; $i < 30; $i++) {
+            $response = $this->from(route('register'))->post(route('register.store'), [
                 'name' => 'Alex Mercer',
-                'email' => "alex{$i}@not-approved.test",
+                'email' => "alex{$i}@not-approved-{$i}.test",
                 'password' => 'VerifiedPass2026!',
                 'password_confirmation' => 'VerifiedPass2026!',
-            ])->assertStatus(302);
+            ]);
+
+            $response->assertStatus(302);
+            $response->assertSessionHasErrors('email');
+            $this->assertNotSame(
+                $message,
+                session('errors')->first('email'),
+                'IP throttle should not fire after only 30 distinct failed addresses',
+            );
         }
 
-        $this->assertTrue(RateLimiter::tooManyAttempts($key, 5));
+        $this->assertGuest();
+    }
+
+    public function test_registration_ip_rate_limit_uses_calm_form_message(): void
+    {
+        config([
+            'registration.rate_limits.ip.max_attempts' => 3,
+            'registration.rate_limits.ip.decay_seconds' => 600,
+        ]);
+
+        RateLimiter::clear('register:ip:'.sha1('127.0.0.1'));
+
+        $message = (string) config('registration.rate_limit_message');
+
+        for ($i = 0; $i < 3; $i++) {
+            $this->from(route('register'))->post(route('register.store'), [
+                'name' => 'Alex Mercer',
+                'email' => "alex{$i}@blocked-domain.test",
+                'password' => 'VerifiedPass2026!',
+                'password_confirmation' => 'VerifiedPass2026!',
+            ])->assertSessionHasErrors('email');
+        }
+
+        $this->from(route('register'))->post(route('register.store'), [
+            'name' => 'Alex Mercer',
+            'email' => 'alex-final@blocked-domain.test',
+            'password' => 'VerifiedPass2026!',
+            'password_confirmation' => 'VerifiedPass2026!',
+        ])->assertSessionHasErrors(['email' => $message]);
+    }
+
+    public function test_successful_registration_does_not_count_toward_rate_limits(): void
+    {
+        $this->approveDomain('polytechnic.edu');
+
+        config([
+            'registration.rate_limits.ip.max_attempts' => 2,
+            'registration.rate_limits.ip.decay_seconds' => 600,
+        ]);
+
+        RateLimiter::clear('register:ip:'.sha1('127.0.0.1'));
 
         $this->post(route('register.store'), [
             'name' => 'Alex Mercer',
-            'email' => 'alex6@not-approved.test',
+            'email' => 'alex.ok@polytechnic.edu',
             'password' => 'VerifiedPass2026!',
             'password_confirmation' => 'VerifiedPass2026!',
-        ])->assertStatus(429);
+        ])->assertSessionHasNoErrors();
+
+        $this->assertFalse(
+            RateLimiter::tooManyAttempts('register:ip:'.sha1('127.0.0.1'), 2)
+        );
     }
 }

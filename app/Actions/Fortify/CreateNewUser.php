@@ -28,11 +28,13 @@ class CreateNewUser implements CreatesNewUsers
      */
     public function create(array $input): User
     {
-        $this->ensureIsNotRateLimited();
-
         $evaluation = $this->universityEmailGate->evaluate((string) ($input['email'] ?? ''));
 
+        $this->assertWithinRateLimits($evaluation->normalizedEmail);
+
         if (! $evaluation->approved || $evaluation->normalizedEmail === null) {
+            $this->recordRegistrationFailure($evaluation->normalizedEmail);
+
             throw ValidationException::withMessages([
                 'email' => [$evaluation->message],
             ]);
@@ -59,7 +61,11 @@ class CreateNewUser implements CreatesNewUsers
             }
         });
 
-        $validator->validate();
+        if ($validator->fails()) {
+            $this->recordRegistrationFailure($evaluation->normalizedEmail);
+
+            throw new ValidationException($validator);
+        }
 
         $user = User::create([
             'name' => $input['name'],
@@ -83,19 +89,62 @@ class CreateNewUser implements CreatesNewUsers
         ];
     }
 
-    protected function ensureIsNotRateLimited(): void
+    protected function assertWithinRateLimits(?string $normalizedEmail): void
     {
-        $key = $this->registrationThrottleKey();
+        $message = (string) config('registration.rate_limit_message');
 
-        if (RateLimiter::tooManyAttempts($key, 5)) {
-            abort(429, __('Too many registration attempts. Please try again in a minute.'));
+        if (RateLimiter::tooManyAttempts($this->ipThrottleKey(), $this->ipMaxAttempts())) {
+            throw ValidationException::withMessages([
+                'email' => [$message],
+            ]);
         }
 
-        RateLimiter::hit($key, 60);
+        if (
+            $normalizedEmail !== null
+            && RateLimiter::tooManyAttempts($this->emailThrottleKey($normalizedEmail), $this->emailMaxAttempts())
+        ) {
+            throw ValidationException::withMessages([
+                'email' => [$message],
+            ]);
+        }
     }
 
-    protected function registrationThrottleKey(): string
+    protected function recordRegistrationFailure(?string $normalizedEmail): void
     {
-        return 'register:'.request()->ip();
+        RateLimiter::hit($this->ipThrottleKey(), $this->ipDecaySeconds());
+
+        if ($normalizedEmail !== null) {
+            RateLimiter::hit($this->emailThrottleKey($normalizedEmail), $this->emailDecaySeconds());
+        }
+    }
+
+    protected function ipThrottleKey(): string
+    {
+        return 'register:ip:'.sha1((string) request()->ip());
+    }
+
+    protected function emailThrottleKey(string $normalizedEmail): string
+    {
+        return 'register:email:'.hash('sha256', $normalizedEmail);
+    }
+
+    protected function ipMaxAttempts(): int
+    {
+        return (int) config('registration.rate_limits.ip.max_attempts', 60);
+    }
+
+    protected function ipDecaySeconds(): int
+    {
+        return (int) config('registration.rate_limits.ip.decay_seconds', 600);
+    }
+
+    protected function emailMaxAttempts(): int
+    {
+        return (int) config('registration.rate_limits.email.max_attempts', 5);
+    }
+
+    protected function emailDecaySeconds(): int
+    {
+        return (int) config('registration.rate_limits.email.decay_seconds', 1800);
     }
 }
