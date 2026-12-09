@@ -2,6 +2,7 @@
 
 namespace App\Actions\Student;
 
+use App\Enums\ComplianceDecisionContext;
 use App\Models\JobListing;
 use App\Models\User;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -14,6 +15,10 @@ class ApplyToJob
 
     public const NOT_PERSISTED_MESSAGE = 'Applications cannot be saved yet. This feature is not ready.';
 
+    public function __construct(
+        protected EvaluateListingCompliance $evaluateCompliance,
+    ) {}
+
     public function apply(User $user, JobListing $listing): void
     {
         if (! $listing->isOpenToStudents()) {
@@ -25,6 +30,17 @@ class ApplyToJob
         }
 
         Gate::forUser($user)->authorize('student-can-apply');
+
+        $compliance = $this->evaluateCompliance->handle(
+            $user,
+            $listing,
+            ComplianceDecisionContext::Apply,
+            persist: true,
+        );
+
+        if (! $compliance->allowsApply()) {
+            throw new AuthorizationException($compliance->primaryReason());
+        }
 
         if (! config('student_applications.live')) {
             throw new AuthorizationException(__(self::NOT_LIVE_MESSAGE));

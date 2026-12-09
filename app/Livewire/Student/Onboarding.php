@@ -7,6 +7,7 @@ use App\Models\StudentProfile;
 use App\Services\Student\StudentDocumentRequirements;
 use App\Services\Student\StudentDocumentStorage;
 use App\Services\Student\StudentOnboardingCompletion;
+use App\Support\Auth\UniversityEmailGate;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -676,8 +677,12 @@ class Onboarding extends Component
 
     protected function createProfile(): StudentProfile
     {
+        $evaluation = app(UniversityEmailGate::class)
+            ->evaluate((string) Auth::user()?->email);
+
         $profile = StudentProfile::query()->create([
             'user_id' => Auth::id(),
+            'institution_id' => $evaluation->institutionId,
             'onboarding_step' => $this->onboardingStep,
         ]);
 

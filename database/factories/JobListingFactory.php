@@ -3,6 +3,7 @@
 namespace Database\Factories;
 
 use App\Enums\EmploymentType;
+use App\Enums\JobListingLifecycleStatus;
 use App\Enums\PayPeriod;
 use App\Models\JobListing;
 use App\Models\Sector;
@@ -18,6 +19,8 @@ class JobListingFactory extends Factory
     public function definition(): array
     {
         return [
+            'employer_id' => null,
+            'lifecycle_status' => JobListingLifecycleStatus::Published,
             'sector_id' => Sector::factory(),
             'title' => 'Front of house attendant',
             'company_name' => 'Harbour View Cafe',
@@ -38,6 +41,9 @@ class JobListingFactory extends Factory
             'currency' => 'EUR',
             'pay_period' => PayPeriod::Hourly,
             'scheduled_hours_per_week' => 15,
+            'work_days' => ['mon', 'tue', 'wed', 'thu', 'fri'],
+            'work_starts_at' => '09:00',
+            'work_ends_at' => '17:00',
             'starts_on' => now()->toDateString(),
             'ends_on' => null,
             'scenario_key' => null,
@@ -47,6 +53,7 @@ class JobListingFactory extends Factory
     public function published(): static
     {
         return $this->state(fn (): array => [
+            'lifecycle_status' => JobListingLifecycleStatus::Published,
             'is_published' => true,
             'published_at' => now()->subDay(),
         ]);
@@ -55,8 +62,30 @@ class JobListingFactory extends Factory
     public function unpublished(): static
     {
         return $this->state(fn (): array => [
+            'lifecycle_status' => JobListingLifecycleStatus::Draft,
             'is_published' => false,
             'published_at' => null,
+        ]);
+    }
+
+    public function draft(): static
+    {
+        return $this->unpublished();
+    }
+
+    public function paused(): static
+    {
+        return $this->state(fn (): array => [
+            'lifecycle_status' => JobListingLifecycleStatus::Paused,
+            'is_published' => false,
+        ]);
+    }
+
+    public function closed(): static
+    {
+        return $this->state(fn (): array => [
+            'lifecycle_status' => JobListingLifecycleStatus::Closed,
+            'is_published' => false,
         ]);
     }
 

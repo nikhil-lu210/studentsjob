@@ -2,7 +2,7 @@
 
 **Purpose:** Hand-off notes for future Cursor sessions. This file describes what the product is, which features/pages exist and how mature they are, what Cursor has already built, and the conventions / constraints agents should preserve.
 
-**Last updated:** 2026-12-09 (university email registration + job listings DB)  
+**Last updated:** 2026-12-09 (student timetable + compliance engine)  
 **Primary branch for recent work:** `develop`  
 **Working environment:** Laragon on Windows (`c:\laragon\www\studentsjob`), local host often `studentsjob.test`
 
@@ -56,7 +56,7 @@ Portal route prefixes: `/student`, `/employer`, `/institute`, `/admin`, plus Fil
 | Page / feature | Route | Status |
 |---|---|---|
 | Login | `/login` | Real (Fortify) |
-| Register | `/register` | Real — student only; approved university email domain required; employer/institute tabs presentational |
+| Register | `/register` | Real — student (university email) + employer (company details, pending Career Office approval); institute tab still presentational |
 | Verify email | `/email/verify` + branded mail | Real |
 | Forgot / reset password | Fortify routes | Real |
 | Confirm password | auth views | Real |
@@ -89,8 +89,10 @@ Portal route prefixes: `/student`, `/employer`, `/institute`, `/admin`, plus Fil
 | Activity log (privacy-safe) | Profile/document events without plaintext IDs |
 | Staff approve / reject | Filament at `/staff` + staff document download |
 | University email domain gate | Self-register + student profile email; exact host; Super Admin manages institutions/domains in Filament |
-| Job detail by Hashids | `/student/jobs/{hash}` full page; apply gated |
+| Job detail by Hashids | `/student/jobs/{hash}` full page; apply gated; compliance result with plain-language reason |
 | DB job listings + sectors | `job_listings` / `sectors`; student browse from DB; `DemoCatalog::jobs()` unused on student Jobs/Overview/detail |
+| Class timetable | `/student/schedule` — weekly grid + outside hours; private to student |
+| Compliance engine | DB rule sets with effective dates; view + apply (+ offer-accept hook); decisions store rule version; unverified rules marked in Filament |
 
 ### 3.4 Student pages (routes)
 
@@ -115,46 +117,45 @@ Portal route prefixes: `/student`, `/employer`, `/institute`, `/admin`, plus Fil
 | Institutions + email domains | `/staff/institutions` | **Real** — Super Admin only; active toggles; exact-host domains |
 | Staff document download | `/staff/student-documents/{profile}/{kind}` | **Real** |
 
-### 3.6 Employer portal (mostly UI + demo)
+### 3.6 Employer portal
 
 | Page | Route | Status |
 |---|---|---|
-| Overview | `/employer` | UI + demo |
-| Candidates | `/employer/candidates` | UI + demo |
-| Jobs | `/employer/jobs` | UI + demo |
-| Institutes | `/employer/institutes` | UI + demo |
-| Office | `/employer/office` | UI + demo |
+| Overview | `/employer` | **Real** — pending / rejected / approved empty states + Post a job |
+| Jobs | `/employer/jobs` | **Real** — own listings; publish / pause / close |
+| Post / edit job | `/employer/jobs/create`, `/employer/jobs/{hash}/edit` | **Real** — draft, preview, publish (instant for approved employers) |
+| Candidates / Institutes / Office | existing routes | Still UI + demo shells; gated behind `employer.approved` |
 
-No real employer onboarding, job posting persistence, or candidate pipeline yet.
+Employer approval: Career Office (`/institute/employers`) and Super Admin (`/admin/employers`). Spec: `docs/superpowers/specs/2026-12-09-employer-signup-to-published-job-design.md`.
 
-### 3.7 Institute (Career Services Livewire portal — mostly UI + demo)
+### 3.7 Institute (Career Services Livewire portal)
 
 | Page | Route | Status |
 |---|---|---|
 | Overview | `/institute` | UI + demo |
-| Employers | `/institute/employers` | UI + demo |
-| Jobs | `/institute/jobs` | UI + demo |
+| Employers | `/institute/employers` | **Real** — approve / reject with reason + activity log |
+| Jobs | `/institute/jobs` | **Real** — list + unpublish oversight; reported filter |
 | Registry | `/institute/registry` | UI + demo |
 | Audit | `/institute/audit` | UI + demo |
 
-Document **review** for production-shaped work is on Filament `/staff`, not these Livewire shells.
+Document **review** for students remains on Filament `/staff`.
 
-### 3.8 Superadmin Livewire portal (mostly UI + demo)
+### 3.8 Superadmin Livewire portal
 
 | Page | Route | Status |
 |---|---|---|
 | Overview | `/admin` | UI + demo |
 | Institutes | `/admin/institutes` | UI + demo |
-| Employers | `/admin/employers` | UI + demo |
+| Employers | `/admin/employers` | **Real** — same approve / reject as institute |
 | Students | `/admin/students` | UI + demo |
-| Jobs | `/admin/jobs` | UI + demo |
+| Jobs | `/admin/jobs` | **Real** — unpublish oversight |
 | Governance | `/admin/governance` | UI + demo |
 
 ### 3.9 Data model already in DB
 
 **Real student domain models:** `User`, `StudentProfile`, `StudentEducation`, `StudentExperience`, `Skill`, `StudentSkill`, `Sector`, `JobListing`, `Institution`, `InstitutionEmailDomain`, plus Spatie permission + activity log tables.
 
-**Not built yet as domain tables:** Application/placement persistence, Employer org (Admin/Institute Livewire institutes still DemoCatalog), compliance rules, availability grid, surveys (Laravel queue table remains `jobs`; vacancies are `job_listings`).
+**Not built yet as domain tables:** Application/placement persistence (apply still soft), surveys (Laravel queue table remains `jobs`; vacancies are `job_listings`). Employer posting + compliance timetable/rules are real.
 
 ### 3.10 Demo catalog surfaces (shared fake data)
 
@@ -321,7 +322,7 @@ From onboarding / product specs (still open or later phases):
 - Employer job posting → student apply persistence (applications table)
 - Semester re-verification of university email; alumni self-registration path
 - Weekly availability grid + match scoring
-- Full compliance engine (term vs holiday hour caps as DB rules)
+- ~~Full compliance engine~~ (prototype live: caps, sector, first-semester, class clash; rules unverified until Super Admin confirms)
 - Employer / Institute onboarding flows; wire Admin Livewire institutes off DemoCatalog
 - Survey / research export module
 - Final Civil Registry / NUP document labels (working labels in config until confirmed)
@@ -362,4 +363,4 @@ When starting a new Cursor chat on this repo:
 
 ## 10. One-line status
 
-**Student Stage 1 is real:** approved university email register → verify email → mandatory onboarding → gated portal → staff document review → DB job listings + Hashids detail. Applications list is still demo; apply does not persist yet. Employer, Institute, Admin Livewire portals remain DemoCatalog shells. Filament `/staff` has document review + Super Admin institutions/domains. Alumni path, compliance engine, availability matching, and surveys are not built yet.
+**Student Stage 1 is real:** approved university email register → verify email → mandatory onboarding → gated portal → staff document review → DB job listings + Hashids detail → class timetable + compliance check on view/apply. Applications list is still demo; apply does not persist yet. Employer posting/approval is real; some Institute/Admin Livewire pages remain DemoCatalog. Filament `/staff` has document review, institutions/domains, academic calendar, and Super Admin compliance rules. Alumni path and surveys are not built yet.

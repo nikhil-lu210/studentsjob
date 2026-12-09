@@ -1,6 +1,7 @@
 <?php
 
 use App\Console\Commands\PurgeOrphanStudentDocuments;
+use App\Http\Middleware\EnsureEmployerApproved;
 use App\Http\Middleware\EnsureStudentProfileComplete;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Application;
@@ -23,6 +24,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'permission' => PermissionMiddleware::class,
             'role_or_permission' => RoleOrPermissionMiddleware::class,
             'student.profile.complete' => EnsureStudentProfileComplete::class,
+            'employer.approved' => EnsureEmployerApproved::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

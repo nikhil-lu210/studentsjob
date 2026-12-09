@@ -4,11 +4,16 @@ namespace App\Actions\Fortify;
 
 use App\Concerns\PasswordValidationRules;
 use App\Concerns\ProfileValidationRules;
+use App\Enums\EmployerApprovalStatus;
 use App\Enums\Role;
+use App\Models\Employer;
 use App\Models\User;
 use App\Support\Auth\UniversityEmailGate;
+use App\Support\Text\PlainTextSanitizer;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Laravel\Fortify\Contracts\CreatesNewUsers;
 use Spatie\Permission\Models\Role as RoleModel;
@@ -19,14 +24,29 @@ class CreateNewUser implements CreatesNewUsers
 
     public function __construct(
         protected UniversityEmailGate $universityEmailGate,
+        protected PlainTextSanitizer $sanitizer,
     ) {}
 
     /**
      * Validate and create a newly registered user.
      *
-     * @param  array<string, string>  $input
+     * @param  array<string, mixed>  $input
      */
     public function create(array $input): User
+    {
+        $role = (string) ($input['role'] ?? Role::Student->value);
+
+        if ($role === Role::Employer->value) {
+            return $this->createEmployer($input);
+        }
+
+        return $this->createStudent($input);
+    }
+
+    /**
+     * @param  array<string, mixed>  $input
+     */
+    protected function createStudent(array $input): User
     {
         $evaluation = $this->universityEmailGate->evaluate((string) ($input['email'] ?? ''));
 
@@ -46,6 +66,7 @@ class CreateNewUser implements CreatesNewUsers
             ...$this->profileRulesWithoutEmailUnique(),
             'email' => ['required', 'string', 'email', 'max:255'],
             'password' => $this->passwordRules(),
+            'role' => ['nullable', Rule::in([Role::Student->value])],
         ]);
 
         $validator->after(function ($validator) use ($input): void {
@@ -77,6 +98,69 @@ class CreateNewUser implements CreatesNewUsers
         $user->assignRole(Role::Student->value);
 
         return $user;
+    }
+
+    /**
+     * @param  array<string, mixed>  $input
+     */
+    protected function createEmployer(array $input): User
+    {
+        $normalizedEmail = $this->normalizeEmployerEmail((string) ($input['email'] ?? ''));
+        $this->assertWithinRateLimits($normalizedEmail !== '' ? $normalizedEmail : null);
+
+        $companyName = $this->sanitizer->clean((string) ($input['company_name'] ?? $input['name'] ?? ''));
+        $registrationId = $this->sanitizer->clean((string) ($input['registration_id'] ?? ''));
+        $phone = $this->sanitizer->clean((string) ($input['phone'] ?? ''));
+
+        $input['company_name'] = $companyName;
+        $input['registration_id'] = $registrationId;
+        $input['phone'] = $phone === '' ? null : $phone;
+        $input['name'] = $companyName;
+        $input['email'] = $normalizedEmail;
+
+        $validator = Validator::make($input, [
+            'company_name' => ['required', 'string', 'min:2', 'max:255'],
+            'registration_id' => ['required', 'string', 'min:2', 'max:100'],
+            'phone' => ['nullable', 'string', 'max:40'],
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'string', 'email', 'max:255', 'unique:'.User::class],
+            'password' => $this->passwordRules(),
+            'role' => ['required', Rule::in([Role::Employer->value])],
+        ], [
+            'email.unique' => __('That work email is already registered. Sign in or reset your password.'),
+        ]);
+
+        if ($validator->fails()) {
+            $this->recordRegistrationFailure($normalizedEmail !== '' ? $normalizedEmail : null);
+
+            throw new ValidationException($validator);
+        }
+
+        return DB::transaction(function () use ($input): User {
+            $user = User::create([
+                'name' => $input['name'],
+                'email' => $input['email'],
+                'password' => $input['password'],
+            ]);
+
+            RoleModel::findOrCreate(Role::Employer->value);
+            $user->assignRole(Role::Employer->value);
+
+            Employer::query()->create([
+                'user_id' => $user->id,
+                'company_name' => $input['company_name'],
+                'registration_id' => $input['registration_id'],
+                'phone' => $input['phone'],
+                'approval_status' => EmployerApprovalStatus::Pending,
+            ]);
+
+            return $user;
+        });
+    }
+
+    protected function normalizeEmployerEmail(string $email): string
+    {
+        return strtolower(trim($email));
     }
 
     /**

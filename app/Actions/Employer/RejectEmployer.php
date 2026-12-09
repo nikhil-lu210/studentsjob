@@ -1,0 +1,70 @@
+<?php
+
+namespace App\Actions\Employer;
+
+use App\Enums\EmployerApprovalStatus;
+use App\Enums\Role;
+use App\Models\Employer;
+use App\Models\User;
+use App\Support\Text\PlainTextSanitizer;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
+
+class RejectEmployer
+{
+    public function __construct(
+        protected PlainTextSanitizer $sanitizer,
+    ) {}
+
+    public function handle(Employer $employer, User $actor, string $reason): Employer
+    {
+        $this->assertActorMayReview($actor);
+        $this->assertNotSelf($employer, $actor);
+
+        $cleanReason = $this->sanitizer->clean($reason);
+
+        if ($cleanReason === '') {
+            throw ValidationException::withMessages([
+                'reason' => __('A rejection reason is required.'),
+            ]);
+        }
+
+        return DB::transaction(function () use ($employer, $actor, $cleanReason): Employer {
+            $employer->fill([
+                'approval_status' => EmployerApprovalStatus::Rejected,
+                'rejection_reason' => $cleanReason,
+                'reviewed_at' => now(),
+                'reviewed_by' => $actor->id,
+            ]);
+            $employer->save();
+
+            activity()
+                ->performedOn($employer)
+                ->causedBy($actor)
+                ->withProperties([
+                    'approval_status' => EmployerApprovalStatus::Rejected->value,
+                ])
+                ->log('employer.rejected');
+
+            return $employer->refresh();
+        });
+    }
+
+    protected function assertActorMayReview(User $actor): void
+    {
+        if (! $actor->hasAnyRole([Role::Institute->value, Role::Superadmin->value])) {
+            throw ValidationException::withMessages([
+                'employer' => __('Only Career Office or Super Admin can reject employers.'),
+            ]);
+        }
+    }
+
+    protected function assertNotSelf(Employer $employer, User $actor): void
+    {
+        if ($employer->user_id === $actor->id) {
+            throw ValidationException::withMessages([
+                'employer' => __('You cannot reject your own employer account.'),
+            ]);
+        }
+    }
+}

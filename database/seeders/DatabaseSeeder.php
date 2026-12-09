@@ -16,6 +16,8 @@ class DatabaseSeeder extends Seeder
         $this->call(RoleSeeder::class);
         $this->call(InstitutionSeeder::class);
         $this->call(SectorSeeder::class);
+        $this->call(AcademicCalendarSeeder::class);
+        $this->call(ComplianceRuleSeeder::class);
         $this->call(JobListingSeeder::class);
     }
 }

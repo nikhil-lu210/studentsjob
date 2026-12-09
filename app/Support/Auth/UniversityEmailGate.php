@@ -133,7 +133,12 @@ class UniversityEmailGate
         $institution = $row->institution;
 
         if ($row->is_active && $institution !== null && $institution->is_active) {
-            return new UniversityEmailEvaluation(true, $normalized, $this->defaultRejectionMessage());
+            return new UniversityEmailEvaluation(
+                true,
+                $normalized,
+                $this->defaultRejectionMessage(),
+                $institution->id,
+            );
         }
 
         $label = filled($institution?->support_label)
@@ -147,6 +152,7 @@ class UniversityEmailGate
             false,
             $normalized,
             $this->formatMessage($label, $supportEmail),
+            $institution?->id,
         );
     }
 

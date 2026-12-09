@@ -8,5 +8,6 @@ final readonly class UniversityEmailEvaluation
         public bool $approved,
         public ?string $normalizedEmail,
         public string $message,
+        public ?int $institutionId = null,
     ) {}
 }

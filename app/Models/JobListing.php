@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\EmploymentType;
+use App\Enums\JobListingLifecycleStatus;
 use App\Enums\PayPeriod;
 use App\Support\BusinessClock;
 use App\Support\Jobs\JobPayFormatter;
@@ -11,6 +12,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Validation\ValidationException;
 
 class JobListing extends Model
@@ -20,6 +22,7 @@ class JobListing extends Model
 
     protected $fillable = [
         'employer_id',
+        'lifecycle_status',
         'sector_id',
         'title',
         'company_name',
@@ -40,6 +43,9 @@ class JobListing extends Model
         'currency',
         'pay_period',
         'scheduled_hours_per_week',
+        'work_days',
+        'work_starts_at',
+        'work_ends_at',
         'starts_on',
         'ends_on',
         'scenario_key',
@@ -50,6 +56,7 @@ class JobListing extends Model
         return [
             'employment_type' => EmploymentType::class,
             'pay_period' => PayPeriod::class,
+            'lifecycle_status' => JobListingLifecycleStatus::class,
             'sponsorship_offered' => 'boolean',
             'is_unpaid' => 'boolean',
             'is_student_eligible' => 'boolean',
@@ -58,6 +65,7 @@ class JobListing extends Model
             'published_at' => 'datetime',
             'responsibilities' => 'array',
             'requirements' => 'array',
+            'work_days' => 'array',
             'pay_min' => 'decimal:2',
             'pay_max' => 'decimal:2',
             'starts_on' => 'date',
@@ -76,6 +84,16 @@ class JobListing extends Model
     public function sector(): BelongsTo
     {
         return $this->belongsTo(Sector::class);
+    }
+
+    public function employer(): BelongsTo
+    {
+        return $this->belongsTo(Employer::class);
+    }
+
+    public function reports(): HasMany
+    {
+        return $this->hasMany(JobListingReport::class);
     }
 
     /**

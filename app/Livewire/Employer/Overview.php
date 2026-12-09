@@ -2,57 +2,32 @@
 
 namespace App\Livewire\Employer;
 
+use App\Enums\JobListingLifecycleStatus;
 use App\Livewire\Concerns\InteractsWithPortal;
-use App\Support\Demo\DemoCatalog;
+use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 
 class Overview extends Component
 {
     use InteractsWithPortal;
 
-    public string $filter = 'all';
-
-    public bool $drawerOpen = false;
-
-    public bool $modalOpen = false;
-
-    public ?string $selectedId = null;
-
-    public function mount(): void
-    {
-        $this->filter = (string) request()->query('filter', request()->query('section', request()->query('action', 'all')));
-
-        if (in_array($this->filter, ['create', 'onboard'], true)) {
-            $this->modalOpen = true;
-        }
-    }
-
-    public function openDrawer(?string $id = null): void
-    {
-        $this->selectedId = $id;
-        $this->drawerOpen = true;
-    }
-
-    public function openModal(): void
-    {
-        $this->modalOpen = true;
-    }
-
     public function render()
     {
+        $employer = Auth::user()?->employer;
+        $listings = $employer
+            ? $employer->jobListings()->latest()->get()
+            : collect();
+
         return $this->portalView(
             'livewire.employer.overview',
             'overview',
             'Overview',
             'Dashboard Summary',
             [
-                'jobs' => collect(DemoCatalog::jobs()),
-                'applications' => collect(DemoCatalog::applications()),
-                'candidates' => collect(DemoCatalog::candidates()),
-                'employers' => collect(DemoCatalog::employers()),
-                'institutes' => collect(DemoCatalog::institutes()),
-                'students' => collect(DemoCatalog::students()),
-                'auditLogs' => collect(DemoCatalog::auditLogs()),
+                'employer' => $employer,
+                'listings' => $listings,
+                'publishedCount' => $listings->where('lifecycle_status', JobListingLifecycleStatus::Published)->count(),
+                'draftCount' => $listings->where('lifecycle_status', JobListingLifecycleStatus::Draft)->count(),
             ],
             'Employer Portal',
         );

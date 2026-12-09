@@ -3,8 +3,12 @@
 namespace App\Livewire\Student;
 
 use App\Actions\Student\ApplyToJob;
+use App\Actions\Student\EvaluateListingCompliance;
+use App\Actions\Student\ReportJobListing;
+use App\Enums\ComplianceDecisionContext;
 use App\Livewire\Concerns\InteractsWithPortal;
 use App\Models\JobListing;
+use App\Models\JobListingReport;
 use App\Support\Jobs\JobIdEncoder;
 use App\Support\Student\StudentCanApply;
 use Illuminate\Support\Facades\Auth;
@@ -17,6 +21,10 @@ class JobShow extends Component
 
     #[Locked]
     public string $hash;
+
+    public string $reportReason = '';
+
+    public bool $reportOpen = false;
 
     public function mount(string $hash, JobIdEncoder $encoder): void
     {
@@ -32,9 +40,33 @@ class JobShow extends Component
         $applyToJob->apply(Auth::user(), $this->resolveOpenListing($encoder));
     }
 
-    public function render(JobIdEncoder $encoder)
+    public function submitReport(ReportJobListing $report, JobIdEncoder $encoder): void
+    {
+        $report->handle($this->resolveOpenListing($encoder), Auth::user(), $this->reportReason);
+        $this->reportReason = '';
+        $this->reportOpen = false;
+        $this->toast(__('Thanks — the Career Office can review this listing.'));
+    }
+
+    public function render(JobIdEncoder $encoder, EvaluateListingCompliance $evaluate)
     {
         $listing = $this->resolveOpenListing($encoder);
+        $alreadyReported = Auth::user()
+            ? JobListingReport::query()
+                ->where('job_listing_id', $listing->id)
+                ->where('user_id', Auth::id())
+                ->exists()
+            : false;
+
+        $compliance = null;
+        if (Auth::user()?->studentProfile !== null) {
+            $compliance = $evaluate->handle(
+                Auth::user(),
+                $listing,
+                ComplianceDecisionContext::View,
+                persist: true,
+            );
+        }
 
         return $this->portalView(
             'livewire.student.job-show',
@@ -47,6 +79,8 @@ class JobShow extends Component
                 'canApply' => StudentCanApply::check(Auth::user()),
                 'applicationsLive' => (bool) config('student_applications.live'),
                 'jobHash' => $this->hash,
+                'alreadyReported' => $alreadyReported,
+                'compliance' => $compliance,
             ],
             'Student Portal',
         );

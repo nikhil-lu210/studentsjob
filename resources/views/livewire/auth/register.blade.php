@@ -14,10 +14,10 @@
                 workAuth: 'Student Visa — Term-Time Compliant (Max 20 hrs/wk)',
             },
             employer: {
-                company: '',
-                regId: '',
-                email: '',
-                sponsor: 'Licensed Visa Sponsor (Full-Time & Relocation)',
+                company: @js(old('company_name', '')),
+                regId: @js(old('registration_id', '')),
+                email: @js(old('email', '')),
+                phone: @js(old('phone', '')),
             },
             institute: {
                 officialName: '',
@@ -61,7 +61,7 @@
                     this.employer.company = 'Helvetia Financial Systems';
                     this.employer.regId = 'CHE-114.920.381';
                     this.employer.email = 'talent@helvetiasystems.ch';
-                    this.employer.sponsor = 'Licensed Visa Sponsor (Full-Time & Relocation)';
+                    this.employer.phone = '';
                 } else {
                     this.institute.officialName = 'Polytechnic Institute of Zurich';
                     this.institute.adminName = 'Dr. Elena Vance';
@@ -122,12 +122,16 @@
                     method="POST"
                     action="{{ route('register.store') }}"
                     class="space-y-4"
-                    x-on:submit="if (role !== 'student') { $event.preventDefault() }"
+                    x-on:submit="if (role === 'institute') { $event.preventDefault() }"
                 >
                     @csrf
 
+                    <input type="hidden" name="role" :value="role">
                     <input type="hidden" name="name" :value="resolvedName()">
                     <input type="hidden" name="email" :value="resolvedEmail()">
+                    <input type="hidden" name="company_name" :value="employer.company">
+                    <input type="hidden" name="registration_id" :value="employer.regId">
+                    <input type="hidden" name="phone" :value="employer.phone">
 
                     <div x-show="role === 'student'" class="space-y-4">
                         <div class="space-y-1.5">
@@ -209,18 +213,27 @@
                     </div>
 
                     <div x-show="role === 'employer'" x-cloak class="space-y-4">
+                        <p class="text-xs text-muted leading-relaxed">
+                            {{ __('Use a work email for your company. After you verify email, the Career Office must approve you before you can post jobs.') }}
+                        </p>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div class="space-y-1.5">
                                 <label class="block font-mono text-[11px] uppercase tracking-wider text-muted">
                                     {{ __('Registered Company Name') }}
                                 </label>
-                                <input type="text" x-model="employer.company" placeholder="Helvetia Financial Systems" class="w-full px-3.5 py-2.5 text-sm bg-paper border border-hairline rounded-lg shadow-soft placeholder:text-neutral-400 focus:border-ink focus:outline-none transition-colors" />
+                                <input type="text" x-model="employer.company" placeholder="Helvetia Financial Systems" class="w-full px-3.5 py-2.5 text-sm bg-paper border border-hairline rounded-lg shadow-soft placeholder:text-neutral-400 focus:border-ink focus:outline-none transition-colors @error('company_name') border-red-500 @enderror" />
+                                @error('company_name')
+                                    <p class="text-xs font-mono text-red-600">{{ $message }}</p>
+                                @enderror
                             </div>
                             <div class="space-y-1.5">
                                 <label class="block font-mono text-[11px] uppercase tracking-wider text-muted">
-                                    {{ __('Business Reg / Tax ID (KYB)') }}
+                                    {{ __('Business Reg / Tax ID') }}
                                 </label>
-                                <input type="text" x-model="employer.regId" placeholder="CHE-114.920.381" class="w-full px-3.5 py-2.5 text-sm bg-paper border border-hairline rounded-lg shadow-soft placeholder:text-neutral-400 focus:border-ink focus:outline-none transition-colors" />
+                                <input type="text" x-model="employer.regId" placeholder="CHE-114.920.381" class="w-full px-3.5 py-2.5 text-sm bg-paper border border-hairline rounded-lg shadow-soft placeholder:text-neutral-400 focus:border-ink focus:outline-none transition-colors @error('registration_id') border-red-500 @enderror" />
+                                @error('registration_id')
+                                    <p class="text-xs font-mono text-red-600">{{ $message }}</p>
+                                @enderror
                             </div>
                         </div>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -229,16 +242,15 @@
                                     {{ __('Corporate Work Email') }}
                                 </label>
                                 <input type="email" x-model="employer.email" placeholder="talent@helvetiasystems.ch" class="w-full px-3.5 py-2.5 text-sm bg-paper border border-hairline rounded-lg shadow-soft placeholder:text-neutral-400 focus:border-ink focus:outline-none transition-colors @error('email') border-red-500 @enderror" />
+                                @error('email')
+                                    <p class="text-xs font-mono text-red-600">{{ $message }}</p>
+                                @enderror
                             </div>
                             <div class="space-y-1.5">
                                 <label class="block font-mono text-[11px] uppercase tracking-wider text-muted">
-                                    {{ __('Visa Sponsorship Status') }}
+                                    {{ __('Phone (optional)') }}
                                 </label>
-                                <select x-model="employer.sponsor" class="w-full px-3.5 py-2.5 text-sm bg-paper border border-hairline rounded-lg shadow-soft focus:border-ink focus:outline-none transition-colors">
-                                    <option>{{ __('Licensed Visa Sponsor') }}</option>
-                                    <option>{{ __('Work-Permit / Student Visa Only') }}</option>
-                                    <option>{{ __('Both Sponsored & Permit-Ready') }}</option>
-                                </select>
+                                <input type="text" x-model="employer.phone" placeholder="+357 ..." class="w-full px-3.5 py-2.5 text-sm bg-paper border border-hairline rounded-lg shadow-soft placeholder:text-neutral-400 focus:border-ink focus:outline-none transition-colors" />
                             </div>
                         </div>
                     </div>

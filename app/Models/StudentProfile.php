@@ -31,7 +31,9 @@ class StudentProfile extends Model
 
     protected $fillable = [
         'user_id',
+        'institution_id',
         'student_status',
+        'is_first_semester',
         'passport_no',
         'passport_no_hash',
         'residence_doc_no',
@@ -68,6 +70,7 @@ class StudentProfile extends Model
     {
         return [
             'student_status' => StudentStatus::class,
+            'is_first_semester' => 'boolean',
             'has_no_job_experience' => 'boolean',
             'onboarding_step' => 'integer',
             'profile_completed_at' => 'datetime',
@@ -79,6 +82,16 @@ class StudentProfile extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function institution(): BelongsTo
+    {
+        return $this->belongsTo(Institution::class);
+    }
+
+    public function timetables(): HasMany
+    {
+        return $this->hasMany(StudentTimetable::class);
     }
 
     public function documentsReviewedBy(): BelongsTo

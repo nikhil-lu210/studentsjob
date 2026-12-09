@@ -50,18 +50,41 @@
                 <p class="mt-1 text-sm font-medium text-ink">{{ $job->sector?->name }}</p>
             </div>
             <div class="rounded-xl border border-hairline bg-subtle/70 px-4 py-3">
-                <p class="font-mono text-[10px] uppercase tracking-wider text-muted">Eligibility</p>
+                <p class="font-mono text-[10px] uppercase tracking-wider text-muted">Work times</p>
                 <p class="mt-1 text-sm font-medium text-ink">
-                    @if (! $eligible)
-                        This role isn’t open for student applications right now.
-                    @elseif ($canApply)
-                        Documents approved — you can prepare to apply
+                    @if (is_array($job->work_days) && count($job->work_days) && filled($job->work_starts_at) && filled($job->work_ends_at))
+                        {{ strtoupper(implode(', ', $job->work_days)) }} · {{ $job->work_starts_at }}–{{ $job->work_ends_at }}
                     @else
-                        Documents under review
+                        {{ __('Work times not stated') }}
                     @endif
                 </p>
             </div>
         </div>
+
+        @if ($compliance instanceof \App\Support\Compliance\ComplianceResult)
+            <div @class([
+                'rounded-xl border px-4 py-3 space-y-2',
+                'border-hairline bg-subtle/70' => $compliance->outcome === \App\Enums\ComplianceOutcome::Pass,
+                'border-amber-200 bg-amber-50/80' => $compliance->outcome === \App\Enums\ComplianceOutcome::Warn,
+                'border-red-200 bg-red-50/70' => $compliance->outcome === \App\Enums\ComplianceOutcome::Block,
+            ])>
+                <p class="font-mono text-[10px] uppercase tracking-wider text-muted">{{ __('Compliance check') }}</p>
+                <p class="text-sm font-medium text-ink">{{ $compliance->outcome->label() }} — {{ $compliance->primaryReason() }}</p>
+                @foreach ($compliance->reasons as $reason)
+                    @continue($reason === $compliance->primaryReason())
+                    <p class="text-xs text-ink/90">{{ $reason }}</p>
+                @endforeach
+                @foreach ($compliance->notes as $note)
+                    <p class="text-xs text-muted">{{ $note }}</p>
+                @endforeach
+                @if ($compliance->ruleSet)
+                    <p class="font-mono text-[10px] text-muted">{{ __('Rule set') }}: {{ $compliance->ruleSet->version }}</p>
+                @endif
+                <p class="text-[11px] text-muted leading-relaxed">
+                    {{ __('This check is a research prototype’s reading of the rules, not legal advice. Your timetable is self-declared.') }}
+                </p>
+            </div>
+        @endif
 
         <div class="space-y-2">
             <h2 class="text-sm font-semibold text-ink">{{ __('Role overview') }}</h2>
@@ -104,6 +127,10 @@
                     <p class="max-w-md rounded-lg border border-hairline bg-subtle px-4 py-2.5 text-xs text-ink leading-relaxed">
                         {{ __('This role isn’t open for student applications right now.') }}
                     </p>
+                @elseif ($compliance instanceof \App\Support\Compliance\ComplianceResult && ! $compliance->allowsApply())
+                    <p class="max-w-md rounded-lg border border-red-200 bg-red-50/70 px-4 py-2.5 text-xs text-ink leading-relaxed">
+                        {{ $compliance->primaryReason() }}
+                    </p>
                 @elseif (! $canApply)
                     <p class="max-w-md rounded-lg border border-hairline bg-subtle px-4 py-2.5 text-xs text-ink leading-relaxed">
                         {{ \App\Support\Student\StudentCanApply::APPLY_BLOCKED_MESSAGE }}
@@ -118,6 +145,26 @@
                     </p>
                 @endif
             </div>
+        </div>
+
+        <div class="border-t border-hairline pt-5 space-y-3">
+            @if ($alreadyReported)
+                <p class="text-xs text-muted font-mono">{{ __('You already reported this listing.') }}</p>
+            @elseif ($reportOpen)
+                <div class="space-y-2">
+                    <label class="block font-mono text-[11px] uppercase tracking-wider text-muted">{{ __('Why are you reporting this listing?') }}</label>
+                    <textarea wire:model="reportReason" rows="3" class="w-full px-3.5 py-2.5 text-sm border border-hairline rounded-lg"></textarea>
+                    @error('reason') <p class="text-xs text-red-600">{{ $message }}</p> @enderror
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" wire:click="submitReport" class="px-3.5 py-2 text-xs font-mono bg-ink text-paper rounded-lg">{{ __('Submit report') }}</button>
+                        <button type="button" wire:click="$set('reportOpen', false)" class="px-3.5 py-2 text-xs font-mono border border-hairline rounded-lg">{{ __('Cancel') }}</button>
+                    </div>
+                </div>
+            @else
+                <button type="button" wire:click="$set('reportOpen', true)" class="text-xs font-mono text-muted underline underline-offset-4">
+                    {{ __('Report this listing') }}
+                </button>
+            @endif
         </div>
     </x-ui.card>
 </div>

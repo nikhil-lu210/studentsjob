@@ -10,6 +10,7 @@ use App\Livewire\Admin\Overview as AdminOverview;
 use App\Livewire\Admin\Students as AdminStudents;
 use App\Livewire\Employer\Candidates as EmployerCandidates;
 use App\Livewire\Employer\Institutes as EmployerInstitutes;
+use App\Livewire\Employer\JobForm as EmployerJobForm;
 use App\Livewire\Employer\Jobs as EmployerJobs;
 use App\Livewire\Employer\Office as EmployerOffice;
 use App\Livewire\Employer\Overview as EmployerOverview;
@@ -26,6 +27,7 @@ use App\Livewire\Student\JobShow as StudentJobShow;
 use App\Livewire\Student\Office as StudentOffice;
 use App\Livewire\Student\Onboarding as StudentOnboarding;
 use App\Livewire\Student\Overview as StudentOverview;
+use App\Livewire\Student\Schedule as StudentSchedule;
 use Illuminate\Support\Facades\Route;
 
 Route::livewire('/', HomeIndex::class)->name('home');
@@ -48,15 +50,21 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::livewire('/jobs/{hash}', StudentJobShow::class)->name('jobs.show');
             Route::livewire('/applications', StudentApplications::class)->name('applications');
             Route::livewire('/credentials', StudentCredentials::class)->name('credentials');
+            Route::livewire('/schedule', StudentSchedule::class)->name('schedule');
             Route::livewire('/office', StudentOffice::class)->name('office');
         });
 
     Route::middleware(['role:employer'])->prefix('employer')->name('employer.')->group(function () {
         Route::livewire('/', EmployerOverview::class)->name('overview');
-        Route::livewire('/candidates', EmployerCandidates::class)->name('candidates');
-        Route::livewire('/jobs', EmployerJobs::class)->name('jobs');
-        Route::livewire('/institutes', EmployerInstitutes::class)->name('institutes');
-        Route::livewire('/office', EmployerOffice::class)->name('office');
+
+        Route::middleware(['employer.approved'])->group(function () {
+            Route::livewire('/candidates', EmployerCandidates::class)->name('candidates');
+            Route::livewire('/jobs', EmployerJobs::class)->name('jobs');
+            Route::livewire('/jobs/create', EmployerJobForm::class)->name('jobs.create');
+            Route::livewire('/jobs/{hash}/edit', EmployerJobForm::class)->name('jobs.edit');
+            Route::livewire('/institutes', EmployerInstitutes::class)->name('institutes');
+            Route::livewire('/office', EmployerOffice::class)->name('office');
+        });
     });
 
     Route::middleware(['role:institute'])->prefix('institute')->name('institute.')->group(function () {

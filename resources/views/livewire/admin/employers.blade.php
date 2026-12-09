@@ -1,67 +1,91 @@
-@php
-    $visible = match ($filter) {
-        'kyb', 'pending' => $employers->where('status', 'pending'),
-        'verified', 'approved' => $employers->where('status', 'approved'),
-        default => $employers,
-    };
-@endphp
-
 <div class="max-w-7xl mx-auto space-y-6">
-    <div class="space-y-6">
-        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
-            <div>
-                <span class="font-mono text-xs text-muted uppercase tracking-wider">Global Corporate Network</span>
-                <h1 class="text-2xl font-semibold tracking-tight mt-1 text-ink">Companies &amp; Employer KYB</h1>
-            </div>
-            <div class="flex flex-wrap gap-2">
-                @foreach (['all' => 'ALL', 'kyb' => 'KYB QUEUE', 'verified' => 'VERIFIED'] as $key => $label)
-                    <button
-                        type="button"
-                        wire:click="$set('filter', '{{ $key }}')"
-                        @class([
-                            'px-3.5 py-2 text-xs font-mono rounded-lg border shadow-soft transition-colors',
-                            'bg-ink text-paper border-ink' => $filter === $key,
-                            'bg-paper text-ink border-hairline hover:border-ink' => $filter !== $key,
-                        ])
-                    >
-                        {{ $label }}
-                    </button>
-                @endforeach
-            </div>
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div>
+            <span class="font-mono text-xs text-muted uppercase tracking-wider">{{ __('Super Admin') }}</span>
+            <h1 class="text-2xl font-semibold tracking-tight mt-1 text-ink">{{ __('Employer approvals') }}</h1>
         </div>
-
-        <x-ui.card :padding="false" class="overflow-hidden">
-            <div class="overflow-x-auto">
-                <table class="w-full text-left border-collapse">
-                    <thead>
-                        <tr class="bg-subtle border-b border-hairline font-mono text-[11px] uppercase text-muted">
-                            <th class="py-3.5 px-5">Organization</th>
-                            <th class="py-3.5 px-5">KYB Status</th>
-                            <th class="py-3.5 px-5">Listings</th>
-                            <th class="py-3.5 px-5">Network Status</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-hairline text-sm">
-                        @foreach ($visible as $employer)
-                            <tr>
-                                <td class="py-4 px-5">
-                                    <p class="font-semibold text-ink">{{ $employer['name'] }}</p>
-                                    <p class="font-mono text-[11px] text-muted">{{ $employer['id'] }}</p>
-                                </td>
-                                <td class="py-4 px-5 font-mono text-xs text-muted">{{ $employer['kyb'] }}</td>
-                                <td class="py-4 px-5 font-mono text-xs">{{ $employer['jobs'] }}</td>
-                                <td class="py-4 px-5">
-                                    @if ($employer['status'] === 'approved')
-                                        <x-ui.badge tone="ink">APPROVED</x-ui.badge>
-                                    @else
-                                        <x-ui.badge tone="subtle">PENDING</x-ui.badge>
-                                    @endif
-                                </td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            </div>
-        </x-ui.card>
+        <div class="flex flex-wrap gap-2">
+            @foreach (['pending' => 'PENDING', 'approved' => 'APPROVED', 'rejected' => 'REJECTED', 'all' => 'ALL'] as $key => $label)
+                <button
+                    type="button"
+                    wire:click="$set('filter', '{{ $key }}')"
+                    @class([
+                        'px-3.5 py-2 text-xs font-mono rounded-lg border shadow-soft transition-colors',
+                        'bg-ink text-paper border-ink' => $filter === $key,
+                        'bg-paper text-ink border-hairline hover:border-ink' => $filter !== $key,
+                    ])
+                >
+                    {{ $label }}
+                </button>
+            @endforeach
+        </div>
     </div>
+
+    <x-ui.card :padding="false" class="overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="bg-subtle border-b border-hairline font-mono text-[11px] uppercase text-muted">
+                        <th class="py-3.5 px-5">{{ __('Company') }}</th>
+                        <th class="py-3.5 px-5">{{ __('Contact email') }}</th>
+                        <th class="py-3.5 px-5">{{ __('Status') }}</th>
+                        <th class="py-3.5 px-5 text-right">{{ __('Review') }}</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-hairline text-sm">
+                    @forelse ($employers as $employer)
+                        <tr class="hover:bg-subtle/60">
+                            <td class="py-4 px-5">
+                                <p class="font-semibold text-ink">{{ $employer->company_name }}</p>
+                                <p class="font-mono text-[11px] text-muted mt-0.5">{{ $employer->registration_id }}</p>
+                            </td>
+                            <td class="py-4 px-5 text-xs text-muted">{{ $employer->user?->email }}</td>
+                            <td class="py-4 px-5">
+                                <x-ui.badge :tone="$employer->isApproved() ? 'subtle' : 'ink'">
+                                    {{ strtoupper($employer->approval_status->label()) }}
+                                </x-ui.badge>
+                            </td>
+                            <td class="py-4 px-5 text-right">
+                                <button type="button" wire:click="openDrawer({{ $employer->id }})" class="font-mono text-xs underline underline-offset-4">
+                                    {{ __('Review →') }}
+                                </button>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="4" class="py-10 px-5 text-center text-sm text-muted">{{ __('No employers in this filter.') }}</td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+    </x-ui.card>
+
+    <x-portal.drawer wire:model="drawerOpen" title="{{ __('Employer review') }}">
+        @if ($selected)
+            <div class="space-y-4 p-1">
+                <div>
+                    <p class="text-lg font-semibold text-ink">{{ $selected->company_name }}</p>
+                    <p class="text-xs text-muted mt-1">{{ $selected->registration_id }} · {{ $selected->user?->email }}</p>
+                </div>
+
+                @unless ($selected->isApproved())
+                    <button type="button" wire:click="approve({{ $selected->id }})" class="w-full px-4 py-2.5 text-xs font-mono bg-ink text-paper rounded-xl">
+                        {{ __('Approve employer') }}
+                    </button>
+                @endunless
+
+                @unless ($selected->isRejected())
+                    <div class="space-y-2">
+                        <label class="block font-mono text-[11px] uppercase text-muted">{{ __('Rejection reason') }}</label>
+                        <textarea wire:model="rejectionReason" rows="3" class="w-full px-3 py-2 text-sm border border-hairline rounded-lg"></textarea>
+                        @error('reason') <p class="text-xs text-red-600">{{ $message }}</p> @enderror
+                        <button type="button" wire:click="reject({{ $selected->id }})" class="w-full px-4 py-2.5 text-xs font-mono border border-hairline rounded-xl">
+                            {{ __('Reject with reason') }}
+                        </button>
+                    </div>
+                @endunless
+            </div>
+        @endif
+    </x-portal.drawer>
 </div>

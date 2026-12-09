@@ -2,57 +2,59 @@
 
 namespace App\Livewire\Admin;
 
+use App\Actions\Employer\UnpublishJobListing;
+use App\Enums\JobListingLifecycleStatus;
 use App\Livewire\Concerns\InteractsWithPortal;
-use App\Support\Demo\DemoCatalog;
+use App\Models\JobListing;
+use App\Support\Jobs\JobIdEncoder;
+use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 
 class Jobs extends Component
 {
     use InteractsWithPortal;
 
-    public string $filter = 'all';
-
-    public bool $drawerOpen = false;
-
-    public bool $modalOpen = false;
-
-    public ?string $selectedId = null;
+    public string $filter = 'published';
 
     public function mount(): void
     {
-        $this->filter = (string) request()->query('filter', request()->query('section', request()->query('action', 'all')));
+        $this->filter = (string) request()->query('filter', 'published');
+    }
 
-        if (in_array($this->filter, ['create', 'onboard'], true)) {
-            $this->modalOpen = true;
+    public function unpublish(string $hash, JobIdEncoder $encoder, UnpublishJobListing $action): void
+    {
+        $id = $encoder->decode($hash);
+
+        if ($id === null) {
+            abort(404);
         }
-    }
 
-    public function openDrawer(?string $id = null): void
-    {
-        $this->selectedId = $id;
-        $this->drawerOpen = true;
-    }
-
-    public function openModal(): void
-    {
-        $this->modalOpen = true;
+        $listing = JobListing::query()->findOrFail($id);
+        $action->handle($listing, Auth::user(), JobListingLifecycleStatus::Paused->value);
+        $this->toast(__('Listing unpublished.'));
     }
 
     public function render()
     {
+        $query = JobListing::query()->with(['employer', 'sector', 'reports'])->latest();
+
+        if ($this->filter === 'reported') {
+            $query->whereHas('reports');
+        } elseif ($this->filter !== 'all') {
+            $status = JobListingLifecycleStatus::tryFrom($this->filter);
+            if ($status !== null) {
+                $query->where('lifecycle_status', $status);
+            }
+        }
+
         return $this->portalView(
             'livewire.admin.jobs',
             'jobs',
             'Jobs',
             'Jobs Workspace',
             [
-                'jobs' => collect(DemoCatalog::jobs()),
-                'applications' => collect(DemoCatalog::applications()),
-                'candidates' => collect(DemoCatalog::candidates()),
-                'employers' => collect(DemoCatalog::employers()),
-                'institutes' => collect(DemoCatalog::institutes()),
-                'students' => collect(DemoCatalog::students()),
-                'auditLogs' => collect(DemoCatalog::auditLogs()),
+                'listings' => $query->get(),
+                'encoder' => app(JobIdEncoder::class),
             ],
             'Platform Root',
         );

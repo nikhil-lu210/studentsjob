@@ -71,6 +71,11 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail, Pas
         return $this->hasOne(StudentProfile::class);
     }
 
+    public function employer(): HasOne
+    {
+        return $this->hasOne(Employer::class);
+    }
+
     public function sendEmailVerificationNotification(): void
     {
         $this->notify(new VerifyEmailNotification);
