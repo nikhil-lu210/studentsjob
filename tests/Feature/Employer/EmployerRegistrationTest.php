@@ -6,7 +6,9 @@ use App\Enums\EmployerApprovalStatus;
 use App\Enums\Role;
 use App\Models\Employer;
 use App\Models\User;
+use App\Support\Auth\UniversityEmailGate;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\RateLimiter;
 use Laravel\Fortify\Features;
 use Tests\TestCase;
 
@@ -65,5 +67,70 @@ class EmployerRegistrationTest extends TestCase
         $this->assertNotNull($employer);
         $this->assertStringNotContainsString('<script>', $employer->company_name);
         $this->assertStringNotContainsString('<b>', $employer->registration_id);
+    }
+
+    public function test_existing_employer_email_uses_generic_rejection_message(): void
+    {
+        User::factory()->create(['email' => 'taken@co.test']);
+
+        $message = app(UniversityEmailGate::class)->defaultRejectionMessage();
+
+        $this->from(route('register'))->post(route('register.store'), [
+            'role' => Role::Employer->value,
+            'company_name' => 'Second Co',
+            'registration_id' => 'CY-222',
+            'name' => 'Second Co',
+            'email' => 'taken@co.test',
+            'password' => 'password',
+            'password_confirmation' => 'password',
+        ])->assertSessionHasErrors(['email' => $message]);
+    }
+
+    public function test_successful_employer_registration_counts_toward_rate_limits(): void
+    {
+        config([
+            'registration.rate_limits.ip.max_attempts' => 2,
+            'registration.rate_limits.ip.decay_seconds' => 600,
+        ]);
+
+        RateLimiter::clear('register:ip:'.sha1('127.0.0.1'));
+
+        $this->post(route('register.store'), [
+            'role' => Role::Employer->value,
+            'company_name' => 'First Co',
+            'registration_id' => 'CY-1',
+            'name' => 'First Co',
+            'email' => 'first@co.test',
+            'password' => 'password',
+            'password_confirmation' => 'password',
+        ])->assertSessionHasNoErrors();
+
+        $this->post(route('logout'));
+        $this->assertGuest();
+
+        $this->post(route('register.store'), [
+            'role' => Role::Employer->value,
+            'company_name' => 'Second Co',
+            'registration_id' => 'CY-2',
+            'name' => 'Second Co',
+            'email' => 'second@co.test',
+            'password' => 'password',
+            'password_confirmation' => 'password',
+        ])->assertSessionHasNoErrors();
+
+        $this->post(route('logout'));
+        $this->assertGuest();
+
+        $message = (string) config('registration.rate_limit_message');
+
+        $this->from(route('register'))->post(route('register.store'), [
+            'role' => Role::Employer->value,
+            'company_name' => 'Third Co',
+            'registration_id' => 'CY-3',
+            'name' => 'Third Co',
+            'email' => 'third@co.test',
+            'password' => 'password',
+            'password_confirmation' => 'password',
+        ])->assertSessionHasErrors(['email' => $message]);
     }
 }

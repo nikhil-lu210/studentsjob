@@ -14,6 +14,7 @@ use App\Models\JobListing;
 use App\Models\StudentClassSlot;
 use App\Models\StudentProfile;
 use App\Models\StudentTimetable;
+use App\Support\Applications\ActivePlatformHours;
 use App\Support\BusinessClock;
 use Illuminate\Support\Collection;
 
@@ -33,21 +34,58 @@ class ComplianceChecker
         'sun' => 'Sunday',
     ];
 
-    public function evaluate(StudentProfile $profile, JobListing $listing): ComplianceResult
-    {
+    public function evaluate(
+        StudentProfile $profile,
+        JobListing $listing,
+        ?int $proposedHours = null,
+        ?int $excludeApplicationId = null,
+    ): ComplianceResult {
+        if ($profile->institution_id === null) {
+            return ComplianceResult::blocked(
+                __('Your account is not linked to an institution. Contact the Career Office before applying.')
+            );
+        }
+
         $today = BusinessClock::todayDateString();
         $ruleSet = $this->activeRuleSet($today);
 
         if ($ruleSet === null) {
-            return ComplianceResult::unavailable(
-                __('No active compliance rule set covers today. Career Office needs to publish rules before this check can finish.')
+            return ComplianceResult::blocked(
+                __('No active compliance rule set covers today. Ask the Career Office to publish rules, then try again.')
+            );
+        }
+
+        $term = $this->currentTerm($profile, $today);
+
+        if ($term === null) {
+            return ComplianceResult::blocked(
+                __('No academic term covers today for your institution. Ask the Career Office to set the calendar, then try again.'),
+                $ruleSet,
+            );
+        }
+
+        $timetable = StudentTimetable::query()
+            ->with('classSlots')
+            ->where('student_profile_id', $profile->id)
+            ->where('academic_term_id', $term->id)
+            ->first();
+
+        if ($timetable === null) {
+            return ComplianceResult::blocked(
+                __('Save your class timetable for the current term before we can check this job. Open Class timetable, add your classes, then return here.'),
+                $ruleSet,
             );
         }
 
         $rules = $ruleSet->rules()->with('sector')->get();
         $period = $this->currentPeriod($profile, $today);
         $periodKind = $period?->kind ?? AcademicPeriodKind::Teaching;
-        $timetable = $this->timetableForToday($profile, $today);
+        $thisHours = $proposedHours ?? (int) $listing->scheduled_hours_per_week;
+        $hoursService = app(ActivePlatformHours::class);
+        // Offer / accept paths pass proposedHours and must reserve other open offers too.
+        $platformHours = $proposedHours !== null
+            ? $hoursService->reservedForProfile($profile, $excludeApplicationId)
+            : $hoursService->forProfile($profile, $excludeApplicationId);
 
         $reasons = [];
         $notes = [];
@@ -55,8 +93,10 @@ class ComplianceChecker
         $details = [
             'period_kind' => $periodKind->value,
             'period_label' => $period?->label,
-            'outside_hours' => (int) ($timetable?->outside_hours_per_week ?? 0),
-            'listing_hours' => (int) $listing->scheduled_hours_per_week,
+            'outside_hours' => (int) $timetable->outside_hours_per_week,
+            'listing_hours' => $thisHours,
+            'platform_hours' => $platformHours,
+            'outside_hours_self_declared' => true,
         ];
 
         $outcome = ComplianceOutcome::Pass;
@@ -66,29 +106,19 @@ class ComplianceChecker
         $groupResult = $this->checkStudentGroup($rules, $profile, $listing);
         $this->mergeCheck($groupResult, $outcome, $reasons, $notes);
 
-        $semesterResult = $this->checkFirstSemester($rules, $profile, $listing);
+        $semesterResult = $this->checkFirstSemester($rules, $profile, $listing, $thisHours);
         $this->mergeCheck($semesterResult, $outcome, $reasons, $notes);
 
         $sectorResult = $this->checkSectorPermission($rules, $profile, $listing);
         $this->mergeCheck($sectorResult, $outcome, $reasons, $notes);
 
-        $capResult = $this->checkWeeklyHourCap($rules, $profile, $listing, $periodKind, $timetable);
+        $capResult = $this->checkWeeklyHourCap($rules, $profile, $listing, $periodKind, $timetable, $thisHours, $platformHours);
         $this->mergeCheck($capResult, $outcome, $reasons, $notes);
         $details['weekly_cap'] = $capResult['details']['weekly_cap'] ?? null;
         $details['proposed_hours'] = $capResult['details']['proposed_hours'] ?? null;
 
         $overlapResult = $this->checkClassOverlap($rules, $listing, $timetable);
         $this->mergeCheck($overlapResult, $outcome, $reasons, $notes);
-        foreach ($overlapResult['notes'] as $note) {
-            if (! in_array($note, $notes, true)) {
-                $notes[] = $note;
-            }
-        }
-
-        if ($unverified !== [] && $outcome === ComplianceOutcome::Pass) {
-            $outcome = ComplianceOutcome::Warn;
-            $notes[] = __('Some compliance rules used for this check are still marked unverified in admin.');
-        }
 
         return new ComplianceResult(
             outcome: $outcome,
@@ -113,50 +143,37 @@ class ComplianceChecker
             ->first();
     }
 
-    public function currentPeriod(StudentProfile $profile, string $today): ?AcademicPeriod
+    public function currentTerm(StudentProfile $profile, string $today): ?AcademicTerm
     {
-        $institutionId = $profile->institution_id;
-
-        $query = AcademicPeriod::query()
-            ->whereDate('starts_on', '<=', $today)
-            ->whereDate('ends_on', '>=', $today)
-            ->whereHas('term', function ($term) use ($institutionId, $today): void {
-                $term->where('is_active', true)
-                    ->whereDate('starts_on', '<=', $today)
-                    ->whereDate('ends_on', '>=', $today);
-
-                if ($institutionId !== null) {
-                    $term->where('institution_id', $institutionId);
-                }
-            })
-            ->orderByDesc('starts_on');
-
-        return $query->first();
-    }
-
-    public function timetableForToday(StudentProfile $profile, string $today): ?StudentTimetable
-    {
-        $institutionId = $profile->institution_id;
-
-        $termQuery = AcademicTerm::query()
-            ->where('is_active', true)
-            ->whereDate('starts_on', '<=', $today)
-            ->whereDate('ends_on', '>=', $today);
-
-        if ($institutionId !== null) {
-            $termQuery->where('institution_id', $institutionId);
-        }
-
-        $term = $termQuery->orderByDesc('starts_on')->first();
-
-        if ($term === null) {
+        if ($profile->institution_id === null) {
             return null;
         }
 
-        return StudentTimetable::query()
-            ->with('classSlots')
-            ->where('student_profile_id', $profile->id)
-            ->where('academic_term_id', $term->id)
+        return AcademicTerm::query()
+            ->where('is_active', true)
+            ->where('institution_id', $profile->institution_id)
+            ->whereDate('starts_on', '<=', $today)
+            ->whereDate('ends_on', '>=', $today)
+            ->orderByDesc('starts_on')
+            ->first();
+    }
+
+    public function currentPeriod(StudentProfile $profile, string $today): ?AcademicPeriod
+    {
+        if ($profile->institution_id === null) {
+            return null;
+        }
+
+        return AcademicPeriod::query()
+            ->whereDate('starts_on', '<=', $today)
+            ->whereDate('ends_on', '>=', $today)
+            ->whereHas('term', function ($term) use ($profile, $today): void {
+                $term->where('is_active', true)
+                    ->where('institution_id', $profile->institution_id)
+                    ->whereDate('starts_on', '<=', $today)
+                    ->whereDate('ends_on', '>=', $today);
+            })
+            ->orderByDesc('starts_on')
             ->first();
     }
 
@@ -214,13 +231,13 @@ class ComplianceChecker
 
         if ($rule === null) {
             return [
-                'outcome' => ComplianceOutcome::Warn,
-                'reasons' => [],
-                'notes' => [__('No student-group rule is published for your status yet.')],
+                'outcome' => ComplianceOutcome::Block,
+                'reasons' => [__('No student-group rule is published for your status. Ask the Career Office to add one, then try again.')],
+                'notes' => [],
             ];
         }
 
-        $allowed = (bool) ($rule->config['may_work'] ?? true);
+        $allowed = (bool) ($rule->config['may_work'] ?? false);
         $blockedTypes = array_map('strval', $rule->config['blocked_employment_types'] ?? []);
 
         if (! $allowed) {
@@ -246,8 +263,12 @@ class ComplianceChecker
      * @param  Collection<int, ComplianceRule>  $rules
      * @return array{outcome: ComplianceOutcome, reasons: list<string>, notes: list<string>, details?: array<string, mixed>}
      */
-    protected function checkFirstSemester(Collection $rules, StudentProfile $profile, JobListing $listing): array
-    {
+    protected function checkFirstSemester(
+        Collection $rules,
+        StudentProfile $profile,
+        JobListing $listing,
+        int $thisHours,
+    ): array {
         if (! $profile->is_first_semester) {
             return ['outcome' => ComplianceOutcome::Pass, 'reasons' => [], 'notes' => []];
         }
@@ -256,9 +277,9 @@ class ComplianceChecker
 
         if ($rule === null) {
             return [
-                'outcome' => ComplianceOutcome::Warn,
-                'reasons' => [],
-                'notes' => [__('You marked first semester, but no first-semester rule is published yet.')],
+                'outcome' => ComplianceOutcome::Block,
+                'reasons' => [__('You are marked as first semester, but no first-semester rule is published for your status. Ask the Career Office to add one.')],
+                'notes' => [],
             ];
         }
 
@@ -271,7 +292,15 @@ class ComplianceChecker
         }
 
         $maxHours = $rule->config['max_hours'] ?? null;
-        if ($maxHours !== null && (int) $listing->scheduled_hours_per_week > (int) $maxHours) {
+        if ($maxHours === null || (int) $maxHours <= 0) {
+            return [
+                'outcome' => ComplianceOutcome::Block,
+                'reasons' => [__('The first-semester hour rule is incomplete. Ask the Career Office to fix it, then try again.')],
+                'notes' => [],
+            ];
+        }
+
+        if ($thisHours > (int) $maxHours) {
             return [
                 'outcome' => ComplianceOutcome::Block,
                 'reasons' => [__('This job asks for more hours than the first-semester limit (:max hours a week).', ['max' => (int) $maxHours])],
@@ -295,9 +324,9 @@ class ComplianceChecker
 
         if ($sectorRules->isEmpty()) {
             return [
-                'outcome' => ComplianceOutcome::Warn,
-                'reasons' => [],
-                'notes' => [__('No sector permission rules are published for your status yet.')],
+                'outcome' => ComplianceOutcome::Block,
+                'reasons' => [__('No sector permission rules are published for your status. Ask the Career Office to add them, then try again.')],
+                'notes' => [],
             ];
         }
 
@@ -308,7 +337,7 @@ class ComplianceChecker
         if ($rule === null) {
             return [
                 'outcome' => ComplianceOutcome::Block,
-                'reasons' => [__('This sector is not listed as allowed for your student group.')],
+                'reasons' => [__('This sector is not listed as allowed for your student group. Ask the Career Office if that is wrong.')],
                 'notes' => [],
             ];
         }
@@ -335,7 +364,9 @@ class ComplianceChecker
         StudentProfile $profile,
         JobListing $listing,
         AcademicPeriodKind $periodKind,
-        ?StudentTimetable $timetable,
+        StudentTimetable $timetable,
+        int $thisHours,
+        int $platformHours,
     ): array {
         $rule = $this->matchRule($rules, ComplianceCheckKey::WeeklyHourCap, $profile->student_status, $periodKind);
 
@@ -345,25 +376,36 @@ class ComplianceChecker
 
         if ($rule === null) {
             return [
-                'outcome' => ComplianceOutcome::Warn,
-                'reasons' => [],
-                'notes' => [__('No weekly hour cap is published for your status and period yet.')],
+                'outcome' => ComplianceOutcome::Block,
+                'reasons' => [__('No weekly hour cap is published for your status and period. Ask the Career Office to publish one, then try again.')],
+                'notes' => [],
                 'details' => [],
             ];
         }
 
         $cap = (int) ($rule->config['max_hours'] ?? 0);
-        $outside = (int) ($timetable?->outside_hours_per_week ?? 0);
-        $proposed = $outside + (int) $listing->scheduled_hours_per_week;
 
-        if ($cap > 0 && $proposed > $cap) {
+        if ($cap <= 0) {
+            return [
+                'outcome' => ComplianceOutcome::Block,
+                'reasons' => [__('The weekly hour cap rule is incomplete. Ask the Career Office to fix it, then try again.')],
+                'notes' => [],
+                'details' => [],
+            ];
+        }
+
+        $outside = (int) $timetable->outside_hours_per_week;
+        $proposed = $outside + $platformHours + $thisHours;
+
+        if ($proposed > $cap) {
             return [
                 'outcome' => ComplianceOutcome::Block,
                 'reasons' => [__(
-                    'This job would take you to :proposed hours a week (including :outside hours you declared outside the platform), above the :cap-hour cap for the current :period.',
+                    'This job would take you to :proposed hours a week (including :outside self-declared hours outside the platform and :platform hours already accepted on the platform), above the :cap-hour cap for the current :period.',
                     [
                         'proposed' => $proposed,
                         'outside' => $outside,
+                        'platform' => $platformHours,
                         'cap' => $cap,
                         'period' => strtolower($periodKind->label()),
                     ]
@@ -385,7 +427,7 @@ class ComplianceChecker
      * @param  Collection<int, ComplianceRule>  $rules
      * @return array{outcome: ComplianceOutcome, reasons: list<string>, notes: list<string>, details?: array<string, mixed>}
      */
-    protected function checkClassOverlap(Collection $rules, JobListing $listing, ?StudentTimetable $timetable): array
+    protected function checkClassOverlap(Collection $rules, JobListing $listing, StudentTimetable $timetable): array
     {
         $rule = $rules->firstWhere('check_key', ComplianceCheckKey::ClassOverlap);
         $enabled = $rule === null ? true : (bool) ($rule->config['enabled'] ?? true);
@@ -414,29 +456,24 @@ class ComplianceChecker
             ];
         }
 
-        if ($timetable === null || $timetable->classSlots->isEmpty()) {
-            return [
-                'outcome' => ComplianceOutcome::Warn,
-                'reasons' => [],
-                'notes' => [__('Add your class timetable so we can check for clashes with this job’s work times.')],
-            ];
-        }
-
-        $jobStart = (string) $listing->work_starts_at;
-        $jobEnd = (string) $listing->work_ends_at;
+        $jobStart = $this->normalizeTime((string) $listing->work_starts_at);
+        $jobEnd = $this->normalizeTime((string) $listing->work_ends_at);
         $reasons = [];
 
         foreach ($workDays as $day) {
             /** @var StudentClassSlot $slot */
             foreach ($timetable->classSlots->where('day', $day) as $slot) {
-                if ($this->timesOverlap($jobStart, $jobEnd, $slot->starts_at, $slot->ends_at)) {
+                $slotStart = $this->normalizeTime($slot->starts_at);
+                $slotEnd = $this->normalizeTime($slot->ends_at);
+
+                if ($this->timesOverlap($jobStart, $jobEnd, $slotStart, $slotEnd)) {
                     $dayLabel = self::WEEKDAY_LABELS[$day] ?? $day;
                     $reasons[] = __(
                         'This job overlaps your :day class :start to :end.',
                         [
                             'day' => $dayLabel,
-                            'start' => $slot->starts_at,
-                            'end' => $slot->ends_at,
+                            'start' => $slotStart,
+                            'end' => $slotEnd,
                         ]
                     );
                 }
@@ -484,8 +521,29 @@ class ComplianceChecker
             ->first();
     }
 
+    /**
+     * Half-open intervals: a class ending at 12:00 does not clash with a job starting at 12:00.
+     */
     public function timesOverlap(string $aStart, string $aEnd, string $bStart, string $bEnd): bool
     {
+        $aStart = $this->normalizeTime($aStart);
+        $aEnd = $this->normalizeTime($aEnd);
+        $bStart = $this->normalizeTime($bStart);
+        $bEnd = $this->normalizeTime($bEnd);
+
         return $aStart < $bEnd && $bStart < $aEnd;
+    }
+
+    public function normalizeTime(string $time): string
+    {
+        $time = trim($time);
+
+        if (preg_match('/^\d{1,2}:\d{2}/', $time, $matches) === 1) {
+            [$hours, $minutes] = array_map('intval', explode(':', substr($time, 0, 5)));
+
+            return sprintf('%02d:%02d', $hours, $minutes);
+        }
+
+        return $time;
     }
 }

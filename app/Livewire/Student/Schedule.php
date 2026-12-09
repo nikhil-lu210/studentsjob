@@ -19,15 +19,12 @@ class Schedule extends Component
 
     public int $outside_hours_per_week = 0;
 
-    public bool $is_first_semester = false;
-
     /** @var list<array{day: string, starts_at: string, ends_at: string, label: string}> */
     public array $slots = [];
 
     public function mount(): void
     {
         $profile = Auth::user()?->studentProfile;
-        $this->is_first_semester = (bool) $profile?->is_first_semester;
 
         $today = BusinessClock::todayDateString();
         $terms = $this->availableTerms();
@@ -62,6 +59,12 @@ class Schedule extends Component
 
     public function addSlot(): void
     {
+        if (count($this->slots) >= SaveStudentTimetable::MAX_SLOTS) {
+            $this->addError('slots', __('You can save at most :max class blocks.', ['max' => SaveStudentTimetable::MAX_SLOTS]));
+
+            return;
+        }
+
         $this->slots[] = [
             'day' => 'mon',
             'starts_at' => '09:00',
@@ -89,7 +92,6 @@ class Schedule extends Component
         $save->handle($profile, [
             'academic_term_id' => $this->academic_term_id,
             'outside_hours_per_week' => $this->outside_hours_per_week,
-            'is_first_semester' => $this->is_first_semester,
         ], $this->slots);
 
         $this->toast(__('Timetable saved for this term.'));
@@ -97,6 +99,8 @@ class Schedule extends Component
 
     public function render()
     {
+        $profile = Auth::user()?->studentProfile;
+
         return $this->portalView(
             'livewire.student.schedule',
             'schedule',
@@ -106,6 +110,9 @@ class Schedule extends Component
                 'terms' => $this->availableTerms(),
                 'weekdays' => ComplianceChecker::WEEKDAYS,
                 'weekdayLabels' => ComplianceChecker::WEEKDAY_LABELS,
+                'isFirstSemester' => (bool) $profile?->is_first_semester,
+                'hasInstitution' => $profile?->institution_id !== null,
+                'maxSlots' => SaveStudentTimetable::MAX_SLOTS,
             ],
             'Student Portal',
         );
@@ -118,12 +125,14 @@ class Schedule extends Component
     {
         $profile = Auth::user()?->studentProfile;
 
-        $query = AcademicTerm::query()->where('is_active', true)->orderByDesc('starts_on');
-
-        if ($profile?->institution_id !== null) {
-            $query->where('institution_id', $profile->institution_id);
+        if ($profile?->institution_id === null) {
+            return collect();
         }
 
-        return $query->get();
+        return AcademicTerm::query()
+            ->where('is_active', true)
+            ->where('institution_id', $profile->institution_id)
+            ->orderByDesc('starts_on')
+            ->get();
     }
 }

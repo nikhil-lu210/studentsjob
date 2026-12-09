@@ -10,25 +10,42 @@ use App\Models\ComplianceRule;
 use App\Models\ComplianceRuleSet;
 use App\Models\Sector;
 use Illuminate\Database\Seeder;
+use RuntimeException;
 
 class ComplianceRuleSeeder extends Seeder
 {
+    public const VERSION = 'prototype-2026-12';
+
     public function run(): void
     {
-        $set = ComplianceRuleSet::query()->updateOrCreate(
-            ['version' => 'prototype-2026-12'],
-            [
-                'label' => 'Prototype Cyprus student-work pack',
-                'effective_from' => '2026-01-01',
-                'effective_to' => null,
-                'is_active' => true,
-                'notes' => 'Prototype reading of hour caps and sector permissions for research — not legal advice. Every rule is unverified until Super Admin confirms.',
-            ]
-        );
+        $existing = ComplianceRuleSet::query()->where('version', self::VERSION)->first();
 
-        $set->rules()->delete();
+        if ($existing !== null) {
+            if ($this->command) {
+                $this->command->info('Compliance rule set '.self::VERSION.' already exists — leaving it unchanged.');
+            }
+
+            return;
+        }
+
+        if (app()->environment('production') && ComplianceRuleSet::query()->exists()) {
+            throw new RuntimeException(
+                'Refusing to seed a new compliance rule set in production when other sets already exist. Create rules via Super Admin.'
+            );
+        }
+
+        $set = ComplianceRuleSet::query()->create([
+            'version' => self::VERSION,
+            'label' => 'Prototype Cyprus student-work pack',
+            'effective_from' => '2026-01-01',
+            'effective_to' => null,
+            'is_active' => true,
+            'notes' => 'Prototype reading of hour caps and sector permissions for research — not legal advice. Every rule is unverified until Super Admin confirms.',
+        ]);
 
         foreach (StudentStatus::cases() as $status) {
+            $isThirdCountry = $status === StudentStatus::ThirdCountry;
+
             ComplianceRule::query()->create([
                 'compliance_rule_set_id' => $set->id,
                 'check_key' => ComplianceCheckKey::StudentGroup,
@@ -37,49 +54,72 @@ class ComplianceRuleSeeder extends Seeder
                 'sector_id' => null,
                 'config' => [
                     'may_work' => true,
-                    'blocked_employment_types' => $status === StudentStatus::ThirdCountry
+                    'blocked_employment_types' => $isThirdCountry
                         ? [EmploymentType::FullTime->value]
                         : [],
                 ],
                 'is_verified' => false,
-                'unverified_label' => 'Student group / employment-type permissions ('.$status->value.')',
+                'unverified_label' => $isThirdCountry
+                    ? 'Student group / employment-type permissions (third_country)'
+                    : 'Prototype safeguard — student group ('.$status->value.')',
             ]);
 
-            ComplianceRule::query()->create([
-                'compliance_rule_set_id' => $set->id,
-                'check_key' => ComplianceCheckKey::FirstSemester,
-                'student_status' => $status,
-                'config' => [
-                    'block_all_work' => false,
-                    'max_hours' => 20,
-                ],
-                'is_verified' => false,
-                'unverified_label' => 'First-semester condition ('.$status->value.')',
-            ]);
+            if ($isThirdCountry) {
+                ComplianceRule::query()->create([
+                    'compliance_rule_set_id' => $set->id,
+                    'check_key' => ComplianceCheckKey::FirstSemester,
+                    'student_status' => $status,
+                    'config' => [
+                        'block_all_work' => false,
+                        'max_hours' => 20,
+                    ],
+                    'is_verified' => false,
+                    'unverified_label' => 'First-semester condition (third_country)',
+                ]);
 
-            ComplianceRule::query()->create([
-                'compliance_rule_set_id' => $set->id,
-                'check_key' => ComplianceCheckKey::WeeklyHourCap,
-                'student_status' => $status,
-                'period_kind' => AcademicPeriodKind::Teaching,
-                'config' => ['max_hours' => 20],
-                'is_verified' => false,
-                'unverified_label' => 'Teaching-period weekly cap 20h ('.$status->value.')',
-            ]);
+                ComplianceRule::query()->create([
+                    'compliance_rule_set_id' => $set->id,
+                    'check_key' => ComplianceCheckKey::WeeklyHourCap,
+                    'student_status' => $status,
+                    'period_kind' => AcademicPeriodKind::Teaching,
+                    'config' => ['max_hours' => 20],
+                    'is_verified' => false,
+                    'unverified_label' => 'Teaching-period weekly cap 20h (third_country)',
+                ]);
 
-            ComplianceRule::query()->create([
-                'compliance_rule_set_id' => $set->id,
-                'check_key' => ComplianceCheckKey::WeeklyHourCap,
-                'student_status' => $status,
-                'period_kind' => AcademicPeriodKind::NonTeaching,
-                'config' => ['max_hours' => 38],
-                'is_verified' => false,
-                'unverified_label' => 'Non-teaching weekly cap 38h ('.$status->value.')',
-            ]);
-        }
+                ComplianceRule::query()->create([
+                    'compliance_rule_set_id' => $set->id,
+                    'check_key' => ComplianceCheckKey::WeeklyHourCap,
+                    'student_status' => $status,
+                    'period_kind' => AcademicPeriodKind::NonTeaching,
+                    'config' => ['max_hours' => 38],
+                    'is_verified' => false,
+                    'unverified_label' => 'Non-teaching weekly cap 38h (third_country)',
+                ]);
+            } else {
+                // Prototype safeguards so fail-closed checks have a cap for other statuses.
+                ComplianceRule::query()->create([
+                    'compliance_rule_set_id' => $set->id,
+                    'check_key' => ComplianceCheckKey::WeeklyHourCap,
+                    'student_status' => $status,
+                    'period_kind' => AcademicPeriodKind::Teaching,
+                    'config' => ['max_hours' => 20],
+                    'is_verified' => false,
+                    'unverified_label' => 'Prototype safeguard — teaching cap 20h ('.$status->value.')',
+                ]);
 
-        foreach (Sector::query()->orderBy('id')->get() as $sector) {
-            foreach (StudentStatus::cases() as $status) {
+                ComplianceRule::query()->create([
+                    'compliance_rule_set_id' => $set->id,
+                    'check_key' => ComplianceCheckKey::WeeklyHourCap,
+                    'student_status' => $status,
+                    'period_kind' => AcademicPeriodKind::NonTeaching,
+                    'config' => ['max_hours' => 38],
+                    'is_verified' => false,
+                    'unverified_label' => 'Prototype safeguard — non-teaching cap 38h ('.$status->value.')',
+                ]);
+            }
+
+            foreach (Sector::query()->orderBy('id')->get() as $sector) {
                 ComplianceRule::query()->create([
                     'compliance_rule_set_id' => $set->id,
                     'check_key' => ComplianceCheckKey::SectorPermission,
@@ -87,7 +127,9 @@ class ComplianceRuleSeeder extends Seeder
                     'sector_id' => $sector->id,
                     'config' => ['allowed' => true],
                     'is_verified' => false,
-                    'unverified_label' => 'Sector '.$sector->name.' for '.$status->value,
+                    'unverified_label' => $isThirdCountry
+                        ? 'Sector '.$sector->name.' for third_country'
+                        : 'Prototype safeguard — sector '.$sector->name.' for '.$status->value,
                 ]);
             }
         }

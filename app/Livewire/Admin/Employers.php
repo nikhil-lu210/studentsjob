@@ -4,6 +4,7 @@ namespace App\Livewire\Admin;
 
 use App\Actions\Employer\ApproveEmployer;
 use App\Actions\Employer\RejectEmployer;
+use App\Actions\Employer\SuspendEmployer;
 use App\Enums\EmployerApprovalStatus;
 use App\Livewire\Concerns\InteractsWithPortal;
 use App\Models\Employer;
@@ -49,6 +50,15 @@ class Employers extends Component
         $this->drawerOpen = false;
         $this->rejectionReason = '';
         $this->toast(__('Employer rejected.'));
+    }
+
+    public function suspend(int $id, SuspendEmployer $action): void
+    {
+        $employer = Employer::query()->findOrFail($id);
+        $action->handle($employer, Auth::user(), $this->rejectionReason);
+        $this->drawerOpen = false;
+        $this->rejectionReason = '';
+        $this->toast(__('Employer suspended. Live listings unpublished.'));
     }
 
     public function render()

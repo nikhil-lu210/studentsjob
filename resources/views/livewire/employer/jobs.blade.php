@@ -57,6 +57,7 @@
                         </p>
                     </div>
                     <div class="flex flex-wrap gap-2 shrink-0">
+                        <a href="{{ route('employer.jobs.applicants', $hash) }}" wire:navigate class="px-3 py-2 text-xs font-mono border border-hairline rounded-lg">{{ __('Applicants') }}</a>
                         <a href="{{ route('employer.jobs.edit', $hash) }}" wire:navigate class="px-3 py-2 text-xs font-mono border border-hairline rounded-lg">{{ __('Edit') }}</a>
                         @if ($listing->lifecycle_status !== \App\Enums\JobListingLifecycleStatus::Published && $listing->lifecycle_status !== \App\Enums\JobListingLifecycleStatus::Closed)
                             <button type="button" wire:click="publish('{{ $hash }}')" class="px-3 py-2 text-xs font-mono bg-ink text-paper rounded-lg">{{ __('Publish') }}</button>

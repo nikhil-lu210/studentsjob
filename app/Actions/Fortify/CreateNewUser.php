@@ -118,17 +118,27 @@ class CreateNewUser implements CreatesNewUsers
         $input['name'] = $companyName;
         $input['email'] = $normalizedEmail;
 
+        $takenEmailMessage = $this->universityEmailGate->defaultRejectionMessage();
+
         $validator = Validator::make($input, [
             'company_name' => ['required', 'string', 'min:2', 'max:255'],
             'registration_id' => ['required', 'string', 'min:2', 'max:100'],
             'phone' => ['nullable', 'string', 'max:40'],
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'email', 'max:255', 'unique:'.User::class],
+            'email' => ['required', 'string', 'email', 'max:255'],
             'password' => $this->passwordRules(),
             'role' => ['required', Rule::in([Role::Employer->value])],
-        ], [
-            'email.unique' => __('That work email is already registered. Sign in or reset your password.'),
         ]);
+
+        $validator->after(function ($validator) use ($input, $takenEmailMessage): void {
+            if ($validator->errors()->isNotEmpty()) {
+                return;
+            }
+
+            if (User::query()->where('email', $input['email'])->exists()) {
+                $validator->errors()->add('email', $takenEmailMessage);
+            }
+        });
 
         if ($validator->fails()) {
             $this->recordRegistrationFailure($normalizedEmail !== '' ? $normalizedEmail : null);
@@ -136,7 +146,7 @@ class CreateNewUser implements CreatesNewUsers
             throw new ValidationException($validator);
         }
 
-        return DB::transaction(function () use ($input): User {
+        $user = DB::transaction(function () use ($input): User {
             $user = User::create([
                 'name' => $input['name'],
                 'email' => $input['email'],
@@ -156,6 +166,11 @@ class CreateNewUser implements CreatesNewUsers
 
             return $user;
         });
+
+        // Successful employer sign-ups also consume rate-limit budget.
+        $this->recordRegistrationFailure($normalizedEmail !== '' ? $normalizedEmail : null);
+
+        return $user;
     }
 
     protected function normalizeEmployerEmail(string $email): string

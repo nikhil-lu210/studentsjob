@@ -65,6 +65,26 @@ class ViewStudentProfile extends ViewRecord
                         (string) $data['reason'],
                     );
                 }),
+            Action::make('toggleFirstSemester')
+                ->label(fn (StudentProfile $record): string => $record->is_first_semester
+                    ? 'Clear first-semester flag'
+                    : 'Mark first semester')
+                ->color('gray')
+                ->requiresConfirmation()
+                ->visible(fn (StudentProfile $record): bool => Gate::allows('reviewDocuments', $record))
+                ->action(function (StudentProfile $record): void {
+                    $record->forceFill([
+                        'is_first_semester' => ! $record->is_first_semester,
+                    ])->save();
+
+                    activity()
+                        ->performedOn($record)
+                        ->causedBy($this->getReviewer())
+                        ->withProperties([
+                            'is_first_semester' => $record->is_first_semester,
+                        ])
+                        ->log('student.first_semester_updated');
+                }),
         ];
     }
 

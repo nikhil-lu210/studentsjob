@@ -67,6 +67,11 @@ class Employer extends Model
         return $this->approval_status === EmployerApprovalStatus::Rejected;
     }
 
+    public function isSuspended(): bool
+    {
+        return $this->approval_status === EmployerApprovalStatus::Suspended;
+    }
+
     public function getActivitylogOptions(): LogOptions
     {
         return LogOptions::defaults()

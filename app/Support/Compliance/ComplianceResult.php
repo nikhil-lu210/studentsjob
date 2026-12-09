@@ -40,13 +40,13 @@ final class ComplianceResult
         return $this->outcome !== ComplianceOutcome::Block;
     }
 
-    public static function unavailable(string $reason): self
+    public static function blocked(string $reason, ?ComplianceRuleSet $ruleSet = null): self
     {
         return new self(
-            outcome: ComplianceOutcome::Warn,
+            outcome: ComplianceOutcome::Block,
             reasons: [$reason],
             notes: [],
-            ruleSet: null,
+            ruleSet: $ruleSet,
             unverifiedRuleLabels: [],
             details: ['unavailable' => true],
         );

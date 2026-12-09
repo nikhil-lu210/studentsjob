@@ -94,6 +94,11 @@ class StudentProfile extends Model
         return $this->hasMany(StudentTimetable::class);
     }
 
+    public function jobApplications(): HasMany
+    {
+        return $this->hasMany(JobApplication::class);
+    }
+
     public function documentsReviewedBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'documents_reviewed_by');

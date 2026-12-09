@@ -21,6 +21,8 @@ class EvaluateListingCompliance
         JobListing $listing,
         ComplianceDecisionContext $context,
         bool $persist = true,
+        ?int $proposedHours = null,
+        ?int $excludeApplicationId = null,
     ): ComplianceResult {
         $profile = $user->studentProfile;
 
@@ -30,7 +32,7 @@ class EvaluateListingCompliance
             ]);
         }
 
-        $result = $this->checker->evaluate($profile, $listing);
+        $result = $this->checker->evaluate($profile, $listing, $proposedHours, $excludeApplicationId);
 
         if ($persist) {
             ComplianceDecision::query()->create([

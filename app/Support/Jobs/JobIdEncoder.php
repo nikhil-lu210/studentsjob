@@ -45,4 +45,18 @@ class JobIdEncoder
             ->with('sector')
             ->find($id);
     }
+
+    /**
+     * Resolve a Hashids string to any listing row (employer edit / applicants).
+     */
+    public function findAny(string $hash): ?JobListing
+    {
+        $id = $this->decode($hash);
+
+        if ($id === null) {
+            return null;
+        }
+
+        return JobListing::query()->with('sector')->find($id);
+    }
 }

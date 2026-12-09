@@ -77,11 +77,14 @@
                 @foreach ($compliance->notes as $note)
                     <p class="text-xs text-muted">{{ $note }}</p>
                 @endforeach
+                @if ($compliance->unverifiedRuleLabels !== [] && $compliance->outcome !== \App\Enums\ComplianceOutcome::Block)
+                    <p class="text-[11px] text-muted">{{ __('Some rules are not verified.') }}</p>
+                @endif
                 @if ($compliance->ruleSet)
                     <p class="font-mono text-[10px] text-muted">{{ __('Rule set') }}: {{ $compliance->ruleSet->version }}</p>
                 @endif
                 <p class="text-[11px] text-muted leading-relaxed">
-                    {{ __('This check is a research prototype’s reading of the rules, not legal advice. Your timetable is self-declared.') }}
+                    {{ __('This check is a research prototype’s reading of the rules, not legal advice. Your timetable and outside hours are self-declared.') }}
                 </p>
             </div>
         @endif
@@ -122,8 +125,13 @@
                 {{ __('Back to list') }}
             </a>
 
-            <div class="flex flex-wrap gap-2 sm:justify-end">
-                @if (! $eligible)
+            <div class="flex flex-col gap-3 sm:items-end w-full sm:w-auto">
+                @if ($existingApplication)
+                    <p class="max-w-md rounded-lg border border-hairline bg-subtle px-4 py-2.5 text-xs text-ink leading-relaxed">
+                        {{ __('You applied — status: :status.', ['status' => $existingApplication->status->label()]) }}
+                        <a href="{{ route('student.applications') }}" wire:navigate class="underline underline-offset-4">{{ __('View applications') }}</a>
+                    </p>
+                @elseif (! $eligible)
                     <p class="max-w-md rounded-lg border border-hairline bg-subtle px-4 py-2.5 text-xs text-ink leading-relaxed">
                         {{ __('This role isn’t open for student applications right now.') }}
                     </p>
@@ -135,14 +143,21 @@
                     <p class="max-w-md rounded-lg border border-hairline bg-subtle px-4 py-2.5 text-xs text-ink leading-relaxed">
                         {{ \App\Support\Student\StudentCanApply::APPLY_BLOCKED_MESSAGE }}
                     </p>
-                @elseif ($applicationsLive)
-                    <p class="max-w-md rounded-lg border border-hairline bg-subtle px-4 py-2.5 text-xs text-ink leading-relaxed">
-                        {{ \App\Actions\Student\ApplyToJob::NOT_PERSISTED_MESSAGE }}
-                    </p>
                 @else
-                    <p class="max-w-md rounded-lg border border-hairline bg-subtle px-4 py-2.5 text-xs text-ink leading-relaxed">
-                        {{ \App\Actions\Student\ApplyToJob::NOT_LIVE_MESSAGE }}
-                    </p>
+                    <div class="w-full max-w-md space-y-2">
+                        <label class="block font-mono text-[11px] uppercase tracking-wider text-muted">{{ __('Short note to the employer') }}</label>
+                        <textarea wire:model="note" rows="3" class="w-full px-3.5 py-2.5 text-sm border border-hairline rounded-lg" data-test="apply-note"></textarea>
+                        @error('note') <p class="text-xs text-red-600">{{ $message }}</p> @enderror
+                        @error('application') <p class="text-xs text-red-600">{{ $message }}</p> @enderror
+                        <button
+                            type="button"
+                            wire:click="apply"
+                            data-test="apply-job"
+                            class="px-4 py-2.5 text-xs font-mono bg-ink text-paper rounded-xl"
+                        >
+                            {{ __('Apply') }}
+                        </button>
+                    </div>
                 @endif
             </div>
         </div>

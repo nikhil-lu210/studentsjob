@@ -42,7 +42,7 @@ class EmployerJobListingTest extends TestCase
             ->set('is_unpaid', false)
             ->set('pay_min', '9.50')
             ->set('pay_period', PayPeriod::Hourly->value)
-            ->set('scheduled_hours_per_week', 12)
+            ->set('scheduled_hours_per_week', 10)
             ->set('work_days', ['fri', 'sat'])
             ->set('work_starts_at', '18:00')
             ->set('work_ends_at', '23:00')
@@ -112,18 +112,44 @@ class EmployerJobListingTest extends TestCase
             'sector_id' => $sector->id,
             'employment_type' => EmploymentType::PartTime->value,
             'is_unpaid' => true,
-            'scheduled_hours_per_week' => 10,
+            'scheduled_hours_per_week' => 4,
             'work_days' => ['mon'],
             'work_starts_at' => '09:00',
             'work_ends_at' => '13:00',
             'location' => 'Campus cafe',
             'ends_on' => now()->addWeeks(2)->toDateString(),
-            'description' => '<script>alert(1)</script><a href="javascript:alert(1)">x</a>Friendly front of house help for students.',
+            'description' => '<script>alert(1)</script><a href="javascript:alert(1)">x</a>Friendly front of house help for students. Include research data: notes for the team.',
         ]);
 
         $this->assertStringNotContainsString('<script>', $listing->description);
         $this->assertStringNotContainsString('javascript:', $listing->description);
         $this->assertStringContainsString('Friendly front of house', $listing->description);
+        $this->assertStringContainsString('data:', $listing->description);
+    }
+
+    public function test_declared_weekly_hours_cannot_exceed_work_window(): void
+    {
+        $employer = Employer::factory()->approved()->create();
+        $sector = Sector::factory()->create();
+
+        try {
+            app(SaveJobListing::class)->handle($employer->user, [
+                'title' => 'Too many hours',
+                'sector_id' => $sector->id,
+                'employment_type' => EmploymentType::PartTime->value,
+                'is_unpaid' => true,
+                'scheduled_hours_per_week' => 20,
+                'work_days' => ['mon', 'tue'],
+                'work_starts_at' => '09:00',
+                'work_ends_at' => '13:00',
+                'location' => 'Campus cafe',
+                'ends_on' => now()->addWeeks(2)->toDateString(),
+                'description' => 'Friendly front of house help for students on campus.',
+            ]);
+            $this->fail('Expected validation failure for weekly hours over the work window.');
+        } catch (ValidationException $exception) {
+            $this->assertArrayHasKey('scheduled_hours_per_week', $exception->errors());
+        }
     }
 
     public function test_zero_pay_and_past_deadline_show_friendly_messages(): void

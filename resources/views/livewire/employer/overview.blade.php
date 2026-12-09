@@ -28,6 +28,18 @@
                 {{ __('You cannot post jobs while rejected. Contact the Career Office if you need to appeal. Do not register again with the same email — that account already exists; sign in instead.') }}
             </p>
         </x-ui.card>
+    @elseif ($employer->isSuspended())
+        <x-ui.card class="space-y-4 border-amber-200 bg-amber-50/80">
+            <div class="inline-flex items-center gap-2 font-mono text-[11px] text-amber-900">
+                <span class="w-1.5 h-1.5 rounded-full bg-amber-700"></span>
+                <span>{{ __('EMPLOYER ACCOUNT SUSPENDED') }}</span>
+            </div>
+            <h1 class="text-2xl font-semibold tracking-tight text-ink">{{ $employer->company_name }}</h1>
+            <p class="text-sm text-amber-950 leading-relaxed">{{ $employer->rejection_reason }}</p>
+            <p class="text-xs text-amber-900/80 leading-relaxed">
+                {{ __('Your live listings were unpublished. You cannot post or republish while suspended. Contact the Career Office.') }}
+            </p>
+        </x-ui.card>
     @else
         <x-ui.card class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
             <div class="space-y-2">

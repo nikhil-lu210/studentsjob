@@ -2,7 +2,7 @@
 
 **Purpose:** Hand-off notes for future Cursor sessions. This file describes what the product is, which features/pages exist and how mature they are, what Cursor has already built, and the conventions / constraints agents should preserve.
 
-**Last updated:** 2026-12-09 (student timetable + compliance engine)  
+**Last updated:** 2026-12-09 (applications + hiring pipeline)  
 **Primary branch for recent work:** `develop`  
 **Working environment:** Laragon on Windows (`c:\laragon\www\studentsjob`), local host often `studentsjob.test`
 
@@ -92,7 +92,8 @@ Portal route prefixes: `/student`, `/employer`, `/institute`, `/admin`, plus Fil
 | Job detail by Hashids | `/student/jobs/{hash}` full page; apply gated; compliance result with plain-language reason |
 | DB job listings + sectors | `job_listings` / `sectors`; student browse from DB; `DemoCatalog::jobs()` unused on student Jobs/Overview/detail |
 | Class timetable | `/student/schedule` — weekly grid + outside hours; private to student |
-| Compliance engine | DB rule sets with effective dates; view + apply (+ offer-accept hook); decisions store rule version; unverified rules marked in Filament |
+| Compliance engine | DB rule sets; view advisory (no decision saved); enforce + save at apply / offer / accept; weekly cap includes active platform hours |
+| Applications + hiring | Real `job_applications` pipeline; Offers screen; employer applicants; CO internship confirm + first-semester flags |
 
 ### 3.4 Student pages (routes)
 
@@ -101,8 +102,9 @@ Portal route prefixes: `/student`, `/employer`, `/institute`, `/admin`, plus Fil
 | Onboarding | `/student/onboarding` | `student.onboarding` | **Real** | Dedicated `layouts.onboarding` |
 | Overview / dashboard | `/student` | `student.overview` | **Mixed** | Real profile/docs banners + apply gate; recommended jobs from `job_listings` (published + recommended + eligible) |
 | Jobs list | `/student/jobs` | `student.jobs` | **Real/Mixed** | Paginated published `job_listings` + sector relation; Hashids links; locked cards have no link; apply not on this page |
-| Job detail | `/student/jobs/{hash}` | `student.jobs.show` | **Real/Mixed** | DB listing via Hashids; locked listing id on mount; apply only here; no fake success until applications persist |
-| Applications | `/student/applications` | `student.applications` | **UI + demo** | Demo applications list; no Livewire `apply` (apply lives on job detail only) |
+| Job detail | `/student/jobs/{hash}` | `student.jobs.show` | **Real** | Hashids detail; apply with short note; compliance advisory on view |
+| Applications | `/student/applications` | `student.applications` | **Real** | Status list + withdraw (pre-offer) |
+| Offers | `/student/offers` | `student.offers` | **Real** | Accept / decline open offers |
 | Credentials / work-right | `/student/credentials` | `student.credentials` | **UI + demo** | Seal / credential presentation with demo data |
 | Career office | `/student/office` | `student.office` | **Shell / UI + demo** | Portal page with demo-style content |
 | Own document download | `/student/documents/{profile}/{kind}` | `student.documents.download` | **Real** | Authorized private file download |
@@ -263,7 +265,7 @@ Register (role: student)
 
 - Student Jobs / Overview / detail read published `job_listings` (open-to-students rule + business timezone for `ends_on`).
 - `DemoCatalog::jobs()` is unused on those student pages; other portals may still use DemoCatalog.
-- Apply is Gate-protected and does not claim success until applications persist (`ApplyToJob`).
+- Apply persists `job_applications` (unique per student×listing); employer applicants at `/employer/jobs/{hash}/applicants`; CO internship confirm at `/institute/internships`.
 
 ### Design tokens / UI
 

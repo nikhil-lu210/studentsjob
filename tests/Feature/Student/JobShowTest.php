@@ -2,7 +2,6 @@
 
 namespace Tests\Feature\Student;
 
-use App\Actions\Student\ApplyToJob;
 use App\Enums\Role;
 use App\Livewire\Student\JobShow;
 use App\Models\JobListing;
@@ -10,14 +9,17 @@ use App\Models\StudentProfile;
 use App\Models\User;
 use App\Support\Jobs\JobIdEncoder;
 use App\Support\Student\StudentCanApply;
+use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Features\SupportLockedProperties\CannotUpdateLockedPropertyException;
 use Livewire\Livewire;
 use Spatie\Permission\Models\Role as RoleModel;
+use Tests\Concerns\CreatesComplianceReadyStudent;
 use Tests\TestCase;
 
 class JobShowTest extends TestCase
 {
+    use CreatesComplianceReadyStudent;
     use RefreshDatabase;
 
     protected function setUp(): void
@@ -119,8 +121,6 @@ class JobShowTest extends TestCase
 
     public function test_apply_on_show_page_is_forbidden_when_documents_pending(): void
     {
-        config(['student_applications.live' => true]);
-
         $user = $this->studentWithProfile(fn ($factory) => $factory->completed()->create());
         $this->assertFalse(StudentCanApply::check($user));
 
@@ -129,23 +129,28 @@ class JobShowTest extends TestCase
 
         Livewire::actingAs($user)
             ->test(JobShow::class, ['hash' => $hash])
+            ->set('note', 'I can cover weekend harbour shifts.')
             ->call('apply')
             ->assertForbidden();
     }
 
-    public function test_apply_on_show_page_forbidden_when_applications_not_live(): void
+    public function test_eligible_student_can_apply_from_show_page(): void
     {
-        config(['student_applications.live' => false]);
-
-        $user = $this->studentWithProfile(fn ($factory) => $factory->documentsApproved()->create());
-        $listing = JobListing::factory()->published()->create();
+        $user = $this->complianceReadyStudent();
+        $listing = $this->complianceReadyListing();
         $hash = app(JobIdEncoder::class)->encode($listing->id);
 
         Livewire::actingAs($user)
             ->test(JobShow::class, ['hash' => $hash])
-            ->assertSee(ApplyToJob::NOT_LIVE_MESSAGE, false)
+            ->assertSee('data-test="apply-job"', false)
+            ->set('note', 'I can cover weekend harbour shifts.')
             ->call('apply')
-            ->assertForbidden();
+            ->assertHasNoErrors();
+
+        $this->assertDatabaseHas('job_applications', [
+            'student_profile_id' => $user->studentProfile->id,
+            'job_listing_id' => $listing->id,
+        ]);
     }
 
     public function test_published_ineligible_opens_with_locked_text_and_no_button(): void
@@ -167,21 +172,18 @@ class JobShowTest extends TestCase
         $this->assertStringNotContainsString('wire:click="apply"', $html);
     }
 
-    public function test_eligible_with_approved_docs_sees_not_live_message(): void
+    public function test_eligible_with_approved_docs_sees_apply_form(): void
     {
-        config(['student_applications.live' => false]);
-
-        $user = $this->studentWithProfile(fn ($factory) => $factory->documentsApproved()->create());
+        $user = $this->complianceReadyStudent();
         $this->assertTrue(StudentCanApply::check($user));
 
-        $listing = JobListing::factory()->published()->create();
+        $listing = $this->complianceReadyListing();
         $hash = app(JobIdEncoder::class)->encode($listing->id);
 
         $this->actingAs($user)
             ->get(route('student.jobs.show', ['hash' => $hash]))
             ->assertOk()
-            ->assertSee(ApplyToJob::NOT_LIVE_MESSAGE, false)
-            ->assertDontSee('data-test="apply-job"', false);
+            ->assertSee('data-test="apply-job"', false);
     }
 
     public function test_eligible_with_pending_docs_sees_documents_message(): void
@@ -196,18 +198,9 @@ class JobShowTest extends TestCase
             ->assertSee(StudentCanApply::APPLY_BLOCKED_MESSAGE, false);
     }
 
-    public function test_live_switch_shows_not_persisted_message_not_success(): void
+    protected function tearDown(): void
     {
-        config(['student_applications.live' => true]);
-
-        $user = $this->studentWithProfile(fn ($factory) => $factory->documentsApproved()->create());
-        $listing = JobListing::factory()->published()->create();
-        $hash = app(JobIdEncoder::class)->encode($listing->id);
-
-        $this->actingAs($user)
-            ->get(route('student.jobs.show', ['hash' => $hash]))
-            ->assertOk()
-            ->assertSee(ApplyToJob::NOT_PERSISTED_MESSAGE, false)
-            ->assertDontSee('Application submitted', false);
+        Carbon::setTestNow();
+        parent::tearDown();
     }
 }

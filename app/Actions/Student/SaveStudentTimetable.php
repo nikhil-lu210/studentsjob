@@ -15,8 +15,11 @@ use Illuminate\Validation\ValidationException;
 
 class SaveStudentTimetable
 {
+    public const MAX_SLOTS = 40;
+
     public function __construct(
         protected PlainTextSanitizer $sanitizer,
+        protected ComplianceChecker $checker,
     ) {}
 
     /**
@@ -25,34 +28,26 @@ class SaveStudentTimetable
      */
     public function handle(StudentProfile $profile, array $input, array $slots): StudentTimetable
     {
+        if ($profile->institution_id === null) {
+            throw ValidationException::withMessages([
+                'academic_term_id' => __('Your account is not linked to an institution. Contact the Career Office.'),
+            ]);
+        }
+
         $validated = Validator::make($input, [
             'academic_term_id' => [
                 'required',
                 'integer',
-                Rule::exists(AcademicTerm::class, 'id')->where(fn ($q) => $q->where('is_active', true)),
+                Rule::exists(AcademicTerm::class, 'id')->where(
+                    fn ($q) => $q->where('is_active', true)->where('institution_id', $profile->institution_id)
+                ),
             ],
             'outside_hours_per_week' => ['required', 'integer', 'min:0', 'max:48'],
-            'is_first_semester' => ['required', 'boolean'],
         ])->validate();
-
-        $term = AcademicTerm::query()->findOrFail($validated['academic_term_id']);
-
-        if (
-            $profile->institution_id !== null
-            && (int) $term->institution_id !== (int) $profile->institution_id
-        ) {
-            throw ValidationException::withMessages([
-                'academic_term_id' => __('Choose a term for your institution.'),
-            ]);
-        }
 
         $cleanSlots = $this->validateSlots($slots);
 
         return DB::transaction(function () use ($profile, $validated, $cleanSlots): StudentTimetable {
-            $profile->forceFill([
-                'is_first_semester' => (bool) $validated['is_first_semester'],
-            ])->save();
-
             $timetable = StudentTimetable::query()->updateOrCreate(
                 [
                     'student_profile_id' => $profile->id,
@@ -85,13 +80,14 @@ class SaveStudentTimetable
         $validator = Validator::make(
             ['slots' => $slots],
             [
-                'slots' => ['array'],
+                'slots' => ['array', 'max:'.self::MAX_SLOTS],
                 'slots.*.day' => ['required', 'string', Rule::in(ComplianceChecker::WEEKDAYS)],
                 'slots.*.starts_at' => ['required', 'date_format:H:i'],
                 'slots.*.ends_at' => ['required', 'date_format:H:i', 'after:slots.*.starts_at'],
                 'slots.*.label' => ['nullable', 'string', 'max:80'],
             ],
             [
+                'slots.max' => __('You can save at most :max class blocks.', ['max' => self::MAX_SLOTS]),
                 'slots.*.ends_at.after' => __('Each class must end after it starts.'),
             ]
         );
@@ -105,8 +101,8 @@ class SaveStudentTimetable
             $label = $this->sanitizer->clean((string) ($slot['label'] ?? ''));
             $clean[] = [
                 'day' => $slot['day'],
-                'starts_at' => $slot['starts_at'],
-                'ends_at' => $slot['ends_at'],
+                'starts_at' => $this->checker->normalizeTime((string) $slot['starts_at']),
+                'ends_at' => $this->checker->normalizeTime((string) $slot['ends_at']),
                 'label' => $label === '' ? null : $label,
             ];
         }

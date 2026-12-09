@@ -14,6 +14,7 @@ class RejectEmployer
 {
     public function __construct(
         protected PlainTextSanitizer $sanitizer,
+        protected UnpublishEmployerListings $unpublishListings,
     ) {}
 
     public function handle(Employer $employer, User $actor, string $reason): Employer
@@ -30,6 +31,8 @@ class RejectEmployer
         }
 
         return DB::transaction(function () use ($employer, $actor, $cleanReason): Employer {
+            $wasApproved = $employer->isApproved();
+
             $employer->fill([
                 'approval_status' => EmployerApprovalStatus::Rejected,
                 'rejection_reason' => $cleanReason,
@@ -45,6 +48,17 @@ class RejectEmployer
                     'approval_status' => EmployerApprovalStatus::Rejected->value,
                 ])
                 ->log('employer.rejected');
+
+            if ($wasApproved) {
+                $count = $this->unpublishListings->handle($employer, $actor, 'employer_rejected');
+                activity()
+                    ->performedOn($employer)
+                    ->causedBy($actor)
+                    ->withProperties([
+                        'unpublished_listings' => $count,
+                    ])
+                    ->log('employer.listings_unpublished_on_reject');
+            }
 
             return $employer->refresh();
         });

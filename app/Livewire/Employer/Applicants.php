@@ -1,0 +1,134 @@
+<?php
+
+namespace App\Livewire\Employer;
+
+use App\Actions\Employer\MakeOffer;
+use App\Actions\Employer\MarkApplicationViewed;
+use App\Actions\Employer\RejectApplication;
+use App\Actions\Employer\ShortlistApplication;
+use App\Enums\ApplicationStatus;
+use App\Livewire\Concerns\InteractsWithPortal;
+use App\Models\JobApplication;
+use App\Models\JobListing;
+use App\Support\Jobs\JobIdEncoder;
+use Illuminate\Support\Facades\Auth;
+use Livewire\Attributes\Locked;
+use Livewire\Component;
+
+class Applicants extends Component
+{
+    use InteractsWithPortal;
+
+    #[Locked]
+    public string $hash;
+
+    public string $filter = 'all';
+
+    public bool $drawerOpen = false;
+
+    public ?int $selectedId = null;
+
+    public string $rejectTemplate = 'role_filled';
+
+    public string $rejectNote = '';
+
+    public int $offerHours = 10;
+
+    public string $offerStartsOn = '';
+
+    public function mount(string $hash, JobIdEncoder $encoder): void
+    {
+        $this->assertOwnedListing($encoder, $hash);
+        $this->hash = $hash;
+        $this->offerStartsOn = now()->addWeek()->toDateString();
+        $this->filter = (string) request()->query('filter', 'all');
+    }
+
+    public function openSummary(int $id, MarkApplicationViewed $markViewed, JobIdEncoder $encoder): void
+    {
+        $application = $this->findOwnedApplication($id, $encoder);
+        $markViewed->handle(Auth::user(), $application);
+        $this->selectedId = $application->id;
+        $this->drawerOpen = true;
+        $this->offerHours = (int) ($application->jobListing?->scheduled_hours_per_week ?? 10);
+    }
+
+    public function shortlist(int $id, ShortlistApplication $action, JobIdEncoder $encoder): void
+    {
+        $action->handle(Auth::user(), $this->findOwnedApplication($id, $encoder));
+        $this->toast(__('Applicant shortlisted.'));
+    }
+
+    public function reject(int $id, RejectApplication $action, JobIdEncoder $encoder): void
+    {
+        $action->handle(Auth::user(), $this->findOwnedApplication($id, $encoder), $this->rejectTemplate, $this->rejectNote);
+        $this->drawerOpen = false;
+        $this->rejectNote = '';
+        $this->toast(__('Applicant rejected.'));
+    }
+
+    public function offer(int $id, MakeOffer $action, JobIdEncoder $encoder): void
+    {
+        $action->handle(Auth::user(), $this->findOwnedApplication($id, $encoder), $this->offerHours, $this->offerStartsOn);
+        $this->drawerOpen = false;
+        $this->toast(__('Offer sent.'));
+    }
+
+    public function render(JobIdEncoder $encoder)
+    {
+        $listing = $this->assertOwnedListing($encoder, $this->hash);
+        $query = JobApplication::query()
+            ->with(['studentProfile.user', 'jobListing'])
+            ->where('job_listing_id', $listing->id)
+            ->latest();
+
+        if ($this->filter !== 'all') {
+            $status = ApplicationStatus::tryFrom($this->filter);
+            if ($status !== null) {
+                $query->where('status', $status);
+            }
+        }
+
+        $applicants = $query->get();
+        $selected = $this->selectedId
+            ? $applicants->firstWhere('id', $this->selectedId)
+            : null;
+
+        return $this->portalView(
+            'livewire.employer.applicants',
+            'jobs',
+            'Applicants',
+            (string) $listing->title,
+            [
+                'listing' => $listing,
+                'applicants' => $applicants,
+                'selected' => $selected,
+                'rejectTemplates' => (array) config('student_applications.reject_templates', []),
+                'statuses' => ApplicationStatus::cases(),
+            ],
+            'Employer Portal',
+        );
+    }
+
+    protected function assertOwnedListing(JobIdEncoder $encoder, string $hash): JobListing
+    {
+        $listing = $encoder->findAny($hash) ?? abort(404);
+        $employer = Auth::user()?->employer;
+        if ($employer === null || $listing->employer_id !== $employer->id) {
+            abort(403);
+        }
+
+        return $listing;
+    }
+
+    protected function findOwnedApplication(int $id, JobIdEncoder $encoder): JobApplication
+    {
+        $listing = $this->assertOwnedListing($encoder, $this->hash);
+        $application = JobApplication::query()
+            ->with(['jobListing', 'studentProfile.user'])
+            ->where('job_listing_id', $listing->id)
+            ->findOrFail($id);
+
+        return $application;
+    }
+}

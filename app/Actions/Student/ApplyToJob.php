@@ -2,24 +2,27 @@
 
 namespace App\Actions\Student;
 
+use App\Enums\ApplicationStatus;
 use App\Enums\ComplianceDecisionContext;
+use App\Models\JobApplication;
 use App\Models\JobListing;
 use App\Models\User;
+use App\Support\Text\PlainTextSanitizer;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Database\QueryException;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\ValidationException;
 
 class ApplyToJob
 {
-    public const NOT_LIVE_MESSAGE = 'Applications are not open on the site yet. You can still read the job and keep your documents ready.';
-
-    public const NOT_PERSISTED_MESSAGE = 'Applications cannot be saved yet. This feature is not ready.';
-
     public function __construct(
         protected EvaluateListingCompliance $evaluateCompliance,
+        protected PlainTextSanitizer $sanitizer,
     ) {}
 
-    public function apply(User $user, JobListing $listing): void
+    public function apply(User $user, JobListing $listing, string $note = ''): JobApplication
     {
         if (! $listing->isOpenToStudents()) {
             throw (new ModelNotFoundException)->setModel(JobListing::class, [$listing->getKey()]);
@@ -30,6 +33,34 @@ class ApplyToJob
         }
 
         Gate::forUser($user)->authorize('student-can-apply');
+
+        $profile = $user->studentProfile;
+        if ($profile === null) {
+            throw ValidationException::withMessages([
+                'application' => __('Complete your student profile before applying.'),
+            ]);
+        }
+
+        $cleanNote = $this->sanitizer->clean($note);
+        if (mb_strlen($cleanNote) < 10) {
+            throw ValidationException::withMessages([
+                'note' => __('Add a short note (at least 10 characters) about why you are applying.'),
+            ]);
+        }
+        if (mb_strlen($cleanNote) > 1000) {
+            throw ValidationException::withMessages([
+                'note' => __('Keep your note under 1000 characters.'),
+            ]);
+        }
+
+        if (JobApplication::query()
+            ->where('student_profile_id', $profile->id)
+            ->where('job_listing_id', $listing->id)
+            ->exists()) {
+            throw ValidationException::withMessages([
+                'application' => __('You have already applied to this listing.'),
+            ]);
+        }
 
         $compliance = $this->evaluateCompliance->handle(
             $user,
@@ -42,12 +73,39 @@ class ApplyToJob
             throw new AuthorizationException($compliance->primaryReason());
         }
 
-        if (! config('student_applications.live')) {
-            throw new AuthorizationException(__(self::NOT_LIVE_MESSAGE));
-        }
+        try {
+            return DB::transaction(function () use ($profile, $listing, $cleanNote, $user): JobApplication {
+                $application = JobApplication::query()->create([
+                    'student_profile_id' => $profile->id,
+                    'job_listing_id' => $listing->id,
+                    'status' => ApplicationStatus::Submitted,
+                    'note' => $cleanNote,
+                ]);
 
-        // Even with the live switch on, there is no applications table yet.
-        // Never pretend success until real persistence exists.
-        throw new AuthorizationException(__(self::NOT_PERSISTED_MESSAGE));
+                activity()
+                    ->performedOn($application)
+                    ->causedBy($user)
+                    ->withProperties(['status' => ApplicationStatus::Submitted->value])
+                    ->log('application.submitted');
+
+                return $application;
+            });
+        } catch (QueryException $exception) {
+            if ($this->isUniqueViolation($exception)) {
+                throw ValidationException::withMessages([
+                    'application' => __('You have already applied to this listing.'),
+                ]);
+            }
+
+            throw $exception;
+        }
+    }
+
+    protected function isUniqueViolation(QueryException $exception): bool
+    {
+        $sqlState = $exception->errorInfo[0] ?? '';
+        $driverCode = (string) ($exception->errorInfo[1] ?? '');
+
+        return $sqlState === '23000' || $driverCode === '1062' || str_contains(strtolower($exception->getMessage()), 'unique');
     }
 }

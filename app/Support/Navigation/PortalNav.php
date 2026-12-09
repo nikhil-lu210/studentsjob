@@ -52,9 +52,8 @@ class PortalNav
                     'label' => 'Applications',
                     'route' => 'student.applications',
                     'children' => [
-                        ['key' => 'applications', 'label' => 'All Submitted', 'route' => 'student.applications', 'badge' => '03'],
-                        ['key' => 'applications-interview', 'label' => 'Interview Invites', 'route' => 'student.applications', 'query' => ['filter' => 'interview']],
-                        ['key' => 'applications-review', 'label' => 'Under Review', 'route' => 'student.applications', 'query' => ['filter' => 'review']],
+                        ['key' => 'applications', 'label' => 'My applications', 'route' => 'student.applications'],
+                        ['key' => 'offers', 'label' => 'Open offers', 'route' => 'student.offers'],
                     ],
                 ],
                 [
@@ -167,6 +166,8 @@ class PortalNav
                         ['key' => 'registry-alumni', 'label' => 'Post-Study & Alumni', 'route' => 'institute.registry', 'query' => ['filter' => 'alumni']],
                     ],
                 ],
+                ['key' => 'internships', 'label' => 'Internship matches', 'route' => 'institute.internships'],
+                ['key' => 'first-semester', 'label' => 'First-semester flags', 'route' => 'institute.first-semester'],
                 ['key' => 'audit', 'label' => 'Compliance Audit', 'route' => 'institute.audit'],
             ],
         ];

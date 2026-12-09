@@ -7,6 +7,7 @@ use App\Actions\Student\EvaluateListingCompliance;
 use App\Actions\Student\ReportJobListing;
 use App\Enums\ComplianceDecisionContext;
 use App\Livewire\Concerns\InteractsWithPortal;
+use App\Models\JobApplication;
 use App\Models\JobListing;
 use App\Models\JobListingReport;
 use App\Support\Jobs\JobIdEncoder;
@@ -21,6 +22,8 @@ class JobShow extends Component
 
     #[Locked]
     public string $hash;
+
+    public string $note = '';
 
     public string $reportReason = '';
 
@@ -37,7 +40,9 @@ class JobShow extends Component
 
     public function apply(ApplyToJob $applyToJob, JobIdEncoder $encoder): void
     {
-        $applyToJob->apply(Auth::user(), $this->resolveOpenListing($encoder));
+        $applyToJob->apply(Auth::user(), $this->resolveOpenListing($encoder), $this->note);
+        $this->note = '';
+        $this->toast(__('Application submitted.'));
     }
 
     public function submitReport(ReportJobListing $report, JobIdEncoder $encoder): void
@@ -51,6 +56,15 @@ class JobShow extends Component
     public function render(JobIdEncoder $encoder, EvaluateListingCompliance $evaluate)
     {
         $listing = $this->resolveOpenListing($encoder);
+        $profile = Auth::user()?->studentProfile;
+        $existing = null;
+        if ($profile !== null) {
+            $existing = JobApplication::query()
+                ->where('student_profile_id', $profile->id)
+                ->where('job_listing_id', $listing->id)
+                ->first();
+        }
+
         $alreadyReported = Auth::user()
             ? JobListingReport::query()
                 ->where('job_listing_id', $listing->id)
@@ -59,12 +73,12 @@ class JobShow extends Component
             : false;
 
         $compliance = null;
-        if (Auth::user()?->studentProfile !== null) {
+        if ($profile !== null) {
             $compliance = $evaluate->handle(
                 Auth::user(),
                 $listing,
                 ComplianceDecisionContext::View,
-                persist: true,
+                persist: false,
             );
         }
 
@@ -75,9 +89,9 @@ class JobShow extends Component
             (string) $listing->title,
             [
                 'job' => $listing,
-                'studentProfile' => Auth::user()?->studentProfile,
+                'studentProfile' => $profile,
                 'canApply' => StudentCanApply::check(Auth::user()),
-                'applicationsLive' => (bool) config('student_applications.live'),
+                'existingApplication' => $existing,
                 'jobHash' => $this->hash,
                 'alreadyReported' => $alreadyReported,
                 'compliance' => $compliance,

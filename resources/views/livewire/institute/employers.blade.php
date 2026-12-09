@@ -5,7 +5,7 @@
             <h1 class="text-2xl font-semibold tracking-tight mt-1 text-ink">{{ __('Employer approvals') }}</h1>
         </div>
         <div class="flex flex-wrap gap-2">
-            @foreach (['pending' => 'PENDING', 'approved' => 'APPROVED', 'rejected' => 'REJECTED', 'all' => 'ALL'] as $key => $label)
+            @foreach (['pending' => 'PENDING', 'approved' => 'APPROVED', 'rejected' => 'REJECTED', 'suspended' => 'SUSPENDED', 'all' => 'ALL'] as $key => $label)
                 <button
                     type="button"
                     wire:click="$set('filter', '{{ $key }}')"
@@ -72,7 +72,7 @@
                     @endif
                 </div>
 
-                @if ($selected->isRejected() && $selected->rejection_reason)
+                @if (($selected->isRejected() || $selected->isSuspended()) && $selected->rejection_reason)
                     <p class="text-sm text-amber-950 bg-amber-50 border border-amber-200 rounded-lg p-3">{{ $selected->rejection_reason }}</p>
                 @endif
 
@@ -82,16 +82,21 @@
                     </button>
                 @endunless
 
-                @unless ($selected->isRejected())
-                    <div class="space-y-2">
-                        <label class="block font-mono text-[11px] uppercase text-muted">{{ __('Rejection reason') }}</label>
-                        <textarea wire:model="rejectionReason" rows="3" class="w-full px-3 py-2 text-sm border border-hairline rounded-lg"></textarea>
-                        @error('reason') <p class="text-xs text-red-600">{{ $message }}</p> @enderror
+                <div class="space-y-2">
+                    <label class="block font-mono text-[11px] uppercase text-muted">{{ __('Reason') }}</label>
+                    <textarea wire:model="rejectionReason" rows="3" class="w-full px-3 py-2 text-sm border border-hairline rounded-lg"></textarea>
+                    @error('reason') <p class="text-xs text-red-600">{{ $message }}</p> @enderror
+                    @unless ($selected->isRejected())
                         <button type="button" wire:click="reject({{ $selected->id }})" class="w-full px-4 py-2.5 text-xs font-mono border border-hairline rounded-xl">
                             {{ __('Reject with reason') }}
                         </button>
-                    </div>
-                @endunless
+                    @endunless
+                    @if ($selected->isApproved())
+                        <button type="button" wire:click="suspend({{ $selected->id }})" class="w-full px-4 py-2.5 text-xs font-mono border border-hairline rounded-xl">
+                            {{ __('Suspend and unpublish listings') }}
+                        </button>
+                    @endif
+                </div>
             </div>
         @endif
     </x-portal.drawer>

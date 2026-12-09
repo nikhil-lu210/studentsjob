@@ -18,6 +18,7 @@ use Filament\Schemas\Schema;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Illuminate\Validation\ValidationException;
 
 class RulesRelationManager extends RelationManager
 {
@@ -32,7 +33,8 @@ class RulesRelationManager extends RelationManager
                 ->options(collect(ComplianceCheckKey::cases())->mapWithKeys(
                     fn (ComplianceCheckKey $key): array => [$key->value => $key->label()]
                 ))
-                ->required(),
+                ->required()
+                ->live(),
             Select::make('student_status')
                 ->options(collect(StudentStatus::cases())->mapWithKeys(
                     fn (StudentStatus $status): array => [$status->value => $status->value]
@@ -79,11 +81,58 @@ class RulesRelationManager extends RelationManager
                     ->placeholder('—'),
             ])
             ->headerActions([
-                CreateAction::make(),
+                CreateAction::make()
+                    ->mutateFormDataUsing(fn (array $data): array => $this->assertValidConfig($data)),
             ])
             ->recordActions([
-                EditAction::make(),
+                EditAction::make()
+                    ->mutateFormDataUsing(fn (array $data): array => $this->assertValidConfig($data)),
                 DeleteAction::make(),
             ]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    protected function assertValidConfig(array $data): array
+    {
+        $key = $data['check_key'] ?? null;
+        $keyValue = $key instanceof ComplianceCheckKey ? $key->value : (string) $key;
+        $config = is_array($data['config'] ?? null) ? $data['config'] : [];
+
+        if ($keyValue === ComplianceCheckKey::WeeklyHourCap->value) {
+            $max = $config['max_hours'] ?? null;
+            if ($max === null || ! is_numeric($max) || (float) $max <= 0) {
+                throw ValidationException::withMessages([
+                    'config' => __('Weekly hour caps need a max_hours value greater than zero.'),
+                ]);
+            }
+        }
+
+        if ($keyValue === ComplianceCheckKey::FirstSemester->value) {
+            $blocksAll = (bool) ($config['block_all_work'] ?? false);
+            $max = $config['max_hours'] ?? null;
+
+            if (! $blocksAll && ($max === null || ! is_numeric($max) || (float) $max <= 0)) {
+                throw ValidationException::withMessages([
+                    'config' => __('First-semester rules need block_all_work true, or a max_hours value greater than zero.'),
+                ]);
+            }
+        }
+
+        if ($keyValue === ComplianceCheckKey::SectorPermission->value && ! array_key_exists('allowed', $config)) {
+            throw ValidationException::withMessages([
+                'config' => __('Sector rules need an "allowed" true/false value.'),
+            ]);
+        }
+
+        if ($keyValue === ComplianceCheckKey::StudentGroup->value && ! array_key_exists('may_work', $config)) {
+            throw ValidationException::withMessages([
+                'config' => __('Student-group rules need a "may_work" true/false value.'),
+            ]);
+        }
+
+        return $data;
     }
 }

@@ -20,6 +20,11 @@ class StudentProfileInfolist
                         TextEntry::make('user.email')->label('Email'),
                         TextEntry::make('student_status')->badge(),
                         TextEntry::make('student_id'),
+                        TextEntry::make('institution.name')->label('Institution')->placeholder('—'),
+                        TextEntry::make('is_first_semester')
+                            ->label('First semester (Career Office)')
+                            ->formatStateUsing(fn (bool $state): string => $state ? 'Yes' : 'No')
+                            ->badge(),
                     ]),
                 Section::make('Document review')
                     ->columns(2)

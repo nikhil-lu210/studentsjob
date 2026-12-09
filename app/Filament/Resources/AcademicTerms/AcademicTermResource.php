@@ -22,6 +22,7 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Auth;
 
 class AcademicTermResource extends Resource
@@ -44,14 +45,40 @@ class AcademicTermResource extends Resource
         ]) ?? false;
     }
 
+    public static function getEloquentQuery(): Builder
+    {
+        $query = parent::getEloquentQuery();
+        $user = Auth::user();
+
+        if ($user?->hasRole(Role::Superadmin->value)) {
+            return $query;
+        }
+
+        if ($user?->hasRole(Role::Institute->value)) {
+            if ($user->institution_id === null) {
+                return $query->whereRaw('1 = 0');
+            }
+
+            return $query->where('institution_id', $user->institution_id);
+        }
+
+        return $query->whereRaw('1 = 0');
+    }
+
     public static function form(Schema $schema): Schema
     {
+        $user = Auth::user();
+        $lockedInstitution = $user?->hasRole(Role::Institute->value) ? $user->institution_id : null;
+
         return $schema->components([
             Select::make('institution_id')
                 ->label('Institution')
                 ->options(fn () => Institution::query()->orderBy('name')->pluck('name', 'id'))
                 ->required()
-                ->searchable(),
+                ->searchable()
+                ->default($lockedInstitution)
+                ->disabled($lockedInstitution !== null)
+                ->dehydrated(),
             TextInput::make('name')->required()->maxLength(160),
             DatePicker::make('starts_on')->required(),
             DatePicker::make('ends_on')->required(),
@@ -87,10 +114,26 @@ class AcademicTermResource extends Resource
             ])
             ->defaultSort('starts_on', 'desc')
             ->headerActions([
-                CreateAction::make(),
+                CreateAction::make()
+                    ->mutateFormDataUsing(function (array $data): array {
+                        $user = Auth::user();
+                        if ($user?->hasRole(Role::Institute->value) && $user->institution_id !== null) {
+                            $data['institution_id'] = $user->institution_id;
+                        }
+
+                        return $data;
+                    }),
             ])
             ->recordActions([
-                EditAction::make(),
+                EditAction::make()
+                    ->mutateFormDataUsing(function (array $data): array {
+                        $user = Auth::user();
+                        if ($user?->hasRole(Role::Institute->value) && $user->institution_id !== null) {
+                            $data['institution_id'] = $user->institution_id;
+                        }
+
+                        return $data;
+                    }),
                 DeleteAction::make(),
             ]);
     }

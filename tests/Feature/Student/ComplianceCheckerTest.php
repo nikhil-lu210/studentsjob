@@ -21,6 +21,7 @@ use App\Models\Sector;
 use App\Models\StudentProfile;
 use App\Models\User;
 use App\Support\BusinessClock;
+use App\Support\Compliance\ComplianceChecker;
 use Carbon\Carbon;
 use Database\Seeders\ComplianceRuleSeeder;
 use Database\Seeders\SectorSeeder;
@@ -42,41 +43,55 @@ class ComplianceCheckerTest extends TestCase
         $this->seed(ComplianceRuleSeeder::class);
     }
 
-    public function test_class_overlap_blocks_with_plain_language_reason_and_stores_rule_version(): void
+    public function test_class_overlap_blocks_with_plain_language_reason_and_stores_rule_version_on_apply(): void
     {
         [$user, $listing, $term] = $this->studentWithTuesdayClassAndOverlappingJob();
 
         app(SaveStudentTimetable::class)->handle($user->studentProfile, [
             'academic_term_id' => $term->id,
             'outside_hours_per_week' => 0,
-            'is_first_semester' => false,
         ], [
             ['day' => 'tue', 'starts_at' => '10:00', 'ends_at' => '12:00', 'label' => 'Seminar'],
         ]);
 
-        $result = app(EvaluateListingCompliance::class)->handle(
+        $view = app(EvaluateListingCompliance::class)->handle(
             $user,
             $listing,
             ComplianceDecisionContext::View,
+            persist: false,
         );
 
-        $this->assertSame(ComplianceOutcome::Block, $result->outcome);
-        $this->assertStringContainsString('Tuesday class 10:00 to 12:00', $result->primaryReason());
-        $this->assertNotNull($result->ruleSet);
+        $this->assertSame(ComplianceOutcome::Block, $view->outcome);
+        $this->assertStringContainsString('Tuesday class 10:00 to 12:00', $view->primaryReason());
+        $this->assertSame(0, ComplianceDecision::query()->count());
+
+        $apply = app(EvaluateListingCompliance::class)->handle(
+            $user,
+            $listing,
+            ComplianceDecisionContext::Apply,
+            persist: true,
+        );
 
         $decision = ComplianceDecision::query()->first();
         $this->assertNotNull($decision);
-        $this->assertSame($result->ruleSet->version, $decision->rule_set_version);
-        $this->assertSame(ComplianceDecisionContext::View, $decision->context);
+        $this->assertSame($apply->ruleSet?->version, $decision->rule_set_version);
+        $this->assertSame(ComplianceDecisionContext::Apply, $decision->context);
     }
 
-    public function test_missing_work_times_do_not_block_but_note_plainly(): void
+    public function test_missing_work_times_do_not_block_for_clash_but_note_plainly(): void
     {
-        [$user, $listing] = $this->approvedStudentAndListing([
+        [$user, $listing, $term] = $this->studentWithTuesdayClassAndOverlappingJob([
             'work_days' => null,
             'work_starts_at' => null,
             'work_ends_at' => null,
             'scheduled_hours_per_week' => 8,
+        ]);
+
+        app(SaveStudentTimetable::class)->handle($user->studentProfile, [
+            'academic_term_id' => $term->id,
+            'outside_hours_per_week' => 0,
+        ], [
+            ['day' => 'mon', 'starts_at' => '09:00', 'ends_at' => '10:00', 'label' => 'Lab'],
         ]);
 
         $result = app(EvaluateListingCompliance::class)->handle(
@@ -92,6 +107,36 @@ class ComplianceCheckerTest extends TestCase
         ));
     }
 
+    public function test_missing_timetable_blocks_with_next_step(): void
+    {
+        [$user, $listing] = $this->approvedStudentAndListing();
+
+        AcademicTerm::factory()->create([
+            'institution_id' => $user->studentProfile->institution_id,
+            'starts_on' => '2026-09-01',
+            'ends_on' => '2027-08-31',
+            'is_active' => true,
+        ]);
+
+        $result = app(EvaluateListingCompliance::class)->handle(
+            $user,
+            $listing,
+            ComplianceDecisionContext::View,
+            persist: false,
+        );
+
+        $this->assertSame(ComplianceOutcome::Block, $result->outcome);
+        $this->assertStringContainsString('Save your class timetable', $result->primaryReason());
+    }
+
+    public function test_class_ending_when_job_starts_does_not_clash(): void
+    {
+        $checker = app(ComplianceChecker::class);
+
+        $this->assertFalse($checker->timesOverlap('10:00', '12:00', '12:00', '14:00'));
+        $this->assertTrue($checker->timesOverlap('10:00', '12:00', '11:00', '13:00'));
+    }
+
     public function test_outside_hours_count_toward_weekly_cap(): void
     {
         [$user, $listing, $term] = $this->studentWithTuesdayClassAndOverlappingJob([
@@ -99,13 +144,14 @@ class ComplianceCheckerTest extends TestCase
             'work_starts_at' => '18:00',
             'work_ends_at' => '22:00',
             'scheduled_hours_per_week' => 12,
-        ]);
+        ], StudentStatus::ThirdCountry);
 
         app(SaveStudentTimetable::class)->handle($user->studentProfile, [
             'academic_term_id' => $term->id,
             'outside_hours_per_week' => 15,
-            'is_first_semester' => false,
-        ], []);
+        ], [
+            ['day' => 'mon', 'starts_at' => '09:00', 'ends_at' => '10:00', 'label' => 'Lab'],
+        ]);
 
         $result = app(EvaluateListingCompliance::class)->handle(
             $user,
@@ -114,19 +160,16 @@ class ComplianceCheckerTest extends TestCase
         );
 
         $this->assertSame(ComplianceOutcome::Block, $result->outcome);
-        $this->assertStringContainsString('15 hours you declared outside', $result->primaryReason());
+        $this->assertStringContainsString('15 self-declared hours', $result->primaryReason());
     }
 
     public function test_apply_enforces_compliance_on_server(): void
     {
-        config(['student_applications.live' => true]);
-
         [$user, $listing, $term] = $this->studentWithTuesdayClassAndOverlappingJob();
 
         app(SaveStudentTimetable::class)->handle($user->studentProfile, [
             'academic_term_id' => $term->id,
             'outside_hours_per_week' => 0,
-            'is_first_semester' => false,
         ], [
             ['day' => 'tue', 'starts_at' => '10:00', 'ends_at' => '12:00', 'label' => 'Seminar'],
         ]);
@@ -134,7 +177,7 @@ class ComplianceCheckerTest extends TestCase
         $this->expectException(AuthorizationException::class);
         $this->expectExceptionMessage('Tuesday class 10:00 to 12:00');
 
-        app(ApplyToJob::class)->apply($user, $listing);
+        app(ApplyToJob::class)->apply($user, $listing, 'I can cover weekend harbour shifts.');
     }
 
     public function test_offer_acceptance_hook_enforces_same_check(): void
@@ -144,7 +187,6 @@ class ComplianceCheckerTest extends TestCase
         app(SaveStudentTimetable::class)->handle($user->studentProfile, [
             'academic_term_id' => $term->id,
             'outside_hours_per_week' => 0,
-            'is_first_semester' => false,
         ], [
             ['day' => 'tue', 'starts_at' => '10:00', 'ends_at' => '12:00', 'label' => 'Seminar'],
         ]);
@@ -158,14 +200,16 @@ class ComplianceCheckerTest extends TestCase
      * @param  array<string, mixed>  $listingOverrides
      * @return array{0: User, 1: JobListing, 2: AcademicTerm}
      */
-    protected function studentWithTuesdayClassAndOverlappingJob(array $listingOverrides = []): array
-    {
+    protected function studentWithTuesdayClassAndOverlappingJob(
+        array $listingOverrides = [],
+        StudentStatus $status = StudentStatus::Eu,
+    ): array {
         [$user, $listing] = $this->approvedStudentAndListing(array_merge([
             'work_days' => ['tue'],
             'work_starts_at' => '09:00',
             'work_ends_at' => '13:00',
             'scheduled_hours_per_week' => 10,
-        ], $listingOverrides));
+        ], $listingOverrides), $status);
 
         $term = AcademicTerm::factory()->create([
             'institution_id' => $user->studentProfile->institution_id,
@@ -189,14 +233,16 @@ class ComplianceCheckerTest extends TestCase
      * @param  array<string, mixed>  $listingOverrides
      * @return array{0: User, 1: JobListing}
      */
-    protected function approvedStudentAndListing(array $listingOverrides = []): array
-    {
+    protected function approvedStudentAndListing(
+        array $listingOverrides = [],
+        StudentStatus $status = StudentStatus::Eu,
+    ): array {
         $institution = Institution::factory()->create();
         $user = User::factory()->create();
         $user->assignRole(Role::Student->value);
 
         StudentProfile::factory()->documentsApproved()->for($user)->create([
-            'student_status' => StudentStatus::Eu,
+            'student_status' => $status,
             'institution_id' => $institution->id,
             'is_first_semester' => false,
             'documents_status' => DocumentsStatus::Approved,

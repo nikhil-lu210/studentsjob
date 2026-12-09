@@ -96,6 +96,20 @@ class JobListing extends Model
         return $this->hasMany(JobListingReport::class);
     }
 
+    public function applications(): HasMany
+    {
+        return $this->hasMany(JobApplication::class);
+    }
+
+    public function hasApplications(): bool
+    {
+        if ($this->relationLoaded('applications')) {
+            return $this->applications->isNotEmpty();
+        }
+
+        return $this->applications()->exists();
+    }
+
     /**
      * Single published rule: flag on, published_at set, and not in the future.
      *

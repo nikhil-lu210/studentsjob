@@ -10,8 +10,8 @@ use App\Support\Compliance\ComplianceResult;
 use Illuminate\Auth\Access\AuthorizationException;
 
 /**
- * Server-side gate for offer acceptance. Same compliance engine as apply.
- * Call this when offer-accept persistence exists; until then tests cover the hook.
+ * Server-side gate for offer acceptance. Prefer AcceptOffer for persistence;
+ * this remains for direct compliance checks with offered hours.
  */
 class AssertOfferAcceptanceAllowed
 {
@@ -19,13 +19,14 @@ class AssertOfferAcceptanceAllowed
         protected EvaluateListingCompliance $evaluate,
     ) {}
 
-    public function handle(User $user, JobListing $listing): ComplianceResult
+    public function handle(User $user, JobListing $listing, ?int $proposedHours = null): ComplianceResult
     {
         $result = $this->evaluate->handle(
             $user,
             $listing,
             ComplianceDecisionContext::OfferAccept,
             persist: true,
+            proposedHours: $proposedHours,
         );
 
         if (! $result->allowsApply()) {

@@ -59,6 +59,21 @@ class SaveJobListing
                 'is_recommended' => false,
                 'sponsorship_offered' => false,
             ]);
+        } elseif ($listing->hasApplications()) {
+            $scheduleKeys = ['scheduled_hours_per_week', 'work_days', 'work_starts_at', 'work_ends_at'];
+            foreach ($scheduleKeys as $key) {
+                $incoming = $payload[$key] ?? null;
+                $current = $listing->{$key};
+                if ($key === 'work_days') {
+                    $incoming = array_values($incoming ?? []);
+                    $current = array_values($current ?? []);
+                }
+                if ($incoming != $current) {
+                    throw ValidationException::withMessages([
+                        'scheduled_hours_per_week' => __('This listing already has applications. Hours, days and times cannot change — close it and post a new listing instead.'),
+                    ]);
+                }
+            }
         }
 
         $listing->fill($payload);
@@ -125,20 +140,40 @@ class SaveJobListing
                 if (($input['pay_min'] ?? null) !== null || ($input['pay_max'] ?? null) !== null || ($input['pay_period'] ?? null) !== null) {
                     $validator->errors()->add('pay_min', __('An unpaid role must not have pay figures or a pay period.'));
                 }
+            } else {
+                if (($input['pay_min'] ?? null) === null || ($input['pay_period'] ?? null) === null) {
+                    $validator->errors()->add('pay_min', __('A paid role needs a minimum pay amount and pay period.'));
+                }
 
-                return;
+                if (
+                    ($input['pay_min'] ?? null) !== null
+                    && ($input['pay_max'] ?? null) !== null
+                    && (float) $input['pay_max'] < (float) $input['pay_min']
+                ) {
+                    $validator->errors()->add('pay_max', __('Maximum pay cannot be below minimum pay.'));
+                }
             }
 
-            if (($input['pay_min'] ?? null) === null || ($input['pay_period'] ?? null) === null) {
-                $validator->errors()->add('pay_min', __('A paid role needs a minimum pay amount and pay period.'));
-            }
+            $days = array_values(array_unique(array_filter(
+                is_array($input['work_days'] ?? null) ? $input['work_days'] : [],
+                fn ($day): bool => is_string($day) && $day !== '',
+            )));
+            $start = (string) ($input['work_starts_at'] ?? '');
+            $end = (string) ($input['work_ends_at'] ?? '');
 
-            if (
-                ($input['pay_min'] ?? null) !== null
-                && ($input['pay_max'] ?? null) !== null
-                && (float) $input['pay_max'] < (float) $input['pay_min']
-            ) {
-                $validator->errors()->add('pay_max', __('Maximum pay cannot be below minimum pay.'));
+            if ($days !== [] && preg_match('/^\d{2}:\d{2}$/', $start) && preg_match('/^\d{2}:\d{2}$/', $end) && $end > $start) {
+                $dailyMinutes = $this->minutesBetween($start, $end);
+                $maxWeeklyHours = (count($days) * $dailyMinutes) / 60;
+                $declared = (int) ($input['scheduled_hours_per_week'] ?? 0);
+
+                if ($declared > $maxWeeklyHours + 0.0001) {
+                    $validator->errors()->add(
+                        'scheduled_hours_per_week',
+                        __('Weekly hours cannot exceed the work window (:max hours from the selected days and times).', [
+                            'max' => rtrim(rtrim(number_format($maxWeeklyHours, 2, '.', ''), '0'), '.'),
+                        ]),
+                    );
+                }
             }
         });
 
@@ -153,6 +188,14 @@ class SaveJobListing
      * @param  array<string, mixed>  $validated
      * @return array<string, mixed>
      */
+    protected function minutesBetween(string $start, string $end): int
+    {
+        [$sh, $sm] = array_map('intval', explode(':', $start));
+        [$eh, $em] = array_map('intval', explode(':', $end));
+
+        return max(0, ($eh * 60 + $em) - ($sh * 60 + $sm));
+    }
+
     protected function toListingAttributes(array $validated, Employer $employer): array
     {
         $description = $validated['description'];
