@@ -2,25 +2,23 @@
 
 namespace App\Support\Jobs;
 
-use App\Support\Demo\DemoCatalog;
+use App\Models\JobListing;
 use Vinkla\Hashids\Facades\Hashids;
 
 class JobIdEncoder
 {
     /**
-     * Encode an internal demo catalog job id (e.g. JOB-1001) to an opaque Hashids string.
+     * Encode a job listing primary key to an opaque Hashids string.
      */
-    public function encode(string $catalogId): string
+    public function encode(int $id): string
     {
-        $numeric = $this->numericKey($catalogId);
-
-        return Hashids::connection('jobs')->encode($numeric);
+        return Hashids::connection('jobs')->encode($id);
     }
 
     /**
-     * Decode a Hashids string back to a catalog job id, or null if invalid/unknown.
+     * Decode a Hashids string to a listing id, or null if invalid.
      */
-    public function decode(string $hash): ?string
+    public function decode(string $hash): ?int
     {
         $decoded = Hashids::connection('jobs')->decode($hash);
 
@@ -28,30 +26,23 @@ class JobIdEncoder
             return null;
         }
 
-        $catalogId = 'JOB-'.$decoded[0];
-
-        $exists = collect(DemoCatalog::jobs())->contains(fn (array $job) => $job['id'] === $catalogId);
-
-        return $exists ? $catalogId : null;
+        return (int) $decoded[0];
     }
 
-    public function findJob(string $hash): ?array
+    /**
+     * Resolve a Hashids string to a listing that is open to students, or null.
+     */
+    public function findPublished(string $hash): ?JobListing
     {
-        $catalogId = $this->decode($hash);
+        $id = $this->decode($hash);
 
-        if ($catalogId === null) {
+        if ($id === null) {
             return null;
         }
 
-        return collect(DemoCatalog::jobs())->firstWhere('id', $catalogId);
-    }
-
-    protected function numericKey(string $catalogId): int
-    {
-        if (preg_match('/(\d+)$/', $catalogId, $matches) !== 1) {
-            throw new \InvalidArgumentException('Job catalog id must end with digits.');
-        }
-
-        return (int) $matches[1];
+        return JobListing::query()
+            ->openToStudents()
+            ->with('sector')
+            ->find($id);
     }
 }
