@@ -19,7 +19,7 @@
             </li>
             <li>
                 <a href="{{ route('institute.academic.calendar') }}" wire:navigate class="font-medium text-ink underline decoration-hairline underline-offset-2 hover:decoration-ink">{{ __('Academic calendar') }}</a>
-                — {{ __('Optional institution reference calendar.') }}
+                — {{ __('Weekly view of the current session’s published class routine.') }}
             </li>
         </ul>
     </aside>
