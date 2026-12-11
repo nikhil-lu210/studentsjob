@@ -2,7 +2,7 @@
     <div
         class="w-full mx-auto space-y-5"
         x-data="{
-            role: 'student',
+            role: @js(old('role', 'student')),
             showPassword: false,
             showConfirm: false,
             student: {
@@ -19,10 +19,10 @@
                 phone: @js(old('phone', '')),
             },
             institute: {
-                officialName: '',
-                adminName: '',
-                domain: '',
-                email: '',
+                officialName: @js(old('role') === 'institute' ? old('institution_name', '') : ''),
+                adminName: @js(old('role') === 'institute' ? old('name', '') : ''),
+                domain: @js(old('role') === 'institute' ? old('domain', '') : ''),
+                emailLocal: @js(old('role') === 'institute' ? old('email_local', '') : ''),
             },
             password: '',
             passwordConfirmation: '',
@@ -43,6 +43,9 @@
                 const match = this.institutions.find(i => String(i.id) === String(this.student.institutionId));
                 return match ? match.domain : '';
             },
+            instituteDomain() {
+                return (this.institute.domain || '').trim().replace(/^@+/, '');
+            },
             resolvedEmail() {
                 if (this.role === 'student') {
                     const local = (this.student.emailLocal || '').trim();
@@ -51,7 +54,10 @@
                     return local.split('@')[0].toLowerCase() + '@' + domain;
                 }
                 if (this.role === 'employer') return this.employer.email;
-                return this.institute.email;
+                const local = (this.institute.emailLocal || '').trim();
+                const domain = this.instituteDomain();
+                if (!local || !domain) return '';
+                return local.split('@')[0].toLowerCase() + '@' + domain;
             },
             syncInstituteSelect() {
                 const $ = window.jQuery;
@@ -82,7 +88,7 @@
                     this.institute.officialName = 'Polytechnic Institute of Zurich';
                     this.institute.adminName = 'Dr. Elena Vance';
                     this.institute.domain = 'polytechnic.edu';
-                    this.institute.email = 'careers-office@polytechnic.edu';
+                    this.institute.emailLocal = 'careers-office';
                 }
             },
             tabClass(active) {
@@ -138,7 +144,6 @@
                     method="POST"
                     action="{{ route('register.store') }}"
                     class="space-y-4"
-                    x-on:submit="if (role === 'institute') { $event.preventDefault() }"
                 >
                     @csrf
 
@@ -147,9 +152,13 @@
                         <input type="hidden" name="name" :value="resolvedName()">
                     </template>
                     <input type="hidden" name="email" :value="resolvedEmail()">
-                    <input type="hidden" name="company_name" :value="employer.company">
-                    <input type="hidden" name="registration_id" :value="employer.regId">
-                    <input type="hidden" name="phone" :value="employer.phone">
+                    <template x-if="role === 'employer'">
+                        <div>
+                            <input type="hidden" name="company_name" :value="employer.company">
+                            <input type="hidden" name="registration_id" :value="employer.regId">
+                            <input type="hidden" name="phone" :value="employer.phone">
+                        </div>
+                    </template>
 
                     <template x-if="role === 'student'">
                         <div
@@ -313,19 +322,34 @@
                         </div>
                     </div>
 
-                    <div x-show="role === 'institute'" x-cloak class="space-y-4">
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            <div class="space-y-1.5 sm:col-span-2">
+                    <template x-if="role === 'institute'">
+                        <div class="space-y-4">
+                            <div class="space-y-1.5">
                                 <label class="block font-mono text-[11px] uppercase tracking-wider text-muted">
                                     {{ __('Accredited University / College Name') }}
                                 </label>
-                                <input type="text" x-model="institute.officialName" placeholder="Polytechnic Institute of Zurich" class="w-full px-3.5 py-2.5 text-sm bg-paper border border-hairline rounded-lg shadow-soft placeholder:text-neutral-400 focus:border-ink focus:outline-none transition-colors" />
+                                <input
+                                    type="text"
+                                    name="institution_name"
+                                    x-model="institute.officialName"
+                                    placeholder="Polytechnic Institute of Zurich"
+                                    class="w-full px-3.5 py-2.5 text-sm bg-paper border border-hairline rounded-lg shadow-soft placeholder:text-neutral-400 focus:border-ink focus:outline-none transition-colors @error('institution_name') border-red-500 @enderror"
+                                />
+                                @error('institution_name')
+                                    <p class="text-xs font-mono text-red-600">{{ $message }}</p>
+                                @enderror
                             </div>
                             <div class="space-y-1.5">
                                 <label class="block font-mono text-[11px] uppercase tracking-wider text-muted">
                                     {{ __('Career Office Representative') }}
                                 </label>
-                                <input type="text" x-model="institute.adminName" placeholder="Dr. Elena Vance" class="w-full px-3.5 py-2.5 text-sm bg-paper border border-hairline rounded-lg shadow-soft placeholder:text-neutral-400 focus:border-ink focus:outline-none transition-colors @error('name') border-red-500 @enderror" />
+                                <input
+                                    type="text"
+                                    x-model="institute.adminName"
+                                    placeholder="Dr. Elena Vance"
+                                    autocomplete="name"
+                                    class="w-full px-3.5 py-2.5 text-sm bg-paper border border-hairline rounded-lg shadow-soft placeholder:text-neutral-400 focus:border-ink focus:outline-none transition-colors @error('name') border-red-500 @enderror"
+                                />
                                 @error('name')
                                     <p class="text-xs font-mono text-red-600">{{ $message }}</p>
                                 @enderror
@@ -334,19 +358,49 @@
                                 <label class="block font-mono text-[11px] uppercase tracking-wider text-muted">
                                     {{ __('Official Student Email Domain') }}
                                 </label>
-                                <input type="text" x-model="institute.domain" placeholder="polytechnic.edu" class="w-full px-3.5 py-2.5 text-sm bg-paper border border-hairline rounded-lg shadow-soft placeholder:text-neutral-400 focus:border-ink focus:outline-none transition-colors" />
+                                <p class="text-xs text-muted leading-relaxed">
+                                    {{ __('Host only, without @ — e.g. nup.ac.cy') }}
+                                </p>
+                                <input
+                                    type="text"
+                                    name="domain"
+                                    x-model="institute.domain"
+                                    x-on:input="institute.domain = institute.domain.replace(/^@+/, '')"
+                                    placeholder="polytechnic.edu"
+                                    autocomplete="off"
+                                    class="w-full px-3.5 py-2.5 text-sm bg-paper border border-hairline rounded-lg shadow-soft placeholder:text-neutral-400 focus:border-ink focus:outline-none transition-colors @error('domain') border-red-500 @enderror"
+                                />
+                                @error('domain')
+                                    <p class="text-xs font-mono text-red-600">{{ $message }}</p>
+                                @enderror
                             </div>
-                            <div class="space-y-1.5 sm:col-span-2">
+                            <div class="space-y-1.5">
                                 <label class="block font-mono text-[11px] uppercase tracking-wider text-muted">
                                     {{ __('Official Career Office / Registrar Email') }}
                                 </label>
-                                <input type="email" x-model="institute.email" placeholder="careers-office@polytechnic.edu" class="w-full px-3.5 py-2.5 text-sm bg-paper border border-hairline rounded-lg shadow-soft placeholder:text-neutral-400 focus:border-ink focus:outline-none transition-colors @error('email') border-red-500 @enderror" />
+                                <div class="flex rounded-lg border border-hairline shadow-soft overflow-hidden focus-within:border-ink @error('email_local') border-red-500 @enderror @error('email') border-red-500 @enderror">
+                                    <input
+                                        type="text"
+                                        name="email_local"
+                                        x-model="institute.emailLocal"
+                                        autocomplete="username"
+                                        placeholder="careers-office"
+                                        class="min-w-0 flex-1 px-3.5 py-2.5 text-sm bg-paper border-0 focus:outline-none"
+                                    />
+                                    <span
+                                        class="shrink-0 px-3 py-2.5 text-sm font-mono bg-subtle border-l border-hairline text-muted whitespace-nowrap"
+                                        x-text="instituteDomain() ? '@' + instituteDomain() : '@…'"
+                                    ></span>
+                                </div>
+                                @error('email_local')
+                                    <p class="text-xs font-mono text-red-600">{{ $message }}</p>
+                                @enderror
                                 @error('email')
                                     <p class="text-xs font-mono text-red-600">{{ $message }}</p>
                                 @enderror
                             </div>
                         </div>
-                    </div>
+                    </template>
 
                     <div class="space-y-1.5 pt-1">
                         <div class="flex items-center justify-between">
@@ -412,15 +466,15 @@
                     <button
                         type="submit"
                         data-test="register-user-button"
-                        x-bind:disabled="role !== 'student'"
-                        x-bind:class="role !== 'student' ? 'opacity-50 cursor-not-allowed' : ''"
+                        x-bind:disabled="!['student', 'institute'].includes(role)"
+                        x-bind:class="!['student', 'institute'].includes(role) ? 'opacity-50 cursor-not-allowed' : ''"
                         class="w-full py-3 px-4 bg-ink text-paper text-sm font-medium rounded-lg shadow-soft hover:bg-neutral-800 transition-all flex items-center justify-center gap-2"
                     >
-                        <span x-text="role === 'student' ? submitLabel() : '{{ __('Student registration only for now') }}'"></span>
-                        <span x-show="role === 'student'">→</span>
+                        <span x-text="['student', 'institute'].includes(role) ? submitLabel() : '{{ __('Student registration only for now') }}'"></span>
+                        <span x-show="['student', 'institute'].includes(role)">→</span>
                     </button>
-                    <p x-show="role !== 'student'" x-cloak class="text-xs text-muted text-center leading-relaxed">
-                        {{ __('Employer and institute accounts are set up by staff. Use the Student tab to create a student account with your university email.') }}
+                    <p x-show="role === 'employer'" x-cloak class="text-xs text-muted text-center leading-relaxed">
+                        {{ __('Employer accounts are set up by staff. Use the Student tab to create a student account with your university email.') }}
                     </p>
                 </form>
 
