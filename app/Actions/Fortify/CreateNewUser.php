@@ -54,9 +54,12 @@ class CreateNewUser implements CreatesNewUsers
         $institutionId = (int) ($input['institution_id'] ?? 0);
         $studentId = trim((string) ($input['student_id'] ?? ''));
 
-        $emailLocalFieldValidator = Validator::make($input, [
-            'email_local' => ['required', 'string', 'max:64'],
-        ]);
+        $emailLocal = $this->normalizeEmailLocal((string) ($input['email_local'] ?? ''));
+
+        $emailLocalFieldValidator = Validator::make(
+            ['email_local' => $emailLocal],
+            ['email_local' => ['required', 'string', 'max:64']],
+        );
 
         if ($emailLocalFieldValidator->fails()) {
             $this->assertWithinRateLimits(null);
@@ -64,8 +67,6 @@ class CreateNewUser implements CreatesNewUsers
 
             throw new ValidationException($emailLocalFieldValidator);
         }
-
-        $emailLocal = $this->normalizeEmailLocal((string) ($input['email_local'] ?? ''));
 
         $institution = Institution::query()
             ->with(['emailDomains' => fn ($q) => $q->where('is_active', true)])
@@ -83,15 +84,6 @@ class CreateNewUser implements CreatesNewUsers
 
             throw ValidationException::withMessages([
                 'institution_id' => [__('Select your university from the list.')],
-            ]);
-        }
-
-        if ($emailLocal === '') {
-            $this->assertWithinRateLimits(null);
-            $this->recordRegistrationFailure(null);
-
-            throw ValidationException::withMessages([
-                'email_local' => [__('Enter the part of your email before @.')],
             ]);
         }
 
