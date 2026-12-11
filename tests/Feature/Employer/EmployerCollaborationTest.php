@@ -4,7 +4,7 @@ namespace Tests\Feature\Employer;
 
 use App\Enums\EmployerInstitutionStatus;
 use App\Enums\Role;
-use App\Livewire\Institute\Employers;
+use App\Livewire\Institute\Approvals\Employers;
 use App\Models\Employer;
 use App\Models\EmployerInstitution;
 use App\Models\Institution;
@@ -74,7 +74,7 @@ class EmployerCollaborationTest extends TestCase
             ->test(Employers::class)
             ->set('rejectionReason', 'Not a fit for our campus.')
             ->call('reject', $theirs->id)
-            ->assertForbidden();
+            ->assertNotFound();
 
         $this->assertSame(EmployerInstitutionStatus::Pending, $theirs->refresh()->status);
     }

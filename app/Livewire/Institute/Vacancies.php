@@ -5,14 +5,16 @@ namespace App\Livewire\Institute;
 use App\Actions\Employer\UnpublishJobListing;
 use App\Enums\EmployerInstitutionStatus;
 use App\Enums\JobListingLifecycleStatus;
+use App\Livewire\Concerns\BelongsToInstitution;
 use App\Livewire\Concerns\InteractsWithPortal;
 use App\Models\JobListing;
 use App\Support\Jobs\JobIdEncoder;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 
-class Jobs extends Component
+class Vacancies extends Component
 {
+    use BelongsToInstitution;
     use InteractsWithPortal;
 
     public string $filter = 'published';
@@ -31,12 +33,7 @@ class Jobs extends Component
         }
 
         $listing = JobListing::query()->with('employer')->findOrFail($id);
-
-        $institutionId = Auth::user()?->institution_id;
-
-        if ($institutionId === null) {
-            abort(403);
-        }
+        $institutionId = $this->institutionId();
 
         if ($listing->employer === null) {
             abort(403);
@@ -62,29 +59,27 @@ class Jobs extends Component
 
         if ($institutionId === null) {
             return $this->portalView(
-                'livewire.institute.jobs',
-                'jobs',
-                'Jobs',
-                'Jobs Workspace',
+                'livewire.institute.vacancies',
+                'vacancies',
+                'Vacancies',
+                'Listings',
                 [
                     'listings' => collect(),
                     'encoder' => app(JobIdEncoder::class),
                 ],
-                'Institute Admin',
+                'Career Office',
             );
         }
 
         $query = JobListing::query()
-            ->with(['employer', 'sector', 'reports'])
+            ->with(['employer', 'sector'])
             ->whereHas('employer.collaborations', function ($q) use ($institutionId): void {
                 $q->where('institution_id', $institutionId)
                     ->where('status', EmployerInstitutionStatus::Accepted);
             })
             ->latest();
 
-        if ($this->filter === 'reported') {
-            $query->whereHas('reports');
-        } elseif ($this->filter !== 'all') {
+        if ($this->filter !== 'all') {
             $status = JobListingLifecycleStatus::tryFrom($this->filter);
             if ($status !== null) {
                 $query->where('lifecycle_status', $status);
@@ -92,15 +87,15 @@ class Jobs extends Component
         }
 
         return $this->portalView(
-            'livewire.institute.jobs',
-            'jobs',
-            'Jobs',
-            'Jobs Workspace',
+            'livewire.institute.vacancies',
+            'vacancies',
+            'Vacancies',
+            'Listings',
             [
                 'listings' => $query->get(),
                 'encoder' => app(JobIdEncoder::class),
             ],
-            'Institute Admin',
+            'Career Office',
         );
     }
 }

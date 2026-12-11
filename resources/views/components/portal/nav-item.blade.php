@@ -27,9 +27,14 @@
                 <span class="w-1.5 h-1.5 rounded-full {{ $isActive ? 'bg-paper' : 'bg-hairline' }}"></span>
                 <span>{{ $label }}</span>
             </span>
-            <svg class="w-3.5 h-3.5 transition-transform duration-200" :class="open ? 'rotate-180' : ''" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <span class="flex items-center gap-2">
+                @if (! empty($item['badge']))
+                    <span class="font-mono text-[10px]">{{ $item['badge'] }}</span>
+                @endif
+                <svg class="w-3.5 h-3.5 transition-transform duration-200" :class="open ? 'rotate-180' : ''" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-            </svg>
+                </svg>
+            </span>
         </button>
 
         <div x-show="open" class="ml-4 pl-3 border-l border-hairline space-y-1">
@@ -69,6 +74,9 @@
                 <span class="w-1.5 h-1.5 rounded-full {{ $isActive ? 'bg-paper' : 'bg-hairline' }}"></span>
                 <span>{{ $label }}</span>
             </span>
+            @if (! empty($item['badge']))
+                <span class="font-mono text-[10px]">{{ $item['badge'] }}</span>
+            @endif
         </a>
     @endif
 </div>

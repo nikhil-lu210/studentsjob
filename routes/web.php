@@ -16,13 +16,22 @@ use App\Livewire\Employer\Jobs as EmployerJobs;
 use App\Livewire\Employer\Office as EmployerOffice;
 use App\Livewire\Employer\Overview as EmployerOverview;
 use App\Livewire\Home\Index as HomeIndex;
-use App\Livewire\Institute\Audit as InstituteAudit;
+use App\Livewire\Institute\Academic\Calendar as InstituteAcademicCalendar;
+use App\Livewire\Institute\Academic\Courses as InstituteAcademicCourses;
+use App\Livewire\Institute\Approvals\Employers as InstituteApprovalsEmployers;
+use App\Livewire\Institute\Approvals\Internships as InstituteApprovalsInternships;
+use App\Livewire\Institute\Approvals\ReportedListings as InstituteApprovalsReported;
+use App\Livewire\Institute\Approvals\Students as InstituteApprovalsStudents;
+use App\Livewire\Institute\Applications as InstituteApplications;
+use App\Livewire\Institute\Compliance as InstituteCompliance;
 use App\Livewire\Institute\Employers as InstituteEmployers;
-use App\Livewire\Institute\FirstSemester as InstituteFirstSemester;
-use App\Livewire\Institute\InternshipMatches as InstituteInternshipMatches;
-use App\Livewire\Institute\Jobs as InstituteJobs;
 use App\Livewire\Institute\Overview as InstituteOverview;
-use App\Livewire\Institute\Registry as InstituteRegistry;
+use App\Livewire\Institute\Reports as InstituteReports;
+use App\Livewire\Institute\Settings\Domains as InstituteSettingsDomains;
+use App\Livewire\Institute\Settings\Profile as InstituteSettingsProfile;
+use App\Livewire\Institute\Settings\Staff as InstituteSettingsStaff;
+use App\Livewire\Institute\Students as InstituteStudents;
+use App\Livewire\Institute\Vacancies as InstituteVacancies;
 use App\Livewire\Student\Applications as StudentApplications;
 use App\Livewire\Student\Credentials as StudentCredentials;
 use App\Livewire\Student\Jobs as StudentJobs;
@@ -75,12 +84,33 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::middleware(['role:institute'])->prefix('institute')->name('institute.')->group(function () {
         Route::livewire('/', InstituteOverview::class)->name('overview');
+        Route::livewire('/approvals/students', InstituteApprovalsStudents::class)->name('approvals.students');
+        Route::livewire('/approvals/employers', InstituteApprovalsEmployers::class)->name('approvals.employers');
+        Route::livewire('/approvals/internships', InstituteApprovalsInternships::class)->name('approvals.internships');
+        Route::livewire('/approvals/reported', InstituteApprovalsReported::class)->name('approvals.reported');
+        Route::livewire('/students', InstituteStudents::class)->name('students');
         Route::livewire('/employers', InstituteEmployers::class)->name('employers');
-        Route::livewire('/jobs', InstituteJobs::class)->name('jobs');
-        Route::livewire('/internships', InstituteInternshipMatches::class)->name('internships');
-        Route::livewire('/first-semester', InstituteFirstSemester::class)->name('first-semester');
-        Route::livewire('/registry', InstituteRegistry::class)->name('registry');
-        Route::livewire('/audit', InstituteAudit::class)->name('audit');
+        Route::livewire('/vacancies', InstituteVacancies::class)->name('vacancies');
+        Route::livewire('/applications', InstituteApplications::class)->name('applications');
+        Route::livewire('/reports', InstituteReports::class)->name('reports');
+        Route::livewire('/academic/calendar', InstituteAcademicCalendar::class)->name('academic.calendar');
+        Route::livewire('/academic/courses', InstituteAcademicCourses::class)->name('academic.courses');
+        Route::livewire('/settings/profile', InstituteSettingsProfile::class)->name('settings.profile');
+        Route::livewire('/settings/domains', InstituteSettingsDomains::class)->name('settings.domains');
+        Route::livewire('/settings/staff', InstituteSettingsStaff::class)->name('settings.staff');
+        Route::livewire('/compliance', InstituteCompliance::class)->name('compliance');
+
+        Route::permanentRedirect('/registry', '/institute/students')->name('registry');
+        Route::permanentRedirect('/audit', '/institute/compliance')->name('audit');
+        Route::permanentRedirect('/first-semester', '/institute/students')->name('first-semester');
+        Route::permanentRedirect('/internships', '/institute/approvals/internships')->name('internships');
+        Route::get('/jobs', function () {
+            if (request()->query('filter') === 'reported') {
+                return redirect()->route('institute.approvals.reported', [], 301);
+            }
+
+            return redirect()->route('institute.vacancies', [], 301);
+        })->name('jobs');
     });
 
     Route::middleware(['role:institute|superadmin'])

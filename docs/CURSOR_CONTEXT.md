@@ -134,13 +134,24 @@ Portal route prefixes: `/student`, `/employer`, `/institute`, `/admin`, plus Fil
 
 | Page | Route | Status |
 |---|---|---|
-| Overview | `/institute` | **Mixed** — pending-activation banner when institution/domain inactive; otherwise UI + demo |
-| Employers | `/institute/employers` | **Real** — **collaboration** Accept/Reject per `employer_institution` pivot (`AcceptEmployerCollaboration` / `RejectEmployerCollaboration`) + activity log; not the gate for employer posting |
-| Jobs | `/institute/jobs` | **Real** — lists published jobs only from employers with **accepted** collaboration for this institution; unpublish oversight; reported filter |
-| Registry | `/institute/registry` | UI + demo |
-| Audit | `/institute/audit` | UI + demo |
+| Dashboard | `/institute` | **Real** — pending-activation banner; action count cards → Approvals |
+| Approvals → Students | `/institute/approvals/students` | **Real** — pending documents; `StudentDocumentReviewer` |
+| Approvals → Employers | `/institute/approvals/employers` | **Real** — collaboration Accept/Reject |
+| Approvals → Internships | `/institute/approvals/internships` | **Real** — confirm/reject; institution-scoped |
+| Approvals → Reported | `/institute/approvals/reported` | **Real** — reported listings + unpublish |
+| Students | `/institute/students` | **Real** — searchable institution registry |
+| Employers | `/institute/employers` | **Real** — accepted collaborations; suspend |
+| Vacancies | `/institute/vacancies` | **Real** — Active/Paused/Closed tabs; unpublish guard |
+| Applications | `/institute/applications` | **Real** — read-only tracker |
+| Reports | `/institute/reports` | **Real** — CSV exports (no ID docs); activity-logged |
+| Academic calendar | `/institute/academic/calendar` | **Real** — `AcademicTerm` / periods CRUD |
+| Courses | `/institute/academic/courses` | Shell — empty state only |
+| Settings (profile / domains / staff) | `/institute/settings/*` | **Real** |
+| Compliance rules | `/institute/compliance` | **Real** — read-only rule sets |
 
-Document **review** for students remains on Filament `/staff`.
+Legacy redirects: `/institute/registry` → students; `/institute/audit` → compliance; `/institute/internships` → approvals/internships; `/institute/jobs` → vacancies (or reported approvals if `?filter=reported`).
+
+Filament `/staff` still has extended admin tools; institute portal is the Career Office day-to-day UI.
 
 ### 3.8 Superadmin Livewire portal
 

@@ -4,6 +4,7 @@ namespace App\Support\Navigation;
 
 use App\Enums\Role;
 use App\Models\User;
+use App\Support\Institute\InstituteActionCounts;
 
 class PortalNav
 {
@@ -14,7 +15,7 @@ class PortalNav
     {
         return match (true) {
             $user->hasRole(Role::Superadmin->value) => self::superadmin(),
-            $user->hasRole(Role::Institute->value) => self::institute(),
+            $user->hasRole(Role::Institute->value) => self::institute($user),
             $user->hasRole(Role::Employer->value) => self::employer(),
             $user->hasRole([Role::Student->value, Role::Alumni->value]) => self::student(),
             default => self::student(),
@@ -125,50 +126,59 @@ class PortalNav
     /**
      * @return array{portalLabel: string, breadcrumbPrefix: string, contextTitle: string, contextMeta: string, contextVariant: string, pill: string, items: list<array<string, mixed>>}
      */
-    public static function institute(): array
+    public static function institute(?User $user = null): array
     {
+        $institution = $user?->institution;
+        $counts = InstituteActionCounts::for($user?->institution_id);
+
+        $badge = static fn (int $count): ?string => $count > 0 ? (string) $count : null;
+
         return [
-            'portalLabel' => 'Institute Admin',
+            'portalLabel' => 'Career Office',
             'breadcrumbPrefix' => 'CAREER OFFICE',
-            'contextTitle' => 'Polytechnic Institute',
-            'contextMeta' => 'Career Services Node',
+            'contextTitle' => $institution?->name ?? __('Your institution'),
+            'contextMeta' => $institution ? __('Career Services') : __('Link your account to an institution'),
             'contextVariant' => 'default',
             'pill' => 'Governance',
             'items' => [
-                ['key' => 'overview', 'label' => 'Overview', 'route' => 'institute.overview'],
+                ['key' => 'overview', 'label' => 'Dashboard', 'route' => 'institute.overview'],
                 [
-                    'key' => 'employers',
-                    'label' => 'Employer KYB',
-                    'route' => 'institute.employers',
+                    'key' => 'approvals',
+                    'label' => 'Approvals',
+                    'route' => 'institute.approvals.students',
+                    'badge' => $badge($counts['total']),
                     'children' => [
-                        ['key' => 'employers', 'label' => 'All Organizations', 'route' => 'institute.employers'],
-                        ['key' => 'employers-pending', 'label' => 'Pending KYB Queue', 'route' => 'institute.employers', 'query' => ['filter' => 'pending']],
-                        ['key' => 'employers-approved', 'label' => 'Approved Employers', 'route' => 'institute.employers', 'query' => ['filter' => 'approved']],
+                        ['key' => 'approvals-students', 'label' => 'Students', 'route' => 'institute.approvals.students', 'badge' => $badge($counts['students'])],
+                        ['key' => 'approvals-employers', 'label' => 'Employers', 'route' => 'institute.approvals.employers', 'badge' => $badge($counts['employers'])],
+                        ['key' => 'approvals-internships', 'label' => 'Internship confirmations', 'route' => 'institute.approvals.internships', 'badge' => $badge($counts['internships'])],
+                        ['key' => 'approvals-reported', 'label' => 'Reported listings', 'route' => 'institute.approvals.reported', 'badge' => $badge($counts['reported'])],
+                    ],
+                ],
+                ['key' => 'students', 'label' => 'Students', 'route' => 'institute.students'],
+                ['key' => 'employers', 'label' => 'Employers', 'route' => 'institute.employers'],
+                ['key' => 'vacancies', 'label' => 'Vacancies', 'route' => 'institute.vacancies'],
+                ['key' => 'applications', 'label' => 'Applications & placements', 'route' => 'institute.applications'],
+                ['key' => 'reports', 'label' => 'Reports & export', 'route' => 'institute.reports'],
+                [
+                    'key' => 'academic',
+                    'label' => 'Academic setup',
+                    'route' => 'institute.academic.calendar',
+                    'children' => [
+                        ['key' => 'academic-calendar', 'label' => 'Academic calendar', 'route' => 'institute.academic.calendar'],
+                        ['key' => 'academic-courses', 'label' => 'Courses', 'route' => 'institute.academic.courses'],
                     ],
                 ],
                 [
-                    'key' => 'jobs',
-                    'label' => 'Job Vetting',
-                    'route' => 'institute.jobs',
+                    'key' => 'settings',
+                    'label' => 'Settings',
+                    'route' => 'institute.settings.profile',
                     'children' => [
-                        ['key' => 'jobs', 'label' => 'All Submitted Roles', 'route' => 'institute.jobs'],
-                        ['key' => 'jobs-pending', 'label' => 'Pending Approval', 'route' => 'institute.jobs', 'query' => ['filter' => 'pending']],
-                        ['key' => 'jobs-live', 'label' => 'Verified & Live', 'route' => 'institute.jobs', 'query' => ['filter' => 'live']],
+                        ['key' => 'settings-profile', 'label' => 'Institution profile', 'route' => 'institute.settings.profile'],
+                        ['key' => 'settings-domains', 'label' => 'Allowed email domains', 'route' => 'institute.settings.domains'],
+                        ['key' => 'settings-staff', 'label' => 'Staff users', 'route' => 'institute.settings.staff'],
                     ],
                 ],
-                [
-                    'key' => 'registry',
-                    'label' => 'Student Registry',
-                    'route' => 'institute.registry',
-                    'children' => [
-                        ['key' => 'registry', 'label' => 'All Verified Cohorts', 'route' => 'institute.registry'],
-                        ['key' => 'registry-term', 'label' => 'Term-Time (≤20h/wk)', 'route' => 'institute.registry', 'query' => ['filter' => 'term-time']],
-                        ['key' => 'registry-alumni', 'label' => 'Post-Study & Alumni', 'route' => 'institute.registry', 'query' => ['filter' => 'alumni']],
-                    ],
-                ],
-                ['key' => 'internships', 'label' => 'Internship matches', 'route' => 'institute.internships'],
-                ['key' => 'first-semester', 'label' => 'First-semester flags', 'route' => 'institute.first-semester'],
-                ['key' => 'audit', 'label' => 'Compliance Audit', 'route' => 'institute.audit'],
+                ['key' => 'compliance', 'label' => 'Compliance rules', 'route' => 'institute.compliance'],
             ],
         ];
     }

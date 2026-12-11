@@ -35,6 +35,6 @@ class EmployerCollaborationRequested extends Notification
             ->line(__('Registration ID: :id', ['id' => $employer->registration_id]))
             ->line(__('Contact email: :email', ['email' => $user?->email ?? __('N/A')]))
             ->line(__('Phone: :phone', ['phone' => $employer->phone ?? __('N/A')]))
-            ->action(__('Review employer requests'), route('institute.employers', absolute: true));
+            ->action(__('Review employer requests'), route('institute.approvals.employers', absolute: true));
     }
 }

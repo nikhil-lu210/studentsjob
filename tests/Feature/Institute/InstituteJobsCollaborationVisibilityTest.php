@@ -4,7 +4,7 @@ namespace Tests\Feature\Institute;
 
 use App\Enums\EmployerInstitutionStatus;
 use App\Enums\Role;
-use App\Livewire\Institute\Jobs;
+use App\Livewire\Institute\Vacancies;
 use App\Models\Employer;
 use App\Models\EmployerInstitution;
 use App\Models\Institution;
@@ -52,7 +52,7 @@ class InstituteJobsCollaborationVisibilityTest extends TestCase
         ]);
 
         Livewire::actingAs($officer)
-            ->test(Jobs::class)
+            ->test(Vacancies::class)
             ->assertSee($visible->title)
             ->assertDontSee($hidden->title);
     }
@@ -84,12 +84,12 @@ class InstituteJobsCollaborationVisibilityTest extends TestCase
         $encoder = app(JobIdEncoder::class);
 
         Livewire::actingAs($officer)
-            ->test(Jobs::class)
+            ->test(Vacancies::class)
             ->call('unpublish', $encoder->encode($pendingListing->id))
             ->assertForbidden();
 
         Livewire::actingAs($officer)
-            ->test(Jobs::class)
+            ->test(Vacancies::class)
             ->call('unpublish', $encoder->encode($orphanListing->id))
             ->assertForbidden();
 
