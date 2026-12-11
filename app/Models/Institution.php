@@ -37,6 +37,16 @@ class Institution extends Model
         return $this->hasMany(InstitutionEmailDomain::class);
     }
 
+    public function employerCollaborations(): HasMany
+    {
+        return $this->hasMany(EmployerInstitution::class);
+    }
+
+    public function scopeActive(Builder $query): Builder
+    {
+        return $query->where('is_active', true)->orderBy('name');
+    }
+
     /**
      * Active institutions with exactly one active email domain (signup dropdown).
      *

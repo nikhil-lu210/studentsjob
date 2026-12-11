@@ -74,9 +74,32 @@ class StudentRegisterInstituteTest extends TestCase
 
         $response = $this->get(route('register'));
         $response->assertOk();
-        $response->assertSee('Neapolis University Pafos', false);
-        $response->assertDontSee('Inactive Uni', false);
-        $response->assertDontSee('Multi Domain Uni', false);
+
+        $studentInstitutionNames = $this->studentInstitutionOptionNames($response->getContent());
+        $this->assertSame(['Neapolis University Pafos'], $studentInstitutionNames);
+    }
+
+    /**
+     * @return list<string>
+     */
+    protected function studentInstitutionOptionNames(string $html): array
+    {
+        $previous = libxml_use_internal_errors(true);
+        $dom = new \DOMDocument;
+        $dom->loadHTML($html);
+        libxml_use_internal_errors($previous);
+
+        $select = $dom->getElementById('register-institution-id');
+        $this->assertNotNull($select, 'Student institution select (#register-institution-id) not found.');
+
+        $names = [];
+        foreach ($select->getElementsByTagName('option') as $option) {
+            if ($option->getAttribute('value') !== '') {
+                $names[] = trim($option->textContent);
+            }
+        }
+
+        return $names;
     }
 
     public function test_successful_register_sets_institution_and_creates_early_profile(): void

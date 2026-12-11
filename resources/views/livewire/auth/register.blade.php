@@ -12,11 +12,13 @@
                 emailLocal: @js(old('email_local', '')),
             },
             institutions: @js($institutions ?? []),
+            activeInstitutions: @js($activeInstitutions ?? []),
             employer: {
                 company: @js(old('company_name', '')),
                 regId: @js(old('registration_id', '')),
                 email: @js(old('email', '')),
                 phone: @js(old('phone', '')),
+                preferredInstitutionIds: @js(array_values(array_map('strval', old('institution_ids', [])))),
             },
             institute: {
                 officialName: @js(old('role') === 'institute' ? old('institution_name', '') : ''),
@@ -30,7 +32,7 @@
             submitLabel() {
                 return {
                     student: '{{ __('Verify & Create Student Account') }}',
-                    employer: '{{ __('Submit Employer for KYB Approval') }}',
+                    employer: '{{ __('Create Employer Account') }}',
                     institute: '{{ __('Register Accredited Career Office') }}',
                 }[this.role];
             },
@@ -68,6 +70,16 @@
                     $el.val(this.student.institutionId ? String(this.student.institutionId) : null).trigger('change.select2');
                 }
             },
+            syncEmployerInstitutionsSelect() {
+                const $ = window.jQuery;
+                if (!$ || !$.fn.select2) return;
+                const $el = $('#employer-institutions');
+                if (!$el.length) return;
+                if ($el.data('select2')) {
+                    const ids = this.employer.preferredInstitutionIds.map(String);
+                    $el.val(ids.length ? ids : null).trigger('change.select2');
+                }
+            },
             fillSample(role) {
                 this.role = role;
                 this.consent = true;
@@ -83,7 +95,10 @@
                     this.employer.company = 'Helvetia Financial Systems';
                     this.employer.regId = 'CHE-114.920.381';
                     this.employer.email = 'talent@helvetiasystems.ch';
-                    this.employer.phone = '';
+                    this.employer.phone = '+41 44 000 00 00';
+                    const firstId = this.activeInstitutions[0]?.id;
+                    this.employer.preferredInstitutionIds = firstId ? [String(firstId)] : [];
+                    this.$nextTick(() => this.syncEmployerInstitutionsSelect());
                 } else {
                     this.institute.officialName = 'Polytechnic Institute of Zurich';
                     this.institute.adminName = 'Dr. Elena Vance';
@@ -151,12 +166,18 @@
                     <template x-if="role !== 'student'">
                         <input type="hidden" name="name" :value="resolvedName()">
                     </template>
-                    <input type="hidden" name="email" :value="resolvedEmail()">
+                    <template x-if="role !== 'employer'">
+                        <input type="hidden" name="email" :value="resolvedEmail()">
+                    </template>
                     <template x-if="role === 'employer'">
                         <div>
                             <input type="hidden" name="company_name" :value="employer.company">
                             <input type="hidden" name="registration_id" :value="employer.regId">
+                            <input type="hidden" name="email" :value="employer.email">
                             <input type="hidden" name="phone" :value="employer.phone">
+                            <template x-for="id in employer.preferredInstitutionIds" :key="id">
+                                <input type="hidden" name="institution_ids[]" :value="id">
+                            </template>
                         </div>
                     </template>
 
@@ -279,48 +300,127 @@
                         </div>
                     </template>
 
-                    <div x-show="role === 'employer'" x-cloak class="space-y-4">
-                        <div class="space-y-1.5">
-                            <p class="text-xs text-muted leading-relaxed">
-                                {{ __('Use a work email for your company. After you verify email, the Career Office must approve you before you can post jobs.') }}
-                            </p>
+                    <template x-if="role === 'employer'">
+                        <div
+                            class="space-y-4"
+                            x-init="
+                                $nextTick(() => {
+                                    const $ = window.jQuery;
+                                    if (!$ || !$.fn.select2) return;
+                                    const el = document.getElementById('employer-institutions');
+                                    if (!el) return;
+                                    const $el = $(el);
+                                    if ($el.data('select2')) {
+                                        $el.select2('destroy');
+                                    }
+                                    $el.select2({
+                                        width: '100%',
+                                        placeholder: @js(__('Select preferred institutes')),
+                                        allowClear: true,
+                                        multiple: true,
+                                        dropdownParent: $(document.body),
+                                    });
+                                    $el.off('change.employerInstitutions').on('change.employerInstitutions', () => {
+                                        const val = $el.val();
+                                        employer.preferredInstitutionIds = val ? val.map(String) : [];
+                                    });
+                                    if (employer.preferredInstitutionIds.length) {
+                                        $el.val(employer.preferredInstitutionIds.map(String)).trigger('change.select2');
+                                    }
+                                });
+                                return () => {
+                                    const $ = window.jQuery;
+                                    if (!$ || !$.fn.select2) return;
+                                    const $el = $('#employer-institutions');
+                                    if ($el.length && $el.data('select2')) {
+                                        $el.off('change.employerInstitutions');
+                                        $el.select2('destroy');
+                                    }
+                                };
+                            "
+                        >
+                            <div class="space-y-1.5">
+                                <p class="text-xs text-muted leading-relaxed">
+                                    {{ __('Use a work email for your company. After you verify your email, you can post jobs. Your preferred institutes are notified and must Accept collaboration for campus visibility.') }}
+                                </p>
+                            </div>
+                            <div class="space-y-4">
+                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                                    <div class="space-y-1.5 sm:col-span-2 min-w-0">
+                                        <label class="block font-mono text-[11px] uppercase tracking-wider text-muted">
+                                            {{ __('Registered Company Name') }}
+                                        </label>
+                                        <input type="text" x-model="employer.company" placeholder="Helvetia Financial Systems" class="w-full px-3.5 py-2.5 text-sm bg-paper border border-hairline rounded-lg shadow-soft placeholder:text-neutral-400 focus:border-ink focus:outline-none transition-colors @error('company_name') border-red-500 @enderror" />
+                                        @error('company_name')
+                                            <p class="text-xs font-mono text-red-600">{{ $message }}</p>
+                                        @enderror
+                                    </div>
+                                    <div class="space-y-1.5 min-w-0">
+                                        <label class="block font-mono text-[11px] uppercase tracking-wider text-muted">
+                                            {{ __('Business Reg / Tax ID') }}
+                                        </label>
+                                        <input type="text" x-model="employer.regId" placeholder="CHE-114.920.381" class="w-full px-3.5 py-2.5 text-sm bg-paper border border-hairline rounded-lg shadow-soft placeholder:text-neutral-400 focus:border-ink focus:outline-none transition-colors @error('registration_id') border-red-500 @enderror" />
+                                        @error('registration_id')
+                                            <p class="text-xs font-mono text-red-600">{{ $message }}</p>
+                                        @enderror
+                                    </div>
+                                </div>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <div class="space-y-1.5 min-w-0">
+                                        <label class="block font-mono text-[11px] uppercase tracking-wider text-muted">
+                                            {{ __('Corporate Work Email') }}
+                                        </label>
+                                        <input type="email" x-model="employer.email" placeholder="talent@helvetiasystems.ch" class="w-full px-3.5 py-2.5 text-sm bg-paper border border-hairline rounded-lg shadow-soft placeholder:text-neutral-400 focus:border-ink focus:outline-none transition-colors @error('email') border-red-500 @enderror" />
+                                        @error('email')
+                                            <p class="text-xs font-mono text-red-600">{{ $message }}</p>
+                                        @enderror
+                                    </div>
+                                    <div class="space-y-1.5 min-w-0">
+                                        <label class="block font-mono text-[11px] uppercase tracking-wider text-muted">
+                                            {{ __('Phone') }}
+                                        </label>
+                                        <input type="text" x-model="employer.phone" placeholder="+41 44 000 00 00" class="w-full px-3.5 py-2.5 text-sm bg-paper border border-hairline rounded-lg shadow-soft placeholder:text-neutral-400 focus:border-ink focus:outline-none transition-colors @error('phone') border-red-500 @enderror" />
+                                        @error('phone')
+                                            <p class="text-xs font-mono text-red-600">{{ $message }}</p>
+                                        @enderror
+                                    </div>
+                                </div>
+                                <div class="space-y-1.5 min-w-0">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <label for="employer-institutions" class="block font-mono text-[11px] uppercase tracking-wider text-muted">
+                                            {{ __('Preferred institutes') }}
+                                        </label>
+                                        <button
+                                            type="button"
+                                            class="shrink-0 text-[10px] font-mono text-ink underline underline-offset-2 hover:opacity-75 transition-opacity"
+                                            x-on:click="
+                                                employer.preferredInstitutionIds = activeInstitutions.map(i => String(i.id));
+                                                const $ = window.jQuery;
+                                                const $el = $('#employer-institutions');
+                                                if ($el.length) {
+                                                    $el.val(employer.preferredInstitutionIds).trigger('change');
+                                                }
+                                            "
+                                        >
+                                            {{ __('Select all') }}
+                                        </button>
+                                    </div>
+                                    <select
+                                        id="employer-institutions"
+                                        multiple
+                                        class="w-full text-sm bg-paper border border-hairline rounded-lg shadow-soft focus:border-ink focus:outline-none transition-colors @error('institution_ids') border-red-500 @enderror"
+                                    >
+                                        @foreach ($activeInstitutions ?? [] as $institution)
+                                            <option value="{{ $institution['id'] }}">{{ $institution['name'] }}</option>
+                                        @endforeach
+                                    </select>
+                                    @error('institution_ids')
+                                        <p class="text-xs font-mono text-red-600">{{ $message }}</p>
+                                    @enderror
+                                </div>
+                            </div>
                         </div>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            <div class="space-y-1.5 order-1">
-                                <label class="block font-mono text-[11px] uppercase tracking-wider text-muted">
-                                    {{ __('Registered Company Name') }}
-                                </label>
-                                <input type="text" x-model="employer.company" placeholder="Helvetia Financial Systems" class="w-full px-3.5 py-2.5 text-sm bg-paper border border-hairline rounded-lg shadow-soft placeholder:text-neutral-400 focus:border-ink focus:outline-none transition-colors @error('company_name') border-red-500 @enderror" />
-                                @error('company_name')
-                                    <p class="text-xs font-mono text-red-600">{{ $message }}</p>
-                                @enderror
-                            </div>
-                            <div class="space-y-1.5 order-2 sm:col-start-2 sm:row-start-1">
-                                <label class="block font-mono text-[11px] uppercase tracking-wider text-muted">
-                                    {{ __('Business Reg / Tax ID') }}
-                                </label>
-                                <input type="text" x-model="employer.regId" placeholder="CHE-114.920.381" class="w-full px-3.5 py-2.5 text-sm bg-paper border border-hairline rounded-lg shadow-soft placeholder:text-neutral-400 focus:border-ink focus:outline-none transition-colors @error('registration_id') border-red-500 @enderror" />
-                                @error('registration_id')
-                                    <p class="text-xs font-mono text-red-600">{{ $message }}</p>
-                                @enderror
-                            </div>
-                            <div class="space-y-1.5 order-3 sm:col-span-2">
-                                <label class="block font-mono text-[11px] uppercase tracking-wider text-muted">
-                                    {{ __('Corporate Work Email') }}
-                                </label>
-                                <input type="email" x-model="employer.email" placeholder="talent@helvetiasystems.ch" class="w-full px-3.5 py-2.5 text-sm bg-paper border border-hairline rounded-lg shadow-soft placeholder:text-neutral-400 focus:border-ink focus:outline-none transition-colors @error('email') border-red-500 @enderror" />
-                                @error('email')
-                                    <p class="text-xs font-mono text-red-600">{{ $message }}</p>
-                                @enderror
-                            </div>
-                            <div class="space-y-1.5 order-4 sm:col-span-2">
-                                <label class="block font-mono text-[11px] uppercase tracking-wider text-muted">
-                                    {{ __('Phone (optional)') }}
-                                </label>
-                                <input type="text" x-model="employer.phone" placeholder="+357 ..." class="w-full px-3.5 py-2.5 text-sm bg-paper border border-hairline rounded-lg shadow-soft placeholder:text-neutral-400 focus:border-ink focus:outline-none transition-colors" />
-                            </div>
-                        </div>
-                    </div>
+                    </template>
 
                     <template x-if="role === 'institute'">
                         <div class="space-y-4">
@@ -466,16 +566,13 @@
                     <button
                         type="submit"
                         data-test="register-user-button"
-                        x-bind:disabled="!['student', 'institute'].includes(role)"
-                        x-bind:class="!['student', 'institute'].includes(role) ? 'opacity-50 cursor-not-allowed' : ''"
+                        x-bind:disabled="!['student', 'institute', 'employer'].includes(role)"
+                        x-bind:class="!['student', 'institute', 'employer'].includes(role) ? 'opacity-50 cursor-not-allowed' : ''"
                         class="w-full py-3 px-4 bg-ink text-paper text-sm font-medium rounded-lg shadow-soft hover:bg-neutral-800 transition-all flex items-center justify-center gap-2"
                     >
-                        <span x-text="['student', 'institute'].includes(role) ? submitLabel() : '{{ __('Student registration only for now') }}'"></span>
-                        <span x-show="['student', 'institute'].includes(role)">→</span>
+                        <span x-text="submitLabel()"></span>
+                        <span>→</span>
                     </button>
-                    <p x-show="role === 'employer'" x-cloak class="text-xs text-muted text-center leading-relaxed">
-                        {{ __('Employer accounts are set up by staff. Use the Student tab to create a student account with your university email.') }}
-                    </p>
                 </form>
 
                 <div class="pt-4 border-t border-hairline flex items-center justify-between text-xs">
@@ -543,6 +640,25 @@
             }
             .select2-container--default .select2-results__option--highlighted.select2-results__option--selectable {
                 background-color: var(--color-ink, #171717);
+            }
+            .select2-container--default .select2-selection--multiple {
+                min-height: 2.625rem;
+                padding: 0.25rem 0.35rem;
+                border: 1px solid var(--color-hairline, #e5e5e5);
+                border-radius: 0.5rem;
+                background-color: var(--color-paper, #fff);
+                box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+            }
+            .select2-container--default .select2-selection--multiple .select2-selection__choice {
+                background-color: var(--color-subtle, #f5f5f5);
+                border: 1px solid var(--color-hairline, #e5e5e5);
+                border-radius: 0.375rem;
+                font-size: 0.75rem;
+                padding: 0.125rem 0.375rem;
+            }
+            .select2-container--default.select2-container--focus .select2-selection--multiple,
+            .select2-container--default.select2-container--open .select2-selection--multiple {
+                border-color: var(--color-ink, #171717);
             }
         </style>
         <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>

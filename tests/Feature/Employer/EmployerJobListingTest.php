@@ -233,6 +233,16 @@ class EmployerJobListingTest extends TestCase
         ]);
     }
 
+    public function test_approved_verified_employer_can_open_job_create_without_collaboration_accept(): void
+    {
+        $employer = Employer::factory()->approved()->create();
+        $this->assertNotNull($employer->user->email_verified_at);
+
+        $this->actingAs($employer->user)
+            ->get(route('employer.jobs.create'))
+            ->assertOk();
+    }
+
     public function test_unverified_employer_cannot_open_post_job_pages(): void
     {
         $employer = Employer::factory()->approved()->create();

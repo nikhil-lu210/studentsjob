@@ -1,11 +1,20 @@
-# SDD Progress — student-register-institute-email
+# SDD Progress — employer-self-registration-collaboration
 
-Task 1: complete (commits 5653393..93730de, review clean)
+Branch: `feature/employer-self-registration-collaboration`
+Plan: `docs/superpowers/plans/2026-12-11-employer-self-registration-collaboration.md`
+Constraint: Do **not** commit unless user explicitly asks.
 
-Task 2: complete (commits 93730de..984888f, review clean)
 
-Task 3: complete (commits 984888f..e40c080, review clean; minors: order-based student grid, employer intro wrapper, institute @error inconsistency)
+Task 1: complete (BASE afd4b3b, uncommitted, review clean; minors: factory responded_by, no automated relationship tests)
 
-Task 4: complete (commits e40c080..a52c028, review clean)
+Task 2: complete (uncommitted, review clean; minors: EOF newline, duplicate institution_ids error keys)
 
-Final review: Important email_local normalize-before-max fixed in dd7dc1f; branch ready for user decision
+Task 3: complete (uncommitted, review clean; minors: trailing ?, phone HTML required, EOF, tab smoke)
+
+Task 4: complete (uncommitted, review clean after inactive-institution filter fix; minors: mail asserts, filter=pending URL)
+
+Task 5: complete (uncommitted, review clean after activity-log asserts + scoped unpublish; minors: pending-only guard, unpublish happy-path test)
+
+Task 6: complete (uncommitted, review clean after StudentRegister test scope fix; minors: CURSOR =1 typo, no banner test, legacy pending copy)
+
+Final review: Ready to merge (grok-4.7-xhigh); polish applied (CURSOR_CONTEXT institute KYB wording; Jobs unpublish null employer 403)

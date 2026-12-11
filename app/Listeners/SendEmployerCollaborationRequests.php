@@ -1,0 +1,39 @@
+<?php
+
+namespace App\Listeners;
+
+use App\Enums\EmployerInstitutionStatus;
+use App\Enums\Role;
+use App\Models\User;
+use App\Notifications\EmployerCollaborationRequested;
+use Illuminate\Auth\Events\Verified;
+use Illuminate\Support\Facades\Notification;
+
+class SendEmployerCollaborationRequests
+{
+    public function handle(Verified $event): void
+    {
+        $user = $event->user;
+        if (! $user instanceof User || ! $user->hasRole(Role::Employer->value)) {
+            return;
+        }
+
+        $employer = $user->employer;
+        if ($employer === null) {
+            return;
+        }
+
+        $pending = $employer->collaborations()
+            ->where('status', EmployerInstitutionStatus::Pending)
+            ->whereHas('institution', fn ($query) => $query->where('is_active', true))
+            ->get();
+
+        foreach ($pending as $pivot) {
+            $officers = User::role(Role::Institute->value)
+                ->where('institution_id', $pivot->institution_id)
+                ->get();
+
+            Notification::send($officers, new EmployerCollaborationRequested($employer, $pivot));
+        }
+    }
+}

@@ -92,6 +92,15 @@ class FortifyServiceProvider extends ServiceProvider
 
             return view('livewire.auth.register', [
                 'institutions' => $institutions,
+                'activeInstitutions' => Institution::query()
+                    ->active()
+                    ->get(['id', 'name'])
+                    ->map(fn (Institution $i): array => [
+                        'id' => $i->id,
+                        'name' => $i->name,
+                    ])
+                    ->values()
+                    ->all(),
             ]);
         });
         Fortify::resetPasswordView(fn () => view('livewire.auth.reset-password'));

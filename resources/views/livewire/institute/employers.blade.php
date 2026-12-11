@@ -2,10 +2,10 @@
     <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
             <span class="font-mono text-xs text-muted uppercase tracking-wider">{{ __('Career Office') }}</span>
-            <h1 class="text-2xl font-semibold tracking-tight mt-1 text-ink">{{ __('Employer approvals') }}</h1>
+            <h1 class="text-2xl font-semibold tracking-tight mt-1 text-ink">{{ __('Collaboration requests') }}</h1>
         </div>
         <div class="flex flex-wrap gap-2">
-            @foreach (['pending' => 'PENDING', 'approved' => 'APPROVED', 'rejected' => 'REJECTED', 'suspended' => 'SUSPENDED', 'all' => 'ALL'] as $key => $label)
+            @foreach (['pending' => 'PENDING', 'accepted' => 'ACCEPTED', 'rejected' => 'REJECTED', 'all' => 'ALL'] as $key => $label)
                 <button
                     type="button"
                     wire:click="$set('filter', '{{ $key }}')"
@@ -33,27 +33,28 @@
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-hairline text-sm">
-                    @forelse ($employers as $employer)
+                    @forelse ($collaborations as $collaboration)
+                        @php($employer = $collaboration->employer)
                         <tr class="hover:bg-subtle/60">
                             <td class="py-4 px-5">
-                                <p class="font-semibold text-ink">{{ $employer->company_name }}</p>
-                                <p class="font-mono text-[11px] text-muted mt-0.5">{{ $employer->registration_id }}</p>
+                                <p class="font-semibold text-ink">{{ $employer?->company_name }}</p>
+                                <p class="font-mono text-[11px] text-muted mt-0.5">{{ $employer?->registration_id }}</p>
                             </td>
-                            <td class="py-4 px-5 text-xs text-muted">{{ $employer->user?->email }}</td>
+                            <td class="py-4 px-5 text-xs text-muted">{{ $employer?->user?->email }}</td>
                             <td class="py-4 px-5">
-                                <x-ui.badge :tone="$employer->isApproved() ? 'subtle' : 'ink'">
-                                    {{ strtoupper($employer->approval_status->label()) }}
+                                <x-ui.badge :tone="$collaboration->status === \App\Enums\EmployerInstitutionStatus::Accepted ? 'subtle' : 'ink'">
+                                    {{ strtoupper($collaboration->status->value) }}
                                 </x-ui.badge>
                             </td>
                             <td class="py-4 px-5 text-right">
-                                <button type="button" wire:click="openDrawer({{ $employer->id }})" class="font-mono text-xs underline underline-offset-4">
+                                <button type="button" wire:click="openDrawer({{ $collaboration->id }})" class="font-mono text-xs underline underline-offset-4">
                                     {{ __('Review →') }}
                                 </button>
                             </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="4" class="py-10 px-5 text-center text-sm text-muted">{{ __('No employers in this filter.') }}</td>
+                            <td colspan="4" class="py-10 px-5 text-center text-sm text-muted">{{ __('No collaboration requests in this filter.') }}</td>
                         </tr>
                     @endforelse
                 </tbody>
@@ -61,39 +62,35 @@
         </div>
     </x-ui.card>
 
-    <x-portal.drawer wire:model="drawerOpen" title="{{ __('Employer review') }}">
+    <x-portal.drawer wire:model="drawerOpen" title="{{ __('Collaboration review') }}">
         @if ($selected)
+            @php($employer = $selected->employer)
             <div class="space-y-4 p-1">
                 <div>
-                    <p class="text-lg font-semibold text-ink">{{ $selected->company_name }}</p>
-                    <p class="text-xs text-muted mt-1">{{ $selected->registration_id }} · {{ $selected->user?->email }}</p>
-                    @if ($selected->phone)
-                        <p class="text-xs text-muted">{{ $selected->phone }}</p>
+                    <p class="text-lg font-semibold text-ink">{{ $employer?->company_name }}</p>
+                    <p class="text-xs text-muted mt-1">{{ $employer?->registration_id }} · {{ $employer?->user?->email }}</p>
+                    @if ($employer?->phone)
+                        <p class="text-xs text-muted">{{ $employer->phone }}</p>
                     @endif
                 </div>
 
-                @if (($selected->isRejected() || $selected->isSuspended()) && $selected->rejection_reason)
+                @if ($selected->status === \App\Enums\EmployerInstitutionStatus::Rejected && $selected->rejection_reason)
                     <p class="text-sm text-amber-950 bg-amber-50 border border-amber-200 rounded-lg p-3">{{ $selected->rejection_reason }}</p>
                 @endif
 
-                @unless ($selected->isApproved())
-                    <button type="button" wire:click="approve({{ $selected->id }})" class="w-full px-4 py-2.5 text-xs font-mono bg-ink text-paper rounded-xl">
-                        {{ __('Approve employer') }}
+                @if ($selected->status === \App\Enums\EmployerInstitutionStatus::Pending)
+                    <button type="button" wire:click="accept({{ $selected->id }})" class="w-full px-4 py-2.5 text-xs font-mono bg-ink text-paper rounded-xl">
+                        {{ __('Accept collaboration') }}
                     </button>
-                @endunless
+                @endif
 
                 <div class="space-y-2">
-                    <label class="block font-mono text-[11px] uppercase text-muted">{{ __('Reason') }}</label>
+                    <label class="block font-mono text-[11px] uppercase text-muted">{{ __('Rejection reason') }}</label>
                     <textarea wire:model="rejectionReason" rows="3" class="w-full px-3 py-2 text-sm border border-hairline rounded-lg"></textarea>
                     @error('reason') <p class="text-xs text-red-600">{{ $message }}</p> @enderror
-                    @unless ($selected->isRejected())
+                    @if ($selected->status !== \App\Enums\EmployerInstitutionStatus::Rejected)
                         <button type="button" wire:click="reject({{ $selected->id }})" class="w-full px-4 py-2.5 text-xs font-mono border border-hairline rounded-xl">
                             {{ __('Reject with reason') }}
-                        </button>
-                    @endunless
-                    @if ($selected->isApproved())
-                        <button type="button" wire:click="suspend({{ $selected->id }})" class="w-full px-4 py-2.5 text-xs font-mono border border-hairline rounded-xl">
-                            {{ __('Suspend and unpublish listings') }}
                         </button>
                     @endif
                 </div>

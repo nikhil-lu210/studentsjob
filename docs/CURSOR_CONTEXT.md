@@ -2,7 +2,7 @@
 
 **Purpose:** Hand-off notes for future Cursor sessions. This file describes what the product is, which features/pages exist and how mature they are, what Cursor has already built, and the conventions / constraints agents should preserve.
 
-**Last updated:** 2026-12-11 (institute self-registration)  
+**Last updated:** 2026-12-11 (employer self-registration + institute collaboration)  
 **Primary branch for recent work:** `develop`  
 **Working environment:** Laragon on Windows (`c:\laragon\www\studentsjob`), local host often `studentsjob.test`
 
@@ -56,7 +56,7 @@ Portal route prefixes: `/student`, `/employer`, `/institute`, `/admin`, plus Fil
 | Page / feature | Route | Status |
 |---|---|---|
 | Login | `/login` | Real (Fortify) |
-| Register | `/register` | Real — student: institute select + locked domain email group (`email_local` + institute domain); persists `users.institution_id` and early `student_profiles` row with `student_id`; employer (company details, pending Career Office approval); institute self-register creates inactive institution + domain + `institute` user (pending Super Admin `is_active`) |
+| Register | `/register` | Real — student: institute select + locked domain email group (`email_local` + institute domain); persists `users.institution_id` and early `student_profiles` row with `student_id`; **employer:** required phone, preferred institutes (Select2 multi, ≥1), `employers.approval_status = approved` at create, pending `employer_institution` pivot rows, post jobs after email verify only (see [`2026-12-11-employer-self-registration-collaboration-design.md`](superpowers/specs/2026-12-11-employer-self-registration-collaboration-design.md)); institute self-register creates inactive institution + domain + `institute` user (pending Super Admin `is_active`) |
 | Verify email | `/email/verify` + branded mail | Real |
 | Forgot / reset password | Fortify routes | Real |
 | Confirm password | auth views | Real |
@@ -123,20 +123,20 @@ Portal route prefixes: `/student`, `/employer`, `/institute`, `/admin`, plus Fil
 
 | Page | Route | Status |
 |---|---|---|
-| Overview | `/employer` | **Real** — pending / rejected / approved empty states + Post a job |
+| Overview | `/employer` | **Real** — rejected / suspended / approved states; optional muted banner when pending institute collaborations; Post a job when approved + verified |
 | Jobs | `/employer/jobs` | **Real** — own listings; publish / pause / close |
-| Post / edit job | `/employer/jobs/create`, `/employer/jobs/{hash}/edit` | **Real** — draft, preview, publish (instant for approved employers) |
-| Candidates / Institutes / Office | existing routes | Still UI + demo shells; gated behind `employer.approved` |
+| Post / edit job | `/employer/jobs/create`, `/employer/jobs/{hash}/edit` | **Real** — draft, preview, publish after email verify (`approval_status = approved` at register; no institute Accept required to post) |
+| Candidates / Institutes / Office | existing routes | Still UI + demo shells; gated behind `employer.approved` middleware |
 
-Employer approval: Career Office (`/institute/employers`) and Super Admin (`/admin/employers`). Spec: `docs/superpowers/specs/2026-12-09-employer-signup-to-published-job-design.md`.
+**Employer self-reg + collaboration:** pivot `employer_institution` (`EmployerInstitution`, `EmployerInstitutionStatus`); institutes notified on `Verified` only (`SendEmployerCollaborationRequests`). Spec: [`2026-12-11-employer-self-registration-collaboration-design.md`](superpowers/specs/2026-12-11-employer-self-registration-collaboration-design.md). Account **reject/suspend** is Super Admin only (`/admin/employers`); `/institute/employers` is **collaboration** Accept/Reject only (see Employers row). Posting no longer waits on Career Office KYB for new self-registrations.
 
 ### 3.7 Institute (Career Services Livewire portal)
 
 | Page | Route | Status |
 |---|---|---|
 | Overview | `/institute` | **Mixed** — pending-activation banner when institution/domain inactive; otherwise UI + demo |
-| Employers | `/institute/employers` | **Real** — approve / reject with reason + activity log |
-| Jobs | `/institute/jobs` | **Real** — list + unpublish oversight; reported filter |
+| Employers | `/institute/employers` | **Real** — **collaboration** Accept/Reject per `employer_institution` pivot (`AcceptEmployerCollaboration` / `RejectEmployerCollaboration`) + activity log; not the gate for employer posting |
+| Jobs | `/institute/jobs` | **Real** — lists published jobs only from employers with **accepted** collaboration for this institution; unpublish oversight; reported filter |
 | Registry | `/institute/registry` | UI + demo |
 | Audit | `/institute/audit` | UI + demo |
 
@@ -157,7 +157,9 @@ Document **review** for students remains on Filament `/staff`.
 
 **Real student domain models:** `User`, `StudentProfile`, `StudentEducation`, `StudentExperience`, `Skill`, `StudentSkill`, `Sector`, `JobListing`, `Institution`, `InstitutionEmailDomain`, plus Spatie permission + activity log tables.
 
-**Not built yet as domain tables:** Application/placement persistence (apply still soft), surveys (Laravel queue table remains `jobs`; vacancies are `job_listings`). Employer posting + compliance timetable/rules are real.
+**Employer collaboration:** `employer_institution` pivot links employers to preferred institutes with `pending` / `accepted` / `rejected` status.
+
+**Not built yet as domain tables:** Surveys (Laravel queue table remains `jobs`; vacancies are `job_listings`). Employer posting + compliance timetable/rules are real; `job_applications` pipeline is real for student apply.
 
 ### 3.10 Demo catalog surfaces (shared fake data)
 
@@ -365,4 +367,4 @@ When starting a new Cursor chat on this repo:
 
 ## 10. One-line status
 
-**Student Stage 1 is real:** approved university email register → verify email → mandatory onboarding → gated portal → staff document review → DB job listings + Hashids detail → class timetable + compliance check on view/apply. Applications list is still demo; apply does not persist yet. Employer posting/approval is real; some Institute/Admin Livewire pages remain DemoCatalog. Filament `/staff` has document review, institutions/domains, academic calendar, and Super Admin compliance rules. Alumni path and surveys are not built yet.
+**Student Stage 1 is real:** approved university email register → verify email → mandatory onboarding → gated portal → staff document review → DB job listings + Hashids detail → class timetable + compliance check on view/apply. **Employer self-reg is real:** phone + preferred institutes → verify email → post without institute Accept; institutes see jobs only after collaboration Accept. Some Institute/Admin Livewire pages remain DemoCatalog. Filament `/staff` has document review, institutions/domains, academic calendar, and Super Admin compliance rules. Alumni path and surveys are not built yet.

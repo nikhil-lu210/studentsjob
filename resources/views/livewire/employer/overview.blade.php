@@ -61,6 +61,14 @@
             </a>
         </x-ui.card>
 
+        @if ($pendingCollaborationCount > 0)
+            <x-ui.card class="p-4 bg-subtle border border-hairline">
+                <p class="text-sm text-muted leading-relaxed">
+                    {{ __(':count institute collaboration(s) pending', ['count' => $pendingCollaborationCount]) }}
+                </p>
+            </x-ui.card>
+        @endif
+
         @if ($listings->isEmpty())
             <x-ui.card class="space-y-4 text-center py-12">
                 <h2 class="text-lg font-semibold text-ink">{{ __('No jobs yet') }}</h2>

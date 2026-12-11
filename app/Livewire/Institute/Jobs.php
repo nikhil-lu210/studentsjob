@@ -3,6 +3,7 @@
 namespace App\Livewire\Institute;
 
 use App\Actions\Employer\UnpublishJobListing;
+use App\Enums\EmployerInstitutionStatus;
 use App\Enums\JobListingLifecycleStatus;
 use App\Livewire\Concerns\InteractsWithPortal;
 use App\Models\JobListing;
@@ -29,14 +30,57 @@ class Jobs extends Component
             abort(404);
         }
 
-        $listing = JobListing::query()->findOrFail($id);
+        $listing = JobListing::query()->with('employer')->findOrFail($id);
+
+        $institutionId = Auth::user()?->institution_id;
+
+        if ($institutionId === null) {
+            abort(403);
+        }
+
+        if ($listing->employer === null) {
+            abort(403);
+        }
+
+        $hasAcceptedCollaboration = $listing->employer
+            ->collaborations()
+            ->where('institution_id', $institutionId)
+            ->where('status', EmployerInstitutionStatus::Accepted)
+            ->exists();
+
+        if (! $hasAcceptedCollaboration) {
+            abort(403);
+        }
+
         $action->handle($listing, Auth::user(), JobListingLifecycleStatus::Paused->value);
         $this->toast(__('Listing unpublished.'));
     }
 
     public function render()
     {
-        $query = JobListing::query()->with(['employer', 'sector', 'reports'])->latest();
+        $institutionId = Auth::user()?->institution_id;
+
+        if ($institutionId === null) {
+            return $this->portalView(
+                'livewire.institute.jobs',
+                'jobs',
+                'Jobs',
+                'Jobs Workspace',
+                [
+                    'listings' => collect(),
+                    'encoder' => app(JobIdEncoder::class),
+                ],
+                'Institute Admin',
+            );
+        }
+
+        $query = JobListing::query()
+            ->with(['employer', 'sector', 'reports'])
+            ->whereHas('employer.collaborations', function ($q) use ($institutionId): void {
+                $q->where('institution_id', $institutionId)
+                    ->where('status', EmployerInstitutionStatus::Accepted);
+            })
+            ->latest();
 
         if ($this->filter === 'reported') {
             $query->whereHas('reports');

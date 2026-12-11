@@ -2,12 +2,11 @@
 
 namespace App\Livewire\Institute;
 
-use App\Actions\Employer\ApproveEmployer;
-use App\Actions\Employer\RejectEmployer;
-use App\Actions\Employer\SuspendEmployer;
-use App\Enums\EmployerApprovalStatus;
+use App\Actions\Employer\AcceptEmployerCollaboration;
+use App\Actions\Employer\RejectEmployerCollaboration;
+use App\Enums\EmployerInstitutionStatus;
 use App\Livewire\Concerns\InteractsWithPortal;
-use App\Models\Employer;
+use App\Models\EmployerInstitution;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 
@@ -35,55 +34,56 @@ class Employers extends Component
         $this->drawerOpen = true;
     }
 
-    public function approve(int $id, ApproveEmployer $action): void
+    public function accept(int $id, AcceptEmployerCollaboration $action): void
     {
-        $employer = Employer::query()->findOrFail($id);
-        $action->handle($employer, Auth::user());
+        $collaboration = EmployerInstitution::query()->findOrFail($id);
+        $action->handle($collaboration, Auth::user());
         $this->drawerOpen = false;
-        $this->toast(__('Employer approved.'));
+        $this->toast(__('Collaboration accepted.'));
     }
 
-    public function reject(int $id, RejectEmployer $action): void
+    public function reject(int $id, RejectEmployerCollaboration $action): void
     {
-        $employer = Employer::query()->findOrFail($id);
-        $action->handle($employer, Auth::user(), $this->rejectionReason);
+        $collaboration = EmployerInstitution::query()->findOrFail($id);
+        $action->handle($collaboration, Auth::user(), $this->rejectionReason);
         $this->drawerOpen = false;
         $this->rejectionReason = '';
-        $this->toast(__('Employer rejected.'));
-    }
-
-    public function suspend(int $id, SuspendEmployer $action): void
-    {
-        $employer = Employer::query()->findOrFail($id);
-        $action->handle($employer, Auth::user(), $this->rejectionReason);
-        $this->drawerOpen = false;
-        $this->rejectionReason = '';
-        $this->toast(__('Employer suspended. Live listings unpublished.'));
+        $this->toast(__('Collaboration rejected.'));
     }
 
     public function render()
     {
-        $query = Employer::query()->with(['user', 'reviewer'])->latest();
+        $institutionId = Auth::user()?->institution_id;
 
-        if ($this->filter !== 'all') {
-            $status = EmployerApprovalStatus::tryFrom($this->filter);
-            if ($status !== null) {
-                $query->where('approval_status', $status);
+        $collaborations = collect();
+
+        if ($institutionId !== null) {
+            $query = EmployerInstitution::query()
+                ->with(['employer.user'])
+                ->where('institution_id', $institutionId)
+                ->latest();
+
+            if ($this->filter !== 'all') {
+                $status = EmployerInstitutionStatus::tryFrom($this->filter);
+                if ($status !== null) {
+                    $query->where('status', $status);
+                }
             }
+
+            $collaborations = $query->get();
         }
 
-        $employers = $query->get();
         $selected = $this->selectedId
-            ? $employers->firstWhere('id', $this->selectedId)
+            ? $collaborations->firstWhere('id', $this->selectedId)
             : null;
 
         return $this->portalView(
             'livewire.institute.employers',
             'employers',
             'Employers',
-            'Employers Workspace',
+            'Collaboration requests',
             [
-                'employers' => $employers,
+                'collaborations' => $collaborations,
                 'selected' => $selected,
             ],
             'Institute Admin',

@@ -7,6 +7,7 @@ use Database\Factories\EmployerFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
@@ -50,6 +51,18 @@ class Employer extends Model
     public function jobListings(): HasMany
     {
         return $this->hasMany(JobListing::class);
+    }
+
+    public function collaborations(): HasMany
+    {
+        return $this->hasMany(EmployerInstitution::class);
+    }
+
+    public function institutions(): BelongsToMany
+    {
+        return $this->belongsToMany(Institution::class, 'employer_institution')
+            ->withPivot(['status', 'rejection_reason', 'responded_at', 'responded_by'])
+            ->withTimestamps();
     }
 
     public function isApproved(): bool

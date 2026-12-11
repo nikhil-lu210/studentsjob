@@ -2,10 +2,13 @@
 
 namespace App\Providers;
 
+use App\Listeners\SendEmployerCollaborationRequests;
 use App\Models\User;
 use App\Support\Student\StudentCanApply;
 use Carbon\CarbonImmutable;
+use Illuminate\Auth\Events\Verified;
 use Illuminate\Support\Facades\Date;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Log;
@@ -55,6 +58,8 @@ class AppServiceProvider extends ServiceProvider
         $this->configureDefaults();
         $this->configureGates();
         $this->warnIfRegistrationSupportEmailIsPlaceholder();
+
+        Event::listen(Verified::class, SendEmployerCollaborationRequests::class);
     }
 
     protected function warnIfRegistrationSupportEmailIsPlaceholder(): void

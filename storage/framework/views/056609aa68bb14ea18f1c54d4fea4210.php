@@ -24,11 +24,13 @@
                 emailLocal: <?php echo \Illuminate\Support\Js::from(old('email_local', ''))->toHtml() ?>,
             },
             institutions: <?php echo \Illuminate\Support\Js::from($institutions ?? [])->toHtml() ?>,
+            activeInstitutions: <?php echo \Illuminate\Support\Js::from($activeInstitutions ?? [])->toHtml() ?>,
             employer: {
                 company: <?php echo \Illuminate\Support\Js::from(old('company_name', ''))->toHtml() ?>,
                 regId: <?php echo \Illuminate\Support\Js::from(old('registration_id', ''))->toHtml() ?>,
                 email: <?php echo \Illuminate\Support\Js::from(old('email', ''))->toHtml() ?>,
                 phone: <?php echo \Illuminate\Support\Js::from(old('phone', ''))->toHtml() ?>,
+                preferredInstitutionIds: <?php echo \Illuminate\Support\Js::from(array_values(array_map('strval', old('institution_ids', []))))->toHtml() ?>,
             },
             institute: {
                 officialName: <?php echo \Illuminate\Support\Js::from(old('role') === 'institute' ? old('institution_name', '') : '')->toHtml() ?>,
@@ -42,7 +44,7 @@
             submitLabel() {
                 return {
                     student: '<?php echo e(__('Verify & Create Student Account')); ?>',
-                    employer: '<?php echo e(__('Submit Employer for KYB Approval')); ?>',
+                    employer: '<?php echo e(__('Create Employer Account')); ?>',
                     institute: '<?php echo e(__('Register Accredited Career Office')); ?>',
                 }[this.role];
             },
@@ -80,6 +82,16 @@
                     $el.val(this.student.institutionId ? String(this.student.institutionId) : null).trigger('change.select2');
                 }
             },
+            syncEmployerInstitutionsSelect() {
+                const $ = window.jQuery;
+                if (!$ || !$.fn.select2) return;
+                const $el = $('#employer-institutions');
+                if (!$el.length) return;
+                if ($el.data('select2')) {
+                    const ids = this.employer.preferredInstitutionIds.map(String);
+                    $el.val(ids.length ? ids : null).trigger('change.select2');
+                }
+            },
             fillSample(role) {
                 this.role = role;
                 this.consent = true;
@@ -95,7 +107,10 @@
                     this.employer.company = 'Helvetia Financial Systems';
                     this.employer.regId = 'CHE-114.920.381';
                     this.employer.email = 'talent@helvetiasystems.ch';
-                    this.employer.phone = '';
+                    this.employer.phone = '+41 44 000 00 00';
+                    const firstId = this.activeInstitutions[0]?.id;
+                    this.employer.preferredInstitutionIds = firstId ? [String(firstId)] : [];
+                    this.$nextTick(() => this.syncEmployerInstitutionsSelect());
                 } else {
                     this.institute.officialName = 'Polytechnic Institute of Zurich';
                     this.institute.adminName = 'Dr. Elena Vance';
@@ -187,12 +202,18 @@
                     <template x-if="role !== 'student'">
                         <input type="hidden" name="name" :value="resolvedName()">
                     </template>
-                    <input type="hidden" name="email" :value="resolvedEmail()">
+                    <template x-if="role !== 'employer'">
+                        <input type="hidden" name="email" :value="resolvedEmail()">
+                    </template>
                     <template x-if="role === 'employer'">
                         <div>
                             <input type="hidden" name="company_name" :value="employer.company">
                             <input type="hidden" name="registration_id" :value="employer.regId">
+                            <input type="hidden" name="email" :value="employer.email">
                             <input type="hidden" name="phone" :value="employer.phone">
+                            <template x-for="id in employer.preferredInstitutionIds" :key="id">
+                                <input type="hidden" name="institution_ids[]" :value="id">
+                            </template>
                         </div>
                     </template>
 
@@ -391,95 +412,204 @@ unset($__errorArgs, $__bag); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendB
                         </div>
                     </template>
 
-                    <div x-show="role === 'employer'" x-cloak class="space-y-4">
-                        <div class="space-y-1.5">
-                            <p class="text-xs text-muted leading-relaxed">
-                                <?php echo e(__('Use a work email for your company. After you verify email, the Career Office must approve you before you can post jobs.')); ?>
+                    <template x-if="role === 'employer'">
+                        <div
+                            class="space-y-4"
+                            x-init="
+                                $nextTick(() => {
+                                    const $ = window.jQuery;
+                                    if (!$ || !$.fn.select2) return;
+                                    const el = document.getElementById('employer-institutions');
+                                    if (!el) return;
+                                    const $el = $(el);
+                                    if ($el.data('select2')) {
+                                        $el.select2('destroy');
+                                    }
+                                    $el.select2({
+                                        width: '100%',
+                                        placeholder: <?php echo \Illuminate\Support\Js::from(__('Select preferred institutes'))->toHtml() ?>,
+                                        allowClear: true,
+                                        multiple: true,
+                                        dropdownParent: $(document.body),
+                                    });
+                                    $el.off('change.employerInstitutions').on('change.employerInstitutions', () => {
+                                        const val = $el.val();
+                                        employer.preferredInstitutionIds = val ? val.map(String) : [];
+                                    });
+                                    if (employer.preferredInstitutionIds.length) {
+                                        $el.val(employer.preferredInstitutionIds.map(String)).trigger('change.select2');
+                                    }
+                                });
+                                return () => {
+                                    const $ = window.jQuery;
+                                    if (!$ || !$.fn.select2) return;
+                                    const $el = $('#employer-institutions');
+                                    if ($el.length && $el.data('select2')) {
+                                        $el.off('change.employerInstitutions');
+                                        $el.select2('destroy');
+                                    }
+                                };
+                            "
+                        >
+                            <div class="space-y-1.5">
+                                <p class="text-xs text-muted leading-relaxed">
+                                    <?php echo e(__('Use a work email for your company. After you verify your email, you can post jobs. Your preferred institutes are notified and must Accept collaboration for campus visibility.')); ?>
 
-                            </p>
+                                </p>
+                            </div>
+                            <div class="space-y-4">
+                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                                    <div class="space-y-1.5 sm:col-span-2 min-w-0">
+                                        <label class="block font-mono text-[11px] uppercase tracking-wider text-muted">
+                                            <?php echo e(__('Registered Company Name')); ?>
+
+                                        </label>
+                                        <input type="text" x-model="employer.company" placeholder="Helvetia Financial Systems" class="w-full px-3.5 py-2.5 text-sm bg-paper border border-hairline rounded-lg shadow-soft placeholder:text-neutral-400 focus:border-ink focus:outline-none transition-colors <?php $__errorArgs = ['company_name'];
+$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
+if ($__bag->has($__errorArgs[0])) :
+if (isset($message)) { $__messageOriginal = $message; }
+$message = $__bag->first($__errorArgs[0]); ?> border-red-500 <?php unset($message);
+if (isset($__messageOriginal)) { $message = $__messageOriginal; }
+endif;
+unset($__errorArgs, $__bag); ?>" />
+                                        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php $__errorArgs = ['company_name'];
+$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
+if ($__bag->has($__errorArgs[0])) :
+if (isset($message)) { $__messageOriginal = $message; }
+$message = $__bag->first($__errorArgs[0]); ?>
+                                            <p class="text-xs font-mono text-red-600"><?php echo e($message); ?></p>
+                                        <?php unset($message);
+if (isset($__messageOriginal)) { $message = $__messageOriginal; }
+endif;
+unset($__errorArgs, $__bag); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+                                    </div>
+                                    <div class="space-y-1.5 min-w-0">
+                                        <label class="block font-mono text-[11px] uppercase tracking-wider text-muted">
+                                            <?php echo e(__('Business Reg / Tax ID')); ?>
+
+                                        </label>
+                                        <input type="text" x-model="employer.regId" placeholder="CHE-114.920.381" class="w-full px-3.5 py-2.5 text-sm bg-paper border border-hairline rounded-lg shadow-soft placeholder:text-neutral-400 focus:border-ink focus:outline-none transition-colors <?php $__errorArgs = ['registration_id'];
+$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
+if ($__bag->has($__errorArgs[0])) :
+if (isset($message)) { $__messageOriginal = $message; }
+$message = $__bag->first($__errorArgs[0]); ?> border-red-500 <?php unset($message);
+if (isset($__messageOriginal)) { $message = $__messageOriginal; }
+endif;
+unset($__errorArgs, $__bag); ?>" />
+                                        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php $__errorArgs = ['registration_id'];
+$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
+if ($__bag->has($__errorArgs[0])) :
+if (isset($message)) { $__messageOriginal = $message; }
+$message = $__bag->first($__errorArgs[0]); ?>
+                                            <p class="text-xs font-mono text-red-600"><?php echo e($message); ?></p>
+                                        <?php unset($message);
+if (isset($__messageOriginal)) { $message = $__messageOriginal; }
+endif;
+unset($__errorArgs, $__bag); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+                                    </div>
+                                </div>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <div class="space-y-1.5 min-w-0">
+                                        <label class="block font-mono text-[11px] uppercase tracking-wider text-muted">
+                                            <?php echo e(__('Corporate Work Email')); ?>
+
+                                        </label>
+                                        <input type="email" x-model="employer.email" placeholder="talent@helvetiasystems.ch" class="w-full px-3.5 py-2.5 text-sm bg-paper border border-hairline rounded-lg shadow-soft placeholder:text-neutral-400 focus:border-ink focus:outline-none transition-colors <?php $__errorArgs = ['email'];
+$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
+if ($__bag->has($__errorArgs[0])) :
+if (isset($message)) { $__messageOriginal = $message; }
+$message = $__bag->first($__errorArgs[0]); ?> border-red-500 <?php unset($message);
+if (isset($__messageOriginal)) { $message = $__messageOriginal; }
+endif;
+unset($__errorArgs, $__bag); ?>" />
+                                        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php $__errorArgs = ['email'];
+$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
+if ($__bag->has($__errorArgs[0])) :
+if (isset($message)) { $__messageOriginal = $message; }
+$message = $__bag->first($__errorArgs[0]); ?>
+                                            <p class="text-xs font-mono text-red-600"><?php echo e($message); ?></p>
+                                        <?php unset($message);
+if (isset($__messageOriginal)) { $message = $__messageOriginal; }
+endif;
+unset($__errorArgs, $__bag); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+                                    </div>
+                                    <div class="space-y-1.5 min-w-0">
+                                        <label class="block font-mono text-[11px] uppercase tracking-wider text-muted">
+                                            <?php echo e(__('Phone')); ?>
+
+                                        </label>
+                                        <input type="text" x-model="employer.phone" placeholder="+41 44 000 00 00" class="w-full px-3.5 py-2.5 text-sm bg-paper border border-hairline rounded-lg shadow-soft placeholder:text-neutral-400 focus:border-ink focus:outline-none transition-colors <?php $__errorArgs = ['phone'];
+$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
+if ($__bag->has($__errorArgs[0])) :
+if (isset($message)) { $__messageOriginal = $message; }
+$message = $__bag->first($__errorArgs[0]); ?> border-red-500 <?php unset($message);
+if (isset($__messageOriginal)) { $message = $__messageOriginal; }
+endif;
+unset($__errorArgs, $__bag); ?>" />
+                                        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php $__errorArgs = ['phone'];
+$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
+if ($__bag->has($__errorArgs[0])) :
+if (isset($message)) { $__messageOriginal = $message; }
+$message = $__bag->first($__errorArgs[0]); ?>
+                                            <p class="text-xs font-mono text-red-600"><?php echo e($message); ?></p>
+                                        <?php unset($message);
+if (isset($__messageOriginal)) { $message = $__messageOriginal; }
+endif;
+unset($__errorArgs, $__bag); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+                                    </div>
+                                </div>
+                                <div class="space-y-1.5 min-w-0">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <label for="employer-institutions" class="block font-mono text-[11px] uppercase tracking-wider text-muted">
+                                            <?php echo e(__('Preferred institutes')); ?>
+
+                                        </label>
+                                        <button
+                                            type="button"
+                                            class="shrink-0 text-[10px] font-mono text-ink underline underline-offset-2 hover:opacity-75 transition-opacity"
+                                            x-on:click="
+                                                employer.preferredInstitutionIds = activeInstitutions.map(i => String(i.id));
+                                                const $ = window.jQuery;
+                                                const $el = $('#employer-institutions');
+                                                if ($el.length) {
+                                                    $el.val(employer.preferredInstitutionIds).trigger('change');
+                                                }
+                                            "
+                                        >
+                                            <?php echo e(__('Select all')); ?>
+
+                                        </button>
+                                    </div>
+                                    <select
+                                        id="employer-institutions"
+                                        multiple
+                                        class="w-full text-sm bg-paper border border-hairline rounded-lg shadow-soft focus:border-ink focus:outline-none transition-colors <?php $__errorArgs = ['institution_ids'];
+$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
+if ($__bag->has($__errorArgs[0])) :
+if (isset($message)) { $__messageOriginal = $message; }
+$message = $__bag->first($__errorArgs[0]); ?> border-red-500 <?php unset($message);
+if (isset($__messageOriginal)) { $message = $__messageOriginal; }
+endif;
+unset($__errorArgs, $__bag); ?>"
+                                    >
+                                        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__currentLoopData = $activeInstitutions ?? []; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $institution): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoopIteration(); ?><?php endif; ?>
+                                            <option value="<?php echo e($institution['id']); ?>"><?php echo e($institution['name']); ?></option>
+                                        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::endLoop(); ?><?php endif; ?><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::closeLoop(); ?><?php endif; ?>
+                                    </select>
+                                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php $__errorArgs = ['institution_ids'];
+$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
+if ($__bag->has($__errorArgs[0])) :
+if (isset($message)) { $__messageOriginal = $message; }
+$message = $__bag->first($__errorArgs[0]); ?>
+                                        <p class="text-xs font-mono text-red-600"><?php echo e($message); ?></p>
+                                    <?php unset($message);
+if (isset($__messageOriginal)) { $message = $__messageOriginal; }
+endif;
+unset($__errorArgs, $__bag); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+                                </div>
+                            </div>
                         </div>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            <div class="space-y-1.5 order-1">
-                                <label class="block font-mono text-[11px] uppercase tracking-wider text-muted">
-                                    <?php echo e(__('Registered Company Name')); ?>
-
-                                </label>
-                                <input type="text" x-model="employer.company" placeholder="Helvetia Financial Systems" class="w-full px-3.5 py-2.5 text-sm bg-paper border border-hairline rounded-lg shadow-soft placeholder:text-neutral-400 focus:border-ink focus:outline-none transition-colors <?php $__errorArgs = ['company_name'];
-$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
-if ($__bag->has($__errorArgs[0])) :
-if (isset($message)) { $__messageOriginal = $message; }
-$message = $__bag->first($__errorArgs[0]); ?> border-red-500 <?php unset($message);
-if (isset($__messageOriginal)) { $message = $__messageOriginal; }
-endif;
-unset($__errorArgs, $__bag); ?>" />
-                                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php $__errorArgs = ['company_name'];
-$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
-if ($__bag->has($__errorArgs[0])) :
-if (isset($message)) { $__messageOriginal = $message; }
-$message = $__bag->first($__errorArgs[0]); ?>
-                                    <p class="text-xs font-mono text-red-600"><?php echo e($message); ?></p>
-                                <?php unset($message);
-if (isset($__messageOriginal)) { $message = $__messageOriginal; }
-endif;
-unset($__errorArgs, $__bag); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
-                            </div>
-                            <div class="space-y-1.5 order-2 sm:col-start-2 sm:row-start-1">
-                                <label class="block font-mono text-[11px] uppercase tracking-wider text-muted">
-                                    <?php echo e(__('Business Reg / Tax ID')); ?>
-
-                                </label>
-                                <input type="text" x-model="employer.regId" placeholder="CHE-114.920.381" class="w-full px-3.5 py-2.5 text-sm bg-paper border border-hairline rounded-lg shadow-soft placeholder:text-neutral-400 focus:border-ink focus:outline-none transition-colors <?php $__errorArgs = ['registration_id'];
-$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
-if ($__bag->has($__errorArgs[0])) :
-if (isset($message)) { $__messageOriginal = $message; }
-$message = $__bag->first($__errorArgs[0]); ?> border-red-500 <?php unset($message);
-if (isset($__messageOriginal)) { $message = $__messageOriginal; }
-endif;
-unset($__errorArgs, $__bag); ?>" />
-                                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php $__errorArgs = ['registration_id'];
-$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
-if ($__bag->has($__errorArgs[0])) :
-if (isset($message)) { $__messageOriginal = $message; }
-$message = $__bag->first($__errorArgs[0]); ?>
-                                    <p class="text-xs font-mono text-red-600"><?php echo e($message); ?></p>
-                                <?php unset($message);
-if (isset($__messageOriginal)) { $message = $__messageOriginal; }
-endif;
-unset($__errorArgs, $__bag); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
-                            </div>
-                            <div class="space-y-1.5 order-3 sm:col-span-2">
-                                <label class="block font-mono text-[11px] uppercase tracking-wider text-muted">
-                                    <?php echo e(__('Corporate Work Email')); ?>
-
-                                </label>
-                                <input type="email" x-model="employer.email" placeholder="talent@helvetiasystems.ch" class="w-full px-3.5 py-2.5 text-sm bg-paper border border-hairline rounded-lg shadow-soft placeholder:text-neutral-400 focus:border-ink focus:outline-none transition-colors <?php $__errorArgs = ['email'];
-$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
-if ($__bag->has($__errorArgs[0])) :
-if (isset($message)) { $__messageOriginal = $message; }
-$message = $__bag->first($__errorArgs[0]); ?> border-red-500 <?php unset($message);
-if (isset($__messageOriginal)) { $message = $__messageOriginal; }
-endif;
-unset($__errorArgs, $__bag); ?>" />
-                                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php $__errorArgs = ['email'];
-$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
-if ($__bag->has($__errorArgs[0])) :
-if (isset($message)) { $__messageOriginal = $message; }
-$message = $__bag->first($__errorArgs[0]); ?>
-                                    <p class="text-xs font-mono text-red-600"><?php echo e($message); ?></p>
-                                <?php unset($message);
-if (isset($__messageOriginal)) { $message = $__messageOriginal; }
-endif;
-unset($__errorArgs, $__bag); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
-                            </div>
-                            <div class="space-y-1.5 order-4 sm:col-span-2">
-                                <label class="block font-mono text-[11px] uppercase tracking-wider text-muted">
-                                    <?php echo e(__('Phone (optional)')); ?>
-
-                                </label>
-                                <input type="text" x-model="employer.phone" placeholder="+357 ..." class="w-full px-3.5 py-2.5 text-sm bg-paper border border-hairline rounded-lg shadow-soft placeholder:text-neutral-400 focus:border-ink focus:outline-none transition-colors" />
-                            </div>
-                        </div>
-                    </div>
+                    </template>
 
                     <template x-if="role === 'institute'">
                         <div class="space-y-4">
@@ -717,17 +847,13 @@ unset($__errorArgs, $__bag); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendB
                     <button
                         type="submit"
                         data-test="register-user-button"
-                        x-bind:disabled="!['student', 'institute'].includes(role)"
-                        x-bind:class="!['student', 'institute'].includes(role) ? 'opacity-50 cursor-not-allowed' : ''"
+                        x-bind:disabled="!['student', 'institute', 'employer'].includes(role)"
+                        x-bind:class="!['student', 'institute', 'employer'].includes(role) ? 'opacity-50 cursor-not-allowed' : ''"
                         class="w-full py-3 px-4 bg-ink text-paper text-sm font-medium rounded-lg shadow-soft hover:bg-neutral-800 transition-all flex items-center justify-center gap-2"
                     >
-                        <span x-text="['student', 'institute'].includes(role) ? submitLabel() : '<?php echo e(__('Student registration only for now')); ?>'"></span>
-                        <span x-show="['student', 'institute'].includes(role)">→</span>
+                        <span x-text="submitLabel()"></span>
+                        <span>→</span>
                     </button>
-                    <p x-show="role === 'employer'" x-cloak class="text-xs text-muted text-center leading-relaxed">
-                        <?php echo e(__('Employer accounts are set up by staff. Use the Student tab to create a student account with your university email.')); ?>
-
-                    </p>
                 </form>
 
                 <div class="pt-4 border-t border-hairline flex items-center justify-between text-xs">
@@ -799,6 +925,25 @@ unset($__errorArgs, $__bag); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendB
             }
             .select2-container--default .select2-results__option--highlighted.select2-results__option--selectable {
                 background-color: var(--color-ink, #171717);
+            }
+            .select2-container--default .select2-selection--multiple {
+                min-height: 2.625rem;
+                padding: 0.25rem 0.35rem;
+                border: 1px solid var(--color-hairline, #e5e5e5);
+                border-radius: 0.5rem;
+                background-color: var(--color-paper, #fff);
+                box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+            }
+            .select2-container--default .select2-selection--multiple .select2-selection__choice {
+                background-color: var(--color-subtle, #f5f5f5);
+                border: 1px solid var(--color-hairline, #e5e5e5);
+                border-radius: 0.375rem;
+                font-size: 0.75rem;
+                padding: 0.125rem 0.375rem;
+            }
+            .select2-container--default.select2-container--focus .select2-selection--multiple,
+            .select2-container--default.select2-container--open .select2-selection--multiple {
+                border-color: var(--color-ink, #171717);
             }
         </style>
         <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>

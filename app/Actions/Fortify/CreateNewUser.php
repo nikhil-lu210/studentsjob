@@ -5,8 +5,10 @@ namespace App\Actions\Fortify;
 use App\Concerns\PasswordValidationRules;
 use App\Concerns\ProfileValidationRules;
 use App\Enums\EmployerApprovalStatus;
+use App\Enums\EmployerInstitutionStatus;
 use App\Enums\Role;
 use App\Models\Employer;
+use App\Models\EmployerInstitution;
 use App\Models\Institution;
 use App\Models\InstitutionEmailDomain;
 use App\Models\StudentProfile;
@@ -334,7 +336,9 @@ class CreateNewUser implements CreatesNewUsers
         $validator = Validator::make($input, [
             'company_name' => ['required', 'string', 'min:2', 'max:255'],
             'registration_id' => ['required', 'string', 'min:2', 'max:100'],
-            'phone' => ['nullable', 'string', 'max:40'],
+            'phone' => ['required', 'string', 'min:5', 'max:40'],
+            'institution_ids' => ['required', 'array', 'min:1'],
+            'institution_ids.*' => ['integer', 'distinct', Rule::exists('institutions', 'id')->where(fn ($q) => $q->where('is_active', true))],
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255'],
             'password' => $this->passwordRules(),
@@ -342,6 +346,15 @@ class CreateNewUser implements CreatesNewUsers
         ]);
 
         $validator->after(function ($validator) use ($input, $takenEmailMessage): void {
+            $errors = $validator->errors();
+            foreach ($errors->keys() as $key) {
+                if (preg_match('/^institution_ids\.\d+$/', $key) === 1) {
+                    foreach ($errors->get($key) as $message) {
+                        $errors->add('institution_ids', $message);
+                    }
+                }
+            }
+
             if ($validator->errors()->isNotEmpty()) {
                 return;
             }
@@ -367,13 +380,22 @@ class CreateNewUser implements CreatesNewUsers
             RoleModel::findOrCreate(Role::Employer->value);
             $user->assignRole(Role::Employer->value);
 
-            Employer::query()->create([
+            $employer = Employer::query()->create([
                 'user_id' => $user->id,
                 'company_name' => $input['company_name'],
                 'registration_id' => $input['registration_id'],
                 'phone' => $input['phone'],
-                'approval_status' => EmployerApprovalStatus::Pending,
+                'approval_status' => EmployerApprovalStatus::Approved,
             ]);
+
+            $ids = array_values(array_unique(array_map('intval', $input['institution_ids'] ?? [])));
+            foreach ($ids as $institutionId) {
+                EmployerInstitution::query()->create([
+                    'employer_id' => $employer->id,
+                    'institution_id' => $institutionId,
+                    'status' => EmployerInstitutionStatus::Pending,
+                ]);
+            }
 
             return $user;
         });
