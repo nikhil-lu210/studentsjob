@@ -56,7 +56,7 @@ Portal route prefixes: `/student`, `/employer`, `/institute`, `/admin`, plus Fil
 | Page / feature | Route | Status |
 |---|---|---|
 | Login | `/login` | Real (Fortify) |
-| Register | `/register` | Real — student (university email) + employer (company details, pending Career Office approval); institute tab still presentational |
+| Register | `/register` | Real — student: institute select + locked domain email group (`email_local` + institute domain); persists `users.institution_id` and early `student_profiles` row with `student_id`; employer (company details, pending Career Office approval); institute tab still presentational |
 | Verify email | `/email/verify` + branded mail | Real |
 | Forgot / reset password | Fortify routes | Real |
 | Confirm password | auth views | Real |
