@@ -162,10 +162,12 @@ class PortalNav
                 [
                     'key' => 'academic',
                     'label' => 'Academic setup',
-                    'route' => 'institute.academic.calendar',
+                    'route' => 'institute.academic.setup-guide',
                     'children' => [
+                        ['key' => 'academic-setup-guide', 'label' => 'Setup guide', 'route' => 'institute.academic.setup-guide'],
                         ['key' => 'academic-calendar', 'label' => 'Academic calendar', 'route' => 'institute.academic.calendar'],
-                        ['key' => 'academic-courses', 'label' => 'Courses', 'route' => 'institute.academic.courses'],
+                        ['key' => 'academic-courses', 'label' => 'Sessions & Programs', 'route' => 'institute.academic.courses'],
+                        ['key' => 'academic-class-routine', 'label' => 'Class Routine', 'route' => 'institute.academic.class-routine'],
                     ],
                 ],
                 [

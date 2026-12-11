@@ -3,6 +3,9 @@
 namespace App\Livewire\Student;
 
 use App\Enums\StudentStatus;
+use App\Models\AcademicSession;
+use App\Models\DegreeType;
+use App\Models\Program;
 use App\Models\StudentProfile;
 use App\Services\Student\StudentDocumentRequirements;
 use App\Services\Student\StudentDocumentStorage;
@@ -38,6 +41,14 @@ class Onboarding extends Component
     public ?string $residence_doc_no = null;
 
     public ?string $student_id = null;
+
+    public ?int $degree_type_id = null;
+
+    public ?int $program_id = null;
+
+    public ?int $academic_session_id = null;
+
+    public ?int $start_year = null;
 
     public ?string $house_address = null;
 
@@ -77,6 +88,19 @@ class Onboarding extends Component
         $this->clearResidenceFieldsWhenNotRequired();
     }
 
+    public function updatedDegreeTypeId(): void
+    {
+        $this->program_id = null;
+        $this->academic_session_id = null;
+        $this->start_year = null;
+    }
+
+    public function updatedProgramId(): void
+    {
+        $this->academic_session_id = null;
+        $this->start_year = null;
+    }
+
     public function goToStep(int $step): void
     {
         $this->onboardingStep = max(1, min(6, $step));
@@ -113,6 +137,35 @@ class Onboarding extends Component
             $rules['residence_document_upload'] = ['nullable', 'prohibited'];
         }
 
+        $institutionId = Auth::user()?->institution_id;
+
+        $rules['degree_type_id'] = [
+            'required',
+            'integer',
+            Rule::exists('degree_types', 'id')->where(fn ($q) => $q->where('institution_id', $institutionId)),
+        ];
+        $rules['program_id'] = [
+            'required',
+            'integer',
+            Rule::exists('programs', 'id')->where(fn ($q) => $q
+                ->where('institution_id', $institutionId)
+                ->where('degree_type_id', $this->degree_type_id)
+                ->where('is_active', true)),
+        ];
+        $rules['academic_session_id'] = [
+            'required',
+            'integer',
+            Rule::exists('academic_sessions', 'id')->where(fn ($q) => $q
+                ->where('institution_id', $institutionId)
+                ->where('is_teaching', true)),
+        ];
+        $rules['start_year'] = [
+            'required',
+            'integer',
+            'min:'.((int) now()->year - 10),
+            'max:'.((int) now()->year + 1),
+        ];
+
         $this->validate($rules);
 
         $this->validateUniqueIdentifiers([
@@ -133,6 +186,13 @@ class Onboarding extends Component
             'student_status' => $status,
             'passport_no' => $this->passport_no,
             'student_id' => $this->student_id,
+            'degree_type_id' => $this->degree_type_id,
+            'program_id' => $this->program_id,
+            'academic_session_id' => $this->academic_session_id,
+            'start_year' => $this->start_year,
+            'intake_season' => null,
+            'intake_id' => null,
+            'max_weekly_hours' => $profile->max_weekly_hours ?: 20,
             'house_address' => $this->house_address,
             'passport_document_path' => $this->passport_document_path,
             'onboarding_step' => max($profile->onboarding_step, 2),
@@ -486,6 +546,10 @@ class Onboarding extends Component
         $this->passport_no = $profile->passport_no;
         $this->residence_doc_no = $profile->residence_doc_no;
         $this->student_id = $profile->student_id;
+        $this->degree_type_id = $profile->degree_type_id;
+        $this->program_id = $profile->program_id;
+        $this->academic_session_id = $profile->academic_session_id;
+        $this->start_year = $profile->start_year;
         $this->house_address = $profile->house_address;
         $this->passport_document_path = $profile->passport_document_path;
         $this->residence_document_path = $profile->residence_document_path;
@@ -745,6 +809,36 @@ class Onboarding extends Component
             6 => __('Check everything once, then submit for document review.'),
         ];
 
+        $institutionId = Auth::user()?->institution_id;
+
+        $degreeTypes = $institutionId
+            ? DegreeType::query()->where('institution_id', $institutionId)->orderBy('sort_order')->orderBy('name')->get()
+            : collect();
+
+        $programs = $this->degree_type_id
+            ? Program::query()
+                ->where('institution_id', $institutionId)
+                ->where('degree_type_id', $this->degree_type_id)
+                ->where('is_active', true)
+                ->orderBy('name')
+                ->get()
+            : collect();
+
+        $selectedProgram = $this->program_id
+            ? $programs->firstWhere('id', $this->program_id)
+            : null;
+
+        $academicSessions = $institutionId
+            ? AcademicSession::query()
+                ->where('institution_id', $institutionId)
+                ->where('is_teaching', true)
+                ->orderBy('sort_order')
+                ->orderBy('name')
+                ->get()
+            : collect();
+
+        $startYearOptions = range((int) now()->year + 1, (int) now()->year - 6);
+
         return view('livewire.student.onboarding', [
             'identityReview' => $profile !== null ? $requirements->reviewSummary($profile) : [],
             'identityFieldLabels' => $requirements->identityFieldLabels(),
@@ -755,6 +849,11 @@ class Onboarding extends Component
             'stepLabels' => $stepLabels,
             'stepDescriptions' => $stepDescriptions,
             'progressPercent' => (int) round(($this->onboardingStep / 6) * 100),
+            'degreeTypes' => $degreeTypes,
+            'programs' => $programs,
+            'selectedProgram' => $selectedProgram,
+            'academicSessions' => $academicSessions,
+            'startYearOptions' => $startYearOptions,
         ])
             ->layout('layouts.onboarding', [
                 'title' => __('Student onboarding'),

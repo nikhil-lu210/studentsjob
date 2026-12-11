@@ -165,6 +165,154 @@ unset($__errorArgs, $__bag); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendB
 <?php endif; ?>
                     </div>
 
+                    <div class="grid gap-4 sm:grid-cols-3">
+                        <?php if (isset($component)) { $__componentOriginal649b3037f9e2e054b2cc44fa09cc7848 = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginal649b3037f9e2e054b2cc44fa09cc7848 = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.onboarding.field','data' => ['label' => __('Degree type'),'error' => $errors->first('degree_type_id')]] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component->withName('onboarding.field'); ?>
+<?php if ($component->shouldRender()): ?>
+<?php $__env->startComponent($component->resolveView(), $component->data()); ?>
+<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
+<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
+<?php endif; ?>
+<?php $component->withAttributes(['label' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute(__('Degree type')),'error' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($errors->first('degree_type_id'))]); ?>
+<?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::processComponentKey($component); ?>
+
+                            <select
+                                wire:model.live="degree_type_id"
+                                data-test="degree-type"
+                                class="<?php echo \Illuminate\Support\Arr::toCssClasses([$inputClass, 'border-red-500' => $errors->has('degree_type_id')]); ?>"
+                            >
+                                <option value=""><?php echo e(__('Select degree')); ?></option>
+                                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__currentLoopData = $degreeTypes; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $degree): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoopIteration(); ?><?php endif; ?>
+                                    <option value="<?php echo e($degree->id); ?>"><?php echo e($degree->name); ?></option>
+                                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::endLoop(); ?><?php endif; ?><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::closeLoop(); ?><?php endif; ?>
+                            </select>
+                         <?php echo $__env->renderComponent(); ?>
+<?php endif; ?>
+<?php if (isset($__attributesOriginal649b3037f9e2e054b2cc44fa09cc7848)): ?>
+<?php $attributes = $__attributesOriginal649b3037f9e2e054b2cc44fa09cc7848; ?>
+<?php unset($__attributesOriginal649b3037f9e2e054b2cc44fa09cc7848); ?>
+<?php endif; ?>
+<?php if (isset($__componentOriginal649b3037f9e2e054b2cc44fa09cc7848)): ?>
+<?php $component = $__componentOriginal649b3037f9e2e054b2cc44fa09cc7848; ?>
+<?php unset($__componentOriginal649b3037f9e2e054b2cc44fa09cc7848); ?>
+<?php endif; ?>
+
+                        <?php if (isset($component)) { $__componentOriginal649b3037f9e2e054b2cc44fa09cc7848 = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginal649b3037f9e2e054b2cc44fa09cc7848 = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.onboarding.field','data' => ['label' => __('Program'),'error' => $errors->first('program_id')]] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component->withName('onboarding.field'); ?>
+<?php if ($component->shouldRender()): ?>
+<?php $__env->startComponent($component->resolveView(), $component->data()); ?>
+<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
+<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
+<?php endif; ?>
+<?php $component->withAttributes(['label' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute(__('Program')),'error' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($errors->first('program_id'))]); ?>
+<?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::processComponentKey($component); ?>
+
+                            <select
+                                wire:model.live="program_id"
+                                data-test="program"
+                                class="<?php echo \Illuminate\Support\Arr::toCssClasses([$inputClass, 'border-red-500' => $errors->has('program_id')]); ?>"
+                            >
+                                <option value=""><?php echo e(__('Select program')); ?></option>
+                                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__currentLoopData = $programs; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $program): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoopIteration(); ?><?php endif; ?>
+                                    <option value="<?php echo e($program->id); ?>"><?php echo e($program->name); ?></option>
+                                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::endLoop(); ?><?php endif; ?><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::closeLoop(); ?><?php endif; ?>
+                            </select>
+                         <?php echo $__env->renderComponent(); ?>
+<?php endif; ?>
+<?php if (isset($__attributesOriginal649b3037f9e2e054b2cc44fa09cc7848)): ?>
+<?php $attributes = $__attributesOriginal649b3037f9e2e054b2cc44fa09cc7848; ?>
+<?php unset($__attributesOriginal649b3037f9e2e054b2cc44fa09cc7848); ?>
+<?php endif; ?>
+<?php if (isset($__componentOriginal649b3037f9e2e054b2cc44fa09cc7848)): ?>
+<?php $component = $__componentOriginal649b3037f9e2e054b2cc44fa09cc7848; ?>
+<?php unset($__componentOriginal649b3037f9e2e054b2cc44fa09cc7848); ?>
+<?php endif; ?>
+
+                        <?php if (isset($component)) { $__componentOriginal649b3037f9e2e054b2cc44fa09cc7848 = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginal649b3037f9e2e054b2cc44fa09cc7848 = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.onboarding.field','data' => ['label' => __('Starting session'),'error' => $errors->first('academic_session_id')]] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component->withName('onboarding.field'); ?>
+<?php if ($component->shouldRender()): ?>
+<?php $__env->startComponent($component->resolveView(), $component->data()); ?>
+<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
+<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
+<?php endif; ?>
+<?php $component->withAttributes(['label' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute(__('Starting session')),'error' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($errors->first('academic_session_id'))]); ?>
+<?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::processComponentKey($component); ?>
+
+                            <select
+                                wire:model="academic_session_id"
+                                data-test="academic-session"
+                                class="<?php echo \Illuminate\Support\Arr::toCssClasses([$inputClass, 'border-red-500' => $errors->has('academic_session_id')]); ?>"
+                            >
+                                <option value=""><?php echo e(__('Select session')); ?></option>
+                                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__currentLoopData = $academicSessions; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $session): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoopIteration(); ?><?php endif; ?>
+                                    <option value="<?php echo e($session->id); ?>"><?php echo e($session->name); ?> (<?php echo e($session->rangeLabel()); ?>)</option>
+                                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::endLoop(); ?><?php endif; ?><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::closeLoop(); ?><?php endif; ?>
+                            </select>
+                         <?php echo $__env->renderComponent(); ?>
+<?php endif; ?>
+<?php if (isset($__attributesOriginal649b3037f9e2e054b2cc44fa09cc7848)): ?>
+<?php $attributes = $__attributesOriginal649b3037f9e2e054b2cc44fa09cc7848; ?>
+<?php unset($__attributesOriginal649b3037f9e2e054b2cc44fa09cc7848); ?>
+<?php endif; ?>
+<?php if (isset($__componentOriginal649b3037f9e2e054b2cc44fa09cc7848)): ?>
+<?php $component = $__componentOriginal649b3037f9e2e054b2cc44fa09cc7848; ?>
+<?php unset($__componentOriginal649b3037f9e2e054b2cc44fa09cc7848); ?>
+<?php endif; ?>
+                    </div>
+
+                    <div class="grid gap-4 sm:grid-cols-2">
+                        <?php if (isset($component)) { $__componentOriginal649b3037f9e2e054b2cc44fa09cc7848 = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginal649b3037f9e2e054b2cc44fa09cc7848 = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.onboarding.field','data' => ['label' => __('Start year'),'error' => $errors->first('start_year')]] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component->withName('onboarding.field'); ?>
+<?php if ($component->shouldRender()): ?>
+<?php $__env->startComponent($component->resolveView(), $component->data()); ?>
+<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
+<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
+<?php endif; ?>
+<?php $component->withAttributes(['label' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute(__('Start year')),'error' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($errors->first('start_year'))]); ?>
+<?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::processComponentKey($component); ?>
+
+                            <select
+                                wire:model="start_year"
+                                data-test="start-year"
+                                class="<?php echo \Illuminate\Support\Arr::toCssClasses([$inputClass, 'border-red-500' => $errors->has('start_year')]); ?>"
+                            >
+                                <option value=""><?php echo e(__('Select year')); ?></option>
+                                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__currentLoopData = $startYearOptions; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $year): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoopIteration(); ?><?php endif; ?>
+                                    <option value="<?php echo e($year); ?>"><?php echo e($year); ?></option>
+                                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::endLoop(); ?><?php endif; ?><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::closeLoop(); ?><?php endif; ?>
+                            </select>
+                         <?php echo $__env->renderComponent(); ?>
+<?php endif; ?>
+<?php if (isset($__attributesOriginal649b3037f9e2e054b2cc44fa09cc7848)): ?>
+<?php $attributes = $__attributesOriginal649b3037f9e2e054b2cc44fa09cc7848; ?>
+<?php unset($__attributesOriginal649b3037f9e2e054b2cc44fa09cc7848); ?>
+<?php endif; ?>
+<?php if (isset($__componentOriginal649b3037f9e2e054b2cc44fa09cc7848)): ?>
+<?php $component = $__componentOriginal649b3037f9e2e054b2cc44fa09cc7848; ?>
+<?php unset($__componentOriginal649b3037f9e2e054b2cc44fa09cc7848); ?>
+<?php endif; ?>
+
+                        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($selectedProgram): ?>
+                            <div class="rounded-xl border border-hairline bg-subtle/50 px-3.5 py-3 text-sm text-muted">
+                                <p class="font-mono text-[10px] uppercase tracking-wider"><?php echo e(__('Program length')); ?></p>
+                                <p class="mt-1 text-ink">
+                                    <?php echo e(__('This program has :count teaching semesters; the last is thesis / no classes.', [
+                                        'count' => $selectedProgram->teaching_semester_count,
+                                    ])); ?>
+
+                                </p>
+                            </div>
+                        <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+                    </div>
+
                     <?php if (isset($component)) { $__componentOriginal649b3037f9e2e054b2cc44fa09cc7848 = $component; } ?>
 <?php if (isset($attributes)) { $__attributesOriginal649b3037f9e2e054b2cc44fa09cc7848 = $attributes; } ?>
 <?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.onboarding.field','data' => ['label' => __($identityFieldLabels['house_address'] ?? 'House address'),'error' => $errors->first('house_address')]] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>

@@ -8,7 +8,11 @@ use App\Enums\Role;
 use App\Enums\StudentStatus;
 use App\Livewire\Student\JobShow;
 use App\Livewire\Student\Onboarding;
+use App\Models\AcademicSession;
+use App\Models\DegreeType;
+use App\Models\Institution;
 use App\Models\JobListing;
+use App\Models\Program;
 use App\Models\StudentProfile;
 use App\Models\User;
 use App\Support\Jobs\JobIdEncoder;
@@ -41,7 +45,17 @@ class OnboardingWizardTest extends TestCase
 
     protected function studentUser(): User
     {
-        $user = User::factory()->create();
+        $domain = 'wizard-'.fake()->unique()->numerify('####').'.test';
+        $institution = Institution::factory()->create([
+            'is_active' => true,
+            'domain' => $domain,
+        ]);
+
+        $user = User::factory()->create([
+            'institution_id' => $institution->id,
+            'email' => 'student'.fake()->unique()->numerify('####').'@'.$domain,
+            'email_verified_at' => now(),
+        ]);
         $user->assignRole(Role::Student->value);
 
         return $user;
@@ -50,14 +64,47 @@ class OnboardingWizardTest extends TestCase
     /**
      * @return array<string, mixed>
      */
-    protected function identityState(): array
+    protected function academicStateFor(User $user): array
     {
+        $degree = DegreeType::factory()->create([
+            'institution_id' => $user->institution_id,
+            'name' => 'BSc',
+        ]);
+        $program = Program::factory()->create([
+            'institution_id' => $user->institution_id,
+            'degree_type_id' => $degree->id,
+            'name' => 'Demo Programme',
+        ]);
+        $session = AcademicSession::factory()->winter()->create([
+            'institution_id' => $user->institution_id,
+            'name' => 'Winter',
+        ]);
+
         return [
+            'degree_type_id' => $degree->id,
+            'program_id' => $program->id,
+            'academic_session_id' => $session->id,
+            'start_year' => 2025,
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    protected function identityState(?User $user = null): array
+    {
+        $state = [
             'student_status' => StudentStatus::Cypriot->value,
             'passport_no' => 'SYN-PASS-WIZ-001',
             'student_id' => 'NUP-WIZ-9001',
             'house_address' => '1 Wizard Lane, Paphos',
         ];
+
+        if ($user !== null) {
+            $state = array_merge($state, $this->academicStateFor($user));
+        }
+
+        return $state;
     }
 
     public function test_student_can_complete_onboarding_and_access_portal_with_apply_blocked(): void
@@ -66,7 +113,7 @@ class OnboardingWizardTest extends TestCase
 
         $component = Livewire::actingAs($user)
             ->test(Onboarding::class)
-            ->set($this->identityState());
+            ->set($this->identityState($user));
 
         $this->withPassportUpload($component)
             ->call('saveIdentity')
@@ -159,7 +206,7 @@ class OnboardingWizardTest extends TestCase
 
         $component = Livewire::actingAs($user)
             ->test(Onboarding::class)
-            ->set($this->identityState())
+            ->set($this->identityState($user))
             ->set('student_id', 'NUP-DUP-0001');
 
         $this->withPassportUpload($component)
@@ -171,7 +218,7 @@ class OnboardingWizardTest extends TestCase
     {
         $user = $this->studentUser();
 
-        $component = Livewire::actingAs($user)->test(Onboarding::class)->set($this->identityState());
+        $component = Livewire::actingAs($user)->test(Onboarding::class)->set($this->identityState($user));
         $this->withPassportUpload($component)
             ->call('saveIdentity')
             ->set('educations', [['institution' => 'Neapolis University Pafos', 'is_current_nup_enrolment' => true]])

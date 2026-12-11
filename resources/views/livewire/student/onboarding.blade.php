@@ -102,6 +102,73 @@
                         </x-onboarding.field>
                     </div>
 
+                    <div class="grid gap-4 sm:grid-cols-3">
+                        <x-onboarding.field :label="__('Degree type')" :error="$errors->first('degree_type_id')">
+                            <select
+                                wire:model.live="degree_type_id"
+                                data-test="degree-type"
+                                @class([$inputClass, 'border-red-500' => $errors->has('degree_type_id')])
+                            >
+                                <option value="">{{ __('Select degree') }}</option>
+                                @foreach ($degreeTypes as $degree)
+                                    <option value="{{ $degree->id }}">{{ $degree->name }}</option>
+                                @endforeach
+                            </select>
+                        </x-onboarding.field>
+
+                        <x-onboarding.field :label="__('Program')" :error="$errors->first('program_id')">
+                            <select
+                                wire:model.live="program_id"
+                                data-test="program"
+                                @class([$inputClass, 'border-red-500' => $errors->has('program_id')])
+                            >
+                                <option value="">{{ __('Select program') }}</option>
+                                @foreach ($programs as $program)
+                                    <option value="{{ $program->id }}">{{ $program->name }}</option>
+                                @endforeach
+                            </select>
+                        </x-onboarding.field>
+
+                        <x-onboarding.field :label="__('Starting session')" :error="$errors->first('academic_session_id')">
+                            <select
+                                wire:model="academic_session_id"
+                                data-test="academic-session"
+                                @class([$inputClass, 'border-red-500' => $errors->has('academic_session_id')])
+                            >
+                                <option value="">{{ __('Select session') }}</option>
+                                @foreach ($academicSessions as $session)
+                                    <option value="{{ $session->id }}">{{ $session->name }} ({{ $session->rangeLabel() }})</option>
+                                @endforeach
+                            </select>
+                        </x-onboarding.field>
+                    </div>
+
+                    <div class="grid gap-4 sm:grid-cols-2">
+                        <x-onboarding.field :label="__('Start year')" :error="$errors->first('start_year')">
+                            <select
+                                wire:model="start_year"
+                                data-test="start-year"
+                                @class([$inputClass, 'border-red-500' => $errors->has('start_year')])
+                            >
+                                <option value="">{{ __('Select year') }}</option>
+                                @foreach ($startYearOptions as $year)
+                                    <option value="{{ $year }}">{{ $year }}</option>
+                                @endforeach
+                            </select>
+                        </x-onboarding.field>
+
+                        @if ($selectedProgram)
+                            <div class="rounded-xl border border-hairline bg-subtle/50 px-3.5 py-3 text-sm text-muted">
+                                <p class="font-mono text-[10px] uppercase tracking-wider">{{ __('Program length') }}</p>
+                                <p class="mt-1 text-ink">
+                                    {{ __('This program has :count teaching semesters; the last is thesis / no classes.', [
+                                        'count' => $selectedProgram->teaching_semester_count,
+                                    ]) }}
+                                </p>
+                            </div>
+                        @endif
+                    </div>
+
                     <x-onboarding.field
                         :label="__($identityFieldLabels['house_address'] ?? 'House address')"
                         :error="$errors->first('house_address')"

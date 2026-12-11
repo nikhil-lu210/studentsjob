@@ -25,6 +25,10 @@ class StudentOnboardingCompletion
             $missing[] = __('Complete your identity details and documents.');
         }
 
+        if (! $profile->degree_type_id || ! $profile->program_id || ! $profile->academic_session_id || ! $profile->start_year) {
+            $missing[] = __('Select your degree type, program, session, and start year.');
+        }
+
         $educationCount = $profile->educations()->count();
         $currentNupCount = $profile->educations()->where('is_current_nup_enrolment', true)->count();
 

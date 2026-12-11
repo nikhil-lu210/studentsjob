@@ -38,6 +38,16 @@ class Institution extends Model
         return $this->hasMany(EmployerInstitution::class);
     }
 
+    public function degreeTypes(): HasMany
+    {
+        return $this->hasMany(DegreeType::class);
+    }
+
+    public function programs(): HasMany
+    {
+        return $this->hasMany(Program::class);
+    }
+
     public function scopeActive(Builder $query): Builder
     {
         return $query->where('is_active', true)->orderBy('name');

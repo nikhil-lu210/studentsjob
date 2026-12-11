@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\DocumentsStatus;
+use App\Enums\IntakeSeason;
 use App\Enums\StudentStatus;
 use App\Services\Identifiers\IdentifierHasher;
 use App\Services\Student\StudentDocumentRequirements;
@@ -32,8 +33,15 @@ class StudentProfile extends Model
     protected $fillable = [
         'user_id',
         'institution_id',
+        'degree_type_id',
+        'program_id',
+        'intake_id',
+        'intake_season',
+        'start_year',
+        'academic_session_id',
         'student_status',
         'is_first_semester',
+        'max_weekly_hours',
         'passport_no',
         'passport_no_hash',
         'residence_doc_no',
@@ -70,7 +78,10 @@ class StudentProfile extends Model
     {
         return [
             'student_status' => StudentStatus::class,
+            'intake_season' => IntakeSeason::class,
+            'start_year' => 'integer',
             'is_first_semester' => 'boolean',
+            'max_weekly_hours' => 'integer',
             'has_no_job_experience' => 'boolean',
             'onboarding_step' => 'integer',
             'profile_completed_at' => 'datetime',
@@ -89,9 +100,34 @@ class StudentProfile extends Model
         return $this->belongsTo(Institution::class);
     }
 
+    public function degreeType(): BelongsTo
+    {
+        return $this->belongsTo(DegreeType::class);
+    }
+
+    public function program(): BelongsTo
+    {
+        return $this->belongsTo(Program::class);
+    }
+
+    public function intake(): BelongsTo
+    {
+        return $this->belongsTo(Intake::class);
+    }
+
+    public function academicSession(): BelongsTo
+    {
+        return $this->belongsTo(AcademicSession::class);
+    }
+
     public function timetables(): HasMany
     {
         return $this->hasMany(StudentTimetable::class);
+    }
+
+    public function scheduleExceptions(): HasMany
+    {
+        return $this->hasMany(ScheduleException::class);
     }
 
     public function jobApplications(): HasMany

@@ -7,6 +7,7 @@ use App\Enums\ComplianceDecisionContext;
 use App\Models\JobApplication;
 use App\Models\JobListing;
 use App\Models\User;
+use App\Support\Academic\FindValidProgramRoutine;
 use App\Support\Text\PlainTextSanitizer;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -20,6 +21,7 @@ class ApplyToJob
     public function __construct(
         protected EvaluateListingCompliance $evaluateCompliance,
         protected PlainTextSanitizer $sanitizer,
+        protected FindValidProgramRoutine $validProgramRoutine,
     ) {}
 
     public function apply(User $user, JobListing $listing, string $note = ''): JobApplication
@@ -59,6 +61,14 @@ class ApplyToJob
             ->exists()) {
             throw ValidationException::withMessages([
                 'application' => __('You have already applied to this listing.'),
+            ]);
+        }
+
+        $on = $listing->starts_on ?? now();
+        if ($this->validProgramRoutine->teachingRequiresPublishedRoutine($profile, $on)
+            && $this->validProgramRoutine->forProfile($profile, $on) === null) {
+            throw ValidationException::withMessages([
+                'application' => __('Your routine has not been published yet'),
             ]);
         }
 
