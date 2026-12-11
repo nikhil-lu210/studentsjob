@@ -17,6 +17,7 @@ use App\Models\EmployerInstitution;
 use App\Models\JobListing;
 use App\Models\Sector;
 use App\Support\Jobs\JobIdEncoder;
+use App\Support\Jobs\ResolveSectorSelection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
@@ -37,7 +38,8 @@ class JobForm extends Component
 
     public string $title = '';
 
-    public ?int $sector_id = null;
+    /** Existing sector id, or a new sector name from Select2 tags. */
+    public int|string|null $sector_id = null;
 
     public string $employment_type = '';
 
@@ -99,7 +101,7 @@ class JobForm extends Component
         try {
             $listing = $save->handleForEmployer(Auth::user(), $this->selectedEmployer(), $this->formInput(), $this->currentListing());
         } catch (ValidationException $exception) {
-            $this->setErrorBag($exception->validator);
+            $this->setErrorBag($exception->validator->getMessageBag());
 
             return;
         }
@@ -115,7 +117,7 @@ class JobForm extends Component
         try {
             $listing = $save->handleForEmployer(Auth::user(), $this->selectedEmployer(), $this->formInput(), $this->currentListing());
         } catch (ValidationException $exception) {
-            $this->setErrorBag($exception->validator);
+            $this->setErrorBag($exception->validator->getMessageBag());
 
             return;
         }
@@ -132,7 +134,7 @@ class JobForm extends Component
             $listing = $save->handleForEmployer(Auth::user(), $this->selectedEmployer(), $this->formInput(), $this->currentListing());
             $publish->handle($listing, Auth::user());
         } catch (ValidationException $exception) {
-            $this->setErrorBag($exception->validator);
+            $this->setErrorBag($exception->validator->getMessageBag());
 
             return;
         }
@@ -202,9 +204,12 @@ class JobForm extends Component
      */
     protected function formInput(): array
     {
+        $sector = app(ResolveSectorSelection::class)->handle($this->sector_id);
+        $this->sector_id = $sector->id;
+
         return [
             'title' => $this->title,
-            'sector_id' => $this->sector_id,
+            'sector_id' => $sector->id,
             'employment_type' => $this->employment_type,
             'is_unpaid' => $this->is_unpaid,
             'pay_min' => $this->pay_min !== null && $this->pay_min !== '' ? $this->pay_min : null,

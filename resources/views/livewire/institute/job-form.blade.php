@@ -1,7 +1,7 @@
-<div class="max-w-3xl mx-auto space-y-6">
+<div class="mx-auto max-w-3xl space-y-6">
     <div class="flex flex-wrap items-center justify-between gap-3">
         <a href="{{ route('institute.vacancies') }}" wire:navigate class="text-xs font-mono text-muted underline underline-offset-4">← {{ __('Back to vacancies') }}</a>
-        <span class="font-mono text-[11px] text-muted uppercase">{{ $previewing ? __('Preview') : ($hash ? __('Edit draft') : __('New listing')) }}</span>
+        <span class="font-mono text-[11px] uppercase text-muted">{{ $previewing ? __('Preview') : ($hash ? __('Edit draft') : __('New listing')) }}</span>
     </div>
 
     @if ($previewing)
@@ -11,10 +11,10 @@
                 <span class="font-medium text-ink">{{ $selectedEmployer?->company_name }}</span>
                 · {{ $location }} · {{ $scheduled_hours_per_week }} hrs/wk
             </p>
-            <p class="text-sm text-ink/90 leading-relaxed whitespace-pre-wrap">{{ $description }}</p>
+            <p class="whitespace-pre-wrap text-sm leading-relaxed text-ink/90">{{ $description }}</p>
             <div class="flex flex-wrap gap-2 border-t border-hairline pt-4">
-                <button type="button" wire:click="backToEdit" class="px-4 py-2.5 text-xs font-mono border border-hairline rounded-xl">{{ __('Back to edit') }}</button>
-                <button type="button" wire:click="publish" class="px-4 py-2.5 text-xs font-mono bg-ink text-paper rounded-xl">{{ __('Publish now') }}</button>
+                <button type="button" wire:click="backToEdit" class="rounded-xl border border-hairline px-4 py-2.5 font-mono text-xs">{{ __('Back to edit') }}</button>
+                <button type="button" wire:click="publish" class="rounded-xl bg-ink px-4 py-2.5 font-mono text-xs text-paper">{{ __('Publish now') }}</button>
             </div>
         </x-ui.card>
     @else
@@ -25,133 +25,148 @@
             </div>
 
             @if ($errors->any())
-                <div class="p-3.5 rounded-xl border border-hairline bg-subtle text-xs font-mono text-ink">
+                <div class="rounded-xl border border-hairline bg-subtle p-3.5 font-mono text-xs text-ink">
                     {{ $errors->first() }}
                 </div>
             @endif
 
             <div class="space-y-4">
-                <div class="space-y-1.5">
-                    <label class="block font-mono text-[11px] uppercase tracking-wider text-muted">{{ __('Employer') }}</label>
-                    <select wire:model="employer_id" @disabled($hash !== null) class="w-full px-3.5 py-2.5 text-sm border border-hairline rounded-lg disabled:opacity-60">
-                        <option value="">{{ __('Select employer') }}</option>
-                        @foreach ($partners as $partner)
-                            <option value="{{ $partner->id }}">{{ $partner->company_name }}</option>
-                        @endforeach
-                    </select>
-                    @error('employer_id') <p class="text-xs text-red-600">{{ $message }}</p> @enderror
+                <x-form.field>
+                    <x-form.label required>{{ __('Employer') }}</x-form.label>
+                    <x-form.select2
+                        model="employer_id"
+                        :value="$employer_id"
+                        :disabled="$hash !== null"
+                        :placeholder="__('Select employer')"
+                        :options="$partners->map(fn ($partner) => ['value' => $partner->id, 'label' => $partner->company_name])->values()->all()"
+                    />
+                    <x-form.error name="employer_id" />
+                </x-form.field>
+
+                <x-form.field>
+                    <x-form.label required>{{ __('Title') }}</x-form.label>
+                    <x-form.input wire:model="title" />
+                    <x-form.error name="title" />
+                </x-form.field>
+
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <x-form.field>
+                        <x-form.label required>{{ __('Sector') }}</x-form.label>
+                        <x-form.select2-tags
+                            model="sector_id"
+                            :value="$sector_id"
+                            :placeholder="__('Select or type a sector')"
+                            :options="$sectors->map(fn ($sector) => ['value' => $sector->id, 'label' => $sector->name])->values()->all()"
+                        />
+                        <x-form.error name="sector_id" />
+                    </x-form.field>
+
+                    <x-form.field>
+                        <x-form.label required>{{ __('Type') }}</x-form.label>
+                        <x-form.nice-select
+                            model="employment_type"
+                            :value="$employment_type"
+                            :options="collect($employmentTypes)->map(fn ($type) => ['value' => $type->value, 'label' => $type->label()])->values()->all()"
+                        />
+                        <x-form.error name="employment_type" />
+                    </x-form.field>
                 </div>
 
-                <div class="space-y-1.5">
-                    <label class="block font-mono text-[11px] uppercase tracking-wider text-muted">{{ __('Title') }}</label>
-                    <input type="text" wire:model="title" class="w-full px-3.5 py-2.5 text-sm border border-hairline rounded-lg" />
-                    @error('title') <p class="text-xs text-red-600">{{ $message }}</p> @enderror
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div class="space-y-1.5">
-                        <label class="block font-mono text-[11px] uppercase tracking-wider text-muted">{{ __('Sector') }}</label>
-                        <select wire:model="sector_id" class="w-full px-3.5 py-2.5 text-sm border border-hairline rounded-lg">
-                            <option value="">{{ __('Select sector') }}</option>
-                            @foreach ($sectors as $sector)
-                                <option value="{{ $sector->id }}">{{ $sector->name }}</option>
-                            @endforeach
-                        </select>
-                        @error('sector_id') <p class="text-xs text-red-600">{{ $message }}</p> @enderror
-                    </div>
-                    <div class="space-y-1.5">
-                        <label class="block font-mono text-[11px] uppercase tracking-wider text-muted">{{ __('Type') }}</label>
-                        <select wire:model="employment_type" class="w-full px-3.5 py-2.5 text-sm border border-hairline rounded-lg">
-                            @foreach ($employmentTypes as $type)
-                                <option value="{{ $type->value }}">{{ $type->label() }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-                </div>
-
-                <div class="space-y-2">
-                    <label class="inline-flex items-center gap-2 text-sm text-ink">
-                        <input type="checkbox" wire:model.live="is_unpaid" class="rounded border-hairline" />
-                        {{ __('Unpaid role') }}
-                    </label>
-                </div>
+                <x-form.checkbox wire:model.live="is_unpaid">{{ __('Unpaid role') }}</x-form.checkbox>
 
                 @unless ($is_unpaid)
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                        <div class="space-y-1.5">
-                            <label class="block font-mono text-[11px] uppercase tracking-wider text-muted">{{ __('Pay min (EUR)') }}</label>
-                            <input type="number" step="0.01" wire:model="pay_min" class="w-full px-3.5 py-2.5 text-sm border border-hairline rounded-lg" />
-                            @error('pay_min') <p class="text-xs text-red-600">{{ $message }}</p> @enderror
-                        </div>
-                        <div class="space-y-1.5">
-                            <label class="block font-mono text-[11px] uppercase tracking-wider text-muted">{{ __('Pay max (optional)') }}</label>
-                            <input type="number" step="0.01" wire:model="pay_max" class="w-full px-3.5 py-2.5 text-sm border border-hairline rounded-lg" />
-                        </div>
-                        <div class="space-y-1.5">
-                            <label class="block font-mono text-[11px] uppercase tracking-wider text-muted">{{ __('Pay period') }}</label>
-                            <select wire:model="pay_period" class="w-full px-3.5 py-2.5 text-sm border border-hairline rounded-lg">
-                                @foreach ($payPeriods as $period)
-                                    <option value="{{ $period->value }}">{{ $period->label() }}</option>
-                                @endforeach
-                            </select>
-                        </div>
+                    <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                        <x-form.field>
+                            <x-form.label required>{{ __('Pay min (EUR)') }}</x-form.label>
+                            <x-form.input type="number" step="0.01" wire:model="pay_min" />
+                            <x-form.error name="pay_min" />
+                        </x-form.field>
+                        <x-form.field>
+                            <x-form.label>{{ __('Pay max (optional)') }}</x-form.label>
+                            <x-form.input type="number" step="0.01" wire:model="pay_max" />
+                            <x-form.error name="pay_max" />
+                        </x-form.field>
+                        <x-form.field>
+                            <x-form.label required>{{ __('Pay period') }}</x-form.label>
+                            <x-form.nice-select
+                                model="pay_period"
+                                :value="$pay_period"
+                                :options="collect($payPeriods)->map(fn ($period) => ['value' => $period->value, 'label' => $period->label()])->values()->all()"
+                            />
+                            <x-form.error name="pay_period" />
+                        </x-form.field>
                     </div>
                 @endunless
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div class="space-y-1.5">
-                        <label class="block font-mono text-[11px] uppercase tracking-wider text-muted">{{ __('Weekly hours') }}</label>
-                        <input type="number" wire:model="scheduled_hours_per_week" min="1" max="48" class="w-full px-3.5 py-2.5 text-sm border border-hairline rounded-lg" />
-                        @error('scheduled_hours_per_week') <p class="text-xs text-red-600">{{ $message }}</p> @enderror
-                    </div>
-                    <div class="space-y-1.5">
-                        <label class="block font-mono text-[11px] uppercase tracking-wider text-muted">{{ __('Application deadline') }}</label>
-                        <input type="date" wire:model="ends_on" class="w-full px-3.5 py-2.5 text-sm border border-hairline rounded-lg" />
-                        @error('ends_on') <p class="text-xs text-red-600">{{ $message }}</p> @enderror
-                    </div>
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <x-form.field>
+                        <x-form.label required>{{ __('Weekly hours') }}</x-form.label>
+                        <x-form.input type="number" min="1" max="48" wire:model="scheduled_hours_per_week" />
+                        <x-form.error name="scheduled_hours_per_week" />
+                    </x-form.field>
+                    <x-form.field>
+                        <x-form.label required>{{ __('Application deadline') }}</x-form.label>
+                        <x-form.date
+                            model="ends_on"
+                            :value="$ends_on"
+                            :min="now()->toDateString()"
+                            :placeholder="__('Select deadline')"
+                        />
+                        <x-form.error name="ends_on" />
+                    </x-form.field>
                 </div>
 
-                <div class="space-y-1.5">
-                    <label class="block font-mono text-[11px] uppercase tracking-wider text-muted">{{ __('Work days') }}</label>
+                <x-form.field>
+                    <x-form.label required>{{ __('Work days') }}</x-form.label>
                     <div class="flex flex-wrap gap-2">
                         @foreach ($workDayOptions as $day)
-                            <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-mono border border-hairline rounded-lg">
-                                <input type="checkbox" wire:model="work_days" value="{{ $day }}" />
+                            <label class="inline-flex items-center gap-1.5 rounded-lg border border-hairline px-2.5 py-1.5 font-mono text-xs">
+                                <input type="checkbox" wire:model="work_days" value="{{ $day }}" class="rounded border-hairline" />
                                 {{ strtoupper($day) }}
                             </label>
                         @endforeach
                     </div>
-                    @error('work_days') <p class="text-xs text-red-600">{{ $message }}</p> @enderror
+                    <x-form.error name="work_days" />
+                </x-form.field>
+
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <x-form.field>
+                        <x-form.label required>{{ __('Starts at') }}</x-form.label>
+                        <x-form.time
+                            model="work_starts_at"
+                            :value="$work_starts_at"
+                            :placeholder="__('Start time')"
+                        />
+                        <x-form.error name="work_starts_at" />
+                    </x-form.field>
+                    <x-form.field>
+                        <x-form.label required>{{ __('Ends at') }}</x-form.label>
+                        <x-form.time
+                            model="work_ends_at"
+                            :value="$work_ends_at"
+                            :placeholder="__('End time')"
+                        />
+                        <x-form.error name="work_ends_at" />
+                    </x-form.field>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div class="space-y-1.5">
-                        <label class="block font-mono text-[11px] uppercase tracking-wider text-muted">{{ __('Starts at') }}</label>
-                        <input type="time" wire:model="work_starts_at" class="w-full px-3.5 py-2.5 text-sm border border-hairline rounded-lg" />
-                    </div>
-                    <div class="space-y-1.5">
-                        <label class="block font-mono text-[11px] uppercase tracking-wider text-muted">{{ __('Ends at') }}</label>
-                        <input type="time" wire:model="work_ends_at" class="w-full px-3.5 py-2.5 text-sm border border-hairline rounded-lg" />
-                    </div>
-                </div>
+                <x-form.field>
+                    <x-form.label required>{{ __('Location') }}</x-form.label>
+                    <x-form.input wire:model="location" />
+                    <x-form.error name="location" />
+                </x-form.field>
 
-                <div class="space-y-1.5">
-                    <label class="block font-mono text-[11px] uppercase tracking-wider text-muted">{{ __('Location') }}</label>
-                    <input type="text" wire:model="location" class="w-full px-3.5 py-2.5 text-sm border border-hairline rounded-lg" />
-                    @error('location') <p class="text-xs text-red-600">{{ $message }}</p> @enderror
-                </div>
-
-                <div class="space-y-1.5">
-                    <label class="block font-mono text-[11px] uppercase tracking-wider text-muted">{{ __('Description') }}</label>
-                    <textarea wire:model="description" rows="8" class="w-full px-3.5 py-2.5 text-sm border border-hairline rounded-lg"></textarea>
-                    @error('description') <p class="text-xs text-red-600">{{ $message }}</p> @enderror
-                </div>
+                <x-form.field>
+                    <x-form.label required>{{ __('Description') }}</x-form.label>
+                    <x-form.textarea wire:model="description" rows="8" />
+                    <x-form.error name="description" />
+                </x-form.field>
             </div>
 
             <div class="flex flex-wrap gap-2 border-t border-hairline pt-4">
-                <button type="button" wire:click="saveDraft" class="px-4 py-2.5 text-xs font-mono border border-hairline rounded-xl">{{ __('Save draft') }}</button>
-                <button type="button" wire:click="preview" class="px-4 py-2.5 text-xs font-mono border border-hairline rounded-xl">{{ __('Preview') }}</button>
-                <button type="button" wire:click="publish" class="px-4 py-2.5 text-xs font-mono bg-ink text-paper rounded-xl">{{ __('Publish') }}</button>
+                <button type="button" wire:click="saveDraft" class="rounded-xl border border-hairline px-4 py-2.5 font-mono text-xs">{{ __('Save draft') }}</button>
+                <button type="button" wire:click="preview" class="rounded-xl border border-hairline px-4 py-2.5 font-mono text-xs">{{ __('Preview') }}</button>
+                <button type="button" wire:click="publish" class="rounded-xl bg-ink px-4 py-2.5 font-mono text-xs text-paper">{{ __('Publish') }}</button>
             </div>
         </x-ui.card>
     @endif

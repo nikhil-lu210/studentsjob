@@ -110,6 +110,7 @@
     <?php app('livewire')->forceAssetInjection(); ?>
 <?php echo app('flux')->scripts(); ?>
 
+    <?php echo $__env->make('partials.form-enhanced-controls', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
 </body>
 </html>
 <?php /**PATH C:\laragon\www\studentsjob\resources\views/layouts/portal.blade.php ENDPATH**/ ?>

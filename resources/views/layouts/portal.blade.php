@@ -58,5 +58,6 @@
     </div>
 
     @fluxScripts
+    @include('partials.form-enhanced-controls')
 </body>
 </html>
