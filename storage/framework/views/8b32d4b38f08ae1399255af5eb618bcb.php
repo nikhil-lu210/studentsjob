@@ -1,70 +1,111 @@
 <?php # [BlazeVersion]:{v3} ?>
-<?php # [BlazeFolded]:{flux::navlist}:{C:\laragon\www\studentsjob\vendor\livewire\flux\stubs\resources\views\flux/navlist/index.blade.php}:{1795012154} ?>
-<?php # [BlazeFolded]:{flux::separator}:{C:\laragon\www\studentsjob\vendor\livewire\flux\stubs\resources\views\flux/separator.blade.php}:{1795012154} ?>
-<?php # [BlazeFolded]:{flux::heading}:{C:\laragon\www\studentsjob\vendor\livewire\flux\stubs\resources\views\flux/heading.blade.php}:{1795012154} ?>
-<?php # [BlazeFolded]:{flux::subheading}:{C:\laragon\www\studentsjob\vendor\livewire\flux\stubs\resources\views\flux/subheading.blade.php}:{1795012154} ?>
-<div class="flex items-start max-md:flex-col">
-    <div class="me-10 w-full pb-4 md:w-[220px]">
-        <?php ob_start(); ?><?php $__blaze->pushData(['ariaLabel' => e(__('Settings'))]); $__env->pushConsumableComponentData(['ariaLabel' => e(__('Settings'))]); ?><nav class="flex flex-col overflow-visible min-h-auto" aria-label="<?php echo e(__('Settings')); ?>" data-flux-navlist>
-    <?php ob_start(); ?>
-            <?php if (!function_exists('_aa809098bc47c66f8c365c6de84b60f7')) { require $__blaze->compile('C:\laragon\www\studentsjob\vendor\livewire\flux\stubs\resources\views\flux/navlist/item.blade.php'); } ?>
-<?php if (isset($__slotsaa809098bc47c66f8c365c6de84b60f7)) { $__slotsStackaa809098bc47c66f8c365c6de84b60f7[] = $__slotsaa809098bc47c66f8c365c6de84b60f7; } ?>
-<?php if (isset($__dataaa809098bc47c66f8c365c6de84b60f7)) { $__dataStackaa809098bc47c66f8c365c6de84b60f7[] = $__dataaa809098bc47c66f8c365c6de84b60f7; } ?>
-<?php $__dataaa809098bc47c66f8c365c6de84b60f7 = ['href' => route('profile.edit'),'wire:navigate' => true]; ?>
-<?php $__slotsaa809098bc47c66f8c365c6de84b60f7 = []; ?>
-<?php $__blaze->pushData($__dataaa809098bc47c66f8c365c6de84b60f7); ?>
-<?php ob_start(); ?><?php echo e(__('Profile')); ?><?php $__slotsaa809098bc47c66f8c365c6de84b60f7['slot'] = new \Illuminate\View\ComponentSlot(trim(ob_get_clean()), []); ?>
-<?php $__blaze->pushSlots($__slotsaa809098bc47c66f8c365c6de84b60f7); ?>
-<?php _aa809098bc47c66f8c365c6de84b60f7($__blaze, $__dataaa809098bc47c66f8c365c6de84b60f7, ['href' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($__dataaa809098bc47c66f8c365c6de84b60f7['href']), 'wire:navigate' => true], $__slotsaa809098bc47c66f8c365c6de84b60f7, $__this ?? (isset($this) ? $this : null)); ?>
-<?php if (! empty($__slotsStackaa809098bc47c66f8c365c6de84b60f7)) { $__slotsaa809098bc47c66f8c365c6de84b60f7 = array_pop($__slotsStackaa809098bc47c66f8c365c6de84b60f7); } ?>
-<?php if (! empty($__dataStackaa809098bc47c66f8c365c6de84b60f7)) { $__dataaa809098bc47c66f8c365c6de84b60f7 = array_pop($__dataStackaa809098bc47c66f8c365c6de84b60f7); } ?>
-<?php $__blaze->popData(); ?>
-            <?php if (!function_exists('_aa809098bc47c66f8c365c6de84b60f7')) { require $__blaze->compile('C:\laragon\www\studentsjob\vendor\livewire\flux\stubs\resources\views\flux/navlist/item.blade.php'); } ?>
-<?php if (isset($__slotsaa809098bc47c66f8c365c6de84b60f7)) { $__slotsStackaa809098bc47c66f8c365c6de84b60f7[] = $__slotsaa809098bc47c66f8c365c6de84b60f7; } ?>
-<?php if (isset($__dataaa809098bc47c66f8c365c6de84b60f7)) { $__dataStackaa809098bc47c66f8c365c6de84b60f7[] = $__dataaa809098bc47c66f8c365c6de84b60f7; } ?>
-<?php $__dataaa809098bc47c66f8c365c6de84b60f7 = ['href' => route('security.edit'),'wire:navigate' => true]; ?>
-<?php $__slotsaa809098bc47c66f8c365c6de84b60f7 = []; ?>
-<?php $__blaze->pushData($__dataaa809098bc47c66f8c365c6de84b60f7); ?>
-<?php ob_start(); ?><?php echo e(__('Security')); ?><?php $__slotsaa809098bc47c66f8c365c6de84b60f7['slot'] = new \Illuminate\View\ComponentSlot(trim(ob_get_clean()), []); ?>
-<?php $__blaze->pushSlots($__slotsaa809098bc47c66f8c365c6de84b60f7); ?>
-<?php _aa809098bc47c66f8c365c6de84b60f7($__blaze, $__dataaa809098bc47c66f8c365c6de84b60f7, ['href' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($__dataaa809098bc47c66f8c365c6de84b60f7['href']), 'wire:navigate' => true], $__slotsaa809098bc47c66f8c365c6de84b60f7, $__this ?? (isset($this) ? $this : null)); ?>
-<?php if (! empty($__slotsStackaa809098bc47c66f8c365c6de84b60f7)) { $__slotsaa809098bc47c66f8c365c6de84b60f7 = array_pop($__slotsStackaa809098bc47c66f8c365c6de84b60f7); } ?>
-<?php if (! empty($__dataStackaa809098bc47c66f8c365c6de84b60f7)) { $__dataaa809098bc47c66f8c365c6de84b60f7 = array_pop($__dataStackaa809098bc47c66f8c365c6de84b60f7); } ?>
-<?php $__blaze->popData(); ?>
-            <?php if (!function_exists('_aa809098bc47c66f8c365c6de84b60f7')) { require $__blaze->compile('C:\laragon\www\studentsjob\vendor\livewire\flux\stubs\resources\views\flux/navlist/item.blade.php'); } ?>
-<?php if (isset($__slotsaa809098bc47c66f8c365c6de84b60f7)) { $__slotsStackaa809098bc47c66f8c365c6de84b60f7[] = $__slotsaa809098bc47c66f8c365c6de84b60f7; } ?>
-<?php if (isset($__dataaa809098bc47c66f8c365c6de84b60f7)) { $__dataStackaa809098bc47c66f8c365c6de84b60f7[] = $__dataaa809098bc47c66f8c365c6de84b60f7; } ?>
-<?php $__dataaa809098bc47c66f8c365c6de84b60f7 = ['href' => route('appearance.edit'),'wire:navigate' => true]; ?>
-<?php $__slotsaa809098bc47c66f8c365c6de84b60f7 = []; ?>
-<?php $__blaze->pushData($__dataaa809098bc47c66f8c365c6de84b60f7); ?>
-<?php ob_start(); ?><?php echo e(__('Appearance')); ?><?php $__slotsaa809098bc47c66f8c365c6de84b60f7['slot'] = new \Illuminate\View\ComponentSlot(trim(ob_get_clean()), []); ?>
-<?php $__blaze->pushSlots($__slotsaa809098bc47c66f8c365c6de84b60f7); ?>
-<?php _aa809098bc47c66f8c365c6de84b60f7($__blaze, $__dataaa809098bc47c66f8c365c6de84b60f7, ['href' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($__dataaa809098bc47c66f8c365c6de84b60f7['href']), 'wire:navigate' => true], $__slotsaa809098bc47c66f8c365c6de84b60f7, $__this ?? (isset($this) ? $this : null)); ?>
-<?php if (! empty($__slotsStackaa809098bc47c66f8c365c6de84b60f7)) { $__slotsaa809098bc47c66f8c365c6de84b60f7 = array_pop($__slotsStackaa809098bc47c66f8c365c6de84b60f7); } ?>
-<?php if (! empty($__dataStackaa809098bc47c66f8c365c6de84b60f7)) { $__dataaa809098bc47c66f8c365c6de84b60f7 = array_pop($__dataStackaa809098bc47c66f8c365c6de84b60f7); } ?>
-<?php $__blaze->popData(); ?>
-        <?php echo trim(ob_get_clean()); ?>
+<?php $attributes ??= new \Illuminate\View\ComponentAttributeBag;
 
-</nav>
-<?php $__blaze->popData(); $__env->popConsumableComponentData(); ?><?php echo ltrim(ob_get_clean()); ?>
-    </div>
+$__newAttributes = [];
+$__propNames = \Illuminate\View\ComponentAttributeBag::extractPropNames(([
+    'heading' => null,
+    'subheading' => null,
+    'active' => null,
+]));
 
-    <?php ob_start(); ?><div data-orientation="horizontal" role="none" class="border-0 [print-color-adjust:exact] bg-zinc-800/15 dark:bg-white/20 h-px w-full md:hidden" data-flux-separator></div>
-<?php echo ltrim(ob_get_clean()); ?>
+foreach ($attributes->all() as $__key => $__value) {
+    if (in_array($__key, $__propNames)) {
+        $$__key = $$__key ?? $__value;
+    } else {
+        $__newAttributes[$__key] = $__value;
+    }
+}
 
-    <div class="flex-1 self-stretch max-md:pt-6">
-        <?php ob_start(); ?><div class="font-medium [:where(&amp;)]:text-zinc-800 [:where(&amp;)]:dark:text-white text-sm [&amp;:has(+[data-flux-subheading])]:mb-2 [[data-flux-subheading]+&amp;]:mt-2" data-flux-heading><?php ob_start(); ?><?php echo e($heading ?? ''); ?><?php echo trim(ob_get_clean()); ?></div>
-<?php echo ltrim(ob_get_clean()); ?>
-        <?php ob_start(); ?><div class="text-sm [:where(&amp;)]:text-zinc-500 [:where(&amp;)]:dark:text-white/70" data-flux-subheading>
-    <?php ob_start(); ?><?php echo e($subheading ?? ''); ?><?php echo trim(ob_get_clean()); ?>
+$attributes = new \Illuminate\View\ComponentAttributeBag($__newAttributes);
 
-</div>
-<?php echo ltrim(ob_get_clean()); ?>
+unset($__propNames);
+unset($__newAttributes);
 
-        <div class="mt-5 w-full max-w-lg">
-            <?php echo e($slot); ?>
+foreach (array_filter(([
+    'heading' => null,
+    'subheading' => null,
+    'active' => null,
+]), 'is_string', ARRAY_FILTER_USE_KEY) as $__key => $__value) {
+    $$__key = $$__key ?? $__value;
+}
 
+$__defined_vars = get_defined_vars();
+
+foreach ($attributes->all() as $__key => $__value) {
+    if (array_key_exists($__key, $__defined_vars)) unset($$__key);
+}
+
+unset($__defined_vars, $__key, $__value); ?>
+
+<?php
+    $items = [
+        ['route' => 'profile.edit', 'label' => __('Profile'), 'key' => 'profile'],
+        ['route' => 'security.edit', 'label' => __('Security'), 'key' => 'security'],
+        ['route' => 'appearance.edit', 'label' => __('Appearance'), 'key' => 'appearance'],
+    ];
+
+    $activeKey = $active;
+    if ($activeKey === null) {
+        $activeKey = match (true) {
+            request()->routeIs('profile.edit') => 'profile',
+            request()->routeIs('security.edit') => 'security',
+            request()->routeIs('appearance.edit') => 'appearance',
+            default => null,
+        };
+    }
+?>
+
+<div class="mx-auto w-full max-w-5xl space-y-5">
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div class="min-w-0">
+            <h1 class="text-2xl font-semibold tracking-tight text-ink"><?php echo e(__('Account settings')); ?></h1>
+            <p class="mt-1.5 max-w-2xl text-sm text-muted">
+                <?php echo e(__('Manage your profile, security, and appearance preferences.')); ?>
+
+            </p>
         </div>
     </div>
+
+    <div class="inline-flex max-w-full gap-1 overflow-x-auto rounded-xl border border-hairline bg-paper p-1 shadow-card">
+        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__currentLoopData = $items; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $item): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoopIteration(); ?><?php endif; ?>
+            <?php $current = $activeKey === $item['key']; ?>
+            <a
+                href="<?php echo e(route($item['route'])); ?>"
+                wire:navigate
+                <?php if($current): ?> aria-current="page" <?php endif; ?>
+                class="<?php echo \Illuminate\Support\Arr::toCssClasses([
+                    'shrink-0 rounded-lg px-3.5 py-2 text-sm font-medium transition-colors',
+                    'bg-ink text-paper' => $current,
+                    'text-muted hover:text-ink' => ! $current,
+                ]); ?>"
+                <?php if($current): ?>
+                    style="background-color: #0a0a0a; color: #ffffff;"
+                <?php endif; ?>
+            >
+                <?php echo e($item['label']); ?>
+
+            </a>
+        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::endLoop(); ?><?php endif; ?><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::closeLoop(); ?><?php endif; ?>
+    </div>
+
+    <section class="rounded-2xl border border-hairline bg-paper shadow-card">
+        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($heading || $subheading): ?>
+            <div class="border-b border-hairline px-5 py-4 sm:px-6">
+                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($heading): ?>
+                    <h2 class="text-base font-semibold tracking-tight text-ink"><?php echo e($heading); ?></h2>
+                <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($subheading): ?>
+                    <p class="mt-1 text-sm text-muted"><?php echo e($subheading); ?></p>
+                <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+            </div>
+        <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+
+        <div class="px-5 py-5 sm:px-6 sm:py-6">
+            <div class="mx-auto w-full max-w-lg">
+                <?php echo e($slot); ?>
+
+            </div>
+        </div>
+    </section>
 </div>
 <?php /**PATH C:\laragon\www\studentsjob\resources\views/components/settings/layout.blade.php ENDPATH**/ ?>

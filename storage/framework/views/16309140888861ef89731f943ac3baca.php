@@ -1,5 +1,5 @@
 <?php # [BlazeVersion]:{v3} ?>
-<?php # [BlazeFolded]:{flux::button}:{C:\laragon\www\studentsjob\vendor\livewire\flux\stubs\resources\views\flux/button/index.blade.php}:{1795012154} ?>
+<?php # [BlazeFolded]:{flux::button}:{C:\laragon\www\studentsjob\vendor\livewire\flux\stubs\resources\views\flux/button/index.blade.php}:{1792593958} ?>
 <?php $attributes ??= new \Illuminate\View\ComponentAttributeBag;
 
 $__newAttributes = [];

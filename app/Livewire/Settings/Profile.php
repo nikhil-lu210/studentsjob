@@ -4,6 +4,7 @@ namespace App\Livewire\Settings;
 
 use App\Concerns\ProfileValidationRules;
 use App\Enums\Role;
+use App\Livewire\Concerns\InteractsWithPortal;
 use App\Models\User;
 use App\Support\Auth\UniversityEmailGate;
 use Flux\Flux;
@@ -17,6 +18,7 @@ use Livewire\Component;
 #[Title('Profile settings')]
 class Profile extends Component
 {
+    use InteractsWithPortal;
     use ProfileValidationRules;
 
     public string $name = '';
@@ -30,6 +32,18 @@ class Profile extends Component
     {
         $this->name = Auth::user()->name;
         $this->email = Auth::user()->email;
+    }
+
+    public function render()
+    {
+        return $this->portalView(
+            'livewire.settings.profile',
+            'account-settings',
+            'Settings',
+            'Account',
+            [],
+            __('Account settings'),
+        );
     }
 
     /**

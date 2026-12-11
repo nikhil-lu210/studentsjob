@@ -3,6 +3,7 @@
 namespace App\Livewire\Settings;
 
 use App\Concerns\PasswordValidationRules;
+use App\Livewire\Concerns\InteractsWithPortal;
 use Exception;
 use Flux\Flux;
 use Illuminate\Support\Facades\Auth;
@@ -22,6 +23,7 @@ use Livewire\Component;
 #[Title('Security settings')]
 class Security extends Component
 {
+    use InteractsWithPortal;
     use PasswordValidationRules;
 
     public string $current_password = '';
@@ -314,5 +316,17 @@ class Security extends Component
             'description' => __('To finish enabling two-factor authentication, scan the QR code or enter the setup key in your authenticator app.'),
             'buttonText' => __('Continue'),
         ];
+    }
+
+    public function render()
+    {
+        return $this->portalView(
+            'livewire.settings.security',
+            'account-settings',
+            'Settings',
+            'Security',
+            [],
+            __('Account settings'),
+        );
     }
 }

@@ -1,123 +1,204 @@
 <?php # [BlazeVersion]:{v3} ?>
-<?php # [BlazeFolded]:{flux::heading}:{C:\laragon\www\studentsjob\vendor\livewire\flux\stubs\resources\views\flux/heading.blade.php}:{1795012154} ?>
-<?php # [BlazeFolded]:{flux::subheading}:{C:\laragon\www\studentsjob\vendor\livewire\flux\stubs\resources\views\flux/subheading.blade.php}:{1795012154} ?>
-<?php # [BlazeFolded]:{flux::button}:{C:\laragon\www\studentsjob\vendor\livewire\flux\stubs\resources\views\flux/button/index.blade.php}:{1795012154} ?>
-<?php # [BlazeFolded]:{flux::modal.trigger}:{C:\laragon\www\studentsjob\vendor\livewire\flux\stubs\resources\views\flux/modal/trigger.blade.php}:{1795012154} ?>
-<?php # [BlazeFolded]:{flux::heading}:{C:\laragon\www\studentsjob\vendor\livewire\flux\stubs\resources\views\flux/heading.blade.php}:{1795012154} ?>
-<?php # [BlazeFolded]:{flux::subheading}:{C:\laragon\www\studentsjob\vendor\livewire\flux\stubs\resources\views\flux/subheading.blade.php}:{1795012154} ?>
-<?php # [BlazeFolded]:{flux::button}:{C:\laragon\www\studentsjob\vendor\livewire\flux\stubs\resources\views\flux/button/index.blade.php}:{1795012154} ?>
-<?php # [BlazeFolded]:{flux::modal.close}:{C:\laragon\www\studentsjob\vendor\livewire\flux\stubs\resources\views\flux/modal/close.blade.php}:{1795012154} ?>
-<?php # [BlazeFolded]:{flux::button}:{C:\laragon\www\studentsjob\vendor\livewire\flux\stubs\resources\views\flux/button/index.blade.php}:{1795012154} ?>
-<?php # [BlazeFolded]:{flux::modal}:{C:\laragon\www\studentsjob\vendor\livewire\flux\stubs\resources\views\flux/modal/index.blade.php}:{1795012154} ?>
-<section class="mt-10 space-y-6">
-    <div class="relative mb-5">
-        <?php ob_start(); ?><div class="font-medium [:where(&amp;)]:text-zinc-800 [:where(&amp;)]:dark:text-white text-sm [&amp;:has(+[data-flux-subheading])]:mb-2 [[data-flux-subheading]+&amp;]:mt-2" data-flux-heading><?php ob_start(); ?><?php echo e(__('Delete account')); ?><?php echo trim(ob_get_clean()); ?></div>
-<?php echo ltrim(ob_get_clean()); ?>
-        <?php ob_start(); ?><div class="text-sm [:where(&amp;)]:text-zinc-500 [:where(&amp;)]:dark:text-white/70" data-flux-subheading>
-    <?php ob_start(); ?><?php echo e(__('Delete your account and all of its resources')); ?><?php echo trim(ob_get_clean()); ?>
+<div class="space-y-4">
+    <div>
+        <h3 class="text-sm font-semibold text-ink"><?php echo e(__('Delete account')); ?></h3>
+        <p class="mt-1 text-sm text-muted">
+            <?php echo e(__('Permanently delete your account and all associated data. This cannot be undone.')); ?>
 
-</div>
-<?php echo ltrim(ob_get_clean()); ?>
+        </p>
     </div>
 
-    <?php ob_start(); ?><div
-    class="contents"
-    x-data
-    x-on:click="$el.querySelector('button[disabled]') || $dispatch('modal-show', { name: 'confirm-user-deletion' })"
-        data-flux-modal-trigger
->
-    <?php ob_start(); ?>
-        <?php ob_start(); ?><button type="button" class="relative items-center font-medium justify-center whitespace-nowrap disabled:opacity-50 dark:disabled:opacity-50 disabled:cursor-default disabled:pointer-events-none disabled:shadow-none justify-center h-10 text-sm rounded-lg gap-2 ps-4 pe-4 inline-flex  bg-red-500 hover:bg-red-600 dark:bg-red-600 dark:hover:bg-red-500 text-white  shadow-[inset_0px_1px_var(--color-red-500),inset_0px_2px_--theme(--color-white/.15)] dark:shadow-none [[data-flux-button-group]_&amp;]:border-e [:is([data-flux-button-group]&gt;&amp;:last-child,_[data-flux-button-group]_:last-child&gt;&amp;)]:border-e-0 [[data-flux-button-group]_&amp;]:border-red-600 dark:[[data-flux-button-group]_&amp;]:border-red-900/25" data-flux-button="data-flux-button" data-flux-group-target="data-flux-group-target" x-data="" x-on:click.prevent="$dispatch('open-modal', 'confirm-user-deletion')">
-        <?php ob_start(); ?>
-            <?php echo e(__('Delete account')); ?>
+    <?php if (isset($component)) { $__componentOriginal8a31ff0802d1df0c26bb607f30439b3a = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginal8a31ff0802d1df0c26bb607f30439b3a = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.form.button','data' => ['type' => 'button','variant' => 'secondary','wire:click' => '$set(\'confirmOpen\', true)','dataTest' => 'delete-account-button']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component->withName('form.button'); ?>
+<?php if ($component->shouldRender()): ?>
+<?php $__env->startComponent($component->resolveView(), $component->data()); ?>
+<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
+<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
+<?php endif; ?>
+<?php $component->withAttributes(['type' => 'button','variant' => 'secondary','wire:click' => '$set(\'confirmOpen\', true)','data-test' => 'delete-account-button']); ?>
+<?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::processComponentKey($component); ?>
 
-        <?php echo trim(ob_get_clean()); ?>
+        <?php echo e(__('Delete account')); ?>
 
-    </button>
-<?php echo ltrim(ob_get_clean()); ?>
-    <?php echo trim(ob_get_clean()); ?>
+     <?php echo $__env->renderComponent(); ?>
+<?php endif; ?>
+<?php if (isset($__attributesOriginal8a31ff0802d1df0c26bb607f30439b3a)): ?>
+<?php $attributes = $__attributesOriginal8a31ff0802d1df0c26bb607f30439b3a; ?>
+<?php unset($__attributesOriginal8a31ff0802d1df0c26bb607f30439b3a); ?>
+<?php endif; ?>
+<?php if (isset($__componentOriginal8a31ff0802d1df0c26bb607f30439b3a)): ?>
+<?php $component = $__componentOriginal8a31ff0802d1df0c26bb607f30439b3a; ?>
+<?php unset($__componentOriginal8a31ff0802d1df0c26bb607f30439b3a); ?>
+<?php endif; ?>
 
-</div>
-<?php echo ltrim(ob_get_clean()); ?>
+    <?php if (isset($component)) { $__componentOriginald2dd5680f95acb63f2bf356a716472a8 = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginald2dd5680f95acb63f2bf356a716472a8 = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.portal.modal','data' => ['wire:model' => 'confirmOpen','title' => __('Delete account'),'maxWidth' => 'max-w-md']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component->withName('portal.modal'); ?>
+<?php if ($component->shouldRender()): ?>
+<?php $__env->startComponent($component->resolveView(), $component->data()); ?>
+<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
+<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
+<?php endif; ?>
+<?php $component->withAttributes(['wire:model' => 'confirmOpen','title' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute(__('Delete account')),'maxWidth' => 'max-w-md']); ?>
+<?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::processComponentKey($component); ?>
 
-    <?php ob_start(); ?><ui-modal <?php if (($__blazeAttr = $errors->isNotEmpty()) !== false && !is_null($__blazeAttr)): ?>show="<?php echo e($__blazeAttr === true ? 'show' : $__blazeAttr); ?>"<?php endif; unset($__blazeAttr); ?> focusable="focusable" data-flux-modal>
-    
-    <dialog
-        wire:ignore.self 
-        class="p-6 [:where(&amp;)]:max-w-xl [:where(&amp;)]:min-w-xs shadow-lg rounded-xl bg-white dark:bg-zinc-800 ring ring-black/5 dark:ring-zinc-700 shadow-lg rounded-xl max-w-lg"
-         data-modal="confirm-user-deletion"                         <?php if (isset($scope)) $__scope = $scope; ?><?php $scope = array (
-  'name' => 'confirm-user-deletion',
-); ?>
-        x-data="fluxModal(<?php echo \Illuminate\Support\Js::from($scope['name'])->toHtml() ?>, <?php echo \Illuminate\Support\Js::from(isset($__livewire) ? $__livewire->getId() : null)->toHtml() ?>)"
-        <?php if (isset($__scope)) { $scope = $__scope; unset($__scope); } ?>
-        x-on:modal-show.document="handleShow($event)"
-        x-on:modal-close.document="handleClose($event)"
-    >
-                    <?php ob_start(); ?>
-        <form method="POST" wire:submit="deleteUser" class="space-y-6">
-            <div>
-                <?php ob_start(); ?><div class="font-medium [:where(&amp;)]:text-zinc-800 [:where(&amp;)]:dark:text-white text-base [&amp;:has(+[data-flux-subheading])]:mb-2 [[data-flux-subheading]+&amp;]:mt-2" data-flux-heading><?php ob_start(); ?><?php echo e(__('Are you sure you want to delete your account?')); ?><?php echo trim(ob_get_clean()); ?></div>
-<?php echo ltrim(ob_get_clean()); ?>
+        <form wire:submit="deleteUser" class="space-y-4">
+            <p class="text-sm leading-relaxed text-muted">
+                <?php echo e(__('Once your account is deleted, all of its resources and data will be permanently deleted. Enter your password to confirm.')); ?>
 
-                <?php ob_start(); ?><div class="text-sm [:where(&amp;)]:text-zinc-500 [:where(&amp;)]:dark:text-white/70" data-flux-subheading>
-    <?php ob_start(); ?>
-                    <?php echo e(__('Once your account is deleted, all of its resources and data will be permanently deleted. Please enter your password to confirm you would like to permanently delete your account.')); ?>
+            </p>
 
-                <?php echo trim(ob_get_clean()); ?>
+            <?php if (isset($component)) { $__componentOriginal45920e144996b26f3340500ed9e02bd3 = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginal45920e144996b26f3340500ed9e02bd3 = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.form.field','data' => []] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component->withName('form.field'); ?>
+<?php if ($component->shouldRender()): ?>
+<?php $__env->startComponent($component->resolveView(), $component->data()); ?>
+<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
+<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
+<?php endif; ?>
+<?php $component->withAttributes([]); ?>
+<?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::processComponentKey($component); ?>
 
-</div>
-<?php echo ltrim(ob_get_clean()); ?>
-            </div>
+                <?php if (isset($component)) { $__componentOriginal306f477fe089d4f950325a3d0a498c1c = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginal306f477fe089d4f950325a3d0a498c1c = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.form.label','data' => ['required' => true]] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component->withName('form.label'); ?>
+<?php if ($component->shouldRender()): ?>
+<?php $__env->startComponent($component->resolveView(), $component->data()); ?>
+<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
+<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
+<?php endif; ?>
+<?php $component->withAttributes(['required' => true]); ?>
+<?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::processComponentKey($component); ?>
+<?php echo e(__('Password')); ?> <?php echo $__env->renderComponent(); ?>
+<?php endif; ?>
+<?php if (isset($__attributesOriginal306f477fe089d4f950325a3d0a498c1c)): ?>
+<?php $attributes = $__attributesOriginal306f477fe089d4f950325a3d0a498c1c; ?>
+<?php unset($__attributesOriginal306f477fe089d4f950325a3d0a498c1c); ?>
+<?php endif; ?>
+<?php if (isset($__componentOriginal306f477fe089d4f950325a3d0a498c1c)): ?>
+<?php $component = $__componentOriginal306f477fe089d4f950325a3d0a498c1c; ?>
+<?php unset($__componentOriginal306f477fe089d4f950325a3d0a498c1c); ?>
+<?php endif; ?>
+                <?php if (isset($component)) { $__componentOriginal5c2a97ab476b69c1189ee85d1a95204b = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginal5c2a97ab476b69c1189ee85d1a95204b = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.form.input','data' => ['wire:model' => 'password','type' => 'password','autocomplete' => 'current-password']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component->withName('form.input'); ?>
+<?php if ($component->shouldRender()): ?>
+<?php $__env->startComponent($component->resolveView(), $component->data()); ?>
+<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
+<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
+<?php endif; ?>
+<?php $component->withAttributes(['wire:model' => 'password','type' => 'password','autocomplete' => 'current-password']); ?>
+<?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::processComponentKey($component); ?>
 
-            <?php if (!function_exists('_13b24d6f9131fa6045290aa67ffdad4d')) { require $__blaze->compile('C:\laragon\www\studentsjob\vendor\livewire\flux\stubs\resources\views\flux/input/index.blade.php'); } ?>
-<?php $__componentData = ['wire:model' => 'password','label' => __('Password'),'type' => 'password','viewable' => true]; ?>
-<?php $__blaze->pushData($__componentData); ?>
-<?php _13b24d6f9131fa6045290aa67ffdad4d($__blaze, $__componentData, ['wire:model' => 'password', 'label' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($__componentData['label']), 'type' => 'password', 'viewable' => true], [], $__this ?? (isset($this) ? $this : null)); ?>
-<?php $__blaze->popData(); ?>
+<?php echo $__env->renderComponent(); ?>
+<?php endif; ?>
+<?php if (isset($__attributesOriginal5c2a97ab476b69c1189ee85d1a95204b)): ?>
+<?php $attributes = $__attributesOriginal5c2a97ab476b69c1189ee85d1a95204b; ?>
+<?php unset($__attributesOriginal5c2a97ab476b69c1189ee85d1a95204b); ?>
+<?php endif; ?>
+<?php if (isset($__componentOriginal5c2a97ab476b69c1189ee85d1a95204b)): ?>
+<?php $component = $__componentOriginal5c2a97ab476b69c1189ee85d1a95204b; ?>
+<?php unset($__componentOriginal5c2a97ab476b69c1189ee85d1a95204b); ?>
+<?php endif; ?>
+                <?php if (isset($component)) { $__componentOriginal8a61cf4ce6144d9e2012fbc98db0155f = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginal8a61cf4ce6144d9e2012fbc98db0155f = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.form.error','data' => ['name' => 'password']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component->withName('form.error'); ?>
+<?php if ($component->shouldRender()): ?>
+<?php $__env->startComponent($component->resolveView(), $component->data()); ?>
+<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
+<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
+<?php endif; ?>
+<?php $component->withAttributes(['name' => 'password']); ?>
+<?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::processComponentKey($component); ?>
 
-            <div class="flex justify-end space-x-2 rtl:space-x-reverse">
-                <?php ob_start(); ?><ui-close data-flux-modal-close >
-    <?php ob_start(); ?>
-                    <?php ob_start(); ?><button type="button" class="relative items-center font-medium justify-center whitespace-nowrap disabled:opacity-50 dark:disabled:opacity-50 disabled:cursor-default disabled:pointer-events-none disabled:shadow-none justify-center h-10 text-sm rounded-lg gap-2 ps-4 pe-4 inline-flex  bg-zinc-800/5 hover:bg-zinc-800/10 dark:bg-white/10 dark:hover:bg-white/20 text-zinc-800 dark:text-white   [[data-flux-button-group]_&amp;]:border-e [:is([data-flux-button-group]&gt;&amp;:last-child,_[data-flux-button-group]_:last-child&gt;&amp;)]:border-e-0 [[data-flux-button-group]_&amp;]:border-zinc-200/80 dark:[[data-flux-button-group]_&amp;]:border-zinc-900/50" data-flux-button="data-flux-button" data-flux-group-target="data-flux-group-target">
-        <?php ob_start(); ?><?php echo e(__('Cancel')); ?><?php echo trim(ob_get_clean()); ?>
+<?php echo $__env->renderComponent(); ?>
+<?php endif; ?>
+<?php if (isset($__attributesOriginal8a61cf4ce6144d9e2012fbc98db0155f)): ?>
+<?php $attributes = $__attributesOriginal8a61cf4ce6144d9e2012fbc98db0155f; ?>
+<?php unset($__attributesOriginal8a61cf4ce6144d9e2012fbc98db0155f); ?>
+<?php endif; ?>
+<?php if (isset($__componentOriginal8a61cf4ce6144d9e2012fbc98db0155f)): ?>
+<?php $component = $__componentOriginal8a61cf4ce6144d9e2012fbc98db0155f; ?>
+<?php unset($__componentOriginal8a61cf4ce6144d9e2012fbc98db0155f); ?>
+<?php endif; ?>
+             <?php echo $__env->renderComponent(); ?>
+<?php endif; ?>
+<?php if (isset($__attributesOriginal45920e144996b26f3340500ed9e02bd3)): ?>
+<?php $attributes = $__attributesOriginal45920e144996b26f3340500ed9e02bd3; ?>
+<?php unset($__attributesOriginal45920e144996b26f3340500ed9e02bd3); ?>
+<?php endif; ?>
+<?php if (isset($__componentOriginal45920e144996b26f3340500ed9e02bd3)): ?>
+<?php $component = $__componentOriginal45920e144996b26f3340500ed9e02bd3; ?>
+<?php unset($__componentOriginal45920e144996b26f3340500ed9e02bd3); ?>
+<?php endif; ?>
 
-    </button>
-<?php echo ltrim(ob_get_clean()); ?>
-                <?php echo trim(ob_get_clean()); ?>
+            <div class="flex flex-wrap justify-end gap-2 pt-1">
+                <?php if (isset($component)) { $__componentOriginal8a31ff0802d1df0c26bb607f30439b3a = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginal8a31ff0802d1df0c26bb607f30439b3a = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.form.button','data' => ['type' => 'button','variant' => 'secondary','wire:click' => '$set(\'confirmOpen\', false)']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component->withName('form.button'); ?>
+<?php if ($component->shouldRender()): ?>
+<?php $__env->startComponent($component->resolveView(), $component->data()); ?>
+<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
+<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
+<?php endif; ?>
+<?php $component->withAttributes(['type' => 'button','variant' => 'secondary','wire:click' => '$set(\'confirmOpen\', false)']); ?>
+<?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::processComponentKey($component); ?>
 
-</ui-close>
-<?php echo ltrim(ob_get_clean()); ?>
+                    <?php echo e(__('Cancel')); ?>
 
-                <?php ob_start(); ?><button type="submit" class="relative items-center font-medium justify-center whitespace-nowrap disabled:opacity-50 dark:disabled:opacity-50 disabled:cursor-default disabled:pointer-events-none disabled:shadow-none justify-center h-10 text-sm rounded-lg gap-2 ps-4 pe-4 inline-flex  bg-red-500 hover:bg-red-600 dark:bg-red-600 dark:hover:bg-red-500 text-white  shadow-[inset_0px_1px_var(--color-red-500),inset_0px_2px_--theme(--color-white/.15)] dark:shadow-none [[data-flux-button-group]_&amp;]:border-e [:is([data-flux-button-group]&gt;&amp;:last-child,_[data-flux-button-group]_:last-child&gt;&amp;)]:border-e-0 [[data-flux-button-group]_&amp;]:border-red-600 dark:[[data-flux-button-group]_&amp;]:border-red-900/25 *:transition-opacity [&amp;[disabled]&gt;:not([data-flux-loading-indicator])]:opacity-0 [&amp;[disabled]&gt;[data-flux-loading-indicator]]:opacity-100 [&amp;[disabled]]:pointer-events-none" data-flux-button="data-flux-button" data-flux-group-target="data-flux-group-target">
-        <div class="absolute inset-0 flex items-center justify-center opacity-0" data-flux-loading-indicator>
-                <svg class="shrink-0 [:where(&amp;)]:size-4 animate-spin" data-flux-icon xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" aria-hidden="true" data-slot="icon">
-    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-</svg>
-                    </div>
-        
-        
-                    
-            
-            <span><?php ob_start(); ?><?php echo e(__('Delete account')); ?><?php echo trim(ob_get_clean()); ?></span>
-    </button>
-<?php echo ltrim(ob_get_clean()); ?>
+                 <?php echo $__env->renderComponent(); ?>
+<?php endif; ?>
+<?php if (isset($__attributesOriginal8a31ff0802d1df0c26bb607f30439b3a)): ?>
+<?php $attributes = $__attributesOriginal8a31ff0802d1df0c26bb607f30439b3a; ?>
+<?php unset($__attributesOriginal8a31ff0802d1df0c26bb607f30439b3a); ?>
+<?php endif; ?>
+<?php if (isset($__componentOriginal8a31ff0802d1df0c26bb607f30439b3a)): ?>
+<?php $component = $__componentOriginal8a31ff0802d1df0c26bb607f30439b3a; ?>
+<?php unset($__componentOriginal8a31ff0802d1df0c26bb607f30439b3a); ?>
+<?php endif; ?>
+                <?php if (isset($component)) { $__componentOriginal8a31ff0802d1df0c26bb607f30439b3a = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginal8a31ff0802d1df0c26bb607f30439b3a = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.form.button','data' => ['type' => 'submit','variant' => 'danger','dataTest' => 'confirm-delete-user-button']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component->withName('form.button'); ?>
+<?php if ($component->shouldRender()): ?>
+<?php $__env->startComponent($component->resolveView(), $component->data()); ?>
+<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
+<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
+<?php endif; ?>
+<?php $component->withAttributes(['type' => 'submit','variant' => 'danger','data-test' => 'confirm-delete-user-button']); ?>
+<?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::processComponentKey($component); ?>
+
+                    <?php echo e(__('Delete account')); ?>
+
+                 <?php echo $__env->renderComponent(); ?>
+<?php endif; ?>
+<?php if (isset($__attributesOriginal8a31ff0802d1df0c26bb607f30439b3a)): ?>
+<?php $attributes = $__attributesOriginal8a31ff0802d1df0c26bb607f30439b3a; ?>
+<?php unset($__attributesOriginal8a31ff0802d1df0c26bb607f30439b3a); ?>
+<?php endif; ?>
+<?php if (isset($__componentOriginal8a31ff0802d1df0c26bb607f30439b3a)): ?>
+<?php $component = $__componentOriginal8a31ff0802d1df0c26bb607f30439b3a; ?>
+<?php unset($__componentOriginal8a31ff0802d1df0c26bb607f30439b3a); ?>
+<?php endif; ?>
             </div>
         </form>
-    <?php echo trim(ob_get_clean()); ?>
-
-
-                            <div class="absolute top-0 end-0 mt-4 me-4">
-                    <ui-close data-flux-modal-close >
-    <button type="button" class="relative items-center font-medium justify-center whitespace-nowrap disabled:opacity-50 dark:disabled:opacity-50 disabled:cursor-default disabled:pointer-events-none disabled:shadow-none justify-center h-8 text-sm rounded-md gap-2 w-8 inline-flex  bg-transparent hover:bg-zinc-800/5 dark:hover:bg-white/15 in-data-flux-sidebar:data-open:bg-zinc-800/5 dark:in-data-flux-sidebar:data-open:bg-white/15 text-zinc-800 dark:text-white       text-zinc-400! hover:text-zinc-800! dark:text-zinc-500! dark:hover:text-white!" data-flux-button="data-flux-button" data-flux-button-square="" aria-label="Close modal">
-        <svg class="shrink-0 [:where(&amp;)]:size-5" data-flux-icon xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" data-slot="icon">
-  <path d="M6.28 5.22a.75.75 0 0 0-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 1 0 1.06 1.06L10 11.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L11.06 10l3.72-3.72a.75.75 0 0 0-1.06-1.06L10 8.94 6.28 5.22Z"/>
-</svg>
-    </button>
-</ui-close>
-                </div>
-                        </dialog>
-</ui-modal>
-<?php echo ltrim(ob_get_clean()); ?>
-</section>
+     <?php echo $__env->renderComponent(); ?>
+<?php endif; ?>
+<?php if (isset($__attributesOriginald2dd5680f95acb63f2bf356a716472a8)): ?>
+<?php $attributes = $__attributesOriginald2dd5680f95acb63f2bf356a716472a8; ?>
+<?php unset($__attributesOriginald2dd5680f95acb63f2bf356a716472a8); ?>
+<?php endif; ?>
+<?php if (isset($__componentOriginald2dd5680f95acb63f2bf356a716472a8)): ?>
+<?php $component = $__componentOriginald2dd5680f95acb63f2bf356a716472a8; ?>
+<?php unset($__componentOriginald2dd5680f95acb63f2bf356a716472a8); ?>
+<?php endif; ?>
+</div>
 <?php /**PATH C:\laragon\www\studentsjob\resources\views/livewire/settings/delete-user-form.blade.php ENDPATH**/ ?>

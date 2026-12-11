@@ -177,6 +177,7 @@ class PortalNav
                     'children' => [
                         ['key' => 'settings-profile', 'label' => 'Institution profile', 'route' => 'institute.settings.profile'],
                         ['key' => 'settings-staff', 'label' => 'Staff users', 'route' => 'institute.settings.staff'],
+                        ['key' => 'account-settings', 'label' => 'Account settings', 'route' => 'profile.edit'],
                     ],
                 ],
                 ['key' => 'compliance', 'label' => 'Compliance rules', 'route' => 'institute.compliance'],

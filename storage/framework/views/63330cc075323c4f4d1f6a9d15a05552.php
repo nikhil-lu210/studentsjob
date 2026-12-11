@@ -142,8 +142,8 @@ $classes = Flux::classes()
             'filled' => 'bg-zinc-800/5 hover:bg-zinc-800/10 dark:bg-white/10 dark:hover:bg-white/20',
             'outline' => 'bg-white hover:bg-zinc-50 dark:bg-zinc-700 dark:hover:bg-zinc-600/75',
             'danger' => 'bg-red-500 hover:bg-red-600 dark:bg-red-600 dark:hover:bg-red-500',
-            'ghost' => 'bg-transparent hover:bg-zinc-800/5 dark:hover:bg-white/15 in-data-flux-sidebar:data-open:bg-zinc-800/5 dark:in-data-flux-sidebar:data-open:bg-white/15',
-            'subtle' => 'bg-transparent hover:bg-zinc-800/5 dark:hover:bg-white/15 in-data-flux-sidebar:data-open:bg-zinc-800/5 dark:in-data-flux-sidebar:data-open:bg-white/15',
+            'ghost' => 'bg-transparent hover:bg-zinc-800/5 dark:hover:bg-white/15',
+            'subtle' => 'bg-transparent hover:bg-zinc-800/5 dark:hover:bg-white/15',
         },
     })
     ->add(match (true) { // Text color...
@@ -157,7 +157,7 @@ $classes = Flux::classes()
             'outline' => 'text-zinc-800 dark:text-white',
             'danger' => 'text-white',
             'ghost' => 'text-zinc-800 dark:text-white',
-            'subtle' => 'text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-white in-data-flux-sidebar:data-open:text-zinc-800 dark:in-data-flux-sidebar:data-open:text-white',
+            'subtle' => 'text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-white',
         },
     })
     ->add(match (true) { // Border color...
@@ -259,7 +259,7 @@ $classes = Flux::classes()
     <?php if (!function_exists('_d8b6cfaaf1fe6870e987cfbeba3aab68')) { require $__blaze->compile('C:\laragon\www\studentsjob\vendor\livewire\flux\stubs\resources\views\flux/button-or-link-pure.blade.php'); } ?>
 <?php if (isset($__slotsd8b6cfaaf1fe6870e987cfbeba3aab68)) { $__slotsStackd8b6cfaaf1fe6870e987cfbeba3aab68[] = $__slotsd8b6cfaaf1fe6870e987cfbeba3aab68; } ?>
 <?php if (isset($__datad8b6cfaaf1fe6870e987cfbeba3aab68)) { $__dataStackd8b6cfaaf1fe6870e987cfbeba3aab68[] = $__datad8b6cfaaf1fe6870e987cfbeba3aab68; } ?>
-<?php $__datad8b6cfaaf1fe6870e987cfbeba3aab68 = ['type' => $type,'attributes' => $attributes->class($classes),'dataFluxButton' => true,'dataFluxButtonSquare' => $square ? '' : null]; ?>
+<?php $__datad8b6cfaaf1fe6870e987cfbeba3aab68 = ['type' => $type,'attributes' => $attributes->class($classes),'dataFluxButton' => true]; ?>
 <?php $__slotsd8b6cfaaf1fe6870e987cfbeba3aab68 = []; ?>
 <?php $__blaze->pushData($__datad8b6cfaaf1fe6870e987cfbeba3aab68); ?>
 <?php ob_start(); ?>
@@ -311,7 +311,7 @@ $classes = Flux::classes()
         <?php endif; ?>
     <?php $__slotsd8b6cfaaf1fe6870e987cfbeba3aab68['slot'] = new \Illuminate\View\ComponentSlot(trim(ob_get_clean()), []); ?>
 <?php $__blaze->pushSlots($__slotsd8b6cfaaf1fe6870e987cfbeba3aab68); ?>
-<?php _d8b6cfaaf1fe6870e987cfbeba3aab68($__blaze, $__datad8b6cfaaf1fe6870e987cfbeba3aab68, $__blaze->mergeAttributes(['type' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($__datad8b6cfaaf1fe6870e987cfbeba3aab68['type']), 'attributes' => $__datad8b6cfaaf1fe6870e987cfbeba3aab68['attributes'], 'data-flux-button' => true, 'data-flux-button-square' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($__datad8b6cfaaf1fe6870e987cfbeba3aab68['dataFluxButtonSquare'])]), $__slotsd8b6cfaaf1fe6870e987cfbeba3aab68, $__this ?? (isset($this) ? $this : null)); ?>
+<?php _d8b6cfaaf1fe6870e987cfbeba3aab68($__blaze, $__datad8b6cfaaf1fe6870e987cfbeba3aab68, $__blaze->mergeAttributes(['type' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($__datad8b6cfaaf1fe6870e987cfbeba3aab68['type']), 'attributes' => $__datad8b6cfaaf1fe6870e987cfbeba3aab68['attributes'], 'data-flux-button' => true]), $__slotsd8b6cfaaf1fe6870e987cfbeba3aab68, $__this ?? (isset($this) ? $this : null)); ?>
 <?php if (! empty($__slotsStackd8b6cfaaf1fe6870e987cfbeba3aab68)) { $__slotsd8b6cfaaf1fe6870e987cfbeba3aab68 = array_pop($__slotsStackd8b6cfaaf1fe6870e987cfbeba3aab68); } ?>
 <?php if (! empty($__dataStackd8b6cfaaf1fe6870e987cfbeba3aab68)) { $__datad8b6cfaaf1fe6870e987cfbeba3aab68 = array_pop($__dataStackd8b6cfaaf1fe6870e987cfbeba3aab68); } ?>
 <?php $__blaze->popData(); ?>
