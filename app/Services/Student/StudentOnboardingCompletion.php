@@ -29,11 +29,8 @@ class StudentOnboardingCompletion
             $missing[] = __('Select your degree type, program, session, and start year.');
         }
 
-        $educationCount = $profile->educations()->count();
-        $currentNupCount = $profile->educations()->where('is_current_nup_enrolment', true)->count();
-
-        if ($educationCount < 1 || $currentNupCount !== 1) {
-            $missing[] = __('Add at least one education and mark exactly one current NUP enrolment.');
+        if ($profile->educations()->count() < 1) {
+            $missing[] = __('Add at least one education history entry.');
         }
 
         if (! $profile->has_no_job_experience && $profile->experiences()->count() < 1) {

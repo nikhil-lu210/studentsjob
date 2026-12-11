@@ -37,10 +37,13 @@ class FindValidProgramRoutine
             ->where('institution_id', $institutionId)
             ->where('academic_session_id', $resolution['academic_session_id'])
             ->where('session_year', $resolution['session_year'])
-            ->with(['slots' => function ($query) use ($profile, $resolution): void {
-                $query->where('program_id', $profile->program_id)
-                    ->where('semester_number', $resolution['semester_number']);
-            }])
+            ->with([
+                'academicSession',
+                'slots' => function ($query) use ($profile, $resolution): void {
+                    $query->where('program_id', $profile->program_id)
+                        ->where('semester_number', $resolution['semester_number']);
+                },
+            ])
             ->first();
 
         if (! $routine || ! $routine->isValidOn($on)) {

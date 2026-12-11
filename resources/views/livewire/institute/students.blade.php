@@ -49,11 +49,11 @@
         </x-slot:empty-action>
 
         <x-slot:head>
-            <x-ui.data-table-th width="28%">{{ __('Name') }}</x-ui.data-table-th>
-            <x-ui.data-table-th width="28%">{{ __('Email') }}</x-ui.data-table-th>
-            <x-ui.data-table-th width="18%">{{ __('Student ID') }}</x-ui.data-table-th>
+            <x-ui.data-table-th width="24%">{{ __('Name') }}</x-ui.data-table-th>
+            <x-ui.data-table-th width="24%">{{ __('Email') }}</x-ui.data-table-th>
+            <x-ui.data-table-th width="16%">{{ __('Student ID') }}</x-ui.data-table-th>
             <x-ui.data-table-th width="14%">{{ __('Documents') }}</x-ui.data-table-th>
-            <x-ui.data-table-th align="right" width="12%">{{ __('Actions') }}</x-ui.data-table-th>
+            <x-ui.data-table-th align="right" width="22%">{{ __('Actions') }}</x-ui.data-table-th>
         </x-slot:head>
 
         <x-slot:body>
@@ -78,15 +78,11 @@
                         </x-ui.badge>
                     </x-ui.data-table-td>
                     <x-ui.data-table-td align="right">
-                        @if ($pending)
-                            <x-ui.data-table-action
-                                as="a"
-                                :href="route('institute.approvals.students')"
-                                wire:navigate
-                            >{{ __('Review') }}</x-ui.data-table-action>
-                        @else
-                            <span class="font-mono text-[11px] text-muted">—</span>
-                        @endif
+                        <x-ui.data-table-action
+                            as="a"
+                            :href="route('institute.students.show', $profile)"
+                            wire:navigate
+                        >{{ $pending ? __('Review') : __('View') }}</x-ui.data-table-action>
                     </x-ui.data-table-td>
                 </tr>
             @endforeach

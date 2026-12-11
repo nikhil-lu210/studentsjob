@@ -5,7 +5,6 @@ namespace Tests\Feature\Institute;
 use App\Enums\DocumentsStatus;
 use App\Enums\Role;
 use App\Livewire\Institute\Approvals\Internships;
-use App\Livewire\Institute\Approvals\Students;
 use App\Livewire\Institute\Reports;
 use App\Models\Institution;
 use App\Models\JobApplication;
@@ -80,9 +79,8 @@ class InstitutePortalTest extends TestCase
             'documents_status' => DocumentsStatus::Pending,
         ]);
 
-        Livewire::actingAs($officer)
-            ->test(Students::class)
-            ->call('approve', $foreignProfile->id)
+        $this->actingAs($officer)
+            ->get(route('institute.students.show', $foreignProfile))
             ->assertNotFound();
     }
 

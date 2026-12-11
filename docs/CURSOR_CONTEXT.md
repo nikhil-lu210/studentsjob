@@ -85,7 +85,7 @@ Portal route prefixes: `/student`, `/employer`, `/institute`, `/admin`, plus Fil
 | Soft unlock / apply gate | Browse after complete; apply only if `documents_status = approved` |
 | Document re-open | New applications blocked; active placements not unwound |
 | Identifier privacy | Encrypted + HMAC (`IDENTIFIER_HASH_KEY`); uniqueness without leaking numbers |
-| One current NUP enrolment | `nup_current_key` |
+| Current enrolment | profile `degree_type_id` / `program_id` / `academic_session_id` / `start_year` |
 | Activity log (privacy-safe) | Profile/document events without plaintext IDs |
 | Staff approve / reject | Filament at `/staff` + staff document download |
 | University email domain gate | Self-register + student profile email; exact host on `institutions.domain`; Super Admin manages institutions in Filament |
@@ -214,7 +214,7 @@ Work was driven through Superpowers-style **design specs → plans → implement
 7. Private disk uploads with opaque filenames; student + staff download routes.
 8. Filament staff approve/reject for Career Services / Superadmin.
 9. Document re-open: blocks **new** applications only; does not unwind active placements.
-10. One current NUP enrolment via `nup_current_key`.
+10. Current enrolment = profile degree/program/session/year (education history is separate; no NUP flag required).
 11. Privacy-safe activity logging.
 12. Account deletion purges student data / orphan files.
 13. Onboarding UI polish (native inputs where Flux was invisible; dedicated onboarding layout; step navigation / progress).

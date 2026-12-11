@@ -18,7 +18,7 @@
     <x-ui.data-table
         class="w-full"
         :paginator="$profiles"
-        :search-placeholder="__('Name, email, or student ID')"
+        :search-placeholder="__('Name, email, student ID, or programme')"
         :empty-title="__('No pending document reviews')"
         :empty-description="__('You’re caught up. New submissions will appear here when students upload documents.')"
     >
@@ -33,14 +33,25 @@
         </x-slot:empty-action>
 
         <x-slot:head>
-            <x-ui.data-table-th width="34%">{{ __('Student') }}</x-ui.data-table-th>
-            <x-ui.data-table-th width="20%">{{ __('Student ID') }}</x-ui.data-table-th>
-            <x-ui.data-table-th width="20%">{{ __('Submitted') }}</x-ui.data-table-th>
-            <x-ui.data-table-th align="right" width="14%">{{ __('Actions') }}</x-ui.data-table-th>
+            <x-ui.data-table-th width="22%">{{ __('Student') }}</x-ui.data-table-th>
+            <x-ui.data-table-th width="12%">{{ __('Student ID') }}</x-ui.data-table-th>
+            <x-ui.data-table-th width="10%">{{ __('Status') }}</x-ui.data-table-th>
+            <x-ui.data-table-th width="22%">{{ __('Programme') }}</x-ui.data-table-th>
+            <x-ui.data-table-th width="14%">{{ __('Start session') }}</x-ui.data-table-th>
+            <x-ui.data-table-th width="10%">{{ __('Submitted') }}</x-ui.data-table-th>
+            <x-ui.data-table-th align="right" width="10%">{{ __('Actions') }}</x-ui.data-table-th>
         </x-slot:head>
 
         <x-slot:body>
             @foreach ($profiles as $profile)
+                @php
+                    $statusLabel = match ($profile->student_status?->value) {
+                        'cypriot' => __('Cypriot'),
+                        'eu' => __('EU / EEA'),
+                        'third_country' => __('Third country'),
+                        default => '—',
+                    };
+                @endphp
                 <tr class="transition-colors hover:bg-subtle" wire:key="approval-student-{{ $profile->id }}">
                     <x-ui.data-table-td>
                         <p class="truncate font-medium text-ink">{{ $profile->user?->name }}</p>
@@ -49,11 +60,41 @@
                     <x-ui.data-table-td>
                         <span class="font-mono text-xs">{{ $profile->student_id ?? '—' }}</span>
                     </x-ui.data-table-td>
+                    <x-ui.data-table-td>
+                        <span class="text-xs text-ink">{{ $statusLabel }}</span>
+                    </x-ui.data-table-td>
+                    <x-ui.data-table-td>
+                        <p class="truncate text-sm text-ink">
+                            @if ($profile->degreeType || $profile->program)
+                                {{ $profile->degreeType?->name }}
+                                @if ($profile->degreeType && $profile->program)
+                                    ·
+                                @endif
+                                {{ $profile->program?->name }}
+                            @else
+                                —
+                            @endif
+                        </p>
+                    </x-ui.data-table-td>
+                    <x-ui.data-table-td>
+                        <span class="font-mono text-xs text-ink">
+                            {{ $profile->academicSession?->name ?? '—' }}
+                            @if ($profile->start_year)
+                                {{ $profile->start_year }}
+                            @endif
+                        </span>
+                    </x-ui.data-table-td>
                     <x-ui.data-table-td muted>
-                        <span class="font-mono text-xs">{{ $profile->created_at?->format('d M Y') ?? '—' }}</span>
+                        <span class="font-mono text-xs">
+                            {{ $profile->profile_completed_at?->format('d M Y') ?? $profile->created_at?->format('d M Y') ?? '—' }}
+                        </span>
                     </x-ui.data-table-td>
                     <x-ui.data-table-td align="right">
-                        <x-ui.data-table-action wire:click="openDrawer({{ $profile->id }})">
+                        <x-ui.data-table-action
+                            as="a"
+                            :href="route('institute.students.show', $profile)"
+                            wire:navigate
+                        >
                             {{ __('Review') }}
                         </x-ui.data-table-action>
                     </x-ui.data-table-td>
@@ -61,42 +102,4 @@
             @endforeach
         </x-slot:body>
     </x-ui.data-table>
-
-    <x-portal.drawer wire:model="drawerOpen" title="{{ __('Document review') }}">
-        @if ($selected)
-            <div class="space-y-5 p-1">
-                <div class="space-y-1">
-                    <p class="text-lg font-semibold tracking-tight text-ink">{{ $selected->user?->name }}</p>
-                    <p class="text-sm text-muted">{{ $selected->user?->email }}</p>
-                    <p class="font-mono text-xs text-muted">{{ $selected->student_id }}</p>
-                </div>
-
-                <button
-                    type="button"
-                    wire:click="approve({{ $selected->id }})"
-                    class="w-full rounded-xl bg-ink px-4 py-2.5 font-mono text-xs text-paper"
-                >
-                    {{ __('Approve documents') }}
-                </button>
-
-                <x-form.field>
-                    <x-form.label required>{{ __('Rejection reason') }}</x-form.label>
-                    <x-form.textarea
-                        wire:model="rejectionReason"
-                        rows="3"
-                        placeholder="{{ __('Explain what needs to be fixed…') }}"
-                    />
-                    <x-form.error name="reason" />
-                </x-form.field>
-
-                <button
-                    type="button"
-                    wire:click="reject({{ $selected->id }})"
-                    class="w-full rounded-xl border border-hairline px-4 py-2.5 font-mono text-xs"
-                >
-                    {{ __('Reject with reason') }}
-                </button>
-            </div>
-        @endif
-    </x-portal.drawer>
 </div>

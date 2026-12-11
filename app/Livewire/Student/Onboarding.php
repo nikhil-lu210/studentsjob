@@ -224,18 +224,7 @@ class Onboarding extends Component
             'educations.*.start_year' => ['nullable', 'integer', 'min:1950', 'max:2100'],
             'educations.*.end_year' => ['nullable', 'integer', 'min:1950', 'max:2100'],
             'educations.*.is_current' => ['boolean'],
-            'educations.*.is_current_nup_enrolment' => ['boolean'],
         ]);
-
-        $currentNupCount = collect($this->educations)
-            ->filter(fn (array $row) => ! empty($row['is_current_nup_enrolment']))
-            ->count();
-
-        if ($currentNupCount !== 1) {
-            throw ValidationException::withMessages([
-                'educations' => [__('Exactly one education must be marked as your current NUP enrolment.')],
-            ]);
-        }
 
         $profile = $this->profile() ?? $this->createProfile();
 
@@ -485,7 +474,7 @@ class Onboarding extends Component
     }
 
     /**
-     * @return array{institution: string, programme: string, level: string, field_of_study: string, start_year: string, end_year: string, is_current: bool, is_current_nup_enrolment: bool}
+     * @return array{institution: string, programme: string, level: string, field_of_study: string, start_year: string, end_year: string, is_current: bool}
      */
     protected function blankEducation(): array
     {
@@ -497,7 +486,6 @@ class Onboarding extends Component
             'start_year' => '',
             'end_year' => '',
             'is_current' => false,
-            'is_current_nup_enrolment' => false,
         ];
     }
 
@@ -571,7 +559,6 @@ class Onboarding extends Component
                 'start_year' => $education->start_year,
                 'end_year' => $education->end_year,
                 'is_current' => $education->is_current,
-                'is_current_nup_enrolment' => $education->is_current_nup_enrolment,
             ])
             ->values()
             ->all();
@@ -682,7 +669,8 @@ class Onboarding extends Component
                 'start_year' => $row['start_year'] ?? null,
                 'end_year' => $row['end_year'] ?? null,
                 'is_current' => ! empty($row['is_current']),
-                'is_current_nup_enrolment' => ! empty($row['is_current_nup_enrolment']),
+                // Current enrolment lives on the profile (program/session); keep legacy column clear.
+                'is_current_nup_enrolment' => false,
             ]);
         }
     }
@@ -802,7 +790,7 @@ class Onboarding extends Component
 
         $stepDescriptions = [
             1 => __('Confirm your status and upload required identity documents.'),
-            2 => __('Add your studies and mark your current NUP enrolment.'),
+            2 => __('Add your education history (prior or other studies).'),
             3 => __('Share past roles, or confirm you have no work experience yet.'),
             4 => __('List skills employers can match against.'),
             5 => __('How we and employers can reach you.'),

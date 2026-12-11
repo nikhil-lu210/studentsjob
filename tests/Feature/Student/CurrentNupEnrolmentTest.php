@@ -7,12 +7,16 @@ use App\Livewire\Student\Onboarding;
 use App\Models\StudentEducation;
 use App\Models\StudentProfile;
 use App\Models\User;
-use Illuminate\Database\QueryException;
+use App\Services\Student\StudentOnboardingCompletion;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Spatie\Permission\Models\Role as RoleModel;
 use Tests\TestCase;
 
+/**
+ * Education history no longer carries “current NUP enrolment”.
+ * Current study lives on the student profile (degree / program / session / year).
+ */
 class CurrentNupEnrolmentTest extends TestCase
 {
     use RefreshDatabase;
@@ -33,38 +37,7 @@ class CurrentNupEnrolmentTest extends TestCase
         return $user;
     }
 
-    public function test_model_sets_nup_current_key_from_profile_user_when_flag_is_true(): void
-    {
-        $user = $this->studentWithProfile();
-        $profile = $user->studentProfile;
-
-        $education = $profile->educations()->create([
-            'institution' => 'Neapolis University Pafos',
-            'is_current_nup_enrolment' => true,
-        ]);
-
-        $this->assertSame($user->id, $education->nup_current_key);
-        $this->assertDatabaseHas('student_educations', [
-            'id' => $education->id,
-            'nup_current_key' => $user->id,
-            'is_current_nup_enrolment' => true,
-        ]);
-    }
-
-    public function test_model_clears_nup_current_key_when_flag_is_false(): void
-    {
-        $user = $this->studentWithProfile();
-        $profile = $user->studentProfile;
-
-        $education = $profile->educations()->create([
-            'institution' => 'Other Institution',
-            'is_current_nup_enrolment' => false,
-        ]);
-
-        $this->assertNull($education->nup_current_key);
-    }
-
-    public function test_onboarding_rejects_when_no_current_nup_enrolment(): void
+    public function test_onboarding_saves_education_history_without_nup_enrolment_flag(): void
     {
         $user = $this->studentWithProfile();
 
@@ -72,49 +45,14 @@ class CurrentNupEnrolmentTest extends TestCase
             ->test(Onboarding::class)
             ->set('educations', [
                 [
-                    'institution' => 'Neapolis University Pafos',
-                    'is_current_nup_enrolment' => false,
-                ],
-            ])
-            ->call('saveEducations')
-            ->assertHasErrors(['educations']);
-    }
-
-    public function test_onboarding_rejects_when_two_current_nup_enrolments(): void
-    {
-        $user = $this->studentWithProfile();
-
-        Livewire::actingAs($user)
-            ->test(Onboarding::class)
-            ->set('educations', [
-                [
-                    'institution' => 'Neapolis University Pafos',
-                    'is_current_nup_enrolment' => true,
+                    'institution' => 'Prior College',
+                    'programme' => 'Diploma',
+                    'is_current' => false,
                 ],
                 [
-                    'institution' => 'Neapolis University Pafos',
-                    'is_current_nup_enrolment' => true,
-                ],
-            ])
-            ->call('saveEducations')
-            ->assertHasErrors(['educations']);
-    }
-
-    public function test_onboarding_saves_educations_in_transaction_with_one_current_nup(): void
-    {
-        $user = $this->studentWithProfile();
-
-        Livewire::actingAs($user)
-            ->test(Onboarding::class)
-            ->set('educations', [
-                [
-                    'institution' => 'Neapolis University Pafos',
-                    'programme' => 'BSc Synthetic Programme',
-                    'is_current_nup_enrolment' => true,
-                ],
-                [
-                    'institution' => 'Prior School',
-                    'is_current_nup_enrolment' => false,
+                    'institution' => 'Another School',
+                    'programme' => 'Certificate',
+                    'is_current' => true,
                 ],
             ])
             ->call('saveEducations')
@@ -123,34 +61,63 @@ class CurrentNupEnrolmentTest extends TestCase
         $this->assertDatabaseCount('student_educations', 2);
         $this->assertDatabaseHas('student_educations', [
             'student_profile_id' => $user->studentProfile->id,
-            'institution' => 'Neapolis University Pafos',
-            'nup_current_key' => $user->id,
-            'is_current_nup_enrolment' => true,
+            'institution' => 'Prior College',
+            'is_current_nup_enrolment' => false,
+            'nup_current_key' => null,
         ]);
         $this->assertDatabaseHas('student_educations', [
             'student_profile_id' => $user->studentProfile->id,
-            'institution' => 'Prior School',
-            'nup_current_key' => null,
+            'institution' => 'Another School',
+            'is_current' => true,
             'is_current_nup_enrolment' => false,
         ]);
     }
 
-    public function test_database_unique_index_blocks_two_current_nup_rows_for_same_user(): void
+    public function test_onboarding_still_requires_at_least_one_education_institution(): void
+    {
+        $user = $this->studentWithProfile();
+
+        Livewire::actingAs($user)
+            ->test(Onboarding::class)
+            ->set('educations', [
+                [
+                    'institution' => '',
+                ],
+            ])
+            ->call('saveEducations')
+            ->assertHasErrors(['educations.0.institution']);
+    }
+
+    public function test_completion_requires_education_history_but_not_nup_flag(): void
     {
         $user = $this->studentWithProfile();
         $profile = $user->studentProfile;
 
         $profile->educations()->create([
-            'institution' => 'Neapolis University Pafos',
+            'institution' => 'Prior College',
+            'is_current_nup_enrolment' => false,
+        ]);
+
+        $messages = app(StudentOnboardingCompletion::class)->missingCompletionMessages($profile->fresh());
+
+        $this->assertFalse(
+            collect($messages)->contains(
+                fn (string $message) => str_contains($message, 'NUP enrolment')
+            )
+        );
+    }
+
+    public function test_legacy_nup_flag_still_sets_unique_key_when_written_directly(): void
+    {
+        $user = $this->studentWithProfile();
+        $profile = $user->studentProfile;
+
+        $education = $profile->educations()->create([
+            'institution' => 'Legacy row',
             'is_current_nup_enrolment' => true,
         ]);
 
-        $this->expectException(QueryException::class);
-
-        StudentEducation::query()->create([
-            'student_profile_id' => $profile->id,
-            'institution' => 'Duplicate current row',
-            'is_current_nup_enrolment' => true,
-        ]);
+        $this->assertSame($user->id, $education->nup_current_key);
+        $this->assertInstanceOf(StudentEducation::class, $education);
     }
 }

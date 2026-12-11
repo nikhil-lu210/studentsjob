@@ -280,16 +280,10 @@
                                     <input type="number" wire:model="educations.{{ $index }}.end_year" class="{{ $inputClass }}" placeholder="2026" />
                                 </x-onboarding.field>
                             </div>
-                            <div class="flex flex-col gap-2 sm:flex-row sm:gap-6">
-                                <label class="inline-flex items-center gap-2 text-sm text-ink">
-                                    <input type="checkbox" wire:model="educations.{{ $index }}.is_current" class="{{ $checkboxClass }}" />
-                                    {{ __('Currently studying here') }}
-                                </label>
-                                <label class="inline-flex items-center gap-2 text-sm text-ink">
-                                    <input type="checkbox" wire:model="educations.{{ $index }}.is_current_nup_enrolment" class="{{ $checkboxClass }}" />
-                                    {{ __('This is my current NUP enrolment') }}
-                                </label>
-                            </div>
+                            <label class="inline-flex items-center gap-2 text-sm text-ink">
+                                <input type="checkbox" wire:model="educations.{{ $index }}.is_current" class="{{ $checkboxClass }}" />
+                                {{ __('Currently studying here') }}
+                            </label>
                         </div>
                     @endforeach
 

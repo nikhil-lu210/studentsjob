@@ -119,9 +119,9 @@ class OnboardingWizardTest extends TestCase
             ->call('saveIdentity')
             ->assertHasNoErrors()
             ->set('educations', [[
-                'institution' => 'Neapolis University Pafos',
-                'programme' => 'BSc Demo',
-                'is_current_nup_enrolment' => true,
+                'institution' => 'Prior College',
+                'programme' => 'Diploma',
+                'is_current' => false,
             ]])
             ->call('saveEducations')
             ->set('has_no_job_experience', true)
@@ -221,7 +221,7 @@ class OnboardingWizardTest extends TestCase
         $component = Livewire::actingAs($user)->test(Onboarding::class)->set($this->identityState($user));
         $this->withPassportUpload($component)
             ->call('saveIdentity')
-            ->set('educations', [['institution' => 'Neapolis University Pafos', 'is_current_nup_enrolment' => true]])
+            ->set('educations', [['institution' => 'Prior College', 'programme' => 'Diploma']])
             ->call('saveEducations')
             ->set('has_no_job_experience', true)
             ->call('saveExperience')

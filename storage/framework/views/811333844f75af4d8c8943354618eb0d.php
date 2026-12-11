@@ -605,18 +605,11 @@ unset($__errorArgs, $__bag); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendB
 <?php unset($__componentOriginal649b3037f9e2e054b2cc44fa09cc7848); ?>
 <?php endif; ?>
                             </div>
-                            <div class="flex flex-col gap-2 sm:flex-row sm:gap-6">
-                                <label class="inline-flex items-center gap-2 text-sm text-ink">
-                                    <input type="checkbox" wire:model="educations.<?php echo e($index); ?>.is_current" class="<?php echo e($checkboxClass); ?>" />
-                                    <?php echo e(__('Currently studying here')); ?>
+                            <label class="inline-flex items-center gap-2 text-sm text-ink">
+                                <input type="checkbox" wire:model="educations.<?php echo e($index); ?>.is_current" class="<?php echo e($checkboxClass); ?>" />
+                                <?php echo e(__('Currently studying here')); ?>
 
-                                </label>
-                                <label class="inline-flex items-center gap-2 text-sm text-ink">
-                                    <input type="checkbox" wire:model="educations.<?php echo e($index); ?>.is_current_nup_enrolment" class="<?php echo e($checkboxClass); ?>" />
-                                    <?php echo e(__('This is my current NUP enrolment')); ?>
-
-                                </label>
-                            </div>
+                            </label>
                         </div>
                     <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::endLoop(); ?><?php endif; ?><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::closeLoop(); ?><?php endif; ?>
 

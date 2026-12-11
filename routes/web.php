@@ -32,6 +32,7 @@ use App\Livewire\Institute\Overview as InstituteOverview;
 use App\Livewire\Institute\Reports as InstituteReports;
 use App\Livewire\Institute\Settings\Profile as InstituteSettingsProfile;
 use App\Livewire\Institute\Settings\Staff as InstituteSettingsStaff;
+use App\Livewire\Institute\StudentShow as InstituteStudentShow;
 use App\Livewire\Institute\Students as InstituteStudents;
 use App\Livewire\Institute\JobForm as InstituteJobForm;
 use App\Livewire\Institute\Vacancies as InstituteVacancies;
@@ -93,6 +94,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::livewire('/approvals/internships', InstituteApprovalsInternships::class)->name('approvals.internships');
         Route::livewire('/approvals/reported', InstituteApprovalsReported::class)->name('approvals.reported');
         Route::livewire('/students', InstituteStudents::class)->name('students');
+        Route::livewire('/students/{profile}', InstituteStudentShow::class)->name('students.show');
+        Route::permanentRedirect('/approvals/students/{profile}', '/institute/students/{profile}')->name('approvals.students.show');
         Route::livewire('/employers', InstituteEmployers::class)->name('employers');
         Route::livewire('/vacancies', InstituteVacancies::class)->name('vacancies');
         Route::livewire('/vacancies/create', InstituteJobForm::class)->name('vacancies.create');
