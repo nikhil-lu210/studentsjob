@@ -18,6 +18,7 @@ use App\Livewire\Employer\Overview as EmployerOverview;
 use App\Livewire\Home\Index as HomeIndex;
 use App\Livewire\Institute\Academic\Calendar as InstituteAcademicCalendar;
 use App\Livewire\Institute\Academic\ClassRoutine as InstituteAcademicClassRoutine;
+use App\Livewire\Institute\Academic\ClassRoutineShow as InstituteAcademicClassRoutineShow;
 use App\Livewire\Institute\Academic\Courses as InstituteAcademicCourses;
 use App\Livewire\Institute\Academic\SetupGuide as InstituteAcademicSetupGuide;
 use App\Livewire\Institute\Approvals\Employers as InstituteApprovalsEmployers;
@@ -103,6 +104,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::livewire('/academic/calendar', InstituteAcademicCalendar::class)->name('academic.calendar');
         Route::livewire('/academic/courses', InstituteAcademicCourses::class)->name('academic.courses');
         Route::livewire('/academic/class-routine', InstituteAcademicClassRoutine::class)->name('academic.class-routine');
+        Route::livewire('/academic/class-routine/{routine}', InstituteAcademicClassRoutineShow::class)->name('academic.class-routine.show');
         Route::livewire('/settings/profile', InstituteSettingsProfile::class)->name('settings.profile');
         Route::livewire('/settings/staff', InstituteSettingsStaff::class)->name('settings.staff');
         Route::livewire('/compliance', InstituteCompliance::class)->name('compliance');

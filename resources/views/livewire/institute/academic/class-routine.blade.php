@@ -197,34 +197,69 @@
         </section>
     @endif
 
-    @if ($recent->isNotEmpty())
-        <section class="space-y-3">
-            <div class="flex items-center justify-between gap-3">
-                <h2 class="text-sm font-semibold text-ink">{{ __('Recent publishes') }}</h2>
-                <a href="{{ route('institute.academic.calendar') }}" wire:navigate class="font-mono text-[11px] text-muted hover:text-ink">
-                    {{ __('Calendar') }} →
-                </a>
-            </div>
-            <ul class="divide-y divide-hairline overflow-hidden rounded-2xl border border-hairline bg-paper">
-                @foreach ($recent as $row)
-                    <li class="flex flex-col gap-1 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between" wire:key="recent-{{ $row->id }}">
-                        <div class="min-w-0">
-                            <p class="truncate text-sm font-medium text-ink">
-                                {{ $row->academicSession?->name }} {{ $row->session_year }}
+    <section class="space-y-3">
+        <div class="flex items-center justify-between gap-3">
+            <h2 class="text-sm font-semibold text-ink">{{ __('Published routines') }}</h2>
+            <a href="{{ route('institute.academic.calendar') }}" wire:navigate class="font-mono text-[11px] text-muted hover:text-ink">
+                {{ __('Current calendar') }} →
+            </a>
+        </div>
+
+        <x-ui.data-table
+            class="w-full"
+            :paginator="$routines"
+            :search-placeholder="__('Search session, year, filename…')"
+            :empty-title="__('No published routines yet')"
+            :empty-description="__('Upload a CSV above for a year and session. You can view or delete routines from this list.')"
+        >
+            <x-slot:head>
+                <x-ui.data-table-th width="28%">{{ __('Session') }}</x-ui.data-table-th>
+                <x-ui.data-table-th width="28%">{{ __('Window') }}</x-ui.data-table-th>
+                <x-ui.data-table-th width="12%">{{ __('Slots') }}</x-ui.data-table-th>
+                <x-ui.data-table-th width="16%">{{ __('Published') }}</x-ui.data-table-th>
+                <x-ui.data-table-th align="right" width="16%">{{ __('Actions') }}</x-ui.data-table-th>
+            </x-slot:head>
+
+            <x-slot:body>
+                @foreach ($routines as $row)
+                    <tr class="transition-colors hover:bg-subtle/80" wire:key="routine-{{ $row->id }}">
+                        <x-ui.data-table-td>
+                            <p class="font-medium text-ink">
+                                {{ $row->academicSession?->name ?? __('Session') }} {{ $row->session_year }}
                             </p>
-                            <p class="mt-0.5 font-mono text-[11px] text-muted">
-                                {{ Carbon\Carbon::parse($row->window_starts_on)->format('M j') }}
+                            @if ($row->original_filename)
+                                <p class="mt-0.5 truncate font-mono text-[10px] text-muted">{{ $row->original_filename }}</p>
+                            @endif
+                        </x-ui.data-table-td>
+                        <x-ui.data-table-td muted>
+                            <span class="font-mono text-xs">
+                                {{ $row->window_starts_on->format('d M Y') }}
                                 –
-                                {{ Carbon\Carbon::parse($row->window_ends_on)->format('M j, Y') }}
-                            </p>
-                        </div>
-                        <div class="shrink-0 text-left sm:text-right">
-                            <p class="font-mono text-[11px] tabular-nums text-ink">{{ __(':n slots', ['n' => $row->slots_count]) }}</p>
-                            <p class="font-mono text-[10px] text-muted">{{ $row->uploaded_at?->diffForHumans() }}</p>
-                        </div>
-                    </li>
+                                {{ $row->window_ends_on->format('d M Y') }}
+                            </span>
+                        </x-ui.data-table-td>
+                        <x-ui.data-table-td muted>
+                            <span class="font-mono text-xs tabular-nums">{{ $row->slots_count }}</span>
+                        </x-ui.data-table-td>
+                        <x-ui.data-table-td muted>
+                            <span class="font-mono text-xs">{{ $row->uploaded_at?->format('d M Y H:i') ?? '—' }}</span>
+                        </x-ui.data-table-td>
+                        <x-ui.data-table-td align="right">
+                            <div class="inline-flex flex-nowrap items-center justify-end gap-1">
+                                <x-ui.data-table-action
+                                    as="a"
+                                    href="{{ route('institute.academic.class-routine.show', $row) }}"
+                                    wire:navigate
+                                >{{ __('View') }}</x-ui.data-table-action>
+                                <x-ui.data-table-action
+                                    wire:click="deleteRoutine({{ $row->id }})"
+                                    wire:confirm="{{ __('Delete this class routine? This cannot be undone.') }}"
+                                >{{ __('Delete') }}</x-ui.data-table-action>
+                            </div>
+                        </x-ui.data-table-td>
+                    </tr>
                 @endforeach
-            </ul>
-        </section>
-    @endif
+            </x-slot:body>
+        </x-ui.data-table>
+    </section>
 </div>

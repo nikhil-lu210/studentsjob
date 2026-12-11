@@ -1,0 +1,142 @@
+@php
+    $dayNames = [
+        'Mon' => __('Monday'),
+        'Tue' => __('Tuesday'),
+        'Wed' => __('Wednesday'),
+        'Thu' => __('Thursday'),
+        'Fri' => __('Friday'),
+        'Sat' => __('Saturday'),
+        'Sun' => __('Sunday'),
+    ];
+@endphp
+
+<div class="mx-auto w-full max-w-6xl space-y-6">
+    <header class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+        <div class="min-w-0 space-y-1.5">
+            <a
+                href="{{ route('institute.academic.class-routine') }}"
+                wire:navigate
+                class="font-mono text-[11px] text-muted hover:text-ink"
+            >
+                ← {{ __('All routines') }}
+            </a>
+            <h1 class="text-2xl font-semibold tracking-tight text-ink">
+                {{ $routine->academicSession?->name }} {{ $routine->session_year }}
+            </h1>
+            <p class="text-sm text-muted">{{ $windowLabel }}</p>
+            @if ($routine->original_filename)
+                <p class="font-mono text-[11px] text-muted">{{ $routine->original_filename }}</p>
+            @endif
+        </div>
+        <div class="flex flex-wrap gap-2">
+            <a
+                href="{{ route('institute.academic.calendar') }}"
+                wire:navigate
+                class="inline-flex items-center justify-center rounded-lg border border-hairline px-3.5 py-2.5 font-mono text-[11px] text-ink transition-colors hover:border-ink"
+            >
+                {{ __('Current calendar') }}
+            </a>
+            <button
+                type="button"
+                wire:click="deleteRoutine"
+                wire:confirm="{{ __('Delete this class routine? This cannot be undone.') }}"
+                class="inline-flex items-center justify-center rounded-lg border border-hairline px-3.5 py-2.5 font-mono text-[11px] text-ink transition-colors hover:border-ink"
+            >
+                {{ __('Delete') }}
+            </button>
+        </div>
+    </header>
+
+    <section class="rounded-2xl border border-hairline bg-paper p-5 sm:p-6">
+        <div class="flex flex-wrap gap-3">
+            <div class="rounded-xl bg-subtle/70 px-4 py-3 text-center min-w-[5.5rem]">
+                <p class="font-mono text-[10px] uppercase tracking-wider text-muted">{{ __('Classes') }}</p>
+                <p class="mt-0.5 text-lg font-semibold tabular-nums text-ink">{{ $totalSlots }}</p>
+            </div>
+            <div class="rounded-xl bg-subtle/70 px-4 py-3 text-center min-w-[5.5rem]">
+                <p class="font-mono text-[10px] uppercase tracking-wider text-muted">{{ __('Published') }}</p>
+                <p class="mt-0.5 text-sm font-semibold text-ink">{{ $routine->uploaded_at?->format('d M Y') ?? '—' }}</p>
+            </div>
+        </div>
+    </section>
+
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <p class="font-mono text-[10px] uppercase tracking-wider text-muted">{{ __('Filter by day') }}</p>
+        <div class="flex gap-1 overflow-x-auto pb-1">
+            <button
+                type="button"
+                wire:click="setFocusDay('all')"
+                @class([
+                    'shrink-0 rounded-full px-3 py-1.5 font-mono text-[11px] transition-colors',
+                    'bg-ink text-paper' => $focusDay === 'all',
+                    'bg-subtle text-muted hover:text-ink' => $focusDay !== 'all',
+                ])
+            >
+                {{ __('All') }}
+                <span class="tabular-nums opacity-70">({{ $totalSlots }})</span>
+            </button>
+            @foreach ($days as $day)
+                <button
+                    type="button"
+                    wire:click="setFocusDay('{{ $day }}')"
+                    @class([
+                        'shrink-0 rounded-full px-3 py-1.5 font-mono text-[11px] transition-colors',
+                        'bg-ink text-paper' => $focusDay === $day,
+                        'bg-subtle text-muted hover:text-ink' => $focusDay !== $day,
+                    ])
+                >
+                    {{ __($day) }}
+                    <span class="tabular-nums opacity-70">({{ $counts[$day] }})</span>
+                </button>
+            @endforeach
+        </div>
+    </div>
+
+    <div @class([
+        'grid gap-3',
+        'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4' => $focusDay === 'all',
+        'grid-cols-1' => $focusDay !== 'all',
+    ])>
+        @foreach ($visibleDays as $day)
+            <section wire:key="show-day-{{ $day }}" class="flex flex-col overflow-hidden rounded-2xl border border-hairline bg-paper">
+                <header class="flex items-center justify-between gap-2 border-b border-hairline bg-subtle/50 px-3.5 py-2.5">
+                    <div>
+                        <p class="font-mono text-[10px] uppercase tracking-wider text-muted">{{ __($day) }}</p>
+                        <p class="text-sm font-semibold text-ink">{{ $dayNames[$day] }}</p>
+                    </div>
+                    <span class="rounded-full bg-paper px-2 py-0.5 font-mono text-[10px] tabular-nums text-muted">
+                        {{ $counts[$day] }}
+                    </span>
+                </header>
+                <ul class="flex-1 space-y-2 p-3">
+                    @forelse ($slotsByDay[$day] as $slot)
+                        <li class="rounded-xl border border-hairline bg-subtle/20 px-3 py-2.5">
+                            <div class="flex items-start justify-between gap-2">
+                                <p class="font-mono text-[11px] font-medium tabular-nums text-ink">
+                                    {{ \Illuminate\Support\Str::substr((string) $slot->start_time, 0, 5) }}
+                                    <span class="text-muted">–</span>
+                                    {{ \Illuminate\Support\Str::substr((string) $slot->end_time, 0, 5) }}
+                                </p>
+                                @if ($slot->course_code)
+                                    <span class="shrink-0 rounded-md bg-paper px-1.5 py-0.5 font-mono text-[10px] text-muted">
+                                        {{ $slot->course_code }}
+                                    </span>
+                                @endif
+                            </div>
+                            <p class="mt-1 text-sm font-medium leading-snug text-ink">
+                                {{ $slot->course_title ?: ($slot->course_code ?: __('Class')) }}
+                            </p>
+                            @if ($slot->location)
+                                <p class="mt-1 font-mono text-[10px] text-muted">{{ $slot->location }}</p>
+                            @endif
+                        </li>
+                    @empty
+                        <li class="flex flex-1 items-center justify-center py-8 text-sm text-muted">
+                            {{ __('No classes') }}
+                        </li>
+                    @endforelse
+                </ul>
+            </section>
+        @endforeach
+    </div>
+</div>

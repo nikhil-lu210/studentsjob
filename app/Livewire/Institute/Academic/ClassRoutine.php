@@ -5,6 +5,7 @@ namespace App\Livewire\Institute\Academic;
 use App\Actions\Academic\UploadInstitutionClassRoutine;
 use App\Livewire\Concerns\BelongsToInstitution;
 use App\Livewire\Concerns\InteractsWithPortal;
+use App\Livewire\Concerns\WithSearchableTable;
 use App\Models\AcademicSession;
 use App\Models\Institution;
 use App\Models\InstitutionClassRoutine;
@@ -23,6 +24,7 @@ class ClassRoutine extends Component
     use BelongsToInstitution;
     use InteractsWithPortal;
     use WithFileUploads;
+    use WithSearchableTable;
 
     public string $sessionYear = '';
 
@@ -149,6 +151,18 @@ class ClassRoutine extends Component
 
         $this->uploadSucceeded = true;
         $this->routineFile = null;
+        $this->resetPage();
+    }
+
+    public function deleteRoutine(int $id): void
+    {
+        InstitutionClassRoutine::query()
+            ->where('institution_id', $this->institutionId())
+            ->whereKey($id)
+            ->firstOrFail()
+            ->delete();
+
+        $this->toast(__('Class routine deleted.'));
     }
 
     public function render(InstitutionSessionCalendar $calendar)
@@ -191,14 +205,22 @@ class ClassRoutine extends Component
             }
         }
 
-        $recent = InstitutionClassRoutine::query()
+        $term = trim($this->search);
+
+        $routines = InstitutionClassRoutine::query()
             ->where('institution_id', $institutionId)
             ->with('academicSession')
             ->withCount('slots')
+            ->when($term !== '', function ($q) use ($term): void {
+                $q->where(function ($inner) use ($term): void {
+                    $inner->where('session_year', 'like', '%'.$term.'%')
+                        ->orWhere('original_filename', 'like', '%'.$term.'%')
+                        ->orWhereHas('academicSession', fn ($s) => $s->where('name', 'like', '%'.$term.'%'));
+                });
+            })
             ->orderByDesc('session_year')
             ->orderByDesc('uploaded_at')
-            ->limit(8)
-            ->get();
+            ->paginate($this->perPage);
 
         $step = match (true) {
             $this->uploadSucceeded => 3,
@@ -218,7 +240,7 @@ class ClassRoutine extends Component
                 'previewWindow' => $previewWindow,
                 'previewLabel' => $previewLabel,
                 'existing' => $existing,
-                'recent' => $recent,
+                'routines' => $routines,
                 'step' => $step,
             ],
             'Career Office',
