@@ -48,6 +48,37 @@ class StudentRegisterInstituteTest extends TestCase
         ], $overrides);
     }
 
+    public function test_register_page_lists_registrable_institutes_only(): void
+    {
+        [$ok] = $this->registrableInstitution('nup.ac.cy');
+        $ok->update(['name' => 'Neapolis University Pafos']);
+
+        $inactive = Institution::factory()->inactive()->create(['name' => 'Inactive Uni']);
+        InstitutionEmailDomain::factory()->create([
+            'institution_id' => $inactive->id,
+            'domain' => 'inactive.test',
+            'is_active' => true,
+        ]);
+
+        $multi = Institution::factory()->create(['name' => 'Multi Domain Uni']);
+        InstitutionEmailDomain::factory()->create([
+            'institution_id' => $multi->id,
+            'domain' => 'one.test',
+            'is_active' => true,
+        ]);
+        InstitutionEmailDomain::factory()->create([
+            'institution_id' => $multi->id,
+            'domain' => 'two.test',
+            'is_active' => true,
+        ]);
+
+        $response = $this->get(route('register'));
+        $response->assertOk();
+        $response->assertSee('Neapolis University Pafos', false);
+        $response->assertDontSee('Inactive Uni', false);
+        $response->assertDontSee('Multi Domain Uni', false);
+    }
+
     public function test_successful_register_sets_institution_and_creates_early_profile(): void
     {
         [$institution, $domain] = $this->registrableInstitution();

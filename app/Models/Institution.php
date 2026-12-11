@@ -47,10 +47,10 @@ class Institution extends Model
     {
         return $query
             ->where('is_active', true)
-            ->withCount([
-                'emailDomains as active_email_domains_count' => fn ($domains) => $domains->where('is_active', true),
-            ])
-            ->having('active_email_domains_count', '=', 1)
+            ->whereRaw(
+                '(select count(*) from institution_email_domains where institution_email_domains.institution_id = institutions.id and institution_email_domains.is_active = ?) = 1',
+                [1],
+            )
             ->with(['emailDomains' => fn ($domains) => $domains->where('is_active', true)])
             ->orderBy('name');
     }

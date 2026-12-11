@@ -7,12 +7,11 @@
             showConfirm: false,
             student: {
                 name: @js(old('name', '')),
-                id: '',
-                email: @js(old('email', '')),
-                institute: 'Polytechnic Institute',
-                cohort: 'Enrolled Master\'s / PhD Student',
-                workAuth: 'Student Visa — Term-Time Compliant (Max 20 hrs/wk)',
+                institutionId: @js(old('institution_id', '')),
+                id: @js(old('student_id', '')),
+                emailLocal: @js(old('email_local', '')),
             },
+            institutions: @js($institutions ?? []),
             employer: {
                 company: @js(old('company_name', '')),
                 regId: @js(old('registration_id', '')),
@@ -40,8 +39,17 @@
                 if (this.role === 'employer') return this.employer.company;
                 return this.institute.adminName;
             },
+            selectedDomain() {
+                const match = this.institutions.find(i => String(i.id) === String(this.student.institutionId));
+                return match ? match.domain : '';
+            },
             resolvedEmail() {
-                if (this.role === 'student') return this.student.email;
+                if (this.role === 'student') {
+                    const local = (this.student.emailLocal || '').trim();
+                    const domain = this.selectedDomain();
+                    if (!local || !domain) return '';
+                    return local.split('@')[0].toLowerCase() + '@' + domain;
+                }
                 if (this.role === 'employer') return this.employer.email;
                 return this.institute.email;
             },
@@ -52,11 +60,9 @@
                 this.passwordConfirmation = 'VerifiedPass2026!';
                 if (role === 'student') {
                     this.student.name = 'Alex Mercer';
-                    this.student.id = 'STU-2026-8492';
-                    this.student.email = 'alex.mercer@harbour-uni.test';
-                    this.student.institute = 'Polytechnic Institute';
-                    this.student.cohort = 'Enrolled Master\'s / PhD Student';
-                    this.student.workAuth = 'Student Visa — Term-Time Compliant (Max 20 hrs/wk)';
+                    this.student.institutionId = this.institutions[0]?.id ?? '';
+                    this.student.id = 'STU-2026-1001';
+                    this.student.emailLocal = 'alex.mercer';
                 } else if (role === 'employer') {
                     this.employer.company = 'Helvetia Financial Systems';
                     this.employer.regId = 'CHE-114.920.381';
@@ -127,7 +133,9 @@
                     @csrf
 
                     <input type="hidden" name="role" :value="role">
-                    <input type="hidden" name="name" :value="resolvedName()">
+                    <template x-if="role !== 'student'">
+                        <input type="hidden" name="name" :value="resolvedName()">
+                    </template>
                     <input type="hidden" name="email" :value="resolvedEmail()">
                     <input type="hidden" name="company_name" :value="employer.company">
                     <input type="hidden" name="registration_id" :value="employer.regId">
@@ -136,79 +144,82 @@
                     <div x-show="role === 'student'" class="space-y-4">
                         <div class="space-y-1.5">
                             <label class="block font-mono text-[11px] uppercase tracking-wider text-muted">
+                                {{ __('Full Legal Name') }}
+                            </label>
+                            <input
+                                type="text"
+                                name="name"
+                                x-model="student.name"
+                                placeholder="Alex Mercer"
+                                autocomplete="name"
+                                class="w-full px-3.5 py-2.5 text-sm bg-paper border border-hairline rounded-lg shadow-soft placeholder:text-neutral-400 focus:border-ink focus:outline-none transition-colors @error('name') border-red-500 @enderror"
+                            />
+                            @error('name')
+                                <p class="text-xs font-mono text-red-600">{{ $message }}</p>
+                            @enderror
+                        </div>
+                        <div class="space-y-1.5">
+                            <label class="block font-mono text-[11px] uppercase tracking-wider text-muted">
+                                {{ __('Affiliated Institute') }}
+                            </label>
+                            <select
+                                name="institution_id"
+                                x-model="student.institutionId"
+                                class="w-full px-3.5 py-2.5 text-sm bg-paper border border-hairline rounded-lg shadow-soft focus:border-ink focus:outline-none transition-colors @error('institution_id') border-red-500 @enderror"
+                            >
+                                <option value="">{{ __('Select your university') }}</option>
+                                @foreach ($institutions ?? [] as $institution)
+                                    <option value="{{ $institution['id'] }}" @selected(old('institution_id') == $institution['id'])>
+                                        {{ $institution['name'] }}
+                                    </option>
+                                @endforeach
+                            </select>
+                            @error('institution_id')
+                                <p class="text-xs font-mono text-red-600">{{ $message }}</p>
+                            @enderror
+                        </div>
+                        <div class="space-y-1.5">
+                            <label class="block font-mono text-[11px] uppercase tracking-wider text-muted">
+                                {{ __('Student / Alumni ID') }}
+                            </label>
+                            <input
+                                type="text"
+                                name="student_id"
+                                x-model="student.id"
+                                placeholder="STU-2026-1001"
+                                class="w-full px-3.5 py-2.5 text-sm bg-paper border border-hairline rounded-lg shadow-soft placeholder:text-neutral-400 focus:border-ink focus:outline-none transition-colors @error('student_id') border-red-500 @enderror"
+                            />
+                            @error('student_id')
+                                <p class="text-xs font-mono text-red-600">{{ $message }}</p>
+                            @enderror
+                        </div>
+                        <div class="space-y-1.5">
+                            <label class="block font-mono text-[11px] uppercase tracking-wider text-muted">
                                 {{ __('University student email') }}
                             </label>
                             <p class="text-xs text-muted leading-relaxed">
                                 {{ __('Use the email address your university gave you. Personal email addresses are not accepted.') }}
                             </p>
-                            <input
-                                type="email"
-                                x-model="student.email"
-                                placeholder="alex.mercer@polytechnic.edu"
-                                autocomplete="username"
-                                class="w-full px-3.5 py-2.5 text-sm bg-paper border border-hairline rounded-lg shadow-soft placeholder:text-neutral-400 focus:border-ink focus:outline-none transition-colors @error('email') border-red-500 @enderror"
-                            />
+                            <div class="flex rounded-lg border border-hairline shadow-soft overflow-hidden focus-within:border-ink @error('email_local') border-red-500 @enderror @error('email') border-red-500 @enderror">
+                                <input
+                                    type="text"
+                                    name="email_local"
+                                    x-model="student.emailLocal"
+                                    autocomplete="username"
+                                    placeholder="alex.mercer"
+                                    class="min-w-0 flex-1 px-3.5 py-2.5 text-sm bg-paper border-0 focus:outline-none"
+                                />
+                                <span
+                                    class="shrink-0 px-3 py-2.5 text-sm font-mono bg-subtle border-l border-hairline text-muted whitespace-nowrap"
+                                    x-text="selectedDomain() ? '@' + selectedDomain() : '@…'"
+                                ></span>
+                            </div>
+                            @error('email_local')
+                                <p class="text-xs font-mono text-red-600">{{ $message }}</p>
+                            @enderror
                             @error('email')
                                 <p class="text-xs font-mono text-red-600">{{ $message }}</p>
                             @enderror
-                        </div>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            <div class="space-y-1.5">
-                                <label class="block font-mono text-[11px] uppercase tracking-wider text-muted">
-                                    {{ __('Full Legal Name') }}
-                                </label>
-                                <input
-                                    type="text"
-                                    x-model="student.name"
-                                    placeholder="Alex Mercer"
-                                    class="w-full px-3.5 py-2.5 text-sm bg-paper border border-hairline rounded-lg shadow-soft placeholder:text-neutral-400 focus:border-ink focus:outline-none transition-colors"
-                                />
-                            </div>
-                            <div class="space-y-1.5">
-                                <label class="block font-mono text-[11px] uppercase tracking-wider text-muted">
-                                    {{ __('Student / Alumni ID') }}
-                                </label>
-                                <input
-                                    type="text"
-                                    x-model="student.id"
-                                    placeholder="STU-2026-8492"
-                                    class="w-full px-3.5 py-2.5 text-sm bg-paper border border-hairline rounded-lg shadow-soft placeholder:text-neutral-400 focus:border-ink focus:outline-none transition-colors"
-                                />
-                            </div>
-                        </div>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            <div class="space-y-1.5">
-                                <label class="block font-mono text-[11px] uppercase tracking-wider text-muted">
-                                    {{ __('Affiliated Institute') }}
-                                </label>
-                                <select x-model="student.institute" class="w-full px-3.5 py-2.5 text-sm bg-paper border border-hairline rounded-lg shadow-soft focus:border-ink focus:outline-none transition-colors">
-                                    <option>{{ __('Polytechnic Institute') }}</option>
-                                    <option>{{ __('School of Economics') }}</option>
-                                    <option>{{ __('Faculty of Engineering') }}</option>
-                                    <option>{{ __('Graduate Research Hub') }}</option>
-                                </select>
-                            </div>
-                            <div class="space-y-1.5">
-                                <label class="block font-mono text-[11px] uppercase tracking-wider text-muted">
-                                    {{ __('Academic Status') }}
-                                </label>
-                                <select x-model="student.cohort" class="w-full px-3.5 py-2.5 text-sm bg-paper border border-hairline rounded-lg shadow-soft focus:border-ink focus:outline-none transition-colors">
-                                    <option>{{ __('Enrolled Student (BSc/BA)') }}</option>
-                                    <option>{{ __('Enrolled Graduate (MSc/PhD)') }}</option>
-                                    <option>{{ __('Verified Alumni') }}</option>
-                                </select>
-                            </div>
-                        </div>
-                        <div class="space-y-1.5">
-                            <label class="block font-mono text-[11px] uppercase tracking-wider text-muted">
-                                {{ __('Legal Work Eligibility (Verified by Institute)') }}
-                            </label>
-                            <select x-model="student.workAuth" class="w-full px-3.5 py-2.5 text-sm bg-paper border border-hairline rounded-lg shadow-soft focus:border-ink focus:outline-none transition-colors">
-                                <option>{{ __('Student Visa — Term-Time Compliant (Max 20 hrs/wk)') }}</option>
-                                <option>{{ __('Post-Study Graduate Work Permit (Full-Time)') }}</option>
-                                <option>{{ __('Unrestricted Right to Work (Citizen / PR)') }}</option>
-                                <option>{{ __('Requires Employer Visa Sponsorship') }}</option>
-                            </select>
                         </div>
                     </div>
 
