@@ -22,6 +22,8 @@ class JobListing extends Model
 
     protected $fillable = [
         'employer_id',
+        'created_by',
+        'posted_by_institution_id',
         'lifecycle_status',
         'sector_id',
         'title',
@@ -89,6 +91,22 @@ class JobListing extends Model
     public function employer(): BelongsTo
     {
         return $this->belongsTo(Employer::class);
+    }
+
+    public function creator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
+
+    public function postedByInstitution(): BelongsTo
+    {
+        return $this->belongsTo(Institution::class, 'posted_by_institution_id');
+    }
+
+    public function wasPostedByInstitution(int $institutionId): bool
+    {
+        return $this->posted_by_institution_id !== null
+            && (int) $this->posted_by_institution_id === $institutionId;
     }
 
     public function reports(): HasMany

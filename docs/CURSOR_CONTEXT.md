@@ -138,10 +138,10 @@ Portal route prefixes: `/student`, `/employer`, `/institute`, `/admin`, plus Fil
 | Approvals → Students | `/institute/approvals/students` | **Real** — pending documents; `StudentDocumentReviewer` |
 | Approvals → Employers | `/institute/approvals/employers` | **Real** — collaboration Accept/Reject |
 | Approvals → Internships | `/institute/approvals/internships` | **Real** — confirm/reject; institution-scoped |
-| Approvals → Reported | `/institute/approvals/reported` | **Real** — reported listings + unpublish |
+| Approvals → Reported | `/institute/approvals/reported` | **Real** — reported listings; unpublish only if Career Office posted the listing |
 | Students | `/institute/students` | **Real** — searchable institution registry |
 | Employers | `/institute/employers` | **Real** — accepted collaborations; suspend |
-| Vacancies | `/institute/vacancies` | **Real** — Active/Paused/Closed tabs; unpublish guard |
+| Vacancies | `/institute/vacancies`, `/create`, `/{hash}/edit` | **Real** — Active/Paused/Closed; post on behalf of accepted employers; publish/unpublish only Career Office–created listings (`posted_by_institution_id`) |
 | Applications | `/institute/applications` | **Real** — read-only tracker |
 | Reports | `/institute/reports` | **Real** — CSV exports (no ID docs); activity-logged |
 | Academic calendar | `/institute/academic/calendar` | **Real** — `AcademicTerm` / periods CRUD |

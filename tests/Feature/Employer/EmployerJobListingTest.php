@@ -84,11 +84,29 @@ class EmployerJobListingTest extends TestCase
             ->assertRedirect(route('employer.overview'));
     }
 
-    public function test_career_office_can_unpublish_any_listing(): void
+    public function test_career_office_cannot_unpublish_employer_owned_listing(): void
     {
         RoleModel::findOrCreate(Role::Institute->value);
-        $officer = User::factory()->create();
+        $officer = User::factory()->create(['institution_id' => \App\Models\Institution::factory()->create()->id]);
         $officer->assignRole(Role::Institute->value);
+
+        $employer = Employer::factory()->approved()->create();
+        $listing = JobListing::factory()->published()->create([
+            'employer_id' => $employer->id,
+            'company_name' => $employer->company_name,
+            'posted_by_institution_id' => null,
+        ]);
+
+        $this->expectException(\Illuminate\Auth\Access\AuthorizationException::class);
+
+        app(UnpublishJobListing::class)->handle($listing, $officer);
+    }
+
+    public function test_superadmin_can_unpublish_any_listing(): void
+    {
+        RoleModel::findOrCreate(Role::Superadmin->value);
+        $admin = User::factory()->create();
+        $admin->assignRole(Role::Superadmin->value);
 
         $employer = Employer::factory()->approved()->create();
         $listing = JobListing::factory()->published()->create([
@@ -96,7 +114,7 @@ class EmployerJobListingTest extends TestCase
             'company_name' => $employer->company_name,
         ]);
 
-        app(UnpublishJobListing::class)->handle($listing, $officer);
+        app(UnpublishJobListing::class)->handle($listing, $admin);
 
         $this->assertSame(JobListingLifecycleStatus::Paused, $listing->refresh()->lifecycle_status);
         $this->assertFalse($listing->isOpenToStudents());
@@ -206,22 +224,18 @@ class EmployerJobListingTest extends TestCase
 
     public function test_publish_and_unpublish_are_activity_logged_with_actor(): void
     {
-        RoleModel::findOrCreate(Role::Institute->value);
-        $officer = User::factory()->create();
-        $officer->assignRole(Role::Institute->value);
-
         $employer = Employer::factory()->approved()->create();
         $listing = JobListing::factory()->published()->create([
             'employer_id' => $employer->id,
             'company_name' => $employer->company_name,
         ]);
 
-        app(UnpublishJobListing::class)->handle($listing, $officer);
+        app(UnpublishJobListing::class)->handle($listing, $employer->user);
 
         $this->assertDatabaseHas('activity_log', [
             'description' => 'job_listing.unpublished',
             'subject_id' => $listing->id,
-            'causer_id' => $officer->id,
+            'causer_id' => $employer->user_id,
         ]);
 
         app(PublishJobListing::class)->handle($listing->refresh(), $employer->user);

@@ -52,6 +52,8 @@ class SaveJobListing
         if ($listing === null) {
             $listing = new JobListing([
                 'employer_id' => $employer->id,
+                'created_by' => $actor->id,
+                'posted_by_institution_id' => null,
                 'lifecycle_status' => JobListingLifecycleStatus::Draft,
                 'is_published' => false,
                 'published_at' => null,
@@ -86,7 +88,7 @@ class SaveJobListing
      * @param  array<string, mixed>  $input
      * @return array<string, mixed>
      */
-    protected function validate(array $input): array
+    public function validate(array $input): array
     {
         $input['title'] = $this->sanitizer->clean((string) ($input['title'] ?? ''));
         $input['location'] = $this->sanitizer->clean((string) ($input['location'] ?? ''));
@@ -196,7 +198,11 @@ class SaveJobListing
         return max(0, ($eh * 60 + $em) - ($sh * 60 + $sm));
     }
 
-    protected function toListingAttributes(array $validated, Employer $employer): array
+    /**
+     * @param  array<string, mixed>  $validated
+     * @return array<string, mixed>
+     */
+    public function toListingAttributes(array $validated, Employer $employer): array
     {
         $description = $validated['description'];
         $unpaid = (bool) $validated['is_unpaid'];

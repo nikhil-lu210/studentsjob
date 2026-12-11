@@ -10,6 +10,7 @@ use App\Livewire\Concerns\InteractsWithPortal;
 use App\Models\JobListing;
 use App\Support\Jobs\JobIdEncoder;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
 use Livewire\Component;
 
 class Vacancies extends Component
@@ -32,22 +33,8 @@ class Vacancies extends Component
             abort(404);
         }
 
-        $listing = JobListing::query()->with('employer')->findOrFail($id);
-        $institutionId = $this->institutionId();
-
-        if ($listing->employer === null) {
-            abort(403);
-        }
-
-        $hasAcceptedCollaboration = $listing->employer
-            ->collaborations()
-            ->where('institution_id', $institutionId)
-            ->where('status', EmployerInstitutionStatus::Accepted)
-            ->exists();
-
-        if (! $hasAcceptedCollaboration) {
-            abort(403);
-        }
+        $listing = JobListing::query()->findOrFail($id);
+        Gate::authorize('unpublish', $listing);
 
         $action->handle($listing, Auth::user(), JobListingLifecycleStatus::Paused->value);
         $this->toast(__('Listing unpublished.'));
@@ -56,6 +43,7 @@ class Vacancies extends Component
     public function render()
     {
         $institutionId = Auth::user()?->institution_id;
+        $user = Auth::user();
 
         if ($institutionId === null) {
             return $this->portalView(
@@ -66,6 +54,7 @@ class Vacancies extends Component
                 [
                     'listings' => collect(),
                     'encoder' => app(JobIdEncoder::class),
+                    'canManage' => fn (): bool => false,
                 ],
                 'Career Office',
             );
@@ -94,6 +83,7 @@ class Vacancies extends Component
             [
                 'listings' => $query->get(),
                 'encoder' => app(JobIdEncoder::class),
+                'canManage' => fn (JobListing $listing): bool => $user !== null && Gate::forUser($user)->allows('unpublish', $listing),
             ],
             'Career Office',
         );

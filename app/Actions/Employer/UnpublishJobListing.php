@@ -3,7 +3,6 @@
 namespace App\Actions\Employer;
 
 use App\Enums\JobListingLifecycleStatus;
-use App\Enums\Role;
 use App\Models\JobListing;
 use App\Models\User;
 use Illuminate\Support\Facades\Gate;
@@ -21,11 +20,7 @@ class UnpublishJobListing
             ]);
         }
 
-        if ($actor->hasAnyRole([Role::Institute->value, Role::Superadmin->value])) {
-            // Staff oversight path — no employer ownership required.
-        } else {
-            Gate::forUser($actor)->authorize('update', $listing);
-        }
+        Gate::forUser($actor)->authorize('unpublish', $listing);
 
         $listing->fill([
             'lifecycle_status' => $status,
@@ -38,7 +33,6 @@ class UnpublishJobListing
             ->causedBy($actor)
             ->withProperties([
                 'lifecycle_status' => $status->value,
-                'staff_action' => $actor->hasAnyRole([Role::Institute->value, Role::Superadmin->value]),
             ])
             ->log('job_listing.unpublished');
 

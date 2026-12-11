@@ -10,6 +10,7 @@ use App\Livewire\Concerns\InteractsWithPortal;
 use App\Models\JobListing;
 use App\Support\Jobs\JobIdEncoder;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
 use Livewire\Component;
 
 class ReportedListings extends Component
@@ -25,26 +26,11 @@ class ReportedListings extends Component
             abort(404);
         }
 
-        $institutionId = $this->institutionId();
-
         $listing = JobListing::query()
-            ->with('employer')
             ->whereHas('reports')
             ->findOrFail($id);
 
-        if ($listing->employer === null) {
-            abort(403);
-        }
-
-        $hasAcceptedCollaboration = $listing->employer
-            ->collaborations()
-            ->where('institution_id', $institutionId)
-            ->where('status', EmployerInstitutionStatus::Accepted)
-            ->exists();
-
-        if (! $hasAcceptedCollaboration) {
-            abort(403);
-        }
+        Gate::authorize('unpublish', $listing);
 
         $action->handle($listing, Auth::user(), JobListingLifecycleStatus::Paused->value);
         $this->toast(__('Listing unpublished.'));
@@ -53,6 +39,7 @@ class ReportedListings extends Component
     public function render()
     {
         $institutionId = Auth::user()?->institution_id;
+        $user = Auth::user();
 
         $listings = collect();
 
@@ -76,6 +63,7 @@ class ReportedListings extends Component
             [
                 'listings' => $listings,
                 'encoder' => app(JobIdEncoder::class),
+                'canManage' => fn (JobListing $listing): bool => $user !== null && Gate::forUser($user)->allows('unpublish', $listing),
             ],
             'Career Office',
         );
