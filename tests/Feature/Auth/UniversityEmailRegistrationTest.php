@@ -41,6 +41,19 @@ class UniversityEmailRegistrationTest extends TestCase
         ]);
     }
 
+    protected function validStudentPayload(Institution $institution, array $overrides = []): array
+    {
+        return array_merge([
+            'role' => 'student',
+            'name' => 'Alex Mercer',
+            'institution_id' => $institution->id,
+            'student_id' => 'STU-UNI-1',
+            'email_local' => 'alex.mercer',
+            'password' => 'VerifiedPass2026!',
+            'password_confirmation' => 'VerifiedPass2026!',
+        ], $overrides);
+    }
+
     public function test_gate_normalizes_capitals_spaces_and_trailing_dot(): void
     {
         $this->approveDomain('polytechnic.edu');
@@ -144,40 +157,45 @@ class UniversityEmailRegistrationTest extends TestCase
 
     public function test_register_rejects_unapproved_domain_with_friendly_message(): void
     {
-        $gate = app(UniversityEmailGate::class);
-
         $response = $this->from(route('register'))->post(route('register.store'), [
+            'role' => 'student',
             'name' => 'Alex Mercer',
-            'email' => 'alex@gmail.com',
+            'student_id' => 'STU-MISSING-INST',
+            'email_local' => 'alex',
             'password' => 'VerifiedPass2026!',
             'password_confirmation' => 'VerifiedPass2026!',
         ]);
 
-        $response->assertSessionHasErrors(['email' => $gate->defaultRejectionMessage()]);
+        $response->assertSessionHasErrors('institution_id');
         $this->assertGuest();
     }
 
     public function test_register_and_existing_account_share_identical_default_message(): void
     {
-        $this->approveDomain('polytechnic.edu');
+        $domainRow = $this->approveDomain('polytechnic.edu');
+        $institution = $domainRow->institution;
         $gate = app(UniversityEmailGate::class);
         $message = $gate->defaultRejectionMessage();
 
         User::factory()->create(['email' => 'taken@polytechnic.edu']);
 
-        $existing = $this->from(route('register'))->post(route('register.store'), [
-            'name' => 'Alex Mercer',
-            'email' => 'taken@polytechnic.edu',
-            'password' => 'VerifiedPass2026!',
-            'password_confirmation' => 'VerifiedPass2026!',
-        ]);
+        $existing = $this->from(route('register'))->post(
+            route('register.store'),
+            $this->validStudentPayload($institution, [
+                'email_local' => 'taken',
+                'student_id' => 'STU-DUP-EMAIL',
+            ]),
+        );
 
-        $unknown = $this->from(route('register'))->post(route('register.store'), [
-            'name' => 'Alex Mercer',
-            'email' => 'alex@not-approved.test',
-            'password' => 'VerifiedPass2026!',
-            'password_confirmation' => 'VerifiedPass2026!',
-        ]);
+        User::factory()->create(['email' => 'also-taken@polytechnic.edu']);
+
+        $unknown = $this->from(route('register'))->post(
+            route('register.store'),
+            $this->validStudentPayload($institution, [
+                'email_local' => 'also-taken',
+                'student_id' => 'STU-UNKNOWN-1',
+            ]),
+        );
 
         $existing->assertSessionHasErrors(['email' => $message]);
         $unknown->assertSessionHasErrors(['email' => $message]);
@@ -189,14 +207,14 @@ class UniversityEmailRegistrationTest extends TestCase
 
     public function test_register_succeeds_for_approved_domain_including_plus_tag(): void
     {
-        $this->approveDomain('polytechnic.edu');
+        $domainRow = $this->approveDomain('polytechnic.edu');
+        $institution = $domainRow->institution;
 
-        $response = $this->post(route('register.store'), [
-            'name' => 'Alex Mercer',
-            'email' => 'Alex.Mercer+tag@Polytechnic.EDU',
-            'password' => 'VerifiedPass2026!',
-            'password_confirmation' => 'VerifiedPass2026!',
-        ]);
+        $response = $this->post(route('register.store'), $this->validStudentPayload($institution, [
+            'email_local' => 'Alex.Mercer+tag',
+            'institution_id' => $institution->id,
+            'student_id' => 'STU-PLUS-1',
+        ]));
 
         $response->assertSessionHasNoErrors();
         $this->assertAuthenticated();
@@ -211,14 +229,19 @@ class UniversityEmailRegistrationTest extends TestCase
         RateLimiter::clear('register:ip:'.sha1('127.0.0.1'));
 
         $message = (string) config('registration.rate_limit_message');
+        $domainRow = $this->approveDomain('polytechnic.edu');
+        $institution = $domainRow->institution;
 
         for ($i = 0; $i < 30; $i++) {
-            $response = $this->from(route('register'))->post(route('register.store'), [
-                'name' => 'Alex Mercer',
-                'email' => "alex{$i}@not-approved-{$i}.test",
-                'password' => 'VerifiedPass2026!',
-                'password_confirmation' => 'VerifiedPass2026!',
-            ]);
+            User::factory()->create(['email' => "alex{$i}@polytechnic.edu"]);
+
+            $response = $this->from(route('register'))->post(
+                route('register.store'),
+                $this->validStudentPayload($institution, [
+                    'email_local' => "alex{$i}",
+                    'student_id' => "STU-FAIL-{$i}",
+                ]),
+            );
 
             $response->assertStatus(302);
             $response->assertSessionHasErrors('email');
@@ -243,26 +266,35 @@ class UniversityEmailRegistrationTest extends TestCase
 
         $message = (string) config('registration.rate_limit_message');
 
+        $domainRow = $this->approveDomain('blocked-domain.test');
+        $institution = $domainRow->institution;
+
         for ($i = 0; $i < 3; $i++) {
-            $this->from(route('register'))->post(route('register.store'), [
-                'name' => 'Alex Mercer',
-                'email' => "alex{$i}@blocked-domain.test",
-                'password' => 'VerifiedPass2026!',
-                'password_confirmation' => 'VerifiedPass2026!',
-            ])->assertSessionHasErrors('email');
+            User::factory()->create(['email' => "alex{$i}@blocked-domain.test"]);
+
+            $this->from(route('register'))->post(
+                route('register.store'),
+                $this->validStudentPayload($institution, [
+                    'email_local' => "alex{$i}",
+                    'student_id' => "STU-RL-{$i}",
+                ]),
+            )->assertSessionHasErrors('email');
         }
 
-        $this->from(route('register'))->post(route('register.store'), [
-            'name' => 'Alex Mercer',
-            'email' => 'alex-final@blocked-domain.test',
-            'password' => 'VerifiedPass2026!',
-            'password_confirmation' => 'VerifiedPass2026!',
-        ])->assertSessionHasErrors(['email' => $message]);
+        User::factory()->create(['email' => 'alex-final@blocked-domain.test']);
+
+        $this->from(route('register'))->post(
+            route('register.store'),
+            $this->validStudentPayload($institution, [
+                'email_local' => 'alex-final',
+                'student_id' => 'STU-RL-FINAL',
+            ]),
+        )->assertSessionHasErrors(['email' => $message]);
     }
 
     public function test_successful_registration_does_not_count_toward_rate_limits(): void
     {
-        $this->approveDomain('polytechnic.edu');
+        $domainRow = $this->approveDomain('polytechnic.edu');
 
         config([
             'registration.rate_limits.ip.max_attempts' => 2,
@@ -271,12 +303,13 @@ class UniversityEmailRegistrationTest extends TestCase
 
         RateLimiter::clear('register:ip:'.sha1('127.0.0.1'));
 
-        $this->post(route('register.store'), [
-            'name' => 'Alex Mercer',
-            'email' => 'alex.ok@polytechnic.edu',
-            'password' => 'VerifiedPass2026!',
-            'password_confirmation' => 'VerifiedPass2026!',
-        ])->assertSessionHasNoErrors();
+        $this->post(
+            route('register.store'),
+            $this->validStudentPayload($domainRow->institution, [
+                'email_local' => 'alex.ok',
+                'student_id' => 'STU-RL-OK',
+            ]),
+        )->assertSessionHasNoErrors();
 
         $this->assertFalse(
             RateLimiter::tooManyAttempts('register:ip:'.sha1('127.0.0.1'), 2)

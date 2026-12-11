@@ -7,12 +7,15 @@ use App\Concerns\ProfileValidationRules;
 use App\Enums\EmployerApprovalStatus;
 use App\Enums\Role;
 use App\Models\Employer;
+use App\Models\Institution;
+use App\Models\StudentProfile;
 use App\Models\User;
 use App\Support\Auth\UniversityEmailGate;
 use App\Support\Text\PlainTextSanitizer;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Laravel\Fortify\Contracts\CreatesNewUsers;
@@ -48,8 +51,40 @@ class CreateNewUser implements CreatesNewUsers
      */
     protected function createStudent(array $input): User
     {
-        $evaluation = $this->universityEmailGate->evaluate((string) ($input['email'] ?? ''));
+        $institutionId = (int) ($input['institution_id'] ?? 0);
+        $studentId = trim((string) ($input['student_id'] ?? ''));
+        $emailLocal = $this->normalizeEmailLocal((string) ($input['email_local'] ?? ''));
 
+        $institution = Institution::query()
+            ->with(['emailDomains' => fn ($q) => $q->where('is_active', true)])
+            ->whereKey($institutionId)
+            ->where('is_active', true)
+            ->first();
+
+        $domain = $institution?->emailDomains->count() === 1
+            ? $institution->emailDomains->first()->domain
+            : null;
+
+        if ($institution === null || $domain === null) {
+            $this->assertWithinRateLimits(null);
+            $this->recordRegistrationFailure(null);
+
+            throw ValidationException::withMessages([
+                'institution_id' => [__('Select your university from the list.')],
+            ]);
+        }
+
+        if ($emailLocal === '') {
+            $this->assertWithinRateLimits(null);
+            $this->recordRegistrationFailure(null);
+
+            throw ValidationException::withMessages([
+                'email_local' => [__('Enter the part of your email before @.')],
+            ]);
+        }
+
+        $composed = $emailLocal.'@'.$domain;
+        $evaluation = $this->universityEmailGate->evaluate($composed);
         $this->assertWithinRateLimits($evaluation->normalizedEmail);
 
         if (! $evaluation->approved || $evaluation->normalizedEmail === null) {
@@ -60,10 +95,35 @@ class CreateNewUser implements CreatesNewUsers
             ]);
         }
 
+        $normalizedHost = Str::after($evaluation->normalizedEmail, '@');
+        if ($normalizedHost !== Str::lower($domain)) {
+            $this->recordRegistrationFailure($evaluation->normalizedEmail);
+
+            throw ValidationException::withMessages([
+                'email' => [$this->universityEmailGate->defaultRejectionMessage()],
+            ]);
+        }
+
+        if (
+            $evaluation->institutionId !== null
+            && $evaluation->institutionId !== $institution->id
+        ) {
+            $this->recordRegistrationFailure($evaluation->normalizedEmail);
+
+            throw ValidationException::withMessages([
+                'email' => [$this->universityEmailGate->defaultRejectionMessage()],
+            ]);
+        }
+
         $input['email'] = $evaluation->normalizedEmail;
+        $input['name'] = trim((string) ($input['name'] ?? ''));
+        $input['student_id'] = $studentId;
+        $input['institution_id'] = $institution->id;
 
         $validator = Validator::make($input, [
             ...$this->profileRulesWithoutEmailUnique(),
+            'institution_id' => ['required', 'integer'],
+            'student_id' => ['required', 'string', 'max:100'],
             'email' => ['required', 'string', 'email', 'max:255'],
             'password' => $this->passwordRules(),
             'role' => ['nullable', Rule::in([Role::Student->value])],
@@ -75,10 +135,13 @@ class CreateNewUser implements CreatesNewUsers
             }
 
             if (User::query()->where('email', $input['email'])->exists()) {
-                $validator->errors()->add(
-                    'email',
-                    $this->universityEmailGate->defaultRejectionMessage(),
-                );
+                $validator->errors()->add('email', $this->universityEmailGate->defaultRejectionMessage());
+            }
+
+            foreach (StudentProfile::studentIdUniquenessErrors($input['student_id']) as $field => $messages) {
+                foreach ($messages as $message) {
+                    $validator->errors()->add($field, $message);
+                }
             }
         });
 
@@ -88,16 +151,40 @@ class CreateNewUser implements CreatesNewUsers
             throw new ValidationException($validator);
         }
 
-        $user = User::create([
-            'name' => $input['name'],
-            'email' => $input['email'],
-            'password' => $input['password'],
-        ]);
+        return DB::transaction(function () use ($input, $institution): User {
+            $user = User::create([
+                'name' => $input['name'],
+                'email' => $input['email'],
+                'password' => $input['password'],
+                'institution_id' => $institution->id,
+            ]);
 
-        RoleModel::findOrCreate(Role::Student->value);
-        $user->assignRole(Role::Student->value);
+            RoleModel::findOrCreate(Role::Student->value);
+            $user->assignRole(Role::Student->value);
 
-        return $user;
+            StudentProfile::query()->create([
+                'user_id' => $user->id,
+                'institution_id' => $institution->id,
+                'student_id' => $input['student_id'],
+            ]);
+
+            return $user;
+        });
+    }
+
+    protected function normalizeEmailLocal(string $value): string
+    {
+        $value = Str::lower(trim($value));
+
+        if ($value === '') {
+            return '';
+        }
+
+        if (str_contains($value, '@')) {
+            $value = Str::before($value, '@');
+        }
+
+        return trim($value);
     }
 
     /**
