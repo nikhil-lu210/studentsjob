@@ -53,6 +53,18 @@ class CreateNewUser implements CreatesNewUsers
     {
         $institutionId = (int) ($input['institution_id'] ?? 0);
         $studentId = trim((string) ($input['student_id'] ?? ''));
+
+        $emailLocalFieldValidator = Validator::make($input, [
+            'email_local' => ['required', 'string', 'max:64'],
+        ]);
+
+        if ($emailLocalFieldValidator->fails()) {
+            $this->assertWithinRateLimits(null);
+            $this->recordRegistrationFailure(null);
+
+            throw new ValidationException($emailLocalFieldValidator);
+        }
+
         $emailLocal = $this->normalizeEmailLocal((string) ($input['email_local'] ?? ''));
 
         $institution = Institution::query()
@@ -61,9 +73,9 @@ class CreateNewUser implements CreatesNewUsers
             ->where('is_active', true)
             ->first();
 
-        $domain = $institution?->emailDomains->count() === 1
-            ? $institution->emailDomains->first()->domain
-            : null;
+        $hasSingleActiveDomain = $institution !== null
+            && $institution->emailDomains->count() === 1;
+        $domain = $hasSingleActiveDomain ? $institution->singleActiveDomain() : null;
 
         if ($institution === null || $domain === null) {
             $this->assertWithinRateLimits(null);

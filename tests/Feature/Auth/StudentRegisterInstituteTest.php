@@ -137,4 +137,19 @@ class StudentRegisterInstituteTest extends TestCase
         $response->assertSessionHasNoErrors();
         $this->assertDatabaseHas('users', ['email' => 'alex.mercer@nup.ac.cy']);
     }
+
+    public function test_register_rejects_email_local_longer_than_sixty_four_characters(): void
+    {
+        [$institution] = $this->registrableInstitution();
+
+        $response = $this->from(route('register'))->post(
+            route('register.store'),
+            $this->validStudentPayload($institution, [
+                'email_local' => str_repeat('a', 65),
+            ]),
+        );
+
+        $response->assertSessionHasErrors('email_local');
+        $this->assertGuest();
+    }
 }
