@@ -141,7 +141,8 @@
                     <input type="hidden" name="registration_id" :value="employer.regId">
                     <input type="hidden" name="phone" :value="employer.phone">
 
-                    <div x-show="role === 'student'" class="space-y-4">
+                    <template x-if="role === 'student'">
+                        <div class="space-y-4">
                         <div class="space-y-1.5">
                             <label class="block font-mono text-[11px] uppercase tracking-wider text-muted">
                                 {{ __('Full Legal Name') }}
@@ -221,7 +222,8 @@
                                 <p class="text-xs font-mono text-red-600">{{ $message }}</p>
                             @enderror
                         </div>
-                    </div>
+                        </div>
+                    </template>
 
                     <div x-show="role === 'employer'" x-cloak class="space-y-4">
                         <p class="text-xs text-muted leading-relaxed">
