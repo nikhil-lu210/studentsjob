@@ -25,34 +25,33 @@
 <div {{ $attributes->class('w-full overflow-hidden rounded-2xl border border-hairline bg-paper shadow-card') }}>
     {{-- Toolbar --}}
     @if ($showSearch || isset($filters) || isset($actions))
-        <div class="flex w-full flex-col gap-3 border-b border-hairline bg-subtle px-4 py-3 lg:flex-row lg:items-center lg:justify-between">
-            <div class="flex w-full min-w-0 flex-col gap-3 sm:flex-row sm:items-center">
-                @if ($showSearch)
-                    <div class="relative w-full sm:max-w-[18rem]">
-                        <svg class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-4.3-4.3m1.8-5.2a7 7 0 1 1-14 0 7 7 0 0 1 14 0Z" />
-                        </svg>
-                        <input
-                            type="search"
-                            wire:model.live.debounce.300ms="{{ $searchModel }}"
-                            placeholder="{{ $searchPlaceholder }}"
-                            class="w-full rounded-lg border border-hairline bg-paper py-2 pl-9 pr-3 text-sm placeholder:text-neutral-400 focus:border-ink focus:outline-none"
-                        />
-                    </div>
-                @endif
-
-                @isset($filters)
-                    <div class="flex flex-wrap items-center gap-1.5">
-                        {{ $filters }}
-                    </div>
-                @endisset
-            </div>
-
-            @isset($actions)
-                <div class="flex shrink-0 items-center gap-2">
-                    {{ $actions }}
+        <div class="flex w-full flex-col gap-3 border-b border-hairline bg-subtle px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+            @if ($showSearch)
+                <div class="relative w-full sm:max-w-md lg:max-w-lg">
+                    <svg class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-4.3-4.3m1.8-5.2a7 7 0 1 1-14 0 7 7 0 0 1 14 0Z" />
+                    </svg>
+                    <input
+                        type="search"
+                        wire:model.live.debounce.300ms="{{ $searchModel }}"
+                        placeholder="{{ $searchPlaceholder }}"
+                        class="w-full rounded-lg border border-hairline bg-paper py-2 pl-9 pr-3 text-sm placeholder:text-neutral-400 focus:border-ink focus:outline-none"
+                    />
                 </div>
-            @endisset
+            @else
+                <div></div>
+            @endif
+
+            @if (isset($filters) || isset($actions))
+                <div class="flex shrink-0 flex-wrap items-center justify-end gap-2">
+                    @isset($filters)
+                        {{ $filters }}
+                    @endisset
+                    @isset($actions)
+                        {{ $actions }}
+                    @endisset
+                </div>
+            @endif
         </div>
     @endif
 
