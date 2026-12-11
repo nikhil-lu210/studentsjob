@@ -2,7 +2,7 @@
 
 **Purpose:** Hand-off notes for future Cursor sessions. This file describes what the product is, which features/pages exist and how mature they are, what Cursor has already built, and the conventions / constraints agents should preserve.
 
-**Last updated:** 2026-12-09 (applications + hiring pipeline)  
+**Last updated:** 2026-12-11 (institute self-registration)  
 **Primary branch for recent work:** `develop`  
 **Working environment:** Laragon on Windows (`c:\laragon\www\studentsjob`), local host often `studentsjob.test`
 
@@ -56,7 +56,7 @@ Portal route prefixes: `/student`, `/employer`, `/institute`, `/admin`, plus Fil
 | Page / feature | Route | Status |
 |---|---|---|
 | Login | `/login` | Real (Fortify) |
-| Register | `/register` | Real — student: institute select + locked domain email group (`email_local` + institute domain); persists `users.institution_id` and early `student_profiles` row with `student_id`; employer (company details, pending Career Office approval); institute tab still presentational |
+| Register | `/register` | Real — student: institute select + locked domain email group (`email_local` + institute domain); persists `users.institution_id` and early `student_profiles` row with `student_id`; employer (company details, pending Career Office approval); institute self-register creates inactive institution + domain + `institute` user (pending Super Admin `is_active`) |
 | Verify email | `/email/verify` + branded mail | Real |
 | Forgot / reset password | Fortify routes | Real |
 | Confirm password | auth views | Real |
@@ -134,7 +134,7 @@ Employer approval: Career Office (`/institute/employers`) and Super Admin (`/adm
 
 | Page | Route | Status |
 |---|---|---|
-| Overview | `/institute` | UI + demo |
+| Overview | `/institute` | **Mixed** — pending-activation banner when institution/domain inactive; otherwise UI + demo |
 | Employers | `/institute/employers` | **Real** — approve / reject with reason + activity log |
 | Jobs | `/institute/jobs` | **Real** — list + unpublish oversight; reported filter |
 | Registry | `/institute/registry` | UI + demo |

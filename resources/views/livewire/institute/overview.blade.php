@@ -5,6 +5,21 @@
 
 <div class="max-w-7xl mx-auto space-y-6">
     <div class="space-y-8">
+        @if ($pendingActivation)
+            <x-ui.card class="space-y-3 border-amber-200 bg-amber-50/80">
+                <div class="inline-flex items-center gap-2 font-mono text-[11px] text-amber-900">
+                    <span class="w-1.5 h-1.5 rounded-full bg-amber-700"></span>
+                    <span>{{ __('WAITING FOR SUPER ADMIN ACTIVATION') }}</span>
+                </div>
+                <h2 class="text-xl font-semibold tracking-tight text-ink">
+                    {{ $institution?->name ?? __('Your institution') }}
+                </h2>
+                <p class="text-sm text-amber-950 max-w-2xl leading-relaxed">
+                    {{ __('Your institution is registered. A Super Admin still needs to activate it. Students cannot sign up with your email domain until then.') }}
+                </p>
+            </x-ui.card>
+        @endif
+
         <x-ui.card class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
             <div class="space-y-1.5">
                 <div class="inline-flex items-center gap-2 font-mono text-[11px] text-muted">

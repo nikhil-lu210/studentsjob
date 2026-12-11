@@ -4,6 +4,7 @@ namespace App\Livewire\Institute;
 
 use App\Livewire\Concerns\InteractsWithPortal;
 use App\Support\Demo\DemoCatalog;
+use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 
 class Overview extends Component
@@ -40,12 +41,20 @@ class Overview extends Component
 
     public function render()
     {
+        $institution = Auth::user()?->institution;
+        $pendingActivation = $institution && (
+            ! $institution->is_active
+            || ! $institution->emailDomains()->where('is_active', true)->exists()
+        );
+
         return $this->portalView(
             'livewire.institute.overview',
             'overview',
             'Overview',
             'Dashboard Summary',
             [
+                'institution' => $institution,
+                'pendingActivation' => $pendingActivation,
                 'jobs' => collect(DemoCatalog::jobs()),
                 'applications' => collect(DemoCatalog::applications()),
                 'candidates' => collect(DemoCatalog::candidates()),
