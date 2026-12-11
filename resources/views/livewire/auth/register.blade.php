@@ -1,6 +1,6 @@
 <x-layouts::guest>
     <div
-        class="space-y-5 -mx-4 sm:mx-0 w-[calc(100%+2rem)] sm:w-full max-w-[540px] sm:max-w-none"
+        class="w-full mx-auto space-y-5"
         x-data="{
             role: 'student',
             showPassword: false,
@@ -77,8 +77,8 @@
             },
             tabClass(active) {
                 return active
-                    ? 'py-2.5 px-2 text-xs font-mono rounded-lg bg-ink text-paper shadow-soft transition-all text-center'
-                    : 'py-2.5 px-2 text-xs font-mono rounded-lg text-muted hover:text-ink transition-all text-center';
+                    ? 'py-2.5 px-1.5 sm:px-2 text-[10px] sm:text-xs font-mono leading-tight rounded-lg bg-ink text-paper shadow-soft transition-all text-center'
+                    : 'py-2.5 px-1.5 sm:px-2 text-[10px] sm:text-xs font-mono leading-tight rounded-lg text-muted hover:text-ink transition-all text-center';
             },
         }"
     >
@@ -143,7 +143,8 @@
 
                     <template x-if="role === 'student'">
                         <div class="space-y-4">
-                        <div class="space-y-1.5">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="space-y-1.5 order-1">
                             <label class="block font-mono text-[11px] uppercase tracking-wider text-muted">
                                 {{ __('Full Legal Name') }}
                             </label>
@@ -159,7 +160,7 @@
                                 <p class="text-xs font-mono text-red-600">{{ $message }}</p>
                             @enderror
                         </div>
-                        <div class="space-y-1.5">
+                        <div class="space-y-1.5 order-2 sm:order-3 sm:col-span-2">
                             <label class="block font-mono text-[11px] uppercase tracking-wider text-muted">
                                 {{ __('Affiliated Institute') }}
                             </label>
@@ -179,7 +180,7 @@
                                 <p class="text-xs font-mono text-red-600">{{ $message }}</p>
                             @enderror
                         </div>
-                        <div class="space-y-1.5">
+                        <div class="space-y-1.5 order-3 sm:order-2 sm:col-start-2 sm:row-start-1">
                             <label class="block font-mono text-[11px] uppercase tracking-wider text-muted">
                                 {{ __('Student / Alumni ID') }}
                             </label>
@@ -193,6 +194,7 @@
                             @error('student_id')
                                 <p class="text-xs font-mono text-red-600">{{ $message }}</p>
                             @enderror
+                        </div>
                         </div>
                         <div class="space-y-1.5">
                             <label class="block font-mono text-[11px] uppercase tracking-wider text-muted">
@@ -226,11 +228,13 @@
                     </template>
 
                     <div x-show="role === 'employer'" x-cloak class="space-y-4">
-                        <p class="text-xs text-muted leading-relaxed">
-                            {{ __('Use a work email for your company. After you verify email, the Career Office must approve you before you can post jobs.') }}
-                        </p>
+                        <div class="space-y-1.5">
+                            <p class="text-xs text-muted leading-relaxed">
+                                {{ __('Use a work email for your company. After you verify email, the Career Office must approve you before you can post jobs.') }}
+                            </p>
+                        </div>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            <div class="space-y-1.5">
+                            <div class="space-y-1.5 order-1">
                                 <label class="block font-mono text-[11px] uppercase tracking-wider text-muted">
                                     {{ __('Registered Company Name') }}
                                 </label>
@@ -239,7 +243,7 @@
                                     <p class="text-xs font-mono text-red-600">{{ $message }}</p>
                                 @enderror
                             </div>
-                            <div class="space-y-1.5">
+                            <div class="space-y-1.5 order-2 sm:col-start-2 sm:row-start-1">
                                 <label class="block font-mono text-[11px] uppercase tracking-wider text-muted">
                                     {{ __('Business Reg / Tax ID') }}
                                 </label>
@@ -248,9 +252,7 @@
                                     <p class="text-xs font-mono text-red-600">{{ $message }}</p>
                                 @enderror
                             </div>
-                        </div>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            <div class="space-y-1.5">
+                            <div class="space-y-1.5 order-3 sm:col-span-2">
                                 <label class="block font-mono text-[11px] uppercase tracking-wider text-muted">
                                     {{ __('Corporate Work Email') }}
                                 </label>
@@ -259,7 +261,7 @@
                                     <p class="text-xs font-mono text-red-600">{{ $message }}</p>
                                 @enderror
                             </div>
-                            <div class="space-y-1.5">
+                            <div class="space-y-1.5 order-4 sm:col-span-2">
                                 <label class="block font-mono text-[11px] uppercase tracking-wider text-muted">
                                     {{ __('Phone (optional)') }}
                                 </label>
@@ -269,18 +271,21 @@
                     </div>
 
                     <div x-show="role === 'institute'" x-cloak class="space-y-4">
-                        <div class="space-y-1.5">
-                            <label class="block font-mono text-[11px] uppercase tracking-wider text-muted">
-                                {{ __('Accredited University / College Name') }}
-                            </label>
-                            <input type="text" x-model="institute.officialName" placeholder="Polytechnic Institute of Zurich" class="w-full px-3.5 py-2.5 text-sm bg-paper border border-hairline rounded-lg shadow-soft placeholder:text-neutral-400 focus:border-ink focus:outline-none transition-colors" />
-                        </div>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div class="space-y-1.5 sm:col-span-2">
+                                <label class="block font-mono text-[11px] uppercase tracking-wider text-muted">
+                                    {{ __('Accredited University / College Name') }}
+                                </label>
+                                <input type="text" x-model="institute.officialName" placeholder="Polytechnic Institute of Zurich" class="w-full px-3.5 py-2.5 text-sm bg-paper border border-hairline rounded-lg shadow-soft placeholder:text-neutral-400 focus:border-ink focus:outline-none transition-colors" />
+                            </div>
                             <div class="space-y-1.5">
                                 <label class="block font-mono text-[11px] uppercase tracking-wider text-muted">
                                     {{ __('Career Office Representative') }}
                                 </label>
                                 <input type="text" x-model="institute.adminName" placeholder="Dr. Elena Vance" class="w-full px-3.5 py-2.5 text-sm bg-paper border border-hairline rounded-lg shadow-soft placeholder:text-neutral-400 focus:border-ink focus:outline-none transition-colors @error('name') border-red-500 @enderror" />
+                                @error('name')
+                                    <p class="text-xs font-mono text-red-600">{{ $message }}</p>
+                                @enderror
                             </div>
                             <div class="space-y-1.5">
                                 <label class="block font-mono text-[11px] uppercase tracking-wider text-muted">
@@ -288,12 +293,15 @@
                                 </label>
                                 <input type="text" x-model="institute.domain" placeholder="polytechnic.edu" class="w-full px-3.5 py-2.5 text-sm bg-paper border border-hairline rounded-lg shadow-soft placeholder:text-neutral-400 focus:border-ink focus:outline-none transition-colors" />
                             </div>
-                        </div>
-                        <div class="space-y-1.5">
-                            <label class="block font-mono text-[11px] uppercase tracking-wider text-muted">
-                                {{ __('Official Career Office / Registrar Email') }}
-                            </label>
-                            <input type="email" x-model="institute.email" placeholder="careers-office@polytechnic.edu" class="w-full px-3.5 py-2.5 text-sm bg-paper border border-hairline rounded-lg shadow-soft placeholder:text-neutral-400 focus:border-ink focus:outline-none transition-colors @error('email') border-red-500 @enderror" />
+                            <div class="space-y-1.5 sm:col-span-2">
+                                <label class="block font-mono text-[11px] uppercase tracking-wider text-muted">
+                                    {{ __('Official Career Office / Registrar Email') }}
+                                </label>
+                                <input type="email" x-model="institute.email" placeholder="careers-office@polytechnic.edu" class="w-full px-3.5 py-2.5 text-sm bg-paper border border-hairline rounded-lg shadow-soft placeholder:text-neutral-400 focus:border-ink focus:outline-none transition-colors @error('email') border-red-500 @enderror" />
+                                @error('email')
+                                    <p class="text-xs font-mono text-red-600">{{ $message }}</p>
+                                @enderror
+                            </div>
                         </div>
                     </div>
 
