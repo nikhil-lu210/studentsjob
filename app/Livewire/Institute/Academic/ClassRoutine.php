@@ -6,8 +6,11 @@ use App\Actions\Academic\UploadInstitutionClassRoutine;
 use App\Livewire\Concerns\BelongsToInstitution;
 use App\Livewire\Concerns\InteractsWithPortal;
 use App\Models\AcademicSession;
+use App\Models\Institution;
 use App\Models\InstitutionClassRoutine;
 use App\Support\Academic\InstitutionSessionCalendar;
+use App\Support\Academic\ResolveCurrentInstitutionSession;
+use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
 use Livewire\Component;
@@ -29,27 +32,85 @@ class ClassRoutine extends Component
 
     public ?string $uploadMessage = null;
 
-    public function mount(): void
+    public bool $uploadSucceeded = false;
+
+    public function mount(ResolveCurrentInstitutionSession $currentSession): void
     {
         $this->sessionYear = (string) now()->year;
+
+        $institution = Institution::query()->find($this->institutionId());
+        if (! $institution) {
+            return;
+        }
+
+        $current = $currentSession->forInstitution($institution);
+        if ($current['status'] === 'teaching' && $current['session'] && $current['session_year']) {
+            $this->academicSessionId = (string) $current['session']->id;
+            $this->sessionYear = (string) $current['session_year'];
+        } else {
+            $first = AcademicSession::query()
+                ->where('institution_id', $institution->id)
+                ->where('is_teaching', true)
+                ->orderBy('sort_order')
+                ->orderBy('id')
+                ->first();
+            if ($first) {
+                $this->academicSessionId = (string) $first->id;
+            }
+        }
+    }
+
+    public function updatedRoutineFile(): void
+    {
+        $this->uploadMessage = null;
+        $this->uploadSucceeded = false;
+        $this->resetErrorBag('routineFile');
+    }
+
+    public function clearFile(): void
+    {
+        $this->routineFile = null;
+        $this->resetErrorBag('routineFile');
+    }
+
+    public function downloadFormatGuide(): StreamedResponse
+    {
+        $path = resource_path('academic/class-routine-format.txt');
+
+        return response()->streamDownload(function () use ($path): void {
+            echo file_get_contents($path);
+        }, 'class-routine-format.txt', [
+            'Content-Type' => 'text/plain; charset=UTF-8',
+        ]);
     }
 
     public function downloadTemplate(): StreamedResponse
     {
-        $headers = ['day', 'start_time', 'end_time', 'course_code', 'course_title', 'location'];
+        $path = resource_path('academic/class-routine-template.csv');
 
-        return response()->streamDownload(function () use ($headers): void {
-            $out = fopen('php://output', 'w');
-            fputcsv($out, $headers);
-            fputcsv($out, ['Mon', '10:00', '12:00', 'ISDI501', 'Research Methods', 'Room B12']);
-            fclose($out);
+        return response()->streamDownload(function () use ($path): void {
+            echo file_get_contents($path);
         }, 'class-routine-template.csv', [
-            'Content-Type' => 'text/csv',
+            'Content-Type' => 'text/csv; charset=UTF-8',
+        ]);
+    }
+
+    public function downloadDemo(): StreamedResponse
+    {
+        $path = resource_path('academic/class-routine-demo.csv');
+
+        return response()->streamDownload(function () use ($path): void {
+            echo file_get_contents($path);
+        }, 'class-routine-demo.csv', [
+            'Content-Type' => 'text/csv; charset=UTF-8',
         ]);
     }
 
     public function uploadRoutine(UploadInstitutionClassRoutine $uploader, InstitutionSessionCalendar $calendar): void
     {
+        $this->uploadSucceeded = false;
+        $this->uploadMessage = null;
+
         $this->validate([
             'sessionYear' => ['required', 'integer', 'min:2000', 'max:2100'],
             'academicSessionId' => [
@@ -73,14 +134,20 @@ class ClassRoutine extends Component
 
         $window = $calendar->windowFor($session, (int) $this->sessionYear);
 
-        $this->uploadMessage = __('Published :count class slots for :session :year (:start – :end). Clash notices: :notices.', [
+        $this->uploadMessage = __('Published :count class slots for :session :year.', [
             'count' => $result['slots'],
             'session' => $session->name,
             'year' => $this->sessionYear,
-            'start' => $window['starts_on'],
-            'end' => $window['ends_on'],
-            'notices' => $result['clash_notifications'],
         ]);
+        if ($result['clash_notifications'] > 0) {
+            $this->uploadMessage .= ' '.__(':n clash notices sent.', ['n' => $result['clash_notifications']]);
+        }
+        $this->uploadMessage .= ' '.__('Window: :start – :end.', [
+            'start' => Carbon::parse($window['starts_on'])->format('M j, Y'),
+            'end' => Carbon::parse($window['ends_on'])->format('M j, Y'),
+        ]);
+
+        $this->uploadSucceeded = true;
         $this->routineFile = null;
     }
 
@@ -102,20 +169,24 @@ class ClassRoutine extends Component
 
         $sessionOptions = $sessions->map(fn (AcademicSession $s) => [
             'value' => (string) $s->id,
-            'label' => $s->name.' ('.$s->rangeLabel().')',
+            'label' => $s->name.' · '.$s->rangeLabel(),
         ])->all();
 
         $existing = null;
         $previewWindow = null;
+        $previewLabel = null;
         if ($this->academicSessionId !== '' && $this->sessionYear !== '') {
             $session = $sessions->firstWhere('id', (int) $this->academicSessionId);
             if ($session) {
                 $previewWindow = $calendar->windowFor($session, (int) $this->sessionYear);
+                $previewLabel = Carbon::parse($previewWindow['starts_on'])->format('M j, Y')
+                    .' – '
+                    .Carbon::parse($previewWindow['ends_on'])->format('M j, Y');
                 $existing = InstitutionClassRoutine::query()
                     ->where('institution_id', $institutionId)
                     ->where('academic_session_id', $session->id)
                     ->where('session_year', (int) $this->sessionYear)
-                    ->with('slots')
+                    ->withCount('slots')
                     ->first();
             }
         }
@@ -126,8 +197,14 @@ class ClassRoutine extends Component
             ->withCount('slots')
             ->orderByDesc('session_year')
             ->orderByDesc('uploaded_at')
-            ->limit(12)
+            ->limit(8)
             ->get();
+
+        $step = match (true) {
+            $this->uploadSucceeded => 3,
+            $this->routineFile !== null => 2,
+            default => 1,
+        };
 
         return $this->portalView(
             'livewire.institute.academic.class-routine',
@@ -139,8 +216,10 @@ class ClassRoutine extends Component
                 'sessionOptions' => $sessionOptions,
                 'sessions' => $sessions,
                 'previewWindow' => $previewWindow,
+                'previewLabel' => $previewLabel,
                 'existing' => $existing,
                 'recent' => $recent,
+                'step' => $step,
             ],
             'Career Office',
         );

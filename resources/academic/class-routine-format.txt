@@ -1,0 +1,44 @@
+NUP Student Jobs — Class Routine CSV format
+==========================================
+
+Upload this style of file on: Career Office → Academic setup → Class Routine
+Pick Year + Session (e.g. Winter / Spring), then publish. One file covers the
+whole institute for that session (all programmes combined).
+
+FILE TYPE
+---------
+- CSV (UTF-8), comma-separated
+- First row MUST be the header exactly as below
+- One class meeting per data row
+- Maximum size/rows: see app config (default 1 MB / 500 rows)
+
+REQUIRED HEADER (exact column names, lowercase)
+-----------------------------------------------
+day,start_time,end_time,course_code,course_title,location
+
+COLUMN RULES
+------------
+day          Mon | Tue | Wed | Thu | Fri | Sat | Sun
+             (Monday…Sunday also accepted)
+start_time   24-hour clock, H:MM or HH:MM  e.g. 9:00 or 09:00
+end_time     Same format; must be after start_time
+course_code  Optional short code  e.g. ISDI501
+course_title Optional display name (shown on Academic calendar)
+location     Optional room (Career Office only; employers never see this)
+
+SAFETY
+------
+Do not start any cell with = + - or @ (spreadsheet formula injection).
+
+EXAMPLE
+-------
+day,start_time,end_time,course_code,course_title,location
+Mon,10:00,12:00,ISDI501,Research Methods,Room B12
+Tue,14:00,16:00,CSC220,Data Structures,Lab L1
+
+TIPS
+----
+- Download "CSV template" for a blank starter file
+- Download "Demo routine" for a large sample across many programmes
+- Re-upload replaces the routine for that Year + Session
+- When the session ends, the routine expires; upload again next session

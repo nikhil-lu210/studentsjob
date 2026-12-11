@@ -100,9 +100,17 @@ class InstituteCoursesCatalogTest extends TestCase
     {
         $officer = $this->officer();
 
+        AcademicSession::factory()->winter()->create([
+            'institution_id' => $officer->institution_id,
+            'name' => 'Winter',
+        ]);
+
         $this->actingAs($officer)
             ->get(route('institute.academic.class-routine'))
             ->assertOk()
-            ->assertSeeText('Class Routine');
+            ->assertSeeText('Class Routine')
+            ->assertSeeText('Demo file')
+            ->assertSeeText('Format guide')
+            ->assertSeeText('Publish routine');
     }
 }
