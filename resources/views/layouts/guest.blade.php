@@ -1,8 +1,13 @@
+@props([
+    'maxWidth' => '440px',
+])
+
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
     @include('partials.head')
     <style>[x-cloak]{display:none!important}</style>
+    {{ $head ?? '' }}
 </head>
 <body class="min-h-screen bg-subtle text-ink font-sans antialiased flex flex-col justify-between overflow-x-hidden">
     <header class="w-full bg-paper/90 backdrop-blur-md border-b border-hairline shadow-soft">
@@ -16,7 +21,7 @@
     </header>
 
     <main class="flex-1 flex items-center justify-center px-4 py-10 sm:py-16">
-        <div class="w-full max-w-[440px] space-y-5">
+        <div class="w-full space-y-5" style="max-width: {{ $maxWidth }};">
             {{ $slot }}
         </div>
     </main>
@@ -29,5 +34,6 @@
     </footer>
 
     @fluxScripts
+    @stack('scripts')
 </body>
 </html>

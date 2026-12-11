@@ -1,4 +1,4 @@
-<x-layouts::guest>
+<x-layouts::guest max-width="40rem">
     <div
         class="w-full mx-auto space-y-5"
         x-data="{
@@ -53,6 +53,15 @@
                 if (this.role === 'employer') return this.employer.email;
                 return this.institute.email;
             },
+            syncInstituteSelect() {
+                const $ = window.jQuery;
+                if (!$ || !$.fn.select2) return;
+                const $el = $('#register-institution-id');
+                if (!$el.length) return;
+                if ($el.data('select2')) {
+                    $el.val(this.student.institutionId ? String(this.student.institutionId) : null).trigger('change.select2');
+                }
+            },
             fillSample(role) {
                 this.role = role;
                 this.consent = true;
@@ -63,6 +72,7 @@
                     this.student.institutionId = this.institutions[0]?.id ?? '';
                     this.student.id = 'STU-2026-1001';
                     this.student.emailLocal = 'alex.mercer';
+                    this.$nextTick(() => this.syncInstituteSelect());
                 } else if (role === 'employer') {
                     this.employer.company = 'Helvetia Financial Systems';
                     this.employer.regId = 'CHE-114.920.381';
@@ -142,88 +152,121 @@
                     <input type="hidden" name="phone" :value="employer.phone">
 
                     <template x-if="role === 'student'">
-                        <div class="space-y-4">
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div class="space-y-1.5 order-1">
-                            <label class="block font-mono text-[11px] uppercase tracking-wider text-muted">
-                                {{ __('Full Legal Name') }}
-                            </label>
-                            <input
-                                type="text"
-                                name="name"
-                                x-model="student.name"
-                                placeholder="Alex Mercer"
-                                autocomplete="name"
-                                class="w-full px-3.5 py-2.5 text-sm bg-paper border border-hairline rounded-lg shadow-soft placeholder:text-neutral-400 focus:border-ink focus:outline-none transition-colors @error('name') border-red-500 @enderror"
-                            />
-                            @error('name')
-                                <p class="text-xs font-mono text-red-600">{{ $message }}</p>
-                            @enderror
-                        </div>
-                        <div class="space-y-1.5 order-2 sm:order-3 sm:col-span-2">
-                            <label class="block font-mono text-[11px] uppercase tracking-wider text-muted">
-                                {{ __('Affiliated Institute') }}
-                            </label>
-                            <select
-                                name="institution_id"
-                                x-model="student.institutionId"
-                                class="w-full px-3.5 py-2.5 text-sm bg-paper border border-hairline rounded-lg shadow-soft focus:border-ink focus:outline-none transition-colors @error('institution_id') border-red-500 @enderror"
-                            >
-                                <option value="">{{ __('Select your university') }}</option>
-                                @foreach ($institutions ?? [] as $institution)
-                                    <option value="{{ $institution['id'] }}" @selected(old('institution_id') == $institution['id'])>
-                                        {{ $institution['name'] }}
-                                    </option>
-                                @endforeach
-                            </select>
-                            @error('institution_id')
-                                <p class="text-xs font-mono text-red-600">{{ $message }}</p>
-                            @enderror
-                        </div>
-                        <div class="space-y-1.5 order-3 sm:order-2 sm:col-start-2 sm:row-start-1">
-                            <label class="block font-mono text-[11px] uppercase tracking-wider text-muted">
-                                {{ __('Student / Alumni ID') }}
-                            </label>
-                            <input
-                                type="text"
-                                name="student_id"
-                                x-model="student.id"
-                                placeholder="STU-2026-1001"
-                                class="w-full px-3.5 py-2.5 text-sm bg-paper border border-hairline rounded-lg shadow-soft placeholder:text-neutral-400 focus:border-ink focus:outline-none transition-colors @error('student_id') border-red-500 @enderror"
-                            />
-                            @error('student_id')
-                                <p class="text-xs font-mono text-red-600">{{ $message }}</p>
-                            @enderror
-                        </div>
-                        </div>
-                        <div class="space-y-1.5">
-                            <label class="block font-mono text-[11px] uppercase tracking-wider text-muted">
-                                {{ __('University student email') }}
-                            </label>
-                            <p class="text-xs text-muted leading-relaxed">
-                                {{ __('Use the email address your university gave you. Personal email addresses are not accepted.') }}
-                            </p>
-                            <div class="flex rounded-lg border border-hairline shadow-soft overflow-hidden focus-within:border-ink @error('email_local') border-red-500 @enderror @error('email') border-red-500 @enderror">
+                        <div
+                            class="space-y-4"
+                            x-init="
+                                $nextTick(() => {
+                                    const $ = window.jQuery;
+                                    if (!$ || !$.fn.select2) return;
+                                    const el = document.getElementById('register-institution-id');
+                                    if (!el) return;
+                                    const $el = $(el);
+                                    if ($el.data('select2')) {
+                                        $el.select2('destroy');
+                                    }
+                                    $el.select2({
+                                        width: '100%',
+                                        placeholder: @js(__('Select your university')),
+                                        allowClear: true,
+                                        dropdownParent: $(document.body),
+                                    });
+                                    $el.off('change.registerInstitute').on('change.registerInstitute', (event) => {
+                                        student.institutionId = event.target.value || '';
+                                    });
+                                    if (student.institutionId) {
+                                        $el.val(String(student.institutionId)).trigger('change.select2');
+                                    }
+                                });
+                                return () => {
+                                    const $ = window.jQuery;
+                                    if (!$ || !$.fn.select2) return;
+                                    const $el = $('#register-institution-id');
+                                    if ($el.length && $el.data('select2')) {
+                                        $el.off('change.registerInstitute');
+                                        $el.select2('destroy');
+                                    }
+                                };
+                            "
+                        >
+                            <div class="space-y-1.5">
+                                <label class="block font-mono text-[11px] uppercase tracking-wider text-muted">
+                                    {{ __('Full Legal Name') }}
+                                </label>
                                 <input
                                     type="text"
-                                    name="email_local"
-                                    x-model="student.emailLocal"
-                                    autocomplete="username"
-                                    placeholder="alex.mercer"
-                                    class="min-w-0 flex-1 px-3.5 py-2.5 text-sm bg-paper border-0 focus:outline-none"
+                                    name="name"
+                                    x-model="student.name"
+                                    placeholder="Nikhil Kurmi"
+                                    autocomplete="name"
+                                    class="w-full px-3.5 py-2.5 text-sm bg-paper border border-hairline rounded-lg shadow-soft placeholder:text-neutral-400 focus:border-ink focus:outline-none transition-colors @error('name') border-red-500 @enderror"
                                 />
-                                <span
-                                    class="shrink-0 px-3 py-2.5 text-sm font-mono bg-subtle border-l border-hairline text-muted whitespace-nowrap"
-                                    x-text="selectedDomain() ? '@' + selectedDomain() : '@…'"
-                                ></span>
+                                @error('name')
+                                    <p class="text-xs font-mono text-red-600">{{ $message }}</p>
+                                @enderror
                             </div>
-                            @error('email_local')
-                                <p class="text-xs font-mono text-red-600">{{ $message }}</p>
-                            @enderror
-                            @error('email')
-                                <p class="text-xs font-mono text-red-600">{{ $message }}</p>
-                            @enderror
-                        </div>
+                            <div class="space-y-1.5">
+                                <label for="register-institution-id" class="block font-mono text-[11px] uppercase tracking-wider text-muted">
+                                    {{ __('Affiliated Institute') }}
+                                </label>
+                                <select
+                                    id="register-institution-id"
+                                    name="institution_id"
+                                    class="w-full px-3.5 py-2.5 text-sm bg-paper border border-hairline rounded-lg shadow-soft focus:border-ink focus:outline-none transition-colors @error('institution_id') border-red-500 @enderror"
+                                >
+                                    <option value="">{{ __('Select your university') }}</option>
+                                    @foreach ($institutions ?? [] as $institution)
+                                        <option value="{{ $institution['id'] }}" @selected(old('institution_id') == $institution['id'])>
+                                            {{ $institution['name'] }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                                @error('institution_id')
+                                    <p class="text-xs font-mono text-red-600">{{ $message }}</p>
+                                @enderror
+                            </div>
+                            <div class="space-y-1.5">
+                                <label class="block font-mono text-[11px] uppercase tracking-wider text-muted">
+                                    {{ __('Student / Alumni ID') }}
+                                </label>
+                                <input
+                                    type="text"
+                                    name="student_id"
+                                    x-model="student.id"
+                                    placeholder="STU-2026-1001"
+                                    class="w-full px-3.5 py-2.5 text-sm bg-paper border border-hairline rounded-lg shadow-soft placeholder:text-neutral-400 focus:border-ink focus:outline-none transition-colors @error('student_id') border-red-500 @enderror"
+                                />
+                                @error('student_id')
+                                    <p class="text-xs font-mono text-red-600">{{ $message }}</p>
+                                @enderror
+                            </div>
+                            <div class="space-y-1.5">
+                                <label class="block font-mono text-[11px] uppercase tracking-wider text-muted">
+                                    {{ __('University student email') }}
+                                </label>
+                                <p class="text-xs text-muted leading-relaxed">
+                                    {{ __('Use the email address your university gave you. Personal email addresses are not accepted.') }}
+                                </p>
+                                <div class="flex rounded-lg border border-hairline shadow-soft overflow-hidden focus-within:border-ink @error('email_local') border-red-500 @enderror @error('email') border-red-500 @enderror">
+                                    <input
+                                        type="text"
+                                        name="email_local"
+                                        x-model="student.emailLocal"
+                                        autocomplete="username"
+                                        placeholder="nikhil.kurmi"
+                                        class="min-w-0 flex-1 px-3.5 py-2.5 text-sm bg-paper border-0 focus:outline-none"
+                                    />
+                                    <span
+                                        class="shrink-0 px-3 py-2.5 text-sm font-mono bg-subtle border-l border-hairline text-muted whitespace-nowrap"
+                                        x-text="selectedDomain() ? '@' + selectedDomain() : '@…'"
+                                    ></span>
+                                </div>
+                                @error('email_local')
+                                    <p class="text-xs font-mono text-red-600">{{ $message }}</p>
+                                @enderror
+                                @error('email')
+                                    <p class="text-xs font-mono text-red-600">{{ $message }}</p>
+                                @enderror
+                            </div>
                         </div>
                     </template>
 
@@ -408,4 +451,47 @@
             </div>
         </div>
     </div>
+
+    @push('scripts')
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" />
+        <style>
+            .select2-container--default .select2-selection--single {
+                height: 2.625rem;
+                padding: 0.35rem 0.5rem;
+                border: 1px solid var(--color-hairline, #e5e5e5);
+                border-radius: 0.5rem;
+                background-color: var(--color-paper, #fff);
+                box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+            }
+            .select2-container--default .select2-selection--single .select2-selection__rendered {
+                line-height: 1.9rem;
+                padding-left: 0.5rem;
+                color: inherit;
+                font-size: 0.875rem;
+            }
+            .select2-container--default .select2-selection--single .select2-selection__arrow {
+                height: 2.5rem;
+            }
+            .select2-container--default.select2-container--focus .select2-selection--single,
+            .select2-container--default.select2-container--open .select2-selection--single {
+                border-color: var(--color-ink, #171717);
+            }
+            .select2-dropdown {
+                border-color: var(--color-hairline, #e5e5e5);
+                border-radius: 0.5rem;
+                overflow: hidden;
+            }
+            .select2-container--default .select2-search--dropdown .select2-search__field {
+                border: 1px solid var(--color-hairline, #e5e5e5);
+                border-radius: 0.375rem;
+                padding: 0.4rem 0.6rem;
+                font-size: 0.875rem;
+            }
+            .select2-container--default .select2-results__option--highlighted.select2-results__option--selectable {
+                background-color: var(--color-ink, #171717);
+            }
+        </style>
+        <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    @endpush
 </x-layouts::guest>

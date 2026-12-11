@@ -29,6 +29,7 @@ class InstitutionSeeder extends Seeder
             ],
         );
 
+        // One active domain per institute (register dropdown requires exactly one).
         InstitutionEmailDomain::query()->updateOrCreate(
             ['domain' => 'harbour-uni.test'],
             [
@@ -37,10 +38,20 @@ class InstitutionSeeder extends Seeder
             ],
         );
 
+        $polytechnic = Institution::query()->updateOrCreate(
+            ['slug' => 'polytechnic-institute'],
+            [
+                'name' => 'Polytechnic Institute',
+                'is_active' => true,
+                'support_email' => 'careers@polytechnic.edu',
+                'support_label' => 'the careers office',
+            ],
+        );
+
         InstitutionEmailDomain::query()->updateOrCreate(
             ['domain' => 'polytechnic.edu'],
             [
-                'institution_id' => $harbour->id,
+                'institution_id' => $polytechnic->id,
                 'is_active' => true,
             ],
         );
