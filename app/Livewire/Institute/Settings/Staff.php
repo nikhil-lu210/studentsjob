@@ -5,6 +5,7 @@ namespace App\Livewire\Institute\Settings;
 use App\Enums\Role;
 use App\Livewire\Concerns\BelongsToInstitution;
 use App\Livewire\Concerns\InteractsWithPortal;
+use App\Livewire\Concerns\WithSearchableTable;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -15,6 +16,7 @@ class Staff extends Component
 {
     use BelongsToInstitution;
     use InteractsWithPortal;
+    use WithSearchableTable;
 
     public string $inviteEmail = '';
 
@@ -101,16 +103,21 @@ class Staff extends Component
     public function render()
     {
         $institutionId = Auth::user()?->institution_id;
+        $term = trim($this->search);
 
-        $staff = collect();
-
-        if ($institutionId !== null) {
-            $staff = User::query()
-                ->where('institution_id', $institutionId)
-                ->role(Role::Institute->value)
-                ->orderBy('name')
-                ->get();
-        }
+        $staff = User::query()
+            ->when($institutionId === null, fn ($q) => $q->whereRaw('1 = 0'))
+            ->when($institutionId !== null, fn ($q) => $q->where('institution_id', $institutionId))
+            ->role(Role::Institute->value)
+            ->when($term !== '', function ($query) use ($term): void {
+                $like = '%'.$term.'%';
+                $query->where(function ($inner) use ($like): void {
+                    $inner->where('name', 'like', $like)
+                        ->orWhere('email', 'like', $like);
+                });
+            })
+            ->orderBy('name')
+            ->paginate($this->perPage);
 
         return $this->portalView(
             'livewire.institute.settings.staff',

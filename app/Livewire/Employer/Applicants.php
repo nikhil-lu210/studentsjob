@@ -8,6 +8,7 @@ use App\Actions\Employer\RejectApplication;
 use App\Actions\Employer\ShortlistApplication;
 use App\Enums\ApplicationStatus;
 use App\Livewire\Concerns\InteractsWithPortal;
+use App\Livewire\Concerns\WithSearchableTable;
 use App\Models\JobApplication;
 use App\Models\JobListing;
 use App\Support\Jobs\JobIdEncoder;
@@ -18,6 +19,7 @@ use Livewire\Component;
 class Applicants extends Component
 {
     use InteractsWithPortal;
+    use WithSearchableTable;
 
     #[Locked]
     public string $hash;
@@ -42,6 +44,11 @@ class Applicants extends Component
         $this->hash = $hash;
         $this->offerStartsOn = now()->addWeek()->toDateString();
         $this->filter = (string) request()->query('filter', 'all');
+    }
+
+    public function updatedFilter(): void
+    {
+        $this->resetPage();
     }
 
     public function openSummary(int $id, MarkApplicationViewed $markViewed, JobIdEncoder $encoder): void
@@ -77,21 +84,31 @@ class Applicants extends Component
     public function render(JobIdEncoder $encoder)
     {
         $listing = $this->assertOwnedListing($encoder, $this->hash);
-        $query = JobApplication::query()
+
+        $applicants = JobApplication::query()
             ->with(['studentProfile.user', 'jobListing'])
             ->where('job_listing_id', $listing->id)
-            ->latest();
+            ->when($this->filter !== 'all', function ($q): void {
+                $status = ApplicationStatus::tryFrom($this->filter);
+                if ($status !== null) {
+                    $q->where('status', $status);
+                }
+            })
+            ->when(trim($this->search) !== '', function ($q): void {
+                $like = '%'.trim($this->search).'%';
+                $q->whereHas('studentProfile.user', function ($user) use ($like): void {
+                    $user->where('name', 'like', $like)
+                        ->orWhere('email', 'like', $like);
+                });
+            })
+            ->latest()
+            ->paginate($this->perPage);
 
-        if ($this->filter !== 'all') {
-            $status = ApplicationStatus::tryFrom($this->filter);
-            if ($status !== null) {
-                $query->where('status', $status);
-            }
-        }
-
-        $applicants = $query->get();
-        $selected = $this->selectedId
-            ? $applicants->firstWhere('id', $this->selectedId)
+        $selected = $this->selectedId !== null
+            ? JobApplication::query()
+                ->with(['studentProfile.user', 'jobListing'])
+                ->where('job_listing_id', $listing->id)
+                ->find($this->selectedId)
             : null;
 
         return $this->portalView(

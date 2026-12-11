@@ -745,27 +745,27 @@
 <?php $component = $__componentOriginal306f477fe089d4f950325a3d0a498c1c; ?>
 <?php unset($__componentOriginal306f477fe089d4f950325a3d0a498c1c); ?>
 <?php endif; ?>
-                        <?php if (isset($component)) { $__componentOriginal5c2a97ab476b69c1189ee85d1a95204b = $component; } ?>
-<?php if (isset($attributes)) { $__attributesOriginal5c2a97ab476b69c1189ee85d1a95204b = $attributes; } ?>
-<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.form.input','data' => ['type' => 'date','wire:model' => 'ends_on']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
-<?php $component->withName('form.input'); ?>
+                        <?php if (isset($component)) { $__componentOriginal46532ebd00ae7b86696e70e5b4242363 = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginal46532ebd00ae7b86696e70e5b4242363 = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.form.date','data' => ['model' => 'ends_on','value' => $ends_on,'min' => now()->toDateString(),'placeholder' => __('Select deadline')]] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component->withName('form.date'); ?>
 <?php if ($component->shouldRender()): ?>
 <?php $__env->startComponent($component->resolveView(), $component->data()); ?>
 <?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
 <?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
 <?php endif; ?>
-<?php $component->withAttributes(['type' => 'date','wire:model' => 'ends_on']); ?>
+<?php $component->withAttributes(['model' => 'ends_on','value' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($ends_on),'min' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute(now()->toDateString()),'placeholder' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute(__('Select deadline'))]); ?>
 <?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::processComponentKey($component); ?>
 
 <?php echo $__env->renderComponent(); ?>
 <?php endif; ?>
-<?php if (isset($__attributesOriginal5c2a97ab476b69c1189ee85d1a95204b)): ?>
-<?php $attributes = $__attributesOriginal5c2a97ab476b69c1189ee85d1a95204b; ?>
-<?php unset($__attributesOriginal5c2a97ab476b69c1189ee85d1a95204b); ?>
+<?php if (isset($__attributesOriginal46532ebd00ae7b86696e70e5b4242363)): ?>
+<?php $attributes = $__attributesOriginal46532ebd00ae7b86696e70e5b4242363; ?>
+<?php unset($__attributesOriginal46532ebd00ae7b86696e70e5b4242363); ?>
 <?php endif; ?>
-<?php if (isset($__componentOriginal5c2a97ab476b69c1189ee85d1a95204b)): ?>
-<?php $component = $__componentOriginal5c2a97ab476b69c1189ee85d1a95204b; ?>
-<?php unset($__componentOriginal5c2a97ab476b69c1189ee85d1a95204b); ?>
+<?php if (isset($__componentOriginal46532ebd00ae7b86696e70e5b4242363)): ?>
+<?php $component = $__componentOriginal46532ebd00ae7b86696e70e5b4242363; ?>
+<?php unset($__componentOriginal46532ebd00ae7b86696e70e5b4242363); ?>
 <?php endif; ?>
                         <?php if (isset($component)) { $__componentOriginal8a61cf4ce6144d9e2012fbc98db0155f = $component; } ?>
 <?php if (isset($attributes)) { $__attributesOriginal8a61cf4ce6144d9e2012fbc98db0155f = $attributes; } ?>
@@ -910,27 +910,27 @@
 <?php $component = $__componentOriginal306f477fe089d4f950325a3d0a498c1c; ?>
 <?php unset($__componentOriginal306f477fe089d4f950325a3d0a498c1c); ?>
 <?php endif; ?>
-                        <?php if (isset($component)) { $__componentOriginal5c2a97ab476b69c1189ee85d1a95204b = $component; } ?>
-<?php if (isset($attributes)) { $__attributesOriginal5c2a97ab476b69c1189ee85d1a95204b = $attributes; } ?>
-<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.form.input','data' => ['type' => 'time','wire:model' => 'work_starts_at']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
-<?php $component->withName('form.input'); ?>
+                        <?php if (isset($component)) { $__componentOriginal1fa605d9417587562448703c574b543d = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginal1fa605d9417587562448703c574b543d = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.form.time','data' => ['model' => 'work_starts_at','value' => $work_starts_at,'placeholder' => __('Start time')]] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component->withName('form.time'); ?>
 <?php if ($component->shouldRender()): ?>
 <?php $__env->startComponent($component->resolveView(), $component->data()); ?>
 <?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
 <?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
 <?php endif; ?>
-<?php $component->withAttributes(['type' => 'time','wire:model' => 'work_starts_at']); ?>
+<?php $component->withAttributes(['model' => 'work_starts_at','value' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($work_starts_at),'placeholder' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute(__('Start time'))]); ?>
 <?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::processComponentKey($component); ?>
 
 <?php echo $__env->renderComponent(); ?>
 <?php endif; ?>
-<?php if (isset($__attributesOriginal5c2a97ab476b69c1189ee85d1a95204b)): ?>
-<?php $attributes = $__attributesOriginal5c2a97ab476b69c1189ee85d1a95204b; ?>
-<?php unset($__attributesOriginal5c2a97ab476b69c1189ee85d1a95204b); ?>
+<?php if (isset($__attributesOriginal1fa605d9417587562448703c574b543d)): ?>
+<?php $attributes = $__attributesOriginal1fa605d9417587562448703c574b543d; ?>
+<?php unset($__attributesOriginal1fa605d9417587562448703c574b543d); ?>
 <?php endif; ?>
-<?php if (isset($__componentOriginal5c2a97ab476b69c1189ee85d1a95204b)): ?>
-<?php $component = $__componentOriginal5c2a97ab476b69c1189ee85d1a95204b; ?>
-<?php unset($__componentOriginal5c2a97ab476b69c1189ee85d1a95204b); ?>
+<?php if (isset($__componentOriginal1fa605d9417587562448703c574b543d)): ?>
+<?php $component = $__componentOriginal1fa605d9417587562448703c574b543d; ?>
+<?php unset($__componentOriginal1fa605d9417587562448703c574b543d); ?>
 <?php endif; ?>
                         <?php if (isset($component)) { $__componentOriginal8a61cf4ce6144d9e2012fbc98db0155f = $component; } ?>
 <?php if (isset($attributes)) { $__attributesOriginal8a61cf4ce6144d9e2012fbc98db0155f = $attributes; } ?>
@@ -997,27 +997,27 @@
 <?php $component = $__componentOriginal306f477fe089d4f950325a3d0a498c1c; ?>
 <?php unset($__componentOriginal306f477fe089d4f950325a3d0a498c1c); ?>
 <?php endif; ?>
-                        <?php if (isset($component)) { $__componentOriginal5c2a97ab476b69c1189ee85d1a95204b = $component; } ?>
-<?php if (isset($attributes)) { $__attributesOriginal5c2a97ab476b69c1189ee85d1a95204b = $attributes; } ?>
-<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.form.input','data' => ['type' => 'time','wire:model' => 'work_ends_at']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
-<?php $component->withName('form.input'); ?>
+                        <?php if (isset($component)) { $__componentOriginal1fa605d9417587562448703c574b543d = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginal1fa605d9417587562448703c574b543d = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.form.time','data' => ['model' => 'work_ends_at','value' => $work_ends_at,'placeholder' => __('End time')]] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component->withName('form.time'); ?>
 <?php if ($component->shouldRender()): ?>
 <?php $__env->startComponent($component->resolveView(), $component->data()); ?>
 <?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
 <?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
 <?php endif; ?>
-<?php $component->withAttributes(['type' => 'time','wire:model' => 'work_ends_at']); ?>
+<?php $component->withAttributes(['model' => 'work_ends_at','value' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($work_ends_at),'placeholder' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute(__('End time'))]); ?>
 <?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::processComponentKey($component); ?>
 
 <?php echo $__env->renderComponent(); ?>
 <?php endif; ?>
-<?php if (isset($__attributesOriginal5c2a97ab476b69c1189ee85d1a95204b)): ?>
-<?php $attributes = $__attributesOriginal5c2a97ab476b69c1189ee85d1a95204b; ?>
-<?php unset($__attributesOriginal5c2a97ab476b69c1189ee85d1a95204b); ?>
+<?php if (isset($__attributesOriginal1fa605d9417587562448703c574b543d)): ?>
+<?php $attributes = $__attributesOriginal1fa605d9417587562448703c574b543d; ?>
+<?php unset($__attributesOriginal1fa605d9417587562448703c574b543d); ?>
 <?php endif; ?>
-<?php if (isset($__componentOriginal5c2a97ab476b69c1189ee85d1a95204b)): ?>
-<?php $component = $__componentOriginal5c2a97ab476b69c1189ee85d1a95204b; ?>
-<?php unset($__componentOriginal5c2a97ab476b69c1189ee85d1a95204b); ?>
+<?php if (isset($__componentOriginal1fa605d9417587562448703c574b543d)): ?>
+<?php $component = $__componentOriginal1fa605d9417587562448703c574b543d; ?>
+<?php unset($__componentOriginal1fa605d9417587562448703c574b543d); ?>
 <?php endif; ?>
                         <?php if (isset($component)) { $__componentOriginal8a61cf4ce6144d9e2012fbc98db0155f = $component; } ?>
 <?php if (isset($attributes)) { $__attributesOriginal8a61cf4ce6144d9e2012fbc98db0155f = $attributes; } ?>

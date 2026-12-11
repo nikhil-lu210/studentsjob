@@ -1,20 +1,111 @@
-<div class="max-w-4xl mx-auto space-y-6">
-    <div>
+<div class="mx-auto w-full max-w-7xl space-y-5">
+    <div class="min-w-0">
         <h1 class="text-2xl font-semibold tracking-tight text-ink">{{ __('Internship confirmations') }}</h1>
-        <p class="text-sm text-muted mt-2">{{ __('Confirm matches before internship hours count toward weekly caps.') }}</p>
+        <p class="mt-1.5 max-w-2xl text-sm text-muted">
+            {{ __('Confirm matches before internship hours count toward weekly caps.') }}
+        </p>
     </div>
 
-    <div class="space-y-3">
-        @forelse ($pending as $application)
-            <x-ui.card class="space-y-3">
-                <p class="font-semibold">{{ $application->studentProfile?->user?->name }}</p>
-                <p class="text-xs text-muted">{{ $application->jobListing?->title }} · {{ $application->jobListing?->company_name }}</p>
-                <button type="button" wire:click="confirm({{ $application->id }})" class="px-4 py-2 text-xs font-mono bg-ink text-paper rounded-xl">{{ __('Confirm match') }}</button>
-                <textarea wire:model="rejectReason" rows="2" class="w-full px-3 py-2 text-sm border border-hairline rounded-lg"></textarea>
-                <button type="button" wire:click="reject({{ $application->id }})" class="px-4 py-2 text-xs font-mono border border-hairline rounded-xl">{{ __('Reject match') }}</button>
-            </x-ui.card>
-        @empty
-            <x-ui.card class="text-center py-10 text-muted">{{ __('No internship matches awaiting confirmation.') }}</x-ui.card>
-        @endforelse
-    </div>
+    <x-ui.data-table
+        class="w-full"
+        :paginator="$pending"
+        :search-placeholder="__('Search student, job title, employer…')"
+        :empty-title="__('No internship matches awaiting confirmation')"
+        :empty-description="__('Clear search or check back when employers accept internship applications.')"
+    >
+        <x-slot:empty-action>
+            <a
+                href="{{ route('institute.vacancies') }}"
+                wire:navigate
+                class="inline-flex rounded-lg bg-ink px-3.5 py-2 font-mono text-[11px] text-paper"
+            >
+                {{ __('Browse vacancies') }}
+            </a>
+        </x-slot:empty-action>
+
+        <x-slot:head>
+            <x-ui.data-table-th width="28%">{{ __('Student') }}</x-ui.data-table-th>
+            <x-ui.data-table-th width="34%">{{ __('Placement') }}</x-ui.data-table-th>
+            <x-ui.data-table-th width="18%">{{ __('Decided') }}</x-ui.data-table-th>
+            <x-ui.data-table-th align="right" width="20%">{{ __('Actions') }}</x-ui.data-table-th>
+        </x-slot:head>
+
+        <x-slot:body>
+            @foreach ($pending as $application)
+                <tr class="transition-colors hover:bg-subtle" wire:key="approval-internship-{{ $application->id }}">
+                    <x-ui.data-table-td>
+                        <div class="min-w-0 pr-2">
+                            <p class="truncate font-medium text-ink">{{ $application->studentProfile?->user?->name ?? '—' }}</p>
+                            <p class="mt-0.5 truncate text-xs text-muted">{{ $application->studentProfile?->user?->email ?? '—' }}</p>
+                        </div>
+                    </x-ui.data-table-td>
+                    <x-ui.data-table-td>
+                        <div class="min-w-0 pr-2">
+                            <p class="truncate text-sm text-ink">{{ $application->jobListing?->title ?? '—' }}</p>
+                            <p class="mt-0.5 truncate text-xs text-muted">{{ $application->jobListing?->company_name ?? '—' }}</p>
+                        </div>
+                    </x-ui.data-table-td>
+                    <x-ui.data-table-td muted>
+                        <span class="font-mono text-xs">{{ $application->decided_at?->format('d M Y') ?? '—' }}</span>
+                    </x-ui.data-table-td>
+                    <x-ui.data-table-td align="right">
+                        <x-ui.data-table-action
+                            type="button"
+                            wire:click="openDrawer({{ $application->id }})"
+                        >{{ __('Review') }}</x-ui.data-table-action>
+                    </x-ui.data-table-td>
+                </tr>
+            @endforeach
+        </x-slot:body>
+    </x-ui.data-table>
+
+    <x-portal.drawer wire:model="drawerOpen" title="{{ __('Internship match review') }}">
+        @if ($selected)
+            <div class="space-y-5 p-1">
+                <div class="space-y-1">
+                    <p class="text-lg font-semibold tracking-tight text-ink">{{ $selected->studentProfile?->user?->name }}</p>
+                    <p class="text-sm text-muted">
+                        {{ $selected->jobListing?->title }}
+                        <span class="opacity-40">·</span>
+                        {{ $selected->jobListing?->company_name }}
+                    </p>
+                </div>
+
+                <button
+                    type="button"
+                    wire:click="confirm({{ $selected->id }})"
+                    class="w-full rounded-xl bg-ink px-4 py-2.5 font-mono text-xs text-paper"
+                >
+                    {{ __('Confirm match') }}
+                </button>
+
+                <x-form.field>
+                    <x-form.label>{{ __('Rejection reason') }}</x-form.label>
+                    <x-form.textarea
+                        wire:model="rejectReason"
+                        rows="4"
+                        placeholder="{{ __('Optional note if rejecting this match…') }}"
+                    />
+                    <x-form.error name="reason" />
+                </x-form.field>
+
+                <section class="flex flex-col gap-2">
+                    <button
+                        type="button"
+                        wire:click="reject({{ $selected->id }})"
+                        class="w-full rounded-xl border border-hairline px-4 py-2.5 font-mono text-xs"
+                    >
+                        {{ __('Reject match') }}
+                    </button>
+                    <button
+                        type="button"
+                        wire:click="closeDrawer"
+                        class="w-full rounded-xl border border-hairline px-4 py-2.5 font-mono text-xs text-muted"
+                    >
+                        {{ __('Cancel') }}
+                    </button>
+                </section>
+            </div>
+        @endif
+    </x-portal.drawer>
 </div>

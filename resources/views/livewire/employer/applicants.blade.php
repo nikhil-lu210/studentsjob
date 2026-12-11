@@ -1,85 +1,140 @@
-<div class="max-w-5xl mx-auto space-y-6">
-    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div>
-            <span class="font-mono text-xs text-muted uppercase tracking-wider">{{ __('Your listing') }}</span>
-            <h1 class="text-2xl font-semibold tracking-tight mt-1 text-ink">{{ $listing->title }}</h1>
-            <p class="text-sm text-muted mt-1">{{ __('Applicants') }} · {{ $listing->scheduled_hours_per_week }}{{ __('h / week') }}</p>
+<div class="mx-auto w-full max-w-5xl space-y-5">
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div class="min-w-0">
+            <span class="font-mono text-xs uppercase tracking-wider text-muted">{{ __('Your listing') }}</span>
+            <h1 class="mt-1 text-2xl font-semibold tracking-tight text-ink">{{ $listing->title }}</h1>
+            <p class="mt-1.5 text-sm text-muted">
+                {{ __('Applicants') }} · {{ $listing->scheduled_hours_per_week }}{{ __('h / week') }}
+            </p>
         </div>
-        <a href="{{ route('employer.jobs') }}" wire:navigate class="font-mono text-xs underline underline-offset-4">{{ __('Back to jobs') }}</a>
+        <a href="{{ route('employer.jobs') }}" wire:navigate class="font-mono text-xs underline underline-offset-4">
+            {{ __('Back to jobs') }}
+        </a>
     </div>
 
-    <div class="flex flex-wrap gap-2">
-        <button type="button" wire:click="$set('filter', 'all')" @class(['px-3 py-1.5 text-xs font-mono rounded-lg border', 'bg-ink text-paper border-ink' => $filter === 'all', 'border-hairline' => $filter !== 'all'])>ALL</button>
-        @foreach ($statuses as $status)
-            <button type="button" wire:click="$set('filter', '{{ $status->value }}')" @class(['px-3 py-1.5 text-xs font-mono rounded-lg border', 'bg-ink text-paper border-ink' => $filter === $status->value, 'border-hairline' => $filter !== $status->value])>
-                {{ strtoupper($status->label()) }}
-            </button>
-        @endforeach
-    </div>
+    <x-ui.data-table
+        class="w-full"
+        :paginator="$applicants"
+        :search-placeholder="__('Search applicant name or email…')"
+        :empty-title="__('No applicants in this filter')"
+        :empty-description="__('Try another pipeline status or clear search.')"
+    >
+        <x-slot:filters>
+            <div class="inline-flex max-w-full flex-wrap rounded-lg border border-hairline bg-paper p-0.5">
+                <button
+                    type="button"
+                    wire:click="$set('filter', 'all')"
+                    @class([
+                        'rounded-md px-3 py-1.5 font-mono text-[11px] transition-colors',
+                        'bg-ink text-paper' => $filter === 'all',
+                        'text-muted hover:text-ink' => $filter !== 'all',
+                    ])
+                >{{ __('All') }}</button>
+                @foreach ($statuses as $status)
+                    <button
+                        type="button"
+                        wire:click="$set('filter', '{{ $status->value }}')"
+                        @class([
+                            'rounded-md px-3 py-1.5 font-mono text-[11px] transition-colors',
+                            'bg-ink text-paper' => $filter === $status->value,
+                            'text-muted hover:text-ink' => $filter !== $status->value,
+                        ])
+                    >{{ strtoupper($status->label()) }}</button>
+                @endforeach
+            </div>
+        </x-slot:filters>
 
-    <x-ui.card :padding="false" class="overflow-hidden">
-        <table class="w-full text-left text-sm">
-            <thead class="bg-subtle font-mono text-[11px] uppercase text-muted border-b border-hairline">
-                <tr>
-                    <th class="py-3 px-4">{{ __('Name') }}</th>
-                    <th class="py-3 px-4">{{ __('Status group') }}</th>
-                    <th class="py-3 px-4">{{ __('Pipeline') }}</th>
-                    <th class="py-3 px-4 text-right">{{ __('Open') }}</th>
+        <x-slot:head>
+            <x-ui.data-table-th width="32%">{{ __('Name') }}</x-ui.data-table-th>
+            <x-ui.data-table-th width="22%">{{ __('Status group') }}</x-ui.data-table-th>
+            <x-ui.data-table-th width="22%">{{ __('Pipeline') }}</x-ui.data-table-th>
+            <x-ui.data-table-th align="right" width="24%">{{ __('Actions') }}</x-ui.data-table-th>
+        </x-slot:head>
+
+        <x-slot:body>
+            @foreach ($applicants as $applicant)
+                <tr class="transition-colors hover:bg-subtle" wire:key="applicant-{{ $applicant->id }}">
+                    <x-ui.data-table-td>
+                        <p class="truncate font-medium text-ink">{{ $applicant->studentProfile?->user?->name }}</p>
+                    </x-ui.data-table-td>
+                    <x-ui.data-table-td muted>
+                        <span class="text-xs">{{ $applicant->studentProfile?->student_status?->value ?? '—' }}</span>
+                    </x-ui.data-table-td>
+                    <x-ui.data-table-td>
+                        <x-ui.badge tone="subtle">{{ strtoupper($applicant->status->label()) }}</x-ui.badge>
+                    </x-ui.data-table-td>
+                    <x-ui.data-table-td align="right">
+                        <x-ui.data-table-action
+                            type="button"
+                            wire:click="openSummary({{ $applicant->id }})"
+                        >{{ __('Summary') }}</x-ui.data-table-action>
+                    </x-ui.data-table-td>
                 </tr>
-            </thead>
-            <tbody class="divide-y divide-hairline">
-                @forelse ($applicants as $applicant)
-                    <tr>
-                        <td class="py-3 px-4 font-medium text-ink">{{ $applicant->studentProfile?->user?->name }}</td>
-                        <td class="py-3 px-4 text-xs text-muted">{{ $applicant->studentProfile?->student_status?->value }}</td>
-                        <td class="py-3 px-4"><x-ui.badge tone="subtle">{{ strtoupper($applicant->status->label()) }}</x-ui.badge></td>
-                        <td class="py-3 px-4 text-right">
-                            <button type="button" wire:click="openSummary({{ $applicant->id }})" class="font-mono text-xs underline">{{ __('Summary') }}</button>
-                        </td>
-                    </tr>
-                @empty
-                    <tr><td colspan="4" class="py-10 text-center text-muted">{{ __('No applicants in this filter.') }}</td></tr>
-                @endforelse
-            </tbody>
-        </table>
-    </x-ui.card>
+            @endforeach
+        </x-slot:body>
+    </x-ui.data-table>
 
     <x-portal.drawer wire:model="drawerOpen" title="{{ __('Applicant summary') }}">
         @if ($selected)
-            <div class="space-y-4 p-1">
-                <div>
+            @php
+                $rejectOptions = collect($rejectTemplates)->map(fn ($label, $key) => ['value' => $key, 'label' => $label])->values()->all();
+            @endphp
+            <div class="space-y-5 p-1">
+                <div class="space-y-1">
                     <p class="text-lg font-semibold text-ink">{{ $selected->studentProfile?->user?->name }}</p>
-                    <p class="text-xs text-muted mt-1">{{ __('Status group') }}: {{ $selected->studentProfile?->student_status?->value }}</p>
+                    <p class="text-xs text-muted">{{ __('Status group') }}: {{ $selected->studentProfile?->student_status?->value }}</p>
                     <p class="text-xs text-muted">{{ __('Pipeline') }}: {{ $selected->status->label() }}</p>
                 </div>
                 <div>
                     <p class="font-mono text-[10px] uppercase text-muted">{{ __('Note') }}</p>
-                    <p class="text-sm text-ink mt-1">{{ $selected->note }}</p>
+                    <p class="mt-1 text-sm text-ink">{{ $selected->note }}</p>
                 </div>
                 <p class="text-[11px] text-muted">{{ __('Identity documents and ID numbers are not shown to employers.') }}</p>
 
                 @unless ($selected->status->isTerminal() || $selected->status === \App\Enums\ApplicationStatus::Offered)
-                    <button type="button" wire:click="shortlist({{ $selected->id }})" class="w-full px-4 py-2.5 text-xs font-mono border border-hairline rounded-xl">{{ __('Shortlist') }}</button>
+                    <button
+                        type="button"
+                        wire:click="shortlist({{ $selected->id }})"
+                        class="w-full rounded-xl border border-hairline px-4 py-2.5 font-mono text-xs"
+                    >
+                        {{ __('Shortlist') }}
+                    </button>
 
-                    <div class="space-y-2">
-                        <label class="font-mono text-[11px] uppercase text-muted">{{ __('Reject reason') }}</label>
-                        <select wire:model="rejectTemplate" class="w-full px-3 py-2 text-sm border border-hairline rounded-lg">
-                            @foreach ($rejectTemplates as $key => $label)
-                                <option value="{{ $key }}">{{ $label }}</option>
-                            @endforeach
-                        </select>
-                        <textarea wire:model="rejectNote" rows="2" class="w-full px-3 py-2 text-sm border border-hairline rounded-lg" placeholder="{{ __('Optional note') }}"></textarea>
-                        <button type="button" wire:click="reject({{ $selected->id }})" class="w-full px-4 py-2.5 text-xs font-mono border border-hairline rounded-xl">{{ __('Reject') }}</button>
-                    </div>
+                    <x-form.field>
+                        <x-form.label>{{ __('Reject reason') }}</x-form.label>
+                        <x-form.nice-select
+                            model="rejectTemplate"
+                            :value="$rejectTemplate"
+                            :options="$rejectOptions"
+                        />
+                        <x-form.textarea wire:model="rejectNote" rows="2" placeholder="{{ __('Optional note') }}" />
+                        <button
+                            type="button"
+                            wire:click="reject({{ $selected->id }})"
+                            class="mt-2 w-full rounded-xl border border-hairline px-4 py-2.5 font-mono text-xs"
+                        >
+                            {{ __('Reject') }}
+                        </button>
+                    </x-form.field>
 
-                    <div class="space-y-2 border-t border-hairline pt-4">
-                        <label class="font-mono text-[11px] uppercase text-muted">{{ __('Offer weekly hours') }}</label>
-                        <input type="number" min="1" wire:model="offerHours" class="w-full px-3 py-2 text-sm border border-hairline rounded-lg" />
-                        <label class="font-mono text-[11px] uppercase text-muted">{{ __('Start date') }}</label>
-                        <input type="date" wire:model="offerStartsOn" class="w-full px-3 py-2 text-sm border border-hairline rounded-lg" />
-                        @error('offered_hours_per_week') <p class="text-xs text-red-600">{{ $message }}</p> @enderror
-                        @error('offer_starts_on') <p class="text-xs text-red-600">{{ $message }}</p> @enderror
-                        <button type="button" wire:click="offer({{ $selected->id }})" class="w-full px-4 py-2.5 text-xs font-mono bg-ink text-paper rounded-xl">{{ __('Make offer') }}</button>
+                    <div class="space-y-3 border-t border-hairline pt-4">
+                        <x-form.field>
+                            <x-form.label>{{ __('Offer weekly hours') }}</x-form.label>
+                            <x-form.input type="number" min="1" wire:model="offerHours" />
+                            <x-form.error name="offered_hours_per_week" />
+                        </x-form.field>
+                        <x-form.field>
+                            <x-form.label>{{ __('Start date') }}</x-form.label>
+                            <x-form.date model="offerStartsOn" :value="$offerStartsOn" />
+                            <x-form.error name="offer_starts_on" />
+                        </x-form.field>
+                        <button
+                            type="button"
+                            wire:click="offer({{ $selected->id }})"
+                            class="w-full rounded-xl bg-ink px-4 py-2.5 font-mono text-xs text-paper"
+                        >
+                            {{ __('Make offer') }}
+                        </button>
                     </div>
                 @endunless
             </div>

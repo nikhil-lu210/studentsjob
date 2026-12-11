@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Institute;
 
+use App\Enums\DocumentsStatus;
 use App\Livewire\Concerns\InteractsWithPortal;
 use App\Livewire\Concerns\WithSearchableTable;
 use App\Models\StudentProfile;
@@ -12,6 +13,13 @@ class Students extends Component
 {
     use InteractsWithPortal;
     use WithSearchableTable;
+
+    public string $filter = 'all';
+
+    public function updatedFilter(): void
+    {
+        $this->resetPage();
+    }
 
     public function render()
     {
@@ -26,6 +34,12 @@ class Students extends Component
                     $inner->where('institution_id', $institutionId)
                         ->orWhereHas('user', fn ($user) => $user->where('institution_id', $institutionId));
                 });
+            })
+            ->when($this->filter !== 'all', function ($query): void {
+                $status = DocumentsStatus::tryFrom($this->filter);
+                if ($status !== null) {
+                    $query->where('documents_status', $status);
+                }
             })
             ->when($term !== '', function ($query) use ($term): void {
                 $like = '%'.$term.'%';

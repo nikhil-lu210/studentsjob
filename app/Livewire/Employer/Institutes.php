@@ -3,12 +3,15 @@
 namespace App\Livewire\Employer;
 
 use App\Livewire\Concerns\InteractsWithPortal;
+use App\Livewire\Concerns\WithSearchableTable;
 use App\Support\Demo\DemoCatalog;
+use Illuminate\Support\Collection;
 use Livewire\Component;
 
 class Institutes extends Component
 {
     use InteractsWithPortal;
+    use WithSearchableTable;
 
     public string $filter = 'all';
 
@@ -40,19 +43,34 @@ class Institutes extends Component
 
     public function render()
     {
+        $employers = collect(DemoCatalog::employers());
+        $all = collect(DemoCatalog::institutes());
+        $term = trim($this->search);
+
+        $filtered = $all->when($term !== '', function (Collection $items) use ($term): Collection {
+            $needle = mb_strtolower($term);
+
+            return $items->filter(function (array $institute) use ($needle): bool {
+                return str_contains(mb_strtolower($institute['name'] ?? ''), $needle)
+                    || str_contains(mb_strtolower($institute['id'] ?? ''), $needle);
+            });
+        });
+
+        $institutes = $this->paginateCollection($filtered);
+        $org = $employers->firstWhere('status', 'approved') ?? $employers->first();
+        $approvedCount = $all->where('status', 'active')->count();
+
         return $this->portalView(
             'livewire.employer.institutes',
             'institutes',
             'Institutes',
             'Institutes Workspace',
             [
-                'jobs' => collect(DemoCatalog::jobs()),
-                'applications' => collect(DemoCatalog::applications()),
-                'candidates' => collect(DemoCatalog::candidates()),
-                'employers' => collect(DemoCatalog::employers()),
-                'institutes' => collect(DemoCatalog::institutes()),
-                'students' => collect(DemoCatalog::students()),
-                'auditLogs' => collect(DemoCatalog::auditLogs()),
+                'institutes' => $institutes,
+                'allInstitutes' => $all,
+                'employers' => $employers,
+                'org' => $org,
+                'approvedCount' => $approvedCount,
             ],
             'Institute Admin',
         );

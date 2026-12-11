@@ -5,6 +5,7 @@ namespace App\Livewire\Institute\Academic;
 use App\Enums\AcademicPeriodKind;
 use App\Livewire\Concerns\BelongsToInstitution;
 use App\Livewire\Concerns\InteractsWithPortal;
+use App\Livewire\Concerns\WithSearchableTable;
 use App\Models\AcademicPeriod;
 use App\Models\AcademicTerm;
 use Illuminate\Support\Facades\Auth;
@@ -15,6 +16,7 @@ class Calendar extends Component
 {
     use BelongsToInstitution;
     use InteractsWithPortal;
+    use WithSearchableTable;
 
     public bool $termModalOpen = false;
 
@@ -178,15 +180,15 @@ class Calendar extends Component
     {
         $institutionId = Auth::user()?->institution_id;
 
-        $terms = collect();
+        $term = trim($this->search);
 
-        if ($institutionId !== null) {
-            $terms = AcademicTerm::query()
-                ->with('periods')
-                ->where('institution_id', $institutionId)
-                ->orderByDesc('starts_on')
-                ->get();
-        }
+        $terms = AcademicTerm::query()
+            ->with('periods')
+            ->when($institutionId === null, fn ($q) => $q->whereRaw('1 = 0'))
+            ->when($institutionId !== null, fn ($q) => $q->where('institution_id', $institutionId))
+            ->when($term !== '', fn ($q) => $q->where('name', 'like', '%'.$term.'%'))
+            ->orderByDesc('starts_on')
+            ->paginate($this->perPage);
 
         return $this->portalView(
             'livewire.institute.academic.calendar',

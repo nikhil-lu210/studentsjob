@@ -1,55 +1,82 @@
-<div class="max-w-7xl mx-auto space-y-6">
-    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
-        <div>
-            <span class="font-mono text-xs text-muted uppercase tracking-wider">{{ __('Listing oversight') }}</span>
-            <h1 class="text-2xl font-semibold tracking-tight mt-1 text-ink">{{ __('Jobs') }}</h1>
-        </div>
-        <div class="flex flex-wrap gap-2">
-            @foreach (['published' => 'LIVE', 'reported' => 'REPORTED', 'paused' => 'PAUSED', 'all' => 'ALL'] as $key => $label)
-                <button
-                    type="button"
-                    wire:click="$set('filter', '{{ $key }}')"
-                    @class([
-                        'px-3.5 py-2 text-xs font-mono rounded-lg border shadow-soft transition-colors',
-                        'bg-ink text-paper border-ink' => $filter === $key,
-                        'bg-paper text-ink border-hairline hover:border-ink' => $filter !== $key,
-                    ])
-                >
-                    {{ $label }}
-                </button>
-            @endforeach
-        </div>
+<div class="mx-auto w-full max-w-7xl space-y-5">
+    <div class="min-w-0">
+        <span class="font-mono text-xs uppercase tracking-wider text-muted">{{ __('Listing oversight') }}</span>
+        <h1 class="mt-1 text-2xl font-semibold tracking-tight text-ink">{{ __('Jobs') }}</h1>
     </div>
 
-    <div class="space-y-3">
-        @forelse ($listings as $listing)
-            @php $hash = $encoder->encode($listing->id); @endphp
-            <x-ui.card class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div class="space-y-1">
-                    <div class="flex flex-wrap items-center gap-2">
-                        <x-ui.badge tone="subtle">{{ strtoupper($listing->lifecycle_status->label()) }}</x-ui.badge>
-                        @if ($listing->reports->count())
-                            <x-ui.badge tone="ink">{{ __('REPORTED') }} ×{{ $listing->reports->count() }}</x-ui.badge>
-                        @endif
-                    </div>
-                    <h2 class="text-base font-semibold text-ink">{{ $listing->title }}</h2>
-                    <p class="text-xs text-muted">
-                        {{ $listing->company_name }} · {{ $listing->location }} · {{ $listing->sector?->name }}
-                    </p>
-                </div>
-                @if ($listing->is_published)
+    <x-ui.data-table
+        class="w-full"
+        :paginator="$listings"
+        :search-placeholder="__('Search title, employer, sector, location…')"
+        :empty-title="__('No listings in this filter')"
+        :empty-description="__('Try another status filter or clear search.')"
+    >
+        <x-slot:filters>
+            <div class="inline-flex flex-wrap rounded-lg border border-hairline bg-paper p-0.5">
+                @foreach (['published' => __('Live'), 'reported' => __('Reported'), 'paused' => __('Paused'), 'all' => __('All')] as $key => $label)
                     <button
                         type="button"
-                        wire:click="unpublish('{{ $hash }}')"
-                        wire:confirm="{{ __('Unpublish this listing for students?') }}"
-                        class="px-3.5 py-2 text-xs font-mono bg-ink text-paper rounded-lg shrink-0"
-                    >
-                        {{ __('Unpublish') }}
-                    </button>
-                @endif
-            </x-ui.card>
-        @empty
-            <x-ui.card class="py-10 text-center text-sm text-muted">{{ __('No listings in this filter.') }}</x-ui.card>
-        @endforelse
-    </div>
+                        wire:click="$set('filter', '{{ $key }}')"
+                        @class([
+                            'rounded-md px-3 py-1.5 font-mono text-[11px] transition-colors',
+                            'bg-ink text-paper' => $filter === $key,
+                            'text-muted hover:text-ink' => $filter !== $key,
+                        ])
+                    >{{ $label }}</button>
+                @endforeach
+            </div>
+        </x-slot:filters>
+
+        <x-slot:head>
+            <x-ui.data-table-th width="36%">{{ __('Job') }}</x-ui.data-table-th>
+            <x-ui.data-table-th width="26%">{{ __('Employer') }}</x-ui.data-table-th>
+            <x-ui.data-table-th width="14%">{{ __('Status') }}</x-ui.data-table-th>
+            <x-ui.data-table-th align="right" width="24%">{{ __('Actions') }}</x-ui.data-table-th>
+        </x-slot:head>
+
+        <x-slot:body>
+            @foreach ($listings as $listing)
+                @php $hash = $encoder->encode($listing->id); @endphp
+                <tr class="transition-colors hover:bg-subtle" wire:key="admin-job-{{ $listing->id }}">
+                    <x-ui.data-table-td>
+                        <div class="min-w-0 pr-2">
+                            <p class="truncate font-medium text-ink">{{ $listing->title }}</p>
+                            <p class="mt-0.5 truncate text-xs text-muted">
+                                {{ $listing->location ?: '—' }}
+                                @if ($listing->sector?->name)
+                                    <span class="opacity-40">·</span> {{ $listing->sector->name }}
+                                @endif
+                            </p>
+                            @if ($listing->reports->count())
+                                <p class="mt-1">
+                                    <x-ui.badge tone="ink">{{ __('Reported') }} ×{{ $listing->reports->count() }}</x-ui.badge>
+                                </p>
+                            @endif
+                        </div>
+                    </x-ui.data-table-td>
+                    <x-ui.data-table-td>
+                        <p class="truncate text-sm text-ink">{{ $listing->company_name }}</p>
+                    </x-ui.data-table-td>
+                    <x-ui.data-table-td>
+                        <x-ui.badge
+                            :tone="$listing->lifecycle_status === \App\Enums\JobListingLifecycleStatus::Published ? 'ink' : 'subtle'"
+                        >
+                            {{ strtoupper($listing->lifecycle_status->label()) }}
+                        </x-ui.badge>
+                    </x-ui.data-table-td>
+                    <x-ui.data-table-td align="right">
+                        @if ($listing->is_published)
+                            <x-ui.data-table-action
+                                tone="primary"
+                                wire:click="unpublish('{{ $hash }}')"
+                                wire:confirm="{{ __('Unpublish this listing for students?') }}"
+                            >{{ __('Unpublish') }}</x-ui.data-table-action>
+                        @else
+                            <span class="font-mono text-[11px] text-muted">—</span>
+                        @endif
+                    </x-ui.data-table-td>
+                </tr>
+            @endforeach
+        </x-slot:body>
+    </x-ui.data-table>
 </div>

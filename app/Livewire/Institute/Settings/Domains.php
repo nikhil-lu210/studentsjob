@@ -4,6 +4,7 @@ namespace App\Livewire\Institute\Settings;
 
 use App\Livewire\Concerns\BelongsToInstitution;
 use App\Livewire\Concerns\InteractsWithPortal;
+use App\Livewire\Concerns\WithSearchableTable;
 use App\Models\InstitutionEmailDomain;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
@@ -13,6 +14,7 @@ class Domains extends Component
 {
     use BelongsToInstitution;
     use InteractsWithPortal;
+    use WithSearchableTable;
 
     public string $newDomain = '';
 
@@ -84,10 +86,14 @@ class Domains extends Component
     public function render()
     {
         $institutionId = Auth::user()?->institution_id;
+        $term = trim($this->search);
 
-        $domains = $institutionId
-            ? InstitutionEmailDomain::query()->where('institution_id', $institutionId)->orderBy('domain')->get()
-            : collect();
+        $domains = InstitutionEmailDomain::query()
+            ->when($institutionId === null, fn ($q) => $q->whereRaw('1 = 0'))
+            ->when($institutionId !== null, fn ($q) => $q->where('institution_id', $institutionId))
+            ->when($term !== '', fn ($q) => $q->where('domain', 'like', '%'.$term.'%'))
+            ->orderBy('domain')
+            ->paginate($this->perPage);
 
         return $this->portalView(
             'livewire.institute.settings.domains',

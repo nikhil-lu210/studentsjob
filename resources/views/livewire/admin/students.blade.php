@@ -1,69 +1,67 @@
-@php
-    $visible = match ($filter) {
-        'term-time' => $students->where('filter', 'term-time'),
-        'alumni' => $students->where('filter', 'alumni'),
-        default => $students,
-    };
-@endphp
+<div class="mx-auto w-full max-w-7xl space-y-5">
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div class="min-w-0">
+            <span class="font-mono text-xs uppercase tracking-wider text-muted">{{ __('Cross-Institute Identity Graph') }}</span>
+            <h1 class="mt-1 text-2xl font-semibold tracking-tight text-ink">{{ __('Students & Alumni Directory') }}</h1>
+        </div>
+    </div>
 
-<div class="max-w-7xl mx-auto space-y-6">
-    <div class="space-y-6">
-        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
-            <div>
-                <span class="font-mono text-xs text-muted uppercase tracking-wider">Cross-Institute Identity Graph</span>
-                <h1 class="text-2xl font-semibold tracking-tight mt-1 text-ink">Students &amp; Alumni Directory</h1>
-            </div>
-            <div class="flex flex-wrap gap-2">
-                @foreach (['all' => 'ALL VERIFIED', 'term-time' => 'TERM-TIME', 'alumni' => 'ALUMNI / PSW'] as $key => $label)
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <x-ui.stat :label="__('Term-Time Enrolled')" :value="(string) $allStudents->where('filter', 'term-time')->count()" :hint="__('≤20h/wk guardrail active')" />
+        <x-ui.stat :label="__('Alumni / PSW')" :value="(string) $allStudents->where('filter', 'alumni')->count()" :hint="__('Unrestricted work-right cohort')" />
+        <x-ui.stat :label="__('Total Network Users')" :value="(string) $allStudents->count()" :hint="__('SIS-attested identities')" />
+    </div>
+
+    <x-ui.data-table
+        class="w-full"
+        :paginator="$students"
+        :search-placeholder="__('Search user, cohort, or node ID…')"
+        :empty-title="__('No students found')"
+        :empty-description="__('Try another cohort filter or clear search.')"
+    >
+        <x-slot:filters>
+            <div class="inline-flex rounded-lg border border-hairline bg-paper p-0.5">
+                @foreach (['all' => __('All verified'), 'term-time' => __('Term-time'), 'alumni' => __('Alumni / PSW')] as $key => $label)
                     <button
                         type="button"
                         wire:click="$set('filter', '{{ $key }}')"
                         @class([
-                            'px-3.5 py-2 text-xs font-mono rounded-lg border shadow-soft transition-colors',
-                            'bg-ink text-paper border-ink' => $filter === $key,
-                            'bg-paper text-ink border-hairline hover:border-ink' => $filter !== $key,
+                            'rounded-md px-3 py-1.5 font-mono text-[11px] transition-colors',
+                            'bg-ink text-paper' => $filter === $key,
+                            'text-muted hover:text-ink' => $filter !== $key,
                         ])
-                    >
-                        {{ $label }}
-                    </button>
+                    >{{ $label }}</button>
                 @endforeach
             </div>
-        </div>
+        </x-slot:filters>
 
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <x-ui.stat label="Term-Time Enrolled" :value="(string) $students->where('filter', 'term-time')->count()" hint="≤20h/wk guardrail active" />
-            <x-ui.stat label="Alumni / PSW" :value="(string) $students->where('filter', 'alumni')->count()" hint="Unrestricted work-right cohort" />
-            <x-ui.stat label="Total Network Users" :value="(string) $students->count()" hint="SIS-attested identities" />
-        </div>
+        <x-slot:head>
+            <x-ui.data-table-th width="30%">{{ __('User') }}</x-ui.data-table-th>
+            <x-ui.data-table-th width="28%">{{ __('Cohort') }}</x-ui.data-table-th>
+            <x-ui.data-table-th width="24%">{{ __('Work authorization') }}</x-ui.data-table-th>
+            <x-ui.data-table-th align="right" width="18%">{{ __('Seal') }}</x-ui.data-table-th>
+        </x-slot:head>
 
-        <x-ui.card :padding="false" class="overflow-hidden">
-            <div class="overflow-x-auto">
-                <table class="w-full text-left border-collapse">
-                    <thead>
-                        <tr class="bg-subtle border-b border-hairline font-mono text-[11px] uppercase text-muted">
-                            <th class="py-3.5 px-5">User</th>
-                            <th class="py-3.5 px-5">Cohort</th>
-                            <th class="py-3.5 px-5">Work Authorization</th>
-                            <th class="py-3.5 px-5 text-right">Seal</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-hairline text-sm">
-                        @foreach ($visible as $student)
-                            <tr class="hover:bg-subtle/60">
-                                <td class="py-4 px-5">
-                                    <p class="font-semibold text-ink">{{ $student['name'] }}</p>
-                                    <p class="font-mono text-[11px] text-muted">{{ $student['id'] }}</p>
-                                </td>
-                                <td class="py-4 px-5 text-xs text-muted">{{ $student['cohort'] }}</td>
-                                <td class="py-4 px-5 font-mono text-xs">{{ $student['hours'] }}</td>
-                                <td class="py-4 px-5 text-right">
-                                    <x-ui.badge tone="ink">VERIFIED</x-ui.badge>
-                                </td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            </div>
-        </x-ui.card>
-    </div>
+        <x-slot:body>
+            @foreach ($students as $student)
+                <tr class="transition-colors hover:bg-subtle" wire:key="admin-student-{{ $student['id'] }}">
+                    <x-ui.data-table-td>
+                        <div class="min-w-0">
+                            <p class="truncate font-medium text-ink">{{ $student['name'] }}</p>
+                            <p class="mt-0.5 font-mono text-[11px] text-muted">{{ $student['id'] }}</p>
+                        </div>
+                    </x-ui.data-table-td>
+                    <x-ui.data-table-td muted>
+                        <span class="text-xs">{{ $student['cohort'] }}</span>
+                    </x-ui.data-table-td>
+                    <x-ui.data-table-td>
+                        <span class="font-mono text-xs">{{ $student['hours'] }}</span>
+                    </x-ui.data-table-td>
+                    <x-ui.data-table-td align="right">
+                        <x-ui.badge tone="ink">{{ __('Verified') }}</x-ui.badge>
+                    </x-ui.data-table-td>
+                </tr>
+            @endforeach
+        </x-slot:body>
+    </x-ui.data-table>
 </div>

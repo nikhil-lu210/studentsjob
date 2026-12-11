@@ -7,14 +7,17 @@ use App\Actions\Employer\RejectEmployerCollaboration;
 use App\Enums\EmployerInstitutionStatus;
 use App\Livewire\Concerns\BelongsToInstitution;
 use App\Livewire\Concerns\InteractsWithPortal;
+use App\Livewire\Concerns\WithSearchableTable;
 use App\Models\EmployerInstitution;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\ValidationException;
 use Livewire\Component;
 
 class Employers extends Component
 {
     use BelongsToInstitution;
     use InteractsWithPortal;
+    use WithSearchableTable;
 
     public bool $drawerOpen = false;
 
@@ -26,23 +29,38 @@ class Employers extends Component
     {
         $this->selectedId = $id;
         $this->rejectionReason = '';
+        $this->resetErrorBag();
         $this->drawerOpen = true;
+    }
+
+    public function closeDrawer(): void
+    {
+        $this->drawerOpen = false;
+        $this->selectedId = null;
+        $this->rejectionReason = '';
+        $this->resetErrorBag();
     }
 
     public function accept(int $id, AcceptEmployerCollaboration $action): void
     {
         $collaboration = $this->scopedCollaboration($id);
         $action->handle($collaboration, Auth::user());
-        $this->drawerOpen = false;
+        $this->closeDrawer();
         $this->toast(__('Collaboration accepted.'));
     }
 
     public function reject(int $id, RejectEmployerCollaboration $action): void
     {
-        $collaboration = $this->scopedCollaboration($id);
-        $action->handle($collaboration, Auth::user(), $this->rejectionReason);
-        $this->drawerOpen = false;
-        $this->rejectionReason = '';
+        try {
+            $collaboration = $this->scopedCollaboration($id);
+            $action->handle($collaboration, Auth::user(), $this->rejectionReason);
+        } catch (ValidationException $exception) {
+            $this->addError('reason', collect($exception->errors())->flatten()->first() ?? __('A reason is required.'));
+
+            return;
+        }
+
+        $this->closeDrawer();
         $this->toast(__('Collaboration rejected.'));
     }
 
@@ -57,20 +75,36 @@ class Employers extends Component
     {
         $institutionId = Auth::user()?->institution_id;
 
-        $collaborations = collect();
+        $collaborations = EmployerInstitution::query()
+            ->with(['employer.user'])
+            ->when($institutionId === null, fn ($q) => $q->whereRaw('1 = 0'))
+            ->when($institutionId !== null, fn ($q) => $q
+                ->where('institution_id', $institutionId)
+                ->where('status', EmployerInstitutionStatus::Pending))
+            ->when(trim($this->search) !== '', function ($q): void {
+                $like = '%'.trim($this->search).'%';
+                $q->whereHas('employer', function ($employer) use ($like): void {
+                    $employer->where(function ($inner) use ($like): void {
+                        $inner->where('company_name', 'like', $like)
+                            ->orWhere('phone', 'like', $like)
+                            ->orWhereHas('user', function ($user) use ($like): void {
+                                $user->where('email', 'like', $like)
+                                    ->orWhere('name', 'like', $like);
+                            });
+                    });
+                });
+            })
+            ->latest()
+            ->paginate($this->perPage);
 
-        if ($institutionId !== null) {
-            $collaborations = EmployerInstitution::query()
+        $selected = null;
+        if ($this->selectedId !== null && $institutionId !== null) {
+            $selected = EmployerInstitution::query()
                 ->with(['employer.user'])
                 ->where('institution_id', $institutionId)
                 ->where('status', EmployerInstitutionStatus::Pending)
-                ->latest()
-                ->get();
+                ->find($this->selectedId);
         }
-
-        $selected = $this->selectedId
-            ? $collaborations->firstWhere('id', $this->selectedId)
-            : null;
 
         return $this->portalView(
             'livewire.institute.approvals.employers',

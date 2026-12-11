@@ -6,6 +6,7 @@ use App\Actions\Employer\PublishJobListing;
 use App\Actions\Employer\UnpublishJobListing;
 use App\Enums\JobListingLifecycleStatus;
 use App\Livewire\Concerns\InteractsWithPortal;
+use App\Livewire\Concerns\WithSearchableTable;
 use App\Models\JobListing;
 use App\Support\Jobs\JobIdEncoder;
 use Illuminate\Support\Facades\Auth;
@@ -15,12 +16,18 @@ use Livewire\Component;
 class Jobs extends Component
 {
     use InteractsWithPortal;
+    use WithSearchableTable;
 
     public string $filter = 'all';
 
     public function mount(): void
     {
         $this->filter = (string) request()->query('filter', 'all');
+    }
+
+    public function updatedFilter(): void
+    {
+        $this->resetPage();
     }
 
     public function publish(string $hash, JobIdEncoder $encoder, PublishJobListing $action): void
@@ -47,16 +54,27 @@ class Jobs extends Component
     public function render()
     {
         $employer = Auth::user()?->employer;
-        $query = $employer
-            ? $employer->jobListings()->latest()
-            : JobListing::query()->whereRaw('1 = 0');
+        $encoder = app(JobIdEncoder::class);
 
-        if ($this->filter !== 'all') {
-            $status = JobListingLifecycleStatus::tryFrom($this->filter);
-            if ($status !== null) {
-                $query->where('lifecycle_status', $status);
-            }
-        }
+        $listings = JobListing::query()
+            ->when($employer === null, fn ($q) => $q->whereRaw('1 = 0'))
+            ->when($employer !== null, fn ($q) => $q->where('employer_id', $employer->id))
+            ->when($this->filter !== 'all', function ($q): void {
+                $status = JobListingLifecycleStatus::tryFrom($this->filter);
+                if ($status !== null) {
+                    $q->where('lifecycle_status', $status);
+                }
+            })
+            ->when(trim($this->search) !== '', function ($q): void {
+                $like = '%'.trim($this->search).'%';
+                $q->where(function ($inner) use ($like): void {
+                    $inner->where('title', 'like', $like)
+                        ->orWhere('location', 'like', $like)
+                        ->orWhere('company_name', 'like', $like);
+                });
+            })
+            ->latest()
+            ->paginate($this->perPage);
 
         return $this->portalView(
             'livewire.employer.jobs',
@@ -65,8 +83,8 @@ class Jobs extends Component
             'Jobs Workspace',
             [
                 'employer' => $employer,
-                'listings' => $query->get(),
-                'encoder' => app(JobIdEncoder::class),
+                'listings' => $listings,
+                'encoder' => $encoder,
             ],
             'Employer Portal',
         );
