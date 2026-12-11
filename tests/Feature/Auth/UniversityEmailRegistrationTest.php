@@ -3,7 +3,6 @@
 namespace Tests\Feature\Auth;
 
 use App\Models\Institution;
-use App\Models\InstitutionEmailDomain;
 use App\Models\User;
 use App\Support\Auth\UniversityEmailGate;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -28,17 +27,12 @@ class UniversityEmailRegistrationTest extends TestCase
         ]);
     }
 
-    protected function approveDomain(string $domain, array $institutionOverrides = []): InstitutionEmailDomain
+    protected function approveDomain(string $domain, array $institutionOverrides = []): Institution
     {
-        $institution = Institution::factory()->create(array_merge([
+        return Institution::factory()->create(array_merge([
             'is_active' => true,
-        ], $institutionOverrides));
-
-        return InstitutionEmailDomain::factory()->create([
-            'institution_id' => $institution->id,
             'domain' => $domain,
-            'is_active' => true,
-        ]);
+        ], $institutionOverrides));
     }
 
     protected function validStudentPayload(Institution $institution, array $overrides = []): array
@@ -99,16 +93,13 @@ class UniversityEmailRegistrationTest extends TestCase
         $this->assertSame($gate->defaultRejectionMessage(), $evaluation->message);
     }
 
-    public function test_inactive_domain_uses_institution_support_contact(): void
+    public function test_inactive_institution_uses_support_contact_for_its_domain(): void
     {
-        $institution = Institution::factory()->create([
-            'is_active' => true,
+        Institution::factory()->create([
+            'is_active' => false,
+            'domain' => 'old.harbour-uni.test',
             'support_email' => 'office@harbour-uni.test',
             'support_label' => 'Harbour careers desk',
-        ]);
-        InstitutionEmailDomain::factory()->inactive()->create([
-            'institution_id' => $institution->id,
-            'domain' => 'old.harbour-uni.test',
         ]);
 
         $gate = app(UniversityEmailGate::class);
@@ -172,8 +163,7 @@ class UniversityEmailRegistrationTest extends TestCase
 
     public function test_register_and_existing_account_share_identical_default_message(): void
     {
-        $domainRow = $this->approveDomain('polytechnic.edu');
-        $institution = $domainRow->institution;
+        $institution = $this->approveDomain('polytechnic.edu');
         $gate = app(UniversityEmailGate::class);
         $message = $gate->defaultRejectionMessage();
 
@@ -207,8 +197,7 @@ class UniversityEmailRegistrationTest extends TestCase
 
     public function test_register_succeeds_for_approved_domain_including_plus_tag(): void
     {
-        $domainRow = $this->approveDomain('polytechnic.edu');
-        $institution = $domainRow->institution;
+        $institution = $this->approveDomain('polytechnic.edu');
 
         $response = $this->post(route('register.store'), $this->validStudentPayload($institution, [
             'email_local' => 'Alex.Mercer+tag',
@@ -229,8 +218,7 @@ class UniversityEmailRegistrationTest extends TestCase
         RateLimiter::clear('register:ip:'.sha1('127.0.0.1'));
 
         $message = (string) config('registration.rate_limit_message');
-        $domainRow = $this->approveDomain('polytechnic.edu');
-        $institution = $domainRow->institution;
+        $institution = $this->approveDomain('polytechnic.edu');
 
         for ($i = 0; $i < 30; $i++) {
             User::factory()->create(['email' => "alex{$i}@polytechnic.edu"]);
@@ -266,8 +254,7 @@ class UniversityEmailRegistrationTest extends TestCase
 
         $message = (string) config('registration.rate_limit_message');
 
-        $domainRow = $this->approveDomain('blocked-domain.test');
-        $institution = $domainRow->institution;
+        $institution = $this->approveDomain('blocked-domain.test');
 
         for ($i = 0; $i < 3; $i++) {
             User::factory()->create(['email' => "alex{$i}@blocked-domain.test"]);
@@ -294,7 +281,7 @@ class UniversityEmailRegistrationTest extends TestCase
 
     public function test_successful_registration_does_not_count_toward_rate_limits(): void
     {
-        $domainRow = $this->approveDomain('polytechnic.edu');
+        $institution = $this->approveDomain('polytechnic.edu');
 
         config([
             'registration.rate_limits.ip.max_attempts' => 2,
@@ -305,7 +292,7 @@ class UniversityEmailRegistrationTest extends TestCase
 
         $this->post(
             route('register.store'),
-            $this->validStudentPayload($domainRow->institution, [
+            $this->validStudentPayload($institution, [
                 'email_local' => 'alex.ok',
                 'student_id' => 'STU-RL-OK',
             ]),

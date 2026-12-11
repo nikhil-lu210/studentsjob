@@ -3,13 +3,12 @@
 namespace Database\Seeders;
 
 use App\Models\Institution;
-use App\Models\InstitutionEmailDomain;
 use Illuminate\Database\Seeder;
 
 class InstitutionSeeder extends Seeder
 {
     /**
-     * Synthetic institutions + domains for local/demo. Refuses production.
+     * Synthetic institutions for local/demo. Refuses production.
      */
     public function run(): void
     {
@@ -19,58 +18,37 @@ class InstitutionSeeder extends Seeder
             return;
         }
 
-        $harbour = Institution::query()->updateOrCreate(
+        Institution::query()->updateOrCreate(
             ['slug' => 'harbour-university'],
             [
                 'name' => 'Harbour University',
+                'domain' => 'harbour-uni.test',
                 'is_active' => true,
                 'support_email' => 'careers@harbour-uni.test',
                 'support_label' => 'the Harbour careers office',
             ],
         );
 
-        // One active domain per institute (register dropdown requires exactly one).
-        InstitutionEmailDomain::query()->updateOrCreate(
-            ['domain' => 'harbour-uni.test'],
-            [
-                'institution_id' => $harbour->id,
-                'is_active' => true,
-            ],
-        );
-
-        $polytechnic = Institution::query()->updateOrCreate(
+        Institution::query()->updateOrCreate(
             ['slug' => 'polytechnic-institute'],
             [
                 'name' => 'Polytechnic Institute',
+                'domain' => 'polytechnic.edu',
                 'is_active' => true,
                 'support_email' => 'careers@polytechnic.edu',
                 'support_label' => 'the careers office',
             ],
         );
 
-        InstitutionEmailDomain::query()->updateOrCreate(
-            ['domain' => 'polytechnic.edu'],
-            [
-                'institution_id' => $polytechnic->id,
-                'is_active' => true,
-            ],
-        );
-
-        $legacy = Institution::query()->updateOrCreate(
+        // Inactive institution with a known domain (gate shows support contact).
+        Institution::query()->updateOrCreate(
             ['slug' => 'legacy-college'],
             [
                 'name' => 'Legacy College',
-                'is_active' => true,
+                'domain' => 'old.legacy-college.test',
+                'is_active' => false,
                 'support_email' => 'help@legacy-college.test',
                 'support_label' => 'Legacy student support',
-            ],
-        );
-
-        InstitutionEmailDomain::query()->updateOrCreate(
-            ['domain' => 'old.legacy-college.test'],
-            [
-                'institution_id' => $legacy->id,
-                'is_active' => false,
             ],
         );
     }

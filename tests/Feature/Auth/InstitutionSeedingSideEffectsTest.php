@@ -3,7 +3,6 @@
 namespace Tests\Feature\Auth;
 
 use App\Models\Institution;
-use App\Models\InstitutionEmailDomain;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
@@ -24,19 +23,14 @@ class InstitutionSeedingSideEffectsTest extends TestCase
         Mail::assertNothingQueued();
 
         $institutionCount = Institution::query()->count();
-        $domainCount = InstitutionEmailDomain::query()->count();
 
         $this->assertGreaterThan(0, $institutionCount);
-        $this->assertGreaterThan(0, $domainCount);
+        $this->assertTrue(
+            Institution::query()->whereNotNull('domain')->where('domain', '!=', '')->exists()
+        );
 
         $this->assertDatabaseHas('activity_log', [
             'subject_type' => Institution::class,
-            'event' => 'created',
-            'causer_id' => null,
-        ]);
-
-        $this->assertDatabaseHas('activity_log', [
-            'subject_type' => InstitutionEmailDomain::class,
             'event' => 'created',
             'causer_id' => null,
         ]);

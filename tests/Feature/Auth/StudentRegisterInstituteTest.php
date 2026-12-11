@@ -3,7 +3,6 @@
 namespace Tests\Feature\Auth;
 
 use App\Models\Institution;
-use App\Models\InstitutionEmailDomain;
 use App\Models\StudentProfile;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -25,11 +24,9 @@ class StudentRegisterInstituteTest extends TestCase
      */
     protected function registrableInstitution(string $domain = 'nup.ac.cy'): array
     {
-        $institution = Institution::factory()->create(['is_active' => true]);
-        InstitutionEmailDomain::factory()->create([
-            'institution_id' => $institution->id,
-            'domain' => $domain,
+        $institution = Institution::factory()->create([
             'is_active' => true,
+            'domain' => $domain,
         ]);
 
         return [$institution, $domain];
@@ -53,23 +50,14 @@ class StudentRegisterInstituteTest extends TestCase
         [$ok] = $this->registrableInstitution('nup.ac.cy');
         $ok->update(['name' => 'Neapolis University Pafos']);
 
-        $inactive = Institution::factory()->inactive()->create(['name' => 'Inactive Uni']);
-        InstitutionEmailDomain::factory()->create([
-            'institution_id' => $inactive->id,
+        Institution::factory()->inactive()->create([
+            'name' => 'Inactive Uni',
             'domain' => 'inactive.test',
-            'is_active' => true,
         ]);
 
-        $multi = Institution::factory()->create(['name' => 'Multi Domain Uni']);
-        InstitutionEmailDomain::factory()->create([
-            'institution_id' => $multi->id,
-            'domain' => 'one.test',
-            'is_active' => true,
-        ]);
-        InstitutionEmailDomain::factory()->create([
-            'institution_id' => $multi->id,
-            'domain' => 'two.test',
-            'is_active' => true,
+        Institution::factory()->create([
+            'name' => 'No Domain Uni',
+            'domain' => null,
         ]);
 
         $response = $this->get(route('register'));
@@ -143,11 +131,8 @@ class StudentRegisterInstituteTest extends TestCase
 
     public function test_register_rejects_inactive_institution(): void
     {
-        $institution = Institution::factory()->inactive()->create();
-        InstitutionEmailDomain::factory()->create([
-            'institution_id' => $institution->id,
+        $institution = Institution::factory()->inactive()->create([
             'domain' => 'nup.ac.cy',
-            'is_active' => true,
         ]);
 
         $response = $this->from(route('register'))->post(

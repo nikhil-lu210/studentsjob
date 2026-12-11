@@ -4,7 +4,6 @@ namespace Tests\Feature\Auth;
 
 use App\Enums\Role;
 use App\Models\Institution;
-use App\Models\InstitutionEmailDomain;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Spatie\Permission\Models\Role as RoleModel;
@@ -20,8 +19,8 @@ class InstituteOverviewPendingBannerTest extends TestCase
 
         $institution = Institution::factory()->inactive()->create([
             'name' => 'Pending Polytechnic',
+            'domain' => 'pending-poly.test',
         ]);
-        InstitutionEmailDomain::factory()->for($institution)->inactive()->create();
 
         $user = User::factory()->create([
             'institution_id' => $institution->id,

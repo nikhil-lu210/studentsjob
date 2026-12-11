@@ -27,7 +27,6 @@ use App\Livewire\Institute\Compliance as InstituteCompliance;
 use App\Livewire\Institute\Employers as InstituteEmployers;
 use App\Livewire\Institute\Overview as InstituteOverview;
 use App\Livewire\Institute\Reports as InstituteReports;
-use App\Livewire\Institute\Settings\Domains as InstituteSettingsDomains;
 use App\Livewire\Institute\Settings\Profile as InstituteSettingsProfile;
 use App\Livewire\Institute\Settings\Staff as InstituteSettingsStaff;
 use App\Livewire\Institute\Students as InstituteStudents;
@@ -101,7 +100,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::livewire('/academic/calendar', InstituteAcademicCalendar::class)->name('academic.calendar');
         Route::livewire('/academic/courses', InstituteAcademicCourses::class)->name('academic.courses');
         Route::livewire('/settings/profile', InstituteSettingsProfile::class)->name('settings.profile');
-        Route::livewire('/settings/domains', InstituteSettingsDomains::class)->name('settings.domains');
         Route::livewire('/settings/staff', InstituteSettingsStaff::class)->name('settings.staff');
         Route::livewire('/compliance', InstituteCompliance::class)->name('compliance');
 

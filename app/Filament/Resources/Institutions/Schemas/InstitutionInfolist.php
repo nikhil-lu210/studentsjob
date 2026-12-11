@@ -14,6 +14,8 @@ class InstitutionInfolist
             ->components([
                 TextEntry::make('name'),
                 TextEntry::make('slug'),
+                TextEntry::make('domain')
+                    ->placeholder('-'),
                 IconEntry::make('is_active')
                     ->boolean(),
                 TextEntry::make('support_email')

@@ -13,7 +13,7 @@ Enable the Institute tab on `/register` to create a real Career Office account a
 | Topic | Choice |
 |---|---|
 | Approval | Pending: institution + domain created with `is_active = false`; Super Admin activates in Filament |
-| Domain uniqueness | Reject if domain already exists in `institution_email_domains` (any row) |
+| Domain uniqueness | Reject if domain already exists on `institutions.domain` (see 2026-12-11-institution-single-domain-design) |
 | Email UI | Grouped: `email_local` + locked `@domain` from the domain field |
 | Role | Spatie `institute` |
 | One domain | Exactly one domain at signup (matches product assumption) |
@@ -41,15 +41,10 @@ Enable the Institute tab on `/register` to create a real Career Office account a
 
 - `name` (sanitised university name)  
 - `slug` (unique, derived from name)  
+- `domain` = normalized host (single domain; see institution-single-domain design)  
 - `is_active = false`  
 - `support_email` = composed Career Office email  
 - `support_label` default e.g. `the careers office` (or config)
-
-**`institution_email_domains`**
-
-- `institution_id`  
-- `domain` = normalized host  
-- `is_active = false`  
 
 **`users`**
 
@@ -64,7 +59,7 @@ Email verification remains mandatory (Fortify).
 ## Validation & security
 
 1. Normalize domain via existing `UniversityEmailGate` host rules (`assertApprovingDomainAllowed` / `normalizeDomain`); reject free-mail / unsafe hosts with the same approving-domain rules Super Admin uses.  
-2. Domain must be unique across `institution_email_domains.domain`; friendly message if taken (do not leak other institution names).  
+2. Domain must be unique across `institutions.domain`; friendly message if taken (do not leak other institution names).  
 3. Compose email from `email_local` + domain; ignore client-supplied host; strip pasted `@domain` from local-part (same pattern as student).  
 4. `email_local` required, max 64 after normalize.  
 5. Rate limits unchanged.  

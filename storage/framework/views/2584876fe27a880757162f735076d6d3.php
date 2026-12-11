@@ -20,14 +20,14 @@
 
     <?php if (isset($component)) { $__componentOriginal411237e6c56bc20b5d281130292e3852 = $component; } ?>
 <?php if (isset($attributes)) { $__attributesOriginal411237e6c56bc20b5d281130292e3852 = $attributes; } ?>
-<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.ui.data-table','data' => ['class' => 'w-full','paginator' => $profiles,'searchPlaceholder' => __('Name, email, or student ID'),'emptyTitle' => __('No students found'),'emptyDescription' => __('Adjust your search or filter, or check that students can register with your allowed email domains.')]] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.ui.data-table','data' => ['class' => 'w-full','paginator' => $profiles,'searchPlaceholder' => __('Name, email, or student ID'),'emptyTitle' => __('No students found'),'emptyDescription' => __('Adjust your search or filter, or confirm your institution is active so students can register with your email domain.')]] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
 <?php $component->withName('ui.data-table'); ?>
 <?php if ($component->shouldRender()): ?>
 <?php $__env->startComponent($component->resolveView(), $component->data()); ?>
 <?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
 <?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
 <?php endif; ?>
-<?php $component->withAttributes(['class' => 'w-full','paginator' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($profiles),'search-placeholder' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute(__('Name, email, or student ID')),'empty-title' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute(__('No students found')),'empty-description' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute(__('Adjust your search or filter, or check that students can register with your allowed email domains.'))]); ?>
+<?php $component->withAttributes(['class' => 'w-full','paginator' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($profiles),'search-placeholder' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute(__('Name, email, or student ID')),'empty-title' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute(__('No students found')),'empty-description' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute(__('Adjust your search or filter, or confirm your institution is active so students can register with your email domain.'))]); ?>
 <?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::processComponentKey($component); ?>
 
          <?php $__env->slot('filters', null, []); ?> 
@@ -48,11 +48,11 @@
 
          <?php $__env->slot('emptyAction', null, []); ?> 
             <a
-                href="<?php echo e(route('institute.settings.domains')); ?>"
+                href="<?php echo e(route('institute.overview')); ?>"
                 wire:navigate
                 class="inline-flex rounded-lg border border-hairline px-3.5 py-2 font-mono text-[11px] hover:border-ink"
             >
-                <?php echo e(__('Check allowed email domains →')); ?>
+                <?php echo e(__('Back to overview →')); ?>
 
             </a>
          <?php $__env->endSlot(); ?>

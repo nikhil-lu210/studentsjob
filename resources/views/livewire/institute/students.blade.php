@@ -20,7 +20,7 @@
         :paginator="$profiles"
         :search-placeholder="__('Name, email, or student ID')"
         :empty-title="__('No students found')"
-        :empty-description="__('Adjust your search or filter, or check that students can register with your allowed email domains.')"
+        :empty-description="__('Adjust your search or filter, or confirm your institution is active so students can register with your email domain.')"
     >
         <x-slot:filters>
             <div class="inline-flex rounded-lg border border-hairline bg-paper p-0.5">
@@ -40,11 +40,11 @@
 
         <x-slot:empty-action>
             <a
-                href="{{ route('institute.settings.domains') }}"
+                href="{{ route('institute.overview') }}"
                 wire:navigate
                 class="inline-flex rounded-lg border border-hairline px-3.5 py-2 font-mono text-[11px] hover:border-ink"
             >
-                {{ __('Check allowed email domains →') }}
+                {{ __('Back to overview →') }}
             </a>
         </x-slot:empty-action>
 

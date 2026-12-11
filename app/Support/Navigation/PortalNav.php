@@ -174,7 +174,6 @@ class PortalNav
                     'route' => 'institute.settings.profile',
                     'children' => [
                         ['key' => 'settings-profile', 'label' => 'Institution profile', 'route' => 'institute.settings.profile'],
-                        ['key' => 'settings-domains', 'label' => 'Allowed email domains', 'route' => 'institute.settings.domains'],
                         ['key' => 'settings-staff', 'label' => 'Staff users', 'route' => 'institute.settings.staff'],
                     ],
                 ],

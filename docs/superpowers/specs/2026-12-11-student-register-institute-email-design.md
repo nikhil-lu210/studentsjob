@@ -13,7 +13,7 @@ Improve Student / Alumni registration so the student picks a real institute, ent
 | Topic | Choice |
 |---|---|
 | Implementation | Keep Fortify register + Alpine Blade form |
-| Institute domains | One active domain per institute (product assumption) |
+| Institute domains | One domain on `institutions.domain` (see 2026-12-11-institution-single-domain-design) |
 | Persist at register | `users.institution_id` + early `student_profiles` with `student_id` |
 | Role | Always `student` (alumni self-register path out of scope; tab label stays) |
 | Academic standing / work-right | **Not** on register; collect later after email verify (separate delivery) |

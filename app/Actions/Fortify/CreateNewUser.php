@@ -10,7 +10,6 @@ use App\Enums\Role;
 use App\Models\Employer;
 use App\Models\EmployerInstitution;
 use App\Models\Institution;
-use App\Models\InstitutionEmailDomain;
 use App\Models\StudentProfile;
 use App\Models\User;
 use App\Support\Auth\UniversityEmailGate;
@@ -76,16 +75,15 @@ class CreateNewUser implements CreatesNewUsers
         }
 
         $institution = Institution::query()
-            ->with(['emailDomains' => fn ($q) => $q->where('is_active', true)])
             ->whereKey($institutionId)
             ->where('is_active', true)
+            ->whereNotNull('domain')
+            ->where('domain', '!=', '')
             ->first();
 
-        $hasSingleActiveDomain = $institution !== null
-            && $institution->emailDomains->count() === 1;
-        $domain = $hasSingleActiveDomain ? $institution->singleActiveDomain() : null;
+        $domain = $institution?->domain;
 
-        if ($institution === null || $domain === null) {
+        if ($institution === null || $domain === null || $domain === '') {
             $this->assertWithinRateLimits(null);
             $this->recordRegistrationFailure(null);
 
@@ -214,7 +212,7 @@ class CreateNewUser implements CreatesNewUsers
             throw $exception;
         }
 
-        if (InstitutionEmailDomain::query()->where('domain', $domain)->exists()) {
+        if (Institution::query()->where('domain', $domain)->exists()) {
             $this->assertWithinRateLimits(null);
             $this->recordRegistrationFailure(null);
 
@@ -273,15 +271,10 @@ class CreateNewUser implements CreatesNewUsers
             $institution = Institution::query()->create([
                 'name' => $institutionName,
                 'slug' => $slug,
+                'domain' => $domain,
                 'is_active' => false,
                 'support_email' => $email,
                 'support_label' => (string) config('registration.support_label'),
-            ]);
-
-            InstitutionEmailDomain::query()->create([
-                'institution_id' => $institution->id,
-                'domain' => $domain,
-                'is_active' => false,
             ]);
 
             $user = User::create([

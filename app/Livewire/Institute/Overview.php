@@ -17,10 +17,7 @@ class Overview extends Component
         $institution = $user?->institution;
         $counts = InstituteActionCounts::for($user?->institution_id);
 
-        $pendingActivation = $institution && (
-            ! $institution->is_active
-            || ! $institution->emailDomains()->where('is_active', true)->exists()
-        );
+        $pendingActivation = $institution && ! $institution->is_active;
 
         return $this->portalView(
             'livewire.institute.overview',

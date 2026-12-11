@@ -28,8 +28,7 @@ Replace the Institute Livewire portal IA with a Career Office–first sidebar (�
 | → Courses | Empty-state shell only (no Course model yet — no schema this pass) |
 | → Class Routines | **Omit** (does not exist; clash check stays on student timetable) |
 | **Settings** | Group |
-| → Institution Profile | Name, support email/label (logo later if storage already easy) |
-| → Allowed Email Domains | CRUD `InstitutionEmailDomain` for this institution |
+| → Institution Profile | Name, support email/label (logo later if storage already easy); domain is fixed (Super Admin only) |
 | → Staff Users | List/add/remove users with `institute` role + this `institution_id` |
 | **Compliance Rules** (optional) | Read-only view of rule sets; edit stays Super Admin / Filament |
 

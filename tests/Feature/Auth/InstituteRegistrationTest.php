@@ -3,7 +3,6 @@
 namespace Tests\Feature\Auth;
 
 use App\Models\Institution;
-use App\Models\InstitutionEmailDomain;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Fortify\Features;
@@ -46,25 +45,18 @@ class InstituteRegistrationTest extends TestCase
         $institution = Institution::query()->where('name', 'Neapolis University Pafos')->first();
         $this->assertNotNull($institution);
         $this->assertFalse($institution->is_active);
+        $this->assertSame('nup.ac.cy', $institution->domain);
         $this->assertSame($institution->id, $user->institution_id);
         $this->assertSame('career@nup.ac.cy', $institution->support_email);
-
-        $this->assertDatabaseHas('institution_email_domains', [
-            'institution_id' => $institution->id,
-            'domain' => 'nup.ac.cy',
-            'is_active' => false,
-        ]);
 
         $this->assertSame(0, Institution::query()->registrableForSignup()->whereKey($institution->id)->count());
     }
 
     public function test_institute_register_rejects_duplicate_domain(): void
     {
-        $existing = Institution::factory()->create(['is_active' => true]);
-        InstitutionEmailDomain::factory()->create([
-            'institution_id' => $existing->id,
-            'domain' => 'nup.ac.cy',
+        Institution::factory()->create([
             'is_active' => true,
+            'domain' => 'nup.ac.cy',
         ]);
 
         $response = $this->from(route('register'))->post(
@@ -99,7 +91,7 @@ class InstituteRegistrationTest extends TestCase
         $this->assertGuest();
     }
 
-    public function test_activating_institution_and_domain_makes_it_registrable_for_students(): void
+    public function test_activating_institution_makes_it_registrable_for_students(): void
     {
         $this->post(route('register.store'), $this->validPayload());
         $institution = Institution::query()->where('name', 'Neapolis University Pafos')->firstOrFail();
@@ -107,7 +99,6 @@ class InstituteRegistrationTest extends TestCase
         $this->assertSame(0, Institution::query()->registrableForSignup()->whereKey($institution->id)->count());
 
         $institution->update(['is_active' => true]);
-        $institution->emailDomains()->update(['is_active' => true]);
 
         $this->assertSame(1, Institution::query()->registrableForSignup()->whereKey($institution->id)->count());
     }

@@ -7,7 +7,6 @@ use App\Filament\Resources\Institutions\Pages\CreateInstitution;
 use App\Filament\Resources\Institutions\Pages\EditInstitution;
 use App\Filament\Resources\Institutions\Pages\ListInstitutions;
 use App\Filament\Resources\Institutions\Pages\ViewInstitution;
-use App\Filament\Resources\Institutions\RelationManagers\EmailDomainsRelationManager;
 use App\Filament\Resources\Institutions\Schemas\InstitutionForm;
 use App\Filament\Resources\Institutions\Schemas\InstitutionInfolist;
 use App\Filament\Resources\Institutions\Tables\InstitutionsTable;
@@ -53,9 +52,7 @@ class InstitutionResource extends Resource
 
     public static function getRelations(): array
     {
-        return [
-            EmailDomainsRelationManager::class,
-        ];
+        return [];
     }
 
     public static function getPages(): array

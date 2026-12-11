@@ -88,7 +88,7 @@ Portal route prefixes: `/student`, `/employer`, `/institute`, `/admin`, plus Fil
 | One current NUP enrolment | `nup_current_key` |
 | Activity log (privacy-safe) | Profile/document events without plaintext IDs |
 | Staff approve / reject | Filament at `/staff` + staff document download |
-| University email domain gate | Self-register + student profile email; exact host; Super Admin manages institutions/domains in Filament |
+| University email domain gate | Self-register + student profile email; exact host on `institutions.domain`; Super Admin manages institutions in Filament |
 | Job detail by Hashids | `/student/jobs/{hash}` full page; apply gated; compliance result with plain-language reason |
 | DB job listings + sectors | `job_listings` / `sectors`; student browse from DB; `DemoCatalog::jobs()` unused on student Jobs/Overview/detail |
 | Class timetable | `/student/schedule` — weekly grid + outside hours; private to student |
@@ -116,7 +116,7 @@ Portal route prefixes: `/student`, `/employer`, `/institute`, `/admin`, plus Fil
 | Staff panel | `/staff` | **Real** (Filament) |
 | Document review list | `/staff/student-profiles` (Filament resource) | **Real** — navigation label “Document review” |
 | View profile + Approve / Reject | Filament view page | **Real** |
-| Institutions + email domains | `/staff/institutions` | **Real** — Super Admin only; active toggles; exact-host domains |
+| Institutions | `/staff/institutions` | **Real** — Super Admin only; one domain per institute; active toggle; domain change rewrites matching emails |
 | Staff document download | `/staff/student-documents/{profile}/{kind}` | **Real** |
 
 ### 3.6 Employer portal
@@ -166,7 +166,7 @@ Filament `/staff` still has extended admin tools; institute portal is the Career
 
 ### 3.9 Data model already in DB
 
-**Real student domain models:** `User`, `StudentProfile`, `StudentEducation`, `StudentExperience`, `Skill`, `StudentSkill`, `Sector`, `JobListing`, `Institution`, `InstitutionEmailDomain`, plus Spatie permission + activity log tables.
+**Real student domain models:** `User`, `StudentProfile`, `StudentEducation`, `StudentExperience`, `Skill`, `StudentSkill`, `Sector`, `JobListing`, `Institution` (single `domain` column), plus Spatie permission + activity log tables.
 
 **Employer collaboration:** `employer_institution` pivot links employers to preferred institutes with `pending` / `accepted` / `rejected` status.
 

@@ -4,7 +4,6 @@ namespace Tests\Feature\Student;
 
 use App\Livewire\Student\Onboarding;
 use App\Models\Institution;
-use App\Models\InstitutionEmailDomain;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Fortify\Features;
@@ -26,11 +25,9 @@ class RegisterThenOnboardTest extends TestCase
      */
     protected function registrableInstitution(string $domain = 'nup.ac.cy'): array
     {
-        $institution = Institution::factory()->create(['is_active' => true]);
-        InstitutionEmailDomain::factory()->create([
-            'institution_id' => $institution->id,
-            'domain' => $domain,
+        $institution = Institution::factory()->create([
             'is_active' => true,
+            'domain' => $domain,
         ]);
 
         return [$institution];

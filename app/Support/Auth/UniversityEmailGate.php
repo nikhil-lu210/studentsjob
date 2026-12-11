@@ -2,7 +2,7 @@
 
 namespace App\Support\Auth;
 
-use App\Models\InstitutionEmailDomain;
+use App\Models\Institution;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
@@ -121,18 +121,15 @@ class UniversityEmailGate
 
         $host = Str::after($normalized, '@');
 
-        $row = InstitutionEmailDomain::query()
-            ->with('institution')
+        $institution = Institution::query()
             ->where('domain', $host)
             ->first();
 
-        if ($row === null) {
+        if ($institution === null) {
             return new UniversityEmailEvaluation(false, $normalized, $this->defaultRejectionMessage());
         }
 
-        $institution = $row->institution;
-
-        if ($row->is_active && $institution !== null && $institution->is_active) {
+        if ($institution->is_active) {
             return new UniversityEmailEvaluation(
                 true,
                 $normalized,
@@ -141,10 +138,10 @@ class UniversityEmailGate
             );
         }
 
-        $label = filled($institution?->support_label)
+        $label = filled($institution->support_label)
             ? (string) $institution->support_label
             : (string) config('registration.support_label');
-        $supportEmail = filled($institution?->support_email)
+        $supportEmail = filled($institution->support_email)
             ? (string) $institution->support_email
             : (string) config('registration.support_email');
 
@@ -152,7 +149,7 @@ class UniversityEmailGate
             false,
             $normalized,
             $this->formatMessage($label, $supportEmail),
-            $institution?->id,
+            $institution->id,
         );
     }
 

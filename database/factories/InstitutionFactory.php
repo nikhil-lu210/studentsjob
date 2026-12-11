@@ -17,11 +17,14 @@ class InstitutionFactory extends Factory
     {
         $name = fake()->unique()->company().' University';
 
+        $domain = Str::lower(fake()->unique()->domainName());
+
         return [
             'name' => $name,
             'slug' => Str::slug($name).'-'.fake()->unique()->numerify('###'),
+            'domain' => $domain,
             'is_active' => true,
-            'support_email' => 'careers@'.fake()->unique()->domainName(),
+            'support_email' => 'careers@'.$domain,
             'support_label' => 'the careers office',
         ];
     }

@@ -20,6 +20,7 @@ class Institution extends Model
     protected $fillable = [
         'name',
         'slug',
+        'domain',
         'is_active',
         'support_email',
         'support_label',
@@ -30,11 +31,6 @@ class Institution extends Model
         return [
             'is_active' => 'boolean',
         ];
-    }
-
-    public function emailDomains(): HasMany
-    {
-        return $this->hasMany(InstitutionEmailDomain::class);
     }
 
     public function employerCollaborations(): HasMany
@@ -48,7 +44,7 @@ class Institution extends Model
     }
 
     /**
-     * Active institutions with exactly one active email domain (signup dropdown).
+     * Active institutions with a non-empty email domain (signup dropdown).
      *
      * @param  Builder<Institution>  $query
      * @return Builder<Institution>
@@ -57,21 +53,16 @@ class Institution extends Model
     {
         return $query
             ->where('is_active', true)
-            ->whereRaw(
-                '(select count(*) from institution_email_domains where institution_email_domains.institution_id = institutions.id and institution_email_domains.is_active = ?) = 1',
-                [1],
-            )
-            ->with(['emailDomains' => fn ($domains) => $domains->where('is_active', true)])
+            ->whereNotNull('domain')
+            ->where('domain', '!=', '')
             ->orderBy('name');
     }
 
     public function singleActiveDomain(): ?string
     {
-        $domain = $this->relationLoaded('emailDomains')
-            ? $this->emailDomains->firstWhere('is_active', true)
-            : $this->emailDomains()->where('is_active', true)->first();
+        $domain = $this->domain;
 
-        return $domain?->domain;
+        return filled($domain) ? (string) $domain : null;
     }
 
     public function getActivitylogOptions(): LogOptions
