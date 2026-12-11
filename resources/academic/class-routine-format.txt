@@ -48,5 +48,6 @@ TIPS
 - Download "CSV template" for a blank starter file
 - Download "Demo routine" for a large sample across programmes
 - Re-upload replaces the routine for that Year + Session
-- Degree and program names must already exist under Sessions & Programs
+- If a degree or program is new, upload creates it under Sessions & Programs
+  (program length grows to fit the highest semester_number in the file)
 - When the session ends, the routine expires; upload again next session

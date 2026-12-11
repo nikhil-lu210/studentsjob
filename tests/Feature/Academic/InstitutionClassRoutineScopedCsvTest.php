@@ -107,25 +107,57 @@ class InstitutionClassRoutineScopedCsvTest extends TestCase
         ]);
     }
 
-    public function test_upload_rejects_unknown_program_and_requires_semester_number(): void
+    public function test_upload_creates_missing_degree_and_program_then_stores_slot(): void
+    {
+        [$institution, $uploader, $winter] = $this->catalog();
+
+        $this->assertDatabaseMissing('degree_types', [
+            'institution_id' => $institution->id,
+            'name' => 'PhD',
+        ]);
+        $this->assertDatabaseMissing('programs', [
+            'institution_id' => $institution->id,
+            'name' => 'Accounting & Finance',
+        ]);
+
+        $csv = $this->scopedCsvHeader()."\n"
+            ."Mon,08:00,09:30,PhD,Accounting & Finance,5,ACC210,Auditing,Room A101\n";
+
+        $result = app(UploadInstitutionClassRoutine::class)(
+            $winter,
+            2026,
+            UploadedFile::fake()->createWithContent('routine.csv', $csv),
+            $uploader,
+        );
+
+        $this->assertSame(1, $result['slots']);
+        $this->assertDatabaseHas('degree_types', [
+            'institution_id' => $institution->id,
+            'name' => 'PhD',
+        ]);
+        $this->assertDatabaseHas('programs', [
+            'institution_id' => $institution->id,
+            'name' => 'Accounting & Finance',
+            'is_active' => true,
+        ]);
+
+        $program = Program::query()
+            ->where('institution_id', $institution->id)
+            ->where('name', 'Accounting & Finance')
+            ->firstOrFail();
+
+        $this->assertGreaterThanOrEqual(6, (int) $program->teaching_semester_count);
+        $this->assertDatabaseHas('institution_routine_slots', [
+            'program_id' => $program->id,
+            'semester_number' => 5,
+            'subject_code' => 'ACC210',
+            'subject' => 'Auditing',
+        ]);
+    }
+
+    public function test_upload_still_requires_semester_number(): void
     {
         [, $uploader, $winter] = $this->catalog();
-
-        try {
-            app(UploadInstitutionClassRoutine::class)(
-                $winter,
-                2026,
-                UploadedFile::fake()->createWithContent(
-                    'bad.csv',
-                    $this->scopedCsvHeader()."\n"
-                    ."Mon,10:00,12:00,MSc,Unknown Program,1,X1,Title,Lab\n"
-                ),
-                $uploader,
-            );
-            $this->fail('Expected unknown program rejection.');
-        } catch (ValidationException $exception) {
-            $this->assertArrayHasKey('routineFile', $exception->errors());
-        }
 
         try {
             app(UploadInstitutionClassRoutine::class)(

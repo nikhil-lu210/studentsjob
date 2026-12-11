@@ -66,10 +66,11 @@ class UploadInstitutionClassRoutine
         }
 
         $rows = $this->parseCsv($file);
-        $catalog = $this->catalogForInstitution((int) $session->institution_id);
-        $slots = $this->validateRows($rows, $catalog);
 
-        return DB::transaction(function () use ($session, $sessionYear, $window, $file, $uploader, $slots): array {
+        return DB::transaction(function () use ($session, $sessionYear, $window, $file, $uploader, $rows): array {
+            $catalog = $this->catalogForInstitution((int) $session->institution_id);
+            $slots = $this->validateRows($rows, $catalog, (int) $session->institution_id);
+
             $routine = InstitutionClassRoutine::query()->updateOrCreate(
                 [
                     'institution_id' => $session->institution_id,
@@ -163,7 +164,10 @@ class UploadInstitutionClassRoutine
     }
 
     /**
-     * @return array{degrees: Collection<string, DegreeType>, programs: Collection<string, Program>}
+     * @return array{
+     *   degrees: Collection<string, DegreeType>,
+     *   programs: Collection<string, Program>
+     * }
      */
     protected function catalogForInstitution(int $institutionId): array
     {
@@ -174,7 +178,6 @@ class UploadInstitutionClassRoutine
 
         $programs = Program::query()
             ->where('institution_id', $institutionId)
-            ->where('is_active', true)
             ->with('degreeType')
             ->get()
             ->keyBy(fn (Program $program) => $this->programKey(
@@ -198,7 +201,7 @@ class UploadInstitutionClassRoutine
      * @param  array{degrees: Collection<string, DegreeType>, programs: Collection<string, Program>}  $catalog
      * @return list<array<string, mixed>>
      */
-    protected function validateRows(array $rows, array $catalog): array
+    protected function validateRows(array $rows, array &$catalog, int $institutionId): array
     {
         $slots = [];
         $safeFields = [
@@ -255,34 +258,6 @@ class UploadInstitutionClassRoutine
                 ]);
             }
 
-            $degree = $catalog['degrees']->get(Str::lower($degreeName));
-            if ($degree === null) {
-                throw ValidationException::withMessages([
-                    'routineFile' => [__('Row :line: degree ":degree" is not in Sessions & Programs.', [
-                        'line' => $line,
-                        'degree' => $degreeName,
-                    ])],
-                ]);
-            }
-
-            $program = $catalog['programs']->get($this->programKey($degreeName, $programName));
-            if ($program === null) {
-                // Allow matching program name alone when degree names align after lookup.
-                $program = $catalog['programs']->first(
-                    fn (Program $candidate) => Str::lower(trim($candidate->name)) === Str::lower($programName)
-                        && (int) $candidate->degree_type_id === (int) $degree->id
-                );
-            }
-            if ($program === null) {
-                throw ValidationException::withMessages([
-                    'routineFile' => [__('Row :line: program ":program" under :degree is not in Sessions & Programs.', [
-                        'line' => $line,
-                        'program' => $programName,
-                        'degree' => $degreeName,
-                    ])],
-                ]);
-            }
-
             $semesterRaw = trim((string) ($row['semester_number'] ?? ''));
             if ($semesterRaw === '' || ! ctype_digit($semesterRaw)) {
                 throw ValidationException::withMessages([
@@ -297,16 +272,14 @@ class UploadInstitutionClassRoutine
                     'routineFile' => [__('Row :line: semester_number must be at least 1.', ['line' => $line])],
                 ]);
             }
-            $maxSemesters = (int) ($program->teaching_semester_count ?? 0);
-            if ($maxSemesters > 0 && $semesterNumber > $maxSemesters) {
-                throw ValidationException::withMessages([
-                    'routineFile' => [__('Row :line: semester_number :n is above this program’s length (:max).', [
-                        'line' => $line,
-                        'n' => $semesterNumber,
-                        'max' => $maxSemesters,
-                    ])],
-                ]);
-            }
+
+            [$degree, $program] = $this->resolveOrCreateDegreeAndProgram(
+                $catalog,
+                $institutionId,
+                $degreeName,
+                $programName,
+                $semesterNumber,
+            );
 
             $slots[] = [
                 'degree_type_id' => $degree->id,
@@ -322,6 +295,73 @@ class UploadInstitutionClassRoutine
         }
 
         return $slots;
+    }
+
+    /**
+     * @param  array{degrees: Collection<string, DegreeType>, programs: Collection<string, Program>}  $catalog
+     * @return array{0: DegreeType, 1: Program}
+     */
+    protected function resolveOrCreateDegreeAndProgram(
+        array &$catalog,
+        int $institutionId,
+        string $degreeName,
+        string $programName,
+        int $semesterNumber,
+    ): array {
+        $degreeKey = Str::lower($degreeName);
+        $degree = $catalog['degrees']->get($degreeKey);
+
+        if ($degree === null) {
+            $maxSort = (int) DegreeType::query()
+                ->where('institution_id', $institutionId)
+                ->max('sort_order');
+
+            $degree = DegreeType::query()->create([
+                'institution_id' => $institutionId,
+                'name' => $degreeName,
+                'sort_order' => $maxSort + 1,
+            ]);
+            $catalog['degrees']->put($degreeKey, $degree);
+        }
+
+        $programKey = $this->programKey($degreeName, $programName);
+        $program = $catalog['programs']->get($programKey);
+
+        if ($program === null) {
+            $program = $catalog['programs']->first(
+                fn (Program $candidate) => Str::lower(trim($candidate->name)) === Str::lower($programName)
+                    && (int) $candidate->degree_type_id === (int) $degree->id
+            );
+        }
+
+        // Minimum length so this semester is still teaching (last semester = no classes).
+        $requiredLength = max($semesterNumber + 1, 2);
+
+        if ($program === null) {
+            $program = Program::query()->create([
+                'institution_id' => $institutionId,
+                'degree_type_id' => $degree->id,
+                'name' => $programName,
+                'teaching_semester_count' => $requiredLength,
+                'is_active' => true,
+            ]);
+            $program->setRelation('degreeType', $degree);
+            $catalog['programs']->put($this->programKey($degree->name, $program->name), $program);
+        } else {
+            $updates = [];
+            if (! $program->is_active) {
+                $updates['is_active'] = true;
+            }
+            if ((int) $program->teaching_semester_count < $requiredLength) {
+                $updates['teaching_semester_count'] = $requiredLength;
+            }
+            if ($updates !== []) {
+                $program->forceFill($updates)->save();
+            }
+            $catalog['programs']->put($this->programKey($degree->name, $program->name), $program);
+        }
+
+        return [$degree, $program];
     }
 
     protected function assertSafeCell(string $value, string $line, string $field): void
