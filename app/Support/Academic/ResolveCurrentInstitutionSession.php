@@ -72,7 +72,7 @@ class ResolveCurrentInstitutionSession
                 ->where('institution_id', $institution->id)
                 ->where('academic_session_id', $session->id)
                 ->where('session_year', $sessionYear)
-                ->with('slots')
+                ->with(['slots.degreeType', 'slots.program'])
                 ->first();
 
             return [

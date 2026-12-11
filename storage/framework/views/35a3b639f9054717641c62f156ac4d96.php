@@ -211,16 +211,28 @@
                                             <?php echo e(\Illuminate\Support\Str::substr((string) $slot->end_time, 0, 5)); ?>
 
                                         </p>
-                                        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($slot->course_code): ?>
+                                        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($slot->subject_code): ?>
                                             <span class="shrink-0 rounded-md bg-paper px-1.5 py-0.5 font-mono text-[10px] text-muted">
-                                                <?php echo e($slot->course_code); ?>
+                                                <?php echo e($slot->subject_code); ?>
 
                                             </span>
                                         <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                                     </div>
                                     <p class="mt-1 text-sm font-medium leading-snug text-ink">
-                                        <?php echo e($slot->course_title ?: ($slot->course_code ?: __('Class'))); ?>
+                                        <?php echo e($slot->displayTitle()); ?>
 
+                                    </p>
+                                    <p class="mt-1 font-mono text-[10px] text-muted">
+                                        <?php echo e($slot->degreeType?->name); ?>
+
+                                        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($slot->program): ?>
+                                            · <?php echo e($slot->program->name); ?>
+
+                                        <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+                                        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($slot->semester_number): ?>
+                                            · <?php echo e(__('Sem :n', ['n' => $slot->semester_number])); ?>
+
+                                        <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                                     </p>
                                     <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($slot->location): ?>
                                         <p class="mt-1 font-mono text-[10px] text-muted"><?php echo e($slot->location); ?></p>

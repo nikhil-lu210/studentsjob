@@ -1,4 +1,4 @@
-day,start_time,end_time,course_code,course_title,location
-Mon,10:00,12:00,ISDI501,Research Methods,Room B12
-Tue,14:00,16:00,CSC220,Data Structures,Lab L1
-Wed,09:00,11:00,BUS130,Marketing Fundamentals,Lecture Hall 1
+day,start_time,end_time,degree,program,semester_number,subject_code,subject,location
+Mon,10:00,12:00,MSc,Information Systems & Digital Innovation,1,ISDI501,Research Methods,Room B12
+Tue,14:00,16:00,BSc,Computer Science,2,CSC220,Data Structures,Lab L1
+Wed,09:00,11:00,BBA,Business Administration,1,BUS130,Marketing Fundamentals,Lecture Hall 1

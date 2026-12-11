@@ -159,7 +159,7 @@
                         @else
                             <span class="text-sm font-medium text-ink">{{ __('Drop a CSV here or click to browse') }}</span>
                             <span class="max-w-xs text-xs text-muted">
-                                {{ __('Header: day, start_time, end_time, course_code, course_title, location') }}
+                                {{ __('Header: day, start_time, end_time, degree, program, semester_number, subject_code, subject, location') }}
                             </span>
                         @endif
                     </label>

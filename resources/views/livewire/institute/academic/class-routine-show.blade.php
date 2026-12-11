@@ -117,14 +117,23 @@
                                     <span class="text-muted">–</span>
                                     {{ \Illuminate\Support\Str::substr((string) $slot->end_time, 0, 5) }}
                                 </p>
-                                @if ($slot->course_code)
+                                @if ($slot->subject_code)
                                     <span class="shrink-0 rounded-md bg-paper px-1.5 py-0.5 font-mono text-[10px] text-muted">
-                                        {{ $slot->course_code }}
+                                        {{ $slot->subject_code }}
                                     </span>
                                 @endif
                             </div>
                             <p class="mt-1 text-sm font-medium leading-snug text-ink">
-                                {{ $slot->course_title ?: ($slot->course_code ?: __('Class')) }}
+                                {{ $slot->displayTitle() }}
+                            </p>
+                            <p class="mt-1 font-mono text-[10px] text-muted">
+                                {{ $slot->degreeType?->name }}
+                                @if ($slot->program)
+                                    · {{ $slot->program->name }}
+                                @endif
+                                @if ($slot->semester_number)
+                                    · {{ __('Sem :n', ['n' => $slot->semester_number]) }}
+                                @endif
                             </p>
                             @if ($slot->location)
                                 <p class="mt-1 font-mono text-[10px] text-muted">{{ $slot->location }}</p>

@@ -285,7 +285,7 @@
                         <?php else: ?>
                             <span class="text-sm font-medium text-ink"><?php echo e(__('Drop a CSV here or click to browse')); ?></span>
                             <span class="max-w-xs text-xs text-muted">
-                                <?php echo e(__('Header: day, start_time, end_time, course_code, course_title, location')); ?>
+                                <?php echo e(__('Header: day, start_time, end_time, degree, program, semester_number, subject_code, subject, location')); ?>
 
                             </span>
                         <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>

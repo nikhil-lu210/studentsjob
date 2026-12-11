@@ -4,9 +4,11 @@ namespace Tests\Feature\Academic;
 
 use App\Enums\Role;
 use App\Models\AcademicSession;
+use App\Models\DegreeType;
 use App\Models\Institution;
 use App\Models\InstitutionClassRoutine;
 use App\Models\InstitutionRoutineSlot;
+use App\Models\Program;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -43,13 +45,26 @@ class AcademicCalendarRoutineViewTest extends TestCase
             'uploaded_at' => now(),
         ]);
 
+        $degree = DegreeType::factory()->create([
+            'institution_id' => $institution->id,
+            'name' => 'MSc',
+        ]);
+        $program = Program::factory()->create([
+            'institution_id' => $institution->id,
+            'degree_type_id' => $degree->id,
+            'name' => 'Information Systems & Digital Innovation',
+        ]);
+
         InstitutionRoutineSlot::query()->create([
             'institution_class_routine_id' => $routine->id,
+            'degree_type_id' => $degree->id,
+            'program_id' => $program->id,
+            'semester_number' => 1,
             'day' => 'Mon',
             'start_time' => '10:00:00',
             'end_time' => '12:00:00',
-            'course_code' => 'ISDI501',
-            'course_title' => 'Research Methods',
+            'subject_code' => 'ISDI501',
+            'subject' => 'Research Methods',
         ]);
 
         $this->actingAs($officer)

@@ -6,9 +6,11 @@ use App\Enums\Role;
 use App\Livewire\Institute\Academic\ClassRoutine;
 use App\Livewire\Institute\Academic\ClassRoutineShow;
 use App\Models\AcademicSession;
+use App\Models\DegreeType;
 use App\Models\Institution;
 use App\Models\InstitutionClassRoutine;
 use App\Models\InstitutionRoutineSlot;
+use App\Models\Program;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
@@ -44,13 +46,26 @@ class ClassRoutineTableTest extends TestCase
             'original_filename' => 'demo.csv',
         ]);
 
+        $degree = DegreeType::factory()->create([
+            'institution_id' => $institution->id,
+            'name' => 'BSc',
+        ]);
+        $program = Program::factory()->create([
+            'institution_id' => $institution->id,
+            'degree_type_id' => $degree->id,
+            'name' => 'Computer Science',
+        ]);
+
         InstitutionRoutineSlot::query()->create([
             'institution_class_routine_id' => $routine->id,
+            'degree_type_id' => $degree->id,
+            'program_id' => $program->id,
+            'semester_number' => 1,
             'day' => 'Wed',
             'start_time' => '11:00:00',
             'end_time' => '13:00:00',
-            'course_code' => 'CSC220',
-            'course_title' => 'Data Structures',
+            'subject_code' => 'CSC220',
+            'subject' => 'Data Structures',
         ]);
 
         return [$officer, $routine];

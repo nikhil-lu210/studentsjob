@@ -99,7 +99,10 @@ class ClassRoutine extends Component
 
     public function downloadDemo(): StreamedResponse
     {
-        $path = resource_path('academic/class-routine-demo.csv');
+        $path = resource_path('academic/class-routine-demo.v2.csv');
+        if (! is_file($path)) {
+            $path = resource_path('academic/class-routine-demo.csv');
+        }
 
         return response()->streamDownload(function () use ($path): void {
             echo file_get_contents($path);

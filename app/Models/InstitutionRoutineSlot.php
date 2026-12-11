@@ -9,16 +9,41 @@ class InstitutionRoutineSlot extends Model
 {
     protected $fillable = [
         'institution_class_routine_id',
+        'degree_type_id',
+        'program_id',
+        'semester_number',
         'day',
         'start_time',
         'end_time',
-        'course_code',
-        'course_title',
+        'subject_code',
+        'subject',
         'location',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'semester_number' => 'integer',
+        ];
+    }
 
     public function routine(): BelongsTo
     {
         return $this->belongsTo(InstitutionClassRoutine::class, 'institution_class_routine_id');
+    }
+
+    public function degreeType(): BelongsTo
+    {
+        return $this->belongsTo(DegreeType::class);
+    }
+
+    public function program(): BelongsTo
+    {
+        return $this->belongsTo(Program::class);
+    }
+
+    public function displayTitle(): string
+    {
+        return $this->subject ?: ($this->subject_code ?: __('Class'));
     }
 }

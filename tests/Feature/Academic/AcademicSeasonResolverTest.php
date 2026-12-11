@@ -5,6 +5,7 @@ namespace Tests\Feature\Academic;
 use App\Models\AcademicSession;
 use App\Models\Institution;
 use App\Models\InstitutionClassRoutine;
+use App\Models\InstitutionRoutineSlot;
 use App\Models\Program;
 use App\Models\StudentProfile;
 use App\Support\Academic\FindValidProgramRoutine;
@@ -115,13 +116,25 @@ class AcademicSeasonResolverTest extends TestCase
         $finder = app(FindValidProgramRoutine::class);
         $this->assertNull($finder->forProfile($profile, Carbon::parse('2026-11-01')));
 
-        InstitutionClassRoutine::query()->create([
+        $routine = InstitutionClassRoutine::query()->create([
             'institution_id' => $institution->id,
             'academic_session_id' => $winter->id,
             'session_year' => 2026,
             'window_starts_on' => '2026-10-01',
             'window_ends_on' => '2027-01-31',
             'uploaded_at' => now(),
+        ]);
+
+        InstitutionRoutineSlot::query()->create([
+            'institution_class_routine_id' => $routine->id,
+            'degree_type_id' => $program->degree_type_id,
+            'program_id' => $program->id,
+            'semester_number' => 1,
+            'day' => 'Mon',
+            'start_time' => '10:00:00',
+            'end_time' => '12:00:00',
+            'subject_code' => 'ISDI501',
+            'subject' => 'Research Methods',
         ]);
 
         $this->assertNotNull($finder->forProfile($profile, Carbon::parse('2026-11-01')));

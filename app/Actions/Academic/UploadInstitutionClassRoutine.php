@@ -5,16 +5,19 @@ namespace App\Actions\Academic;
 use App\Enums\ApplicationStatus;
 use App\Enums\Role;
 use App\Models\AcademicSession;
+use App\Models\DegreeType;
 use App\Models\InstitutionClassRoutine;
 use App\Models\InstitutionRoutineSlot;
 use App\Models\JobApplication;
 use App\Models\JobListing;
+use App\Models\Program;
 use App\Models\StudentProfile;
 use App\Models\User;
 use App\Notifications\Academic\RoutineReuploadClashNotification;
 use App\Support\Academic\InstitutionSessionCalendar;
 use App\Support\Academic\ResolveStudentSemester;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
@@ -23,6 +26,15 @@ use Illuminate\Validation\ValidationException;
 class UploadInstitutionClassRoutine
 {
     public const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
+    public const REQUIRED_COLUMNS = [
+        'day',
+        'start_time',
+        'end_time',
+        'degree',
+        'program',
+        'semester_number',
+    ];
 
     public function __construct(
         protected InstitutionSessionCalendar $calendar = new InstitutionSessionCalendar,
@@ -54,7 +66,8 @@ class UploadInstitutionClassRoutine
         }
 
         $rows = $this->parseCsv($file);
-        $slots = $this->validateRows($rows);
+        $catalog = $this->catalogForInstitution((int) $session->institution_id);
+        $slots = $this->validateRows($rows, $catalog);
 
         return DB::transaction(function () use ($session, $sessionYear, $window, $file, $uploader, $slots): array {
             $routine = InstitutionClassRoutine::query()->updateOrCreate(
@@ -112,7 +125,7 @@ class UploadInstitutionClassRoutine
             }
 
             $header = array_map(fn ($h) => Str::of((string) $h)->trim()->lower()->toString(), $header);
-            foreach (['day', 'start_time', 'end_time'] as $column) {
+            foreach (self::REQUIRED_COLUMNS as $column) {
                 if (! in_array($column, $header, true)) {
                     throw ValidationException::withMessages([
                         'routineFile' => [__('Missing required column: :column', ['column' => $column])],
@@ -150,16 +163,52 @@ class UploadInstitutionClassRoutine
     }
 
     /**
+     * @return array{degrees: Collection<string, DegreeType>, programs: Collection<string, Program>}
+     */
+    protected function catalogForInstitution(int $institutionId): array
+    {
+        $degrees = DegreeType::query()
+            ->where('institution_id', $institutionId)
+            ->get()
+            ->keyBy(fn (DegreeType $degree) => Str::lower(trim($degree->name)));
+
+        $programs = Program::query()
+            ->where('institution_id', $institutionId)
+            ->where('is_active', true)
+            ->with('degreeType')
+            ->get()
+            ->keyBy(fn (Program $program) => $this->programKey(
+                $program->degreeType?->name ?? '',
+                $program->name,
+            ));
+
+        return [
+            'degrees' => $degrees,
+            'programs' => $programs,
+        ];
+    }
+
+    protected function programKey(string $degreeName, string $programName): string
+    {
+        return Str::lower(trim($degreeName)).'|'.Str::lower(trim($programName));
+    }
+
+    /**
      * @param  list<array<string, string>>  $rows
+     * @param  array{degrees: Collection<string, DegreeType>, programs: Collection<string, Program>}  $catalog
      * @return list<array<string, mixed>>
      */
-    protected function validateRows(array $rows): array
+    protected function validateRows(array $rows, array $catalog): array
     {
         $slots = [];
+        $safeFields = [
+            'day', 'start_time', 'end_time', 'degree', 'program', 'semester_number',
+            'subject_code', 'subject', 'location',
+        ];
 
         foreach ($rows as $row) {
             $line = $row['_line'] ?? '?';
-            foreach (['day', 'start_time', 'end_time', 'course_code', 'course_title', 'location'] as $field) {
+            foreach ($safeFields as $field) {
                 if (! array_key_exists($field, $row)) {
                     continue;
                 }
@@ -198,12 +247,76 @@ class UploadInstitutionClassRoutine
                 ]);
             }
 
+            $degreeName = trim((string) ($row['degree'] ?? ''));
+            $programName = trim((string) ($row['program'] ?? ''));
+            if ($degreeName === '' || $programName === '') {
+                throw ValidationException::withMessages([
+                    'routineFile' => [__('Row :line: degree and program are required.', ['line' => $line])],
+                ]);
+            }
+
+            $degree = $catalog['degrees']->get(Str::lower($degreeName));
+            if ($degree === null) {
+                throw ValidationException::withMessages([
+                    'routineFile' => [__('Row :line: degree ":degree" is not in Sessions & Programs.', [
+                        'line' => $line,
+                        'degree' => $degreeName,
+                    ])],
+                ]);
+            }
+
+            $program = $catalog['programs']->get($this->programKey($degreeName, $programName));
+            if ($program === null) {
+                // Allow matching program name alone when degree names align after lookup.
+                $program = $catalog['programs']->first(
+                    fn (Program $candidate) => Str::lower(trim($candidate->name)) === Str::lower($programName)
+                        && (int) $candidate->degree_type_id === (int) $degree->id
+                );
+            }
+            if ($program === null) {
+                throw ValidationException::withMessages([
+                    'routineFile' => [__('Row :line: program ":program" under :degree is not in Sessions & Programs.', [
+                        'line' => $line,
+                        'program' => $programName,
+                        'degree' => $degreeName,
+                    ])],
+                ]);
+            }
+
+            $semesterRaw = trim((string) ($row['semester_number'] ?? ''));
+            if ($semesterRaw === '' || ! ctype_digit($semesterRaw)) {
+                throw ValidationException::withMessages([
+                    'routineFile' => [__('Row :line: semester_number must be a positive whole number (1, 2, 3…).', [
+                        'line' => $line,
+                    ])],
+                ]);
+            }
+            $semesterNumber = (int) $semesterRaw;
+            if ($semesterNumber < 1) {
+                throw ValidationException::withMessages([
+                    'routineFile' => [__('Row :line: semester_number must be at least 1.', ['line' => $line])],
+                ]);
+            }
+            $maxSemesters = (int) ($program->teaching_semester_count ?? 0);
+            if ($maxSemesters > 0 && $semesterNumber > $maxSemesters) {
+                throw ValidationException::withMessages([
+                    'routineFile' => [__('Row :line: semester_number :n is above this program’s length (:max).', [
+                        'line' => $line,
+                        'n' => $semesterNumber,
+                        'max' => $maxSemesters,
+                    ])],
+                ]);
+            }
+
             $slots[] = [
+                'degree_type_id' => $degree->id,
+                'program_id' => $program->id,
+                'semester_number' => $semesterNumber,
                 'day' => $normalizedDay,
                 'start_time' => $start,
                 'end_time' => $end,
-                'course_code' => $row['course_code'] !== '' ? $row['course_code'] : null,
-                'course_title' => ($row['course_title'] ?? '') !== '' ? $row['course_title'] : null,
+                'subject_code' => ($row['subject_code'] ?? '') !== '' ? $row['subject_code'] : null,
+                'subject' => ($row['subject'] ?? '') !== '' ? $row['subject'] : null,
                 'location' => ($row['location'] ?? '') !== '' ? $row['location'] : null,
             ];
         }
@@ -278,7 +391,7 @@ class UploadInstitutionClassRoutine
                 ApplicationStatus::Offered->value,
                 ApplicationStatus::Accepted->value,
             ])
-            ->with(['jobListing', 'studentProfile.user'])
+            ->with(['jobListing', 'studentProfile.user', 'studentProfile.program', 'studentProfile.academicSession', 'studentProfile.institution'])
             ->get();
 
         $staff = User::query()
@@ -288,12 +401,28 @@ class UploadInstitutionClassRoutine
 
         foreach ($applications as $application) {
             $listing = $application->jobListing;
-            if ($listing === null || ! $this->listingClashesWithSlots($listing, $slots)) {
+            $profile = $application->studentProfile;
+            if ($listing === null || $profile === null) {
+                continue;
+            }
+
+            $resolution = $this->resolver->forProfile($profile, $routine->window_starts_on);
+            $semesterNumber = $resolution['semester_number'] ?? null;
+            if ($semesterNumber === null || $profile->program_id === null) {
+                continue;
+            }
+
+            $studentSlots = $slots->filter(
+                fn (InstitutionRoutineSlot $slot) => (int) $slot->program_id === (int) $profile->program_id
+                    && (int) $slot->semester_number === (int) $semesterNumber
+            );
+
+            if ($studentSlots->isEmpty() || ! $this->listingClashesWithSlots($listing, $studentSlots)) {
                 continue;
             }
 
             $label = $routine->label();
-            $studentUser = $application->studentProfile?->user;
+            $studentUser = $profile->user;
             if ($studentUser) {
                 $studentUser->notify(new RoutineReuploadClashNotification($application, $label));
             }

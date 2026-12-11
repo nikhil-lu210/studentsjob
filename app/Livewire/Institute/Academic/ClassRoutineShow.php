@@ -91,7 +91,7 @@ class ClassRoutineShow extends Component
     {
         return InstitutionClassRoutine::query()
             ->where('institution_id', $this->institutionId())
-            ->with(['academicSession', 'slots'])
+            ->with(['academicSession', 'slots.degreeType', 'slots.program'])
             ->whereKey($this->routineId)
             ->firstOrFail();
     }

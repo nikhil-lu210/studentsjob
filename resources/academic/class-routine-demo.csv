@@ -1,122 +1,122 @@
-day,start_time,end_time,course_code,course_title,location
-Mon,8:00,9:30,ACC210,Auditing (Accounting & Finance),Room A101
-Mon,8:00,9:30,MKT210,Marketing Research (Marketing),Lecture Hall 2
-Mon,8:00,9:30,TOU210,Revenue Management (Hospitality & Tourism),Lab L2
-Mon,9:45,11:15,MKT220,International Marketing (Marketing),Seminar S2
-Mon,9:45,11:15,TOU220,Sustainable Tourism (Hospitality & Tourism),Studio 1
-Mon,11:30,13:00,MKT230,Social Media Strategy (Marketing),Online Sync
-Mon,13:15,14:45,MKT101,Principles of Marketing (Marketing),Lab L1
-Mon,18:30,20:00,ACC130,Taxation (Accounting & Finance),Online Sync
-Mon,18:30,20:00,TOU130,Tourism Marketing (Hospitality & Tourism),Lab L1
-Tue,8:00,9:30,CSC230,Databases (Computer Science),Room B202
-Tue,8:00,9:30,CSC350,Algorithms (Computer Science),Online Sync
-Tue,8:00,9:30,ISDI504,Enterprise Systems (Information Systems & Digital Innovation),Lab L1
-Tue,8:00,9:30,PSY210,Research Methods in Psychology (Psychology),Room B202
-Tue,9:45,11:15,CSC240,Operating Systems (Computer Science),Lab L1
-Tue,9:45,11:15,NUR220,Community Health Nursing (Nursing),Room A102
-Tue,11:30,13:00,CSC250,Computer Networks (Computer Science),Lab L2
-Tue,11:30,13:00,ISDI506,Cloud Architectures (Information Systems & Digital Innovation),Studio 1
-Tue,11:30,13:00,LAW220,Property Law (Law),Studio 2
-Tue,13:15,14:45,LAW230,International Law (Law),Lecture Hall 2
-Tue,13:15,14:45,PSY101,Introduction to Psychology (Psychology),Seminar S1
-Tue,15:00,16:30,BUS110,Microeconomics (Business Administration),Room B201
-Tue,15:00,16:30,BUS230,Strategic Management (Business Administration),Seminar S1
-Tue,15:00,16:30,NUR110,Anatomy & Physiology (Nursing),Lecture Hall 1
-Tue,16:45,18:15,CSC340,Machine Learning (Computer Science),Seminar S2
-Tue,18:30,20:00,ACC210,Auditing (Accounting & Finance),Room A102
-Tue,18:30,20:00,ARC210,Design Studio II (Architecture),Lecture Hall 2
-Tue,18:30,20:00,BUS130,Marketing Fundamentals (Business Administration),Lab L1
-Tue,18:30,20:00,BUS140,Financial Accounting (Business Administration),Lab Soft
-Tue,18:30,20:00,CSC230,Databases (Computer Science),Room C301
-Tue,18:30,20:00,ISDI503,Data Analytics (Information Systems & Digital Innovation),Room B202
-Tue,18:30,20:00,ISDI505,UX Research (Information Systems & Digital Innovation),Lab Soft
-Tue,18:30,20:00,LAW140,European Union Law (Law),Lab Soft
-Tue,18:30,20:00,MKT210,Marketing Research (Marketing),Seminar S1
-Tue,18:30,20:00,NUR130,Medical-Surgical Nursing (Nursing),Seminar S2
-Tue,18:30,20:00,NUR210,Pediatric Nursing (Nursing),Room A101
-Tue,18:30,20:00,PSY210,Research Methods in Psychology (Psychology),Room C301
-Tue,18:30,20:00,TOU210,Revenue Management (Hospitality & Tourism),Lab Soft
-Wed,8:00,9:30,ARC210,Design Studio II (Architecture),Lecture Hall 1
-Wed,9:45,11:15,ISDI505,UX Research (Information Systems & Digital Innovation),Lab L2
-Wed,11:30,13:00,ARC230,Construction Management (Architecture),Seminar S2
-Wed,13:15,14:45,CSC201,Programming I (Computer Science),Seminar S1
-Wed,13:15,14:45,LAW101,Introduction to Law (Law),Room A101
-Wed,13:15,14:45,TOU101,Intro to Tourism (Hospitality & Tourism),Room A101
-Wed,15:00,16:30,LAW110,Constitutional Law (Law),Room B201
-Wed,15:00,16:30,TOU110,Hotel Operations (Hospitality & Tourism),Room B201
-Wed,16:45,18:15,ACC120,Corporate Finance (Accounting & Finance),Seminar S1
-Wed,16:45,18:15,ARC120,Building Technology (Architecture),Lab Soft
-Wed,16:45,18:15,LAW120,Criminal Law (Law),Room B202
-Wed,16:45,18:15,MKT120,Digital Marketing (Marketing),Studio 1
-Wed,16:45,18:15,TOU120,Event Management (Hospitality & Tourism),Room B202
-Thu,9:45,11:15,ACC230,International Finance (Accounting & Finance),Room C301
-Thu,9:45,11:15,ARC230,Construction Management (Architecture),Online Sync
-Thu,9:45,11:15,BUS210,Business Law (Business Administration),Lecture Hall 1
-Thu,9:45,11:15,CSC250,Computer Networks (Computer Science),Lab Soft
-Thu,9:45,11:15,ISDI507,AI for Business (Information Systems & Digital Innovation),Lecture Hall 1
-Thu,9:45,11:15,LAW220,Property Law (Law),Lecture Hall 1
-Thu,9:45,11:15,MKT230,Social Media Strategy (Marketing),Room A101
-Thu,9:45,11:15,NUR230,Mental Health Nursing (Nursing),Room B202
-Thu,9:45,11:15,PSY230,Neuropsychology (Psychology),Lab Soft
-Thu,11:30,13:00,ACC101,Financial Accounting I (Accounting & Finance),Lecture Hall 1
-Thu,11:30,13:00,ARC101,Design Studio I (Architecture),Lab L1
-Thu,11:30,13:00,BUS101,Principles of Management (Business Administration),Room A102
-Thu,11:30,13:00,CSC201,Programming I (Computer Science),Seminar S2
-Thu,11:30,13:00,ISDI501,Research Methods (Information Systems & Digital Innovation),Room A102
-Thu,11:30,13:00,LAW101,Introduction to Law (Law),Room A102
-Thu,11:30,13:00,MKT101,Principles of Marketing (Marketing),Lab L2
-Thu,11:30,13:00,NUR101,Fundamentals of Nursing (Nursing),Studio 2
-Thu,11:30,13:00,NUR230,Mental Health Nursing (Nursing),Room B201
-Thu,11:30,13:00,PSY101,Introduction to Psychology (Psychology),Seminar S2
-Thu,11:30,13:00,PSY230,Neuropsychology (Psychology),Lab L2
-Thu,11:30,13:00,TOU101,Intro to Tourism (Hospitality & Tourism),Room A102
-Thu,13:15,14:45,BUS220,Operations Management (Business Administration),Lecture Hall 2
-Thu,15:00,16:30,CSC202,Programming II (Computer Science),Online Sync
-Thu,15:00,16:30,ISDI501,Research Methods (Information Systems & Digital Innovation),Room A101
-Thu,15:00,16:30,PSY110,Developmental Psychology (Psychology),Online Sync
-Thu,16:45,18:15,BUS120,Macroeconomics (Business Administration),Room B202
-Thu,16:45,18:15,CSC210,Discrete Mathematics (Computer Science),Room A101
-Thu,16:45,18:15,NUR120,Pharmacology (Nursing),Lecture Hall 2
-Thu,16:45,18:15,PSY120,Social Psychology (Psychology),Room A101
-Thu,18:30,20:00,CSC220,Data Structures (Computer Science),Room B201
-Thu,18:30,20:00,PSY130,Cognitive Psychology (Psychology),Room B201
-Fri,8:00,9:30,LAW140,European Union Law (Law),Lab L2
-Fri,9:45,11:15,ACC220,Investment Analysis (Accounting & Finance),Room B201
-Fri,9:45,11:15,ARC220,Sustainable Architecture (Architecture),Seminar S1
-Fri,11:30,13:00,ACC230,International Finance (Accounting & Finance),Room B202
-Fri,13:15,14:45,ACC101,Financial Accounting I (Accounting & Finance),Studio 2
-Fri,13:15,14:45,ARC101,Design Studio I (Architecture),Room C301
-Fri,13:15,14:45,ISDI507,AI for Business (Information Systems & Digital Innovation),Studio 2
-Fri,15:00,16:30,ACC110,Managerial Accounting (Accounting & Finance),Lecture Hall 2
-Fri,15:00,16:30,ARC110,Architectural History (Architecture),Lab L2
-Fri,15:00,16:30,ISDI508,Cybersecurity Fundamentals (Information Systems & Digital Innovation),Lecture Hall 2
-Fri,15:00,16:30,MKT110,Consumer Behavior (Marketing),Lab Soft
-Fri,16:45,18:15,ISDI502,Digital Strategy (Information Systems & Digital Innovation),Room B201
-Fri,18:30,20:00,ARC130,Urban Design (Architecture),Studio 2
-Fri,18:30,20:00,LAW130,Contract Law (Law),Lab L1
-Fri,18:30,20:00,MKT130,Brand Management (Marketing),Lecture Hall 1
-Sat,8:00,9:30,BUS140,Financial Accounting (Business Administration),Lab L2
-Sat,8:00,9:30,NUR210,Pediatric Nursing (Nursing),Online Sync
-Sat,9:45,11:15,BUS150,Organizational Behavior (Business Administration),Studio 1
-Sat,9:45,11:15,LAW210,Commercial Law (Law),Studio 1
-Sat,9:45,11:15,PSY220,Clinical Psychology (Psychology),Lab L1
-Sat,11:30,13:00,BUS210,Business Law (Business Administration),Studio 2
-Sat,13:15,14:45,BUS101,Principles of Management (Business Administration),Room A101
-Sat,13:15,14:45,BUS230,Strategic Management (Business Administration),Seminar S2
-Sat,13:15,14:45,CSC310,Software Engineering (Computer Science),Studio 1
-Sat,13:15,14:45,CSC320,Web Development (Computer Science),Lecture Hall 1
-Sat,13:15,14:45,NUR101,Fundamentals of Nursing (Nursing),Studio 1
-Sat,15:00,16:30,ACC120,Corporate Finance (Accounting & Finance),Seminar S2
-Sat,15:00,16:30,ARC120,Building Technology (Architecture),Studio 1
-Sat,15:00,16:30,BUS120,Macroeconomics (Business Administration),Room C301
-Sat,15:00,16:30,CSC210,Discrete Mathematics (Computer Science),Room A102
-Sat,15:00,16:30,CSC320,Web Development (Computer Science),Studio 2
-Sat,15:00,16:30,ISDI503,Data Analytics (Information Systems & Digital Innovation),Room C301
-Sat,15:00,16:30,LAW120,Criminal Law (Law),Room C301
-Sat,15:00,16:30,MKT120,Digital Marketing (Marketing),Studio 2
-Sat,15:00,16:30,NUR120,Pharmacology (Nursing),Seminar S1
-Sat,15:00,16:30,PSY120,Social Psychology (Psychology),Room A102
-Sat,15:00,16:30,TOU120,Event Management (Hospitality & Tourism),Room C301
-Sat,16:45,18:15,BUS240,Entrepreneurship (Business Administration),Online Sync
-Sat,16:45,18:15,CSC330,Mobile Development (Computer Science),Lecture Hall 2
-Sat,18:30,20:00,CSC340,Machine Learning (Computer Science),Seminar S1
+day,start_time,end_time,degree,program,semester_number,subject_code,subject,location
+Mon,08:00,09:30,BSc,"Accounting & Finance",5,ACC210,Auditing,"Room A101"
+Mon,08:00,09:30,BBA,"Hospitality & Tourism",5,TOU210,"Revenue Management","Lab L2"
+Mon,08:00,09:30,BBA,Marketing,5,MKT210,"Marketing Research","Lecture Hall 2"
+Mon,09:45,11:15,BBA,"Hospitality & Tourism",1,TOU220,"Sustainable Tourism","Studio 1"
+Mon,09:45,11:15,BBA,Marketing,1,MKT220,"International Marketing","Seminar S2"
+Mon,11:30,13:00,BBA,Marketing,2,MKT230,"Social Media Strategy","Online Sync"
+Mon,13:15,14:45,BBA,Marketing,1,MKT101,"Principles of Marketing","Lab L1"
+Mon,18:30,20:00,BSc,"Accounting & Finance",4,ACC130,Taxation,"Online Sync"
+Mon,18:30,20:00,BBA,"Hospitality & Tourism",4,TOU130,"Tourism Marketing","Lab L1"
+Tue,08:00,09:30,BSc,"Computer Science",2,CSC350,Algorithms,"Online Sync"
+Tue,08:00,09:30,BSc,"Computer Science",5,CSC230,Databases,"Room B202"
+Tue,08:00,09:30,MSc,"Information Systems & Digital Innovation",2,ISDI504,"Enterprise Systems","Lab L1"
+Tue,08:00,09:30,BSc,Psychology,5,PSY210,"Research Methods in Psychology","Room B202"
+Tue,09:45,11:15,BSc,"Computer Science",1,CSC240,"Operating Systems","Lab L1"
+Tue,09:45,11:15,BSc,Nursing,1,NUR220,"Community Health Nursing","Room A102"
+Tue,11:30,13:00,BSc,"Computer Science",2,CSC250,"Computer Networks","Lab L2"
+Tue,11:30,13:00,MSc,"Information Systems & Digital Innovation",2,ISDI506,"Cloud Architectures","Studio 1"
+Tue,11:30,13:00,LLB,Law,2,LAW220,"Property Law","Studio 2"
+Tue,13:15,14:45,LLB,Law,3,LAW230,"International Law","Lecture Hall 2"
+Tue,13:15,14:45,BSc,Psychology,1,PSY101,"Introduction to Psychology","Seminar S1"
+Tue,15:00,16:30,BBA,"Business Administration",2,BUS110,Microeconomics,"Room B201"
+Tue,15:00,16:30,BBA,"Business Administration",4,BUS230,"Strategic Management","Seminar S1"
+Tue,15:00,16:30,BSc,Nursing,2,NUR110,"Anatomy & Physiology","Lecture Hall 1"
+Tue,16:45,18:15,BSc,"Computer Science",1,CSC340,"Machine Learning","Seminar S2"
+Tue,18:30,20:00,BSc,"Accounting & Finance",5,ACC210,Auditing,"Room A102"
+Tue,18:30,20:00,BSc,Architecture,5,ARC210,"Design Studio II","Lecture Hall 2"
+Tue,18:30,20:00,BBA,"Business Administration",4,BUS130,"Marketing Fundamentals","Lab L1"
+Tue,18:30,20:00,BBA,"Business Administration",5,BUS140,"Financial Accounting","Lab Soft"
+Tue,18:30,20:00,BSc,"Computer Science",5,CSC230,Databases,"Room C301"
+Tue,18:30,20:00,BBA,"Hospitality & Tourism",5,TOU210,"Revenue Management","Lab Soft"
+Tue,18:30,20:00,MSc,"Information Systems & Digital Innovation",1,ISDI503,"Data Analytics","Room B202"
+Tue,18:30,20:00,MSc,"Information Systems & Digital Innovation",1,ISDI505,"UX Research","Lab Soft"
+Tue,18:30,20:00,LLB,Law,5,LAW140,"European Union Law","Lab Soft"
+Tue,18:30,20:00,BBA,Marketing,5,MKT210,"Marketing Research","Seminar S1"
+Tue,18:30,20:00,BSc,Nursing,4,NUR130,"Medical-Surgical Nursing","Seminar S2"
+Tue,18:30,20:00,BSc,Nursing,5,NUR210,"Pediatric Nursing","Room A101"
+Tue,18:30,20:00,BSc,Psychology,5,PSY210,"Research Methods in Psychology","Room C301"
+Wed,08:00,09:30,BSc,Architecture,5,ARC210,"Design Studio II","Lecture Hall 1"
+Wed,09:45,11:15,MSc,"Information Systems & Digital Innovation",1,ISDI505,"UX Research","Lab L2"
+Wed,11:30,13:00,BSc,Architecture,7,ARC230,"Construction Management","Seminar S2"
+Wed,13:15,14:45,BSc,"Computer Science",1,CSC201,"Programming I","Seminar S1"
+Wed,13:15,14:45,BBA,"Hospitality & Tourism",1,TOU101,"Intro to Tourism","Room A101"
+Wed,13:15,14:45,LLB,Law,1,LAW101,"Introduction to Law","Room A101"
+Wed,15:00,16:30,BBA,"Hospitality & Tourism",2,TOU110,"Hotel Operations","Room B201"
+Wed,15:00,16:30,LLB,Law,2,LAW110,"Constitutional Law","Room B201"
+Wed,16:45,18:15,BSc,"Accounting & Finance",3,ACC120,"Corporate Finance","Seminar S1"
+Wed,16:45,18:15,BSc,Architecture,3,ARC120,"Building Technology","Lab Soft"
+Wed,16:45,18:15,BBA,"Hospitality & Tourism",3,TOU120,"Event Management","Room B202"
+Wed,16:45,18:15,LLB,Law,3,LAW120,"Criminal Law","Room B202"
+Wed,16:45,18:15,BBA,Marketing,3,MKT120,"Digital Marketing","Studio 1"
+Thu,09:45,11:15,BSc,"Accounting & Finance",2,ACC230,"International Finance","Room C301"
+Thu,09:45,11:15,BSc,Architecture,7,ARC230,"Construction Management","Online Sync"
+Thu,09:45,11:15,BBA,"Business Administration",2,BUS210,"Business Law","Lecture Hall 1"
+Thu,09:45,11:15,BSc,"Computer Science",2,CSC250,"Computer Networks","Lab Soft"
+Thu,09:45,11:15,MSc,"Information Systems & Digital Innovation",1,ISDI507,"AI for Business","Lecture Hall 1"
+Thu,09:45,11:15,LLB,Law,2,LAW220,"Property Law","Lecture Hall 1"
+Thu,09:45,11:15,BBA,Marketing,2,MKT230,"Social Media Strategy","Room A101"
+Thu,09:45,11:15,BSc,Nursing,2,NUR230,"Mental Health Nursing","Room B202"
+Thu,09:45,11:15,BSc,Psychology,2,PSY230,Neuropsychology,"Lab Soft"
+Thu,11:30,13:00,BSc,"Accounting & Finance",1,ACC101,"Financial Accounting I","Lecture Hall 1"
+Thu,11:30,13:00,BSc,Architecture,1,ARC101,"Design Studio I","Lab L1"
+Thu,11:30,13:00,BBA,"Business Administration",1,BUS101,"Principles of Management","Room A102"
+Thu,11:30,13:00,BSc,"Computer Science",1,CSC201,"Programming I","Seminar S2"
+Thu,11:30,13:00,BBA,"Hospitality & Tourism",1,TOU101,"Intro to Tourism","Room A102"
+Thu,11:30,13:00,MSc,"Information Systems & Digital Innovation",1,ISDI501,"Research Methods","Room A102"
+Thu,11:30,13:00,LLB,Law,1,LAW101,"Introduction to Law","Room A102"
+Thu,11:30,13:00,BBA,Marketing,1,MKT101,"Principles of Marketing","Lab L2"
+Thu,11:30,13:00,BSc,Nursing,1,NUR101,"Fundamentals of Nursing","Studio 2"
+Thu,11:30,13:00,BSc,Nursing,2,NUR230,"Mental Health Nursing","Room B201"
+Thu,11:30,13:00,BSc,Psychology,1,PSY101,"Introduction to Psychology","Seminar S2"
+Thu,11:30,13:00,BSc,Psychology,2,PSY230,Neuropsychology,"Lab L2"
+Thu,13:15,14:45,BBA,"Business Administration",3,BUS220,"Operations Management","Lecture Hall 2"
+Thu,15:00,16:30,BSc,"Computer Science",2,CSC202,"Programming II","Online Sync"
+Thu,15:00,16:30,MSc,"Information Systems & Digital Innovation",1,ISDI501,"Research Methods","Room A101"
+Thu,15:00,16:30,BSc,Psychology,2,PSY110,"Developmental Psychology","Online Sync"
+Thu,16:45,18:15,BBA,"Business Administration",3,BUS120,Macroeconomics,"Room B202"
+Thu,16:45,18:15,BSc,"Computer Science",3,CSC210,"Discrete Mathematics","Room A101"
+Thu,16:45,18:15,BSc,Nursing,3,NUR120,Pharmacology,"Lecture Hall 2"
+Thu,16:45,18:15,BSc,Psychology,3,PSY120,"Social Psychology","Room A101"
+Thu,18:30,20:00,BSc,"Computer Science",4,CSC220,"Data Structures","Room B201"
+Thu,18:30,20:00,BSc,Psychology,4,PSY130,"Cognitive Psychology","Room B201"
+Fri,08:00,09:30,LLB,Law,5,LAW140,"European Union Law","Lab L2"
+Fri,09:45,11:15,BSc,"Accounting & Finance",1,ACC220,"Investment Analysis","Room B201"
+Fri,09:45,11:15,BSc,Architecture,6,ARC220,"Sustainable Architecture","Seminar S1"
+Fri,11:30,13:00,BSc,"Accounting & Finance",2,ACC230,"International Finance","Room B202"
+Fri,13:15,14:45,BSc,"Accounting & Finance",1,ACC101,"Financial Accounting I","Studio 2"
+Fri,13:15,14:45,BSc,Architecture,1,ARC101,"Design Studio I","Room C301"
+Fri,13:15,14:45,MSc,"Information Systems & Digital Innovation",1,ISDI507,"AI for Business","Studio 2"
+Fri,15:00,16:30,BSc,"Accounting & Finance",2,ACC110,"Managerial Accounting","Lecture Hall 2"
+Fri,15:00,16:30,BSc,Architecture,2,ARC110,"Architectural History","Lab L2"
+Fri,15:00,16:30,MSc,"Information Systems & Digital Innovation",2,ISDI508,"Cybersecurity Fundamentals","Lecture Hall 2"
+Fri,15:00,16:30,BBA,Marketing,2,MKT110,"Consumer Behavior","Lab Soft"
+Fri,16:45,18:15,MSc,"Information Systems & Digital Innovation",2,ISDI502,"Digital Strategy","Room B201"
+Fri,18:30,20:00,BSc,Architecture,4,ARC130,"Urban Design","Studio 2"
+Fri,18:30,20:00,LLB,Law,4,LAW130,"Contract Law","Lab L1"
+Fri,18:30,20:00,BBA,Marketing,4,MKT130,"Brand Management","Lecture Hall 1"
+Sat,08:00,09:30,BBA,"Business Administration",5,BUS140,"Financial Accounting","Lab L2"
+Sat,08:00,09:30,BSc,Nursing,5,NUR210,"Pediatric Nursing","Online Sync"
+Sat,09:45,11:15,BBA,"Business Administration",1,BUS150,"Organizational Behavior","Studio 1"
+Sat,09:45,11:15,LLB,Law,1,LAW210,"Commercial Law","Studio 1"
+Sat,09:45,11:15,BSc,Psychology,1,PSY220,"Clinical Psychology","Lab L1"
+Sat,11:30,13:00,BBA,"Business Administration",2,BUS210,"Business Law","Studio 2"
+Sat,13:15,14:45,BBA,"Business Administration",1,BUS101,"Principles of Management","Room A101"
+Sat,13:15,14:45,BBA,"Business Administration",4,BUS230,"Strategic Management","Seminar S2"
+Sat,13:15,14:45,BSc,"Computer Science",3,CSC310,"Software Engineering","Studio 1"
+Sat,13:15,14:45,BSc,"Computer Science",4,CSC320,"Web Development","Lecture Hall 1"
+Sat,13:15,14:45,BSc,Nursing,1,NUR101,"Fundamentals of Nursing","Studio 1"
+Sat,15:00,16:30,BSc,"Accounting & Finance",3,ACC120,"Corporate Finance","Seminar S2"
+Sat,15:00,16:30,BSc,Architecture,3,ARC120,"Building Technology","Studio 1"
+Sat,15:00,16:30,BBA,"Business Administration",3,BUS120,Macroeconomics,"Room C301"
+Sat,15:00,16:30,BSc,"Computer Science",3,CSC210,"Discrete Mathematics","Room A102"
+Sat,15:00,16:30,BSc,"Computer Science",4,CSC320,"Web Development","Studio 2"
+Sat,15:00,16:30,BBA,"Hospitality & Tourism",3,TOU120,"Event Management","Room C301"
+Sat,15:00,16:30,MSc,"Information Systems & Digital Innovation",1,ISDI503,"Data Analytics","Room C301"
+Sat,15:00,16:30,LLB,Law,3,LAW120,"Criminal Law","Room C301"
+Sat,15:00,16:30,BBA,Marketing,3,MKT120,"Digital Marketing","Studio 2"
+Sat,15:00,16:30,BSc,Nursing,3,NUR120,Pharmacology,"Seminar S1"
+Sat,15:00,16:30,BSc,Psychology,3,PSY120,"Social Psychology","Room A102"
+Sat,16:45,18:15,BBA,"Business Administration",5,BUS240,Entrepreneurship,"Online Sync"
+Sat,16:45,18:15,BSc,"Computer Science",5,CSC330,"Mobile Development","Lecture Hall 2"
+Sat,18:30,20:00,BSc,"Computer Science",1,CSC340,"Machine Learning","Seminar S1"

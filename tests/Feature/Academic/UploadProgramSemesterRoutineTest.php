@@ -6,7 +6,10 @@ use App\Actions\Academic\UploadInstitutionClassRoutine;
 use App\Enums\Role;
 use App\Livewire\Institute\Academic\ClassRoutine;
 use App\Models\AcademicSession;
+use App\Models\DegreeType;
+use App\Models\Institution;
 use App\Models\InstitutionClassRoutine;
+use App\Models\Program;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -25,17 +28,43 @@ class UploadProgramSemesterRoutineTest extends TestCase
         RoleModel::findOrCreate(Role::Institute->value);
     }
 
-    public function test_upload_publishes_institute_session_routine(): void
+    /**
+     * @return array{0: User, 1: AcademicSession, 2: Program}
+     */
+    protected function officerWithCatalog(): array
     {
-        $uploader = User::factory()->create();
+        $institution = Institution::factory()->create(['is_active' => true]);
+        $officer = User::factory()->create([
+            'institution_id' => $institution->id,
+            'email_verified_at' => now(),
+        ]);
+        $officer->assignRole(Role::Institute->value);
+
         $session = AcademicSession::factory()->winter()->create([
-            'institution_id' => $uploader->institution_id ?? \App\Models\Institution::factory()->create()->id,
+            'institution_id' => $institution->id,
             'name' => 'Winter',
         ]);
-        $uploader->forceFill(['institution_id' => $session->institution_id])->save();
 
-        $csv = "day,start_time,end_time,course_code,course_title,location\n"
-            ."Mon,10:00,12:00,ISDI501,Research Methods,Room B12\n";
+        $degree = DegreeType::factory()->create([
+            'institution_id' => $institution->id,
+            'name' => 'MSc',
+        ]);
+        $program = Program::factory()->create([
+            'institution_id' => $institution->id,
+            'degree_type_id' => $degree->id,
+            'name' => 'Information Systems & Digital Innovation',
+            'teaching_semester_count' => 3,
+        ]);
+
+        return [$officer, $session, $program];
+    }
+
+    public function test_upload_publishes_institute_session_routine(): void
+    {
+        [$uploader, $session, $program] = $this->officerWithCatalog();
+
+        $csv = "day,start_time,end_time,degree,program,semester_number,subject_code,subject,location\n"
+            ."Mon,10:00,12:00,MSc,Information Systems & Digital Innovation,1,ISDI501,Research Methods,Room B12\n";
 
         $file = UploadedFile::fake()->createWithContent('routine.csv', $csv);
 
@@ -51,13 +80,15 @@ class UploadProgramSemesterRoutineTest extends TestCase
         );
         $this->assertDatabaseHas('institution_routine_slots', [
             'day' => 'Mon',
-            'course_title' => 'Research Methods',
+            'program_id' => $program->id,
+            'semester_number' => 1,
+            'subject' => 'Research Methods',
         ]);
 
         $bad = UploadedFile::fake()->createWithContent(
             'bad.csv',
-            "day,start_time,end_time,course_code,course_title,location\n"
-            ."Mon,10:00,12:00,=CMD(),Research Methods,Room B12\n"
+            "day,start_time,end_time,degree,program,semester_number,subject_code,subject,location\n"
+            ."Mon,10:00,12:00,MSc,Information Systems & Digital Innovation,1,=CMD(),Research Methods,Room B12\n"
         );
 
         try {
@@ -70,21 +101,10 @@ class UploadProgramSemesterRoutineTest extends TestCase
 
     public function test_class_routine_livewire_upload(): void
     {
-        RoleModel::findOrCreate(Role::Institute->value);
-        $institution = \App\Models\Institution::factory()->create(['is_active' => true]);
-        $officer = User::factory()->create([
-            'institution_id' => $institution->id,
-            'email_verified_at' => now(),
-        ]);
-        $officer->assignRole(Role::Institute->value);
+        [$officer, $session] = $this->officerWithCatalog();
 
-        $session = AcademicSession::factory()->winter()->create([
-            'institution_id' => $institution->id,
-            'name' => 'Winter',
-        ]);
-
-        $csv = "day,start_time,end_time,course_code,course_title,location\n"
-            ."Tue,14:00,16:00,ISDI502,Seminar,Lab\n";
+        $csv = "day,start_time,end_time,degree,program,semester_number,subject_code,subject,location\n"
+            ."Tue,14:00,16:00,MSc,Information Systems & Digital Innovation,1,ISDI502,Seminar,Lab\n";
 
         Livewire::actingAs($officer)
             ->test(ClassRoutine::class)
