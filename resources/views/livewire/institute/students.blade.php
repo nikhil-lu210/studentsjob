@@ -1,40 +1,47 @@
-<div class="max-w-7xl mx-auto space-y-6">
-    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
-        <div>
-            <h1 class="text-2xl font-semibold tracking-tight text-ink">{{ __('Students') }}</h1>
-            <p class="text-sm text-muted mt-2">{{ __('Search students registered under your institution.') }}</p>
-        </div>
-        <input type="search" wire:model.live.debounce.300ms="search" class="px-3 py-2 text-sm border border-hairline rounded-lg w-full md:w-72" placeholder="{{ __('Name, email, or student ID') }}" />
+<div class="mx-auto max-w-7xl space-y-5">
+    <div>
+        <h1 class="text-2xl font-semibold tracking-tight text-ink">{{ __('Students') }}</h1>
+        <p class="mt-1.5 max-w-2xl text-sm text-muted">{{ __('Search students registered under your institution.') }}</p>
     </div>
 
-    <x-ui.card :padding="false" class="overflow-hidden">
-        <table class="w-full text-sm text-left">
-            <thead class="bg-subtle font-mono text-[11px] uppercase text-muted">
-                <tr>
-                    <th class="py-3 px-5">{{ __('Name') }}</th>
-                    <th class="py-3 px-5">{{ __('Student ID') }}</th>
-                    <th class="py-3 px-5">{{ __('Documents') }}</th>
+    <x-ui.data-table
+        :paginator="$profiles"
+        :search-placeholder="__('Name, email, or student ID')"
+        :empty-title="__('No students found')"
+        :empty-description="__('Adjust your search, or check that students can register with your allowed email domains.')"
+    >
+        <x-slot:empty-action>
+            <a
+                href="{{ route('institute.settings.domains') }}"
+                wire:navigate
+                class="inline-flex rounded-lg border border-hairline px-3.5 py-2 font-mono text-[11px] hover:border-ink"
+            >
+                {{ __('Check allowed email domains →') }}
+            </a>
+        </x-slot:empty-action>
+
+        <x-slot:head>
+            <x-ui.data-table-th>{{ __('Name') }}</x-ui.data-table-th>
+            <x-ui.data-table-th>{{ __('Email') }}</x-ui.data-table-th>
+            <x-ui.data-table-th>{{ __('Student ID') }}</x-ui.data-table-th>
+            <x-ui.data-table-th>{{ __('Documents') }}</x-ui.data-table-th>
+        </x-slot:head>
+
+        <x-slot:body>
+            @foreach ($profiles as $profile)
+                <tr class="transition-colors hover:bg-subtle/80" wire:key="student-{{ $profile->id }}">
+                    <x-ui.data-table-td>
+                        <p class="font-medium">{{ $profile->user?->name }}</p>
+                    </x-ui.data-table-td>
+                    <x-ui.data-table-td muted>{{ $profile->user?->email }}</x-ui.data-table-td>
+                    <x-ui.data-table-td>
+                        <span class="font-mono text-xs">{{ $profile->student_id ?? '—' }}</span>
+                    </x-ui.data-table-td>
+                    <x-ui.data-table-td>
+                        <x-ui.badge tone="subtle">{{ strtoupper($profile->documents_status?->value ?? '—') }}</x-ui.badge>
+                    </x-ui.data-table-td>
                 </tr>
-            </thead>
-            <tbody class="divide-y divide-hairline">
-                @forelse ($profiles as $profile)
-                    <tr>
-                        <td class="py-3 px-5">
-                            <p class="font-medium">{{ $profile->user?->name }}</p>
-                            <p class="text-xs text-muted">{{ $profile->user?->email }}</p>
-                        </td>
-                        <td class="py-3 px-5 font-mono text-xs">{{ $profile->student_id }}</td>
-                        <td class="py-3 px-5 text-xs uppercase">{{ $profile->documents_status?->value ?? '—' }}</td>
-                    </tr>
-                @empty
-                    <tr>
-                        <td colspan="3" class="py-12 text-center text-muted">
-                            <p>{{ __('No students found.') }}</p>
-                            <a href="{{ route('institute.settings.domains') }}" wire:navigate class="inline-block mt-3 text-xs font-mono underline">{{ __('Check allowed email domains →') }}</a>
-                        </td>
-                    </tr>
-                @endforelse
-            </tbody>
-        </table>
-    </x-ui.card>
+            @endforeach
+        </x-slot:body>
+    </x-ui.data-table>
 </div>

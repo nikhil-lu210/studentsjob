@@ -1,0 +1,2 @@
+<?php # [BlazeVersion]:{v3} ?>
+<div><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($paginator->onFirstPage()): ?>y@else n@endif</div><?php /**PATH C:\laragon\www\studentsjob\storage\framework/views/_t_on_first.blade.php ENDPATH**/ ?>

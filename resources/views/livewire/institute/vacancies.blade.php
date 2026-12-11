@@ -1,48 +1,126 @@
-<div class="max-w-7xl mx-auto space-y-6">
-    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
-        <div>
+<div class="mx-auto w-full max-w-7xl space-y-5">
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div class="min-w-0">
             <h1 class="text-2xl font-semibold tracking-tight text-ink">{{ __('Vacancies') }}</h1>
-            <p class="text-sm text-muted mt-2">{{ __('Job listings from collaborating employers. Publish or unpublish only listings your Career Office created.') }}</p>
+            <p class="mt-1.5 max-w-2xl text-sm text-muted">
+                {{ __('Job listings from collaborating employers. Publish or unpublish only listings your Career Office created.') }}
+            </p>
         </div>
-        <div class="flex flex-wrap items-center gap-2">
-            @foreach (['published' => __('ACTIVE'), 'paused' => __('PAUSED'), 'closed' => __('CLOSED')] as $key => $label)
-                <button type="button" wire:click="$set('filter', '{{ $key }}')" @class(['px-3.5 py-2 text-xs font-mono rounded-lg border', 'bg-ink text-paper border-ink' => $filter === $key, 'bg-paper border-hairline' => $filter !== $key])>{{ $label }}</button>
-            @endforeach
-            <a href="{{ route('institute.vacancies.create') }}" wire:navigate class="px-3.5 py-2 text-xs font-mono bg-ink text-paper rounded-lg">{{ __('Post a job') }}</a>
-        </div>
+        <a
+            href="{{ route('institute.vacancies.create') }}"
+            wire:navigate
+            class="inline-flex shrink-0 items-center justify-center rounded-lg bg-ink px-4 py-2.5 font-mono text-xs text-paper shadow-soft transition-opacity hover:opacity-90"
+        >
+            {{ __('Post a job') }}
+        </a>
     </div>
 
-    <div class="space-y-3">
-        @forelse ($listings as $listing)
-            @php
-                $hash = $encoder->encode($listing->id);
-                $manage = ($canManage)($listing);
-            @endphp
-            <x-ui.card class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div>
-                    <div class="flex flex-wrap items-center gap-2">
-                        <x-ui.badge tone="subtle">{{ strtoupper($listing->lifecycle_status->label()) }}</x-ui.badge>
-                        @if ($listing->posted_by_institution_id)
-                            <x-ui.badge tone="ink">{{ __('Posted by Career Office') }}</x-ui.badge>
-                        @endif
-                    </div>
-                    <h2 class="text-base font-semibold mt-1">{{ $listing->title }}</h2>
-                    <p class="text-xs text-muted">{{ $listing->company_name }}</p>
-                </div>
-                <div class="flex flex-wrap gap-2">
-                    @if ($manage)
-                        <a href="{{ route('institute.vacancies.edit', $hash) }}" wire:navigate class="px-3.5 py-2 text-xs font-mono border border-hairline rounded-lg">{{ __('Edit') }}</a>
-                        @if ($listing->is_published)
-                            <button type="button" wire:click="unpublish('{{ $hash }}')" wire:confirm="{{ __('Unpublish this listing?') }}" class="px-3.5 py-2 text-xs font-mono bg-ink text-paper rounded-lg">{{ __('Unpublish') }}</button>
-                        @endif
-                    @endif
-                </div>
-            </x-ui.card>
-        @empty
-            <x-ui.card class="py-10 text-center space-y-3">
-                <p class="text-muted">{{ __('No listings in this tab.') }}</p>
-                <a href="{{ route('institute.vacancies.create') }}" wire:navigate class="inline-flex px-3.5 py-2 text-xs font-mono bg-ink text-paper rounded-lg">{{ __('Post a job for an employer') }}</a>
-            </x-ui.card>
-        @endforelse
-    </div>
+    <x-ui.data-table
+        class="w-full"
+        :paginator="$listings"
+        :search-placeholder="__('Search title, employer, sector, location…')"
+        :empty-title="__('No vacancies in this tab')"
+        :empty-description="__('Try another status filter, clear search, or post a job for a partner employer.')"
+    >
+        <x-slot:filters>
+            <div class="inline-flex rounded-lg border border-hairline bg-paper p-0.5">
+                @foreach (['published' => __('Active'), 'paused' => __('Paused'), 'closed' => __('Closed')] as $key => $label)
+                    <button
+                        type="button"
+                        wire:click="$set('filter', '{{ $key }}')"
+                        @class([
+                            'rounded-md px-3 py-1.5 font-mono text-[11px] transition-colors',
+                            'bg-ink text-paper' => $filter === $key,
+                            'text-muted hover:text-ink' => $filter !== $key,
+                        ])
+                    >{{ $label }}</button>
+                @endforeach
+            </div>
+        </x-slot:filters>
+
+        <x-slot:empty-action>
+            <a
+                href="{{ route('institute.vacancies.create') }}"
+                wire:navigate
+                class="inline-flex rounded-lg bg-ink px-3.5 py-2 font-mono text-[11px] text-paper"
+            >
+                {{ __('Post a job for an employer') }}
+            </a>
+        </x-slot:empty-action>
+
+        <x-slot:head>
+            <x-ui.data-table-th width="34%">{{ __('Job') }}</x-ui.data-table-th>
+            <x-ui.data-table-th width="26%">{{ __('Employer') }}</x-ui.data-table-th>
+            <x-ui.data-table-th width="12%">{{ __('Status') }}</x-ui.data-table-th>
+            <x-ui.data-table-th width="14%">{{ __('Deadline') }}</x-ui.data-table-th>
+            <x-ui.data-table-th align="right" width="14%">{{ __('Actions') }}</x-ui.data-table-th>
+        </x-slot:head>
+
+        <x-slot:body>
+            @foreach ($listings as $listing)
+                @php
+                    $hash = $encoder->encode($listing->id);
+                    $manage = ($canManage)($listing);
+                    $unpublish = ($canUnpublish)($listing);
+                @endphp
+                <tr class="transition-colors hover:bg-subtle" wire:key="vacancy-{{ $listing->id }}">
+                    <x-ui.data-table-td>
+                        <div class="min-w-0 pr-2">
+                            <p class="truncate font-medium text-ink">{{ $listing->title }}</p>
+                            <p class="mt-0.5 truncate text-xs text-muted">
+                                {{ $listing->location ?: '—' }}
+                                @if ($listing->sector?->name)
+                                    <span class="opacity-40">·</span> {{ $listing->sector->name }}
+                                @endif
+                                @if ($listing->scheduled_hours_per_week)
+                                    <span class="opacity-40">·</span> {{ __(':hours hrs/wk', ['hours' => $listing->scheduled_hours_per_week]) }}
+                                @endif
+                            </p>
+                            @if ($listing->posted_by_institution_id)
+                                <p class="mt-1 font-mono text-[10px] uppercase tracking-wider text-muted">{{ __('Career Office post') }}</p>
+                            @endif
+                        </div>
+                    </x-ui.data-table-td>
+                    <x-ui.data-table-td>
+                        <p class="truncate text-sm text-ink">{{ $listing->company_name }}</p>
+                    </x-ui.data-table-td>
+                    <x-ui.data-table-td>
+                        <x-ui.badge
+                            :tone="$listing->lifecycle_status === \App\Enums\JobListingLifecycleStatus::Published ? 'ink' : 'subtle'"
+                        >
+                            {{ strtoupper($listing->lifecycle_status->label()) }}
+                        </x-ui.badge>
+                    </x-ui.data-table-td>
+                    <x-ui.data-table-td muted>
+                        <span class="font-mono text-xs">{{ $listing->ends_on?->format('d M Y') ?? '—' }}</span>
+                    </x-ui.data-table-td>
+                    <x-ui.data-table-td align="right">
+                        <div class="inline-flex flex-nowrap items-center justify-end gap-1">
+                            <x-ui.data-table-action
+                                as="a"
+                                :href="route('institute.vacancies.show', $hash)"
+                                wire:navigate
+                            >{{ __('View') }}</x-ui.data-table-action>
+
+                            @if ($manage)
+                                <x-ui.data-table-action
+                                    as="a"
+                                    :href="route('institute.vacancies.edit', $hash)"
+                                    wire:navigate
+                                >{{ __('Edit') }}</x-ui.data-table-action>
+                            @endif
+
+                            @if ($unpublish && $listing->is_published)
+                                <x-ui.data-table-action
+                                    tone="primary"
+                                    wire:click="unpublish('{{ $hash }}')"
+                                    wire:confirm="{{ __('Unpublish this listing?') }}"
+                                >{{ __('Unpublish') }}</x-ui.data-table-action>
+                            @endif
+                        </div>
+                    </x-ui.data-table-td>
+                </tr>
+            @endforeach
+        </x-slot:body>
+    </x-ui.data-table>
 </div>
