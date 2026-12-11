@@ -1,46 +1,155 @@
-<div class="max-w-7xl mx-auto space-y-6">
-    <div>
-        <h1 class="text-2xl font-semibold tracking-tight text-ink">{{ __('Partner employers') }}</h1>
-        <p class="text-sm text-muted mt-2">{{ __('Employers with accepted collaboration — suspend with a documented reason if needed.') }}</p>
+<div class="mx-auto w-full max-w-7xl space-y-5">
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div class="min-w-0">
+            <h1 class="text-2xl font-semibold tracking-tight text-ink">{{ __('Partner employers') }}</h1>
+            <p class="mt-1.5 max-w-2xl text-sm text-muted">
+                {{ __('Employers with an accepted collaboration. Search partners, review status, and suspend with a documented reason when needed.') }}
+            </p>
+        </div>
+        <a
+            href="{{ route('institute.approvals.employers') }}"
+            wire:navigate
+            class="inline-flex shrink-0 items-center justify-center rounded-lg border border-hairline bg-paper px-4 py-2.5 font-mono text-xs transition-colors hover:border-ink"
+        >
+            {{ __('Pending approvals') }}
+        </a>
     </div>
 
-    <x-ui.card :padding="false">
-        <table class="w-full text-sm text-left">
-            <thead class="bg-subtle font-mono text-[11px] uppercase text-muted">
-                <tr>
-                    <th class="py-3 px-5">{{ __('Company') }}</th>
-                    <th class="py-3 px-5">{{ __('Status') }}</th>
-                    <th class="py-3 px-5 text-right">{{ __('Actions') }}</th>
-                </tr>
-            </thead>
-            <tbody class="divide-y divide-hairline">
-                @forelse ($collaborations as $collaboration)
-                    <tr>
-                        <td class="py-3 px-5">{{ $collaboration->employer?->company_name }}</td>
-                        <td class="py-3 px-5 text-xs">{{ strtoupper($collaboration->employer?->approval_status?->value ?? '') }}</td>
-                        <td class="py-3 px-5 text-right">
-                            <button type="button" wire:click="openDrawer({{ $collaboration->id }})" class="font-mono text-xs underline">{{ __('Manage →') }}</button>
-                        </td>
-                    </tr>
-                @empty
-                    <tr>
-                        <td colspan="3" class="py-12 text-center text-muted">
-                            <p>{{ __('No accepted employer collaborations yet.') }}</p>
-                            <a href="{{ route('institute.approvals.employers') }}" wire:navigate class="inline-block mt-3 text-xs font-mono underline">{{ __('Review pending requests →') }}</a>
-                        </td>
-                    </tr>
-                @endforelse
-            </tbody>
-        </table>
-    </x-ui.card>
+    <x-ui.data-table
+        class="w-full"
+        :paginator="$collaborations"
+        :search-placeholder="__('Search company, email, phone…')"
+        :empty-title="__('No partner employers found')"
+        :empty-description="__('Try another filter, clear search, or review pending collaboration requests.')"
+    >
+        <x-slot:filters>
+            <div class="inline-flex rounded-lg border border-hairline bg-paper p-0.5">
+                @foreach (['all' => __('All'), 'approved' => __('Active'), 'suspended' => __('Suspended')] as $key => $label)
+                    <button
+                        type="button"
+                        wire:click="$set('filter', '{{ $key }}')"
+                        @class([
+                            'rounded-md px-3 py-1.5 font-mono text-[11px] transition-colors',
+                            'bg-ink text-paper' => $filter === $key,
+                            'text-muted hover:text-ink' => $filter !== $key,
+                        ])
+                    >{{ $label }}</button>
+                @endforeach
+            </div>
+        </x-slot:filters>
 
-    <x-portal.drawer wire:model="drawerOpen" title="{{ __('Suspend employer') }}">
+        <x-slot:empty-action>
+            <a
+                href="{{ route('institute.approvals.employers') }}"
+                wire:navigate
+                class="inline-flex rounded-lg bg-ink px-3.5 py-2 font-mono text-[11px] text-paper"
+            >
+                {{ __('Review pending requests') }}
+            </a>
+        </x-slot:empty-action>
+
+        <x-slot:head>
+            <x-ui.data-table-th width="28%">{{ __('Company') }}</x-ui.data-table-th>
+            <x-ui.data-table-th width="24%">{{ __('Contact') }}</x-ui.data-table-th>
+            <x-ui.data-table-th width="14%">{{ __('Phone') }}</x-ui.data-table-th>
+            <x-ui.data-table-th width="12%">{{ __('Listings') }}</x-ui.data-table-th>
+            <x-ui.data-table-th width="12%">{{ __('Status') }}</x-ui.data-table-th>
+            <x-ui.data-table-th align="right" width="10%">{{ __('Actions') }}</x-ui.data-table-th>
+        </x-slot:head>
+
+        <x-slot:body>
+            @foreach ($collaborations as $collaboration)
+                @php
+                    $employer = $collaboration->employer;
+                    $status = $employer?->approval_status;
+                    $isSuspended = $status === \App\Enums\EmployerApprovalStatus::Suspended;
+                @endphp
+                <tr class="transition-colors hover:bg-subtle" wire:key="employer-collab-{{ $collaboration->id }}">
+                    <x-ui.data-table-td>
+                        <div class="min-w-0 pr-2">
+                            <p class="truncate font-medium text-ink">{{ $employer?->company_name ?? '—' }}</p>
+                            @if ($employer?->registration_id)
+                                <p class="mt-0.5 truncate font-mono text-[11px] text-muted">{{ $employer->registration_id }}</p>
+                            @endif
+                        </div>
+                    </x-ui.data-table-td>
+                    <x-ui.data-table-td>
+                        <div class="min-w-0">
+                            <p class="truncate text-sm text-ink">{{ $employer?->user?->name ?? '—' }}</p>
+                            <p class="mt-0.5 truncate text-xs text-muted">{{ $employer?->user?->email ?? '—' }}</p>
+                        </div>
+                    </x-ui.data-table-td>
+                    <x-ui.data-table-td muted>
+                        <span class="font-mono text-xs">{{ $employer?->phone ?: '—' }}</span>
+                    </x-ui.data-table-td>
+                    <x-ui.data-table-td muted>
+                        <span class="font-mono text-xs">{{ number_format((int) ($employer?->job_listings_count ?? 0)) }}</span>
+                    </x-ui.data-table-td>
+                    <x-ui.data-table-td>
+                        <x-ui.badge :tone="$isSuspended ? 'subtle' : 'ink'">
+                            {{ strtoupper($status?->value ?? '—') }}
+                        </x-ui.badge>
+                    </x-ui.data-table-td>
+                    <x-ui.data-table-td align="right">
+                        <div class="inline-flex flex-nowrap items-center justify-end gap-1">
+                            @if ($isSuspended)
+                                <span class="font-mono text-[11px] text-muted">{{ __('Suspended') }}</span>
+                            @else
+                                <x-ui.data-table-action
+                                    type="button"
+                                    wire:click="openDrawer({{ $collaboration->id }})"
+                                >{{ __('Manage') }}</x-ui.data-table-action>
+                            @endif
+                        </div>
+                    </x-ui.data-table-td>
+                </tr>
+            @endforeach
+        </x-slot:body>
+    </x-ui.data-table>
+
+    <x-portal.drawer wire:model="drawerOpen" title="{{ __('Manage partner') }}">
         @if ($selected)
-            <div class="space-y-3 p-1">
-                <p class="font-semibold">{{ $selected->employer?->company_name }}</p>
-                <textarea wire:model="suspendReason" rows="3" class="w-full px-3 py-2 text-sm border border-hairline rounded-lg" placeholder="{{ __('Suspension reason (required)') }}"></textarea>
-                @error('reason') <p class="text-xs text-red-600">{{ $message }}</p> @enderror
-                <button type="button" wire:click="suspend({{ $selected->id }})" class="w-full px-4 py-2.5 text-xs font-mono bg-ink text-paper rounded-xl">{{ __('Suspend employer') }}</button>
+            @php($employer = $selected->employer)
+            <div class="space-y-5 p-1">
+                <div class="space-y-1">
+                    <p class="text-lg font-semibold tracking-tight text-ink">{{ $employer?->company_name }}</p>
+                    <p class="text-sm text-muted">{{ $employer?->user?->email }}</p>
+                    @if ($employer?->phone)
+                        <p class="font-mono text-xs text-muted">{{ $employer->phone }}</p>
+                    @endif
+                </div>
+
+                <div class="rounded-xl border border-hairline bg-subtle px-3.5 py-3 text-xs text-muted">
+                    {{ __('Suspending an employer unpublishes their listings and blocks further posting until a Super Admin reinstates them.') }}
+                </div>
+
+                <x-form.field>
+                    <x-form.label required>{{ __('Suspension reason') }}</x-form.label>
+                    <x-form.textarea
+                        wire:model="suspendReason"
+                        rows="4"
+                        placeholder="{{ __('Document why this partner is being suspended…') }}"
+                    />
+                    <x-form.error name="reason" />
+                </x-form.field>
+
+                <div class="flex flex-col gap-2">
+                    <button
+                        type="button"
+                        wire:click="suspend({{ $selected->id }})"
+                        wire:confirm="{{ __('Suspend this employer and unpublish their listings?') }}"
+                        class="w-full rounded-xl bg-ink px-4 py-2.5 font-mono text-xs text-paper"
+                    >
+                        {{ __('Suspend employer') }}
+                    </button>
+                    <button
+                        type="button"
+                        wire:click="closeDrawer"
+                        class="w-full rounded-xl border border-hairline px-4 py-2.5 font-mono text-xs"
+                    >
+                        {{ __('Cancel') }}
+                    </button>
+                </div>
             </div>
         @endif
     </x-portal.drawer>
