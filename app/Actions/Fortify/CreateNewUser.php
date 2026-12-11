@@ -8,6 +8,7 @@ use App\Enums\EmployerApprovalStatus;
 use App\Enums\Role;
 use App\Models\Employer;
 use App\Models\Institution;
+use App\Models\InstitutionEmailDomain;
 use App\Models\StudentProfile;
 use App\Models\User;
 use App\Support\Auth\UniversityEmailGate;
@@ -41,6 +42,10 @@ class CreateNewUser implements CreatesNewUsers
 
         if ($role === Role::Employer->value) {
             return $this->createEmployer($input);
+        }
+
+        if ($role === Role::Institute->value) {
+            return $this->createInstitute($input);
         }
 
         return $this->createStudent($input);
@@ -171,6 +176,121 @@ class CreateNewUser implements CreatesNewUsers
                 'institution_id' => $institution->id,
                 'student_id' => $input['student_id'],
             ]);
+
+            return $user;
+        });
+    }
+
+    /**
+     * @param  array<string, mixed>  $input
+     */
+    protected function createInstitute(array $input): User
+    {
+        $institutionName = $this->sanitizer->clean((string) ($input['institution_name'] ?? ''));
+        $name = $this->sanitizer->clean((string) ($input['name'] ?? ''));
+
+        $emailLocal = $this->normalizeEmailLocal((string) ($input['email_local'] ?? ''));
+
+        $emailLocalFieldValidator = Validator::make(
+            ['email_local' => $emailLocal],
+            ['email_local' => ['required', 'string', 'max:64']],
+        );
+
+        if ($emailLocalFieldValidator->fails()) {
+            $this->assertWithinRateLimits(null);
+            $this->recordRegistrationFailure(null);
+
+            throw new ValidationException($emailLocalFieldValidator);
+        }
+
+        try {
+            $domain = $this->universityEmailGate->assertApprovingDomainAllowed((string) ($input['domain'] ?? ''));
+        } catch (ValidationException $exception) {
+            $this->assertWithinRateLimits(null);
+            $this->recordRegistrationFailure(null);
+
+            throw $exception;
+        }
+
+        if (InstitutionEmailDomain::query()->where('domain', $domain)->exists()) {
+            $this->assertWithinRateLimits(null);
+            $this->recordRegistrationFailure(null);
+
+            throw ValidationException::withMessages([
+                'domain' => [__('That university email domain is already registered. Contact support if you need access.')],
+            ]);
+        }
+
+        $email = $emailLocal.'@'.$domain;
+        $this->assertWithinRateLimits($email);
+
+        $takenEmailMessage = $this->universityEmailGate->defaultRejectionMessage();
+
+        $input['institution_name'] = $institutionName;
+        $input['name'] = $name;
+        $input['email'] = $email;
+        $input['domain'] = $domain;
+        $input['email_local'] = $emailLocal;
+
+        $validator = Validator::make($input, [
+            'institution_name' => ['required', 'string', 'min:2', 'max:255'],
+            ...$this->profileRulesWithoutEmailUnique(),
+            'domain' => ['required', 'string', 'max:255'],
+            'email_local' => ['required', 'string', 'max:64'],
+            'email' => ['required', 'string', 'email', 'max:255'],
+            'password' => $this->passwordRules(),
+            'role' => ['nullable', Rule::in([Role::Institute->value])],
+        ]);
+
+        $validator->after(function ($validator) use ($input, $takenEmailMessage): void {
+            if ($validator->errors()->isNotEmpty()) {
+                return;
+            }
+
+            if (User::query()->where('email', $input['email'])->exists()) {
+                $validator->errors()->add('email', $takenEmailMessage);
+            }
+        });
+
+        if ($validator->fails()) {
+            $this->recordRegistrationFailure($email);
+
+            throw new ValidationException($validator);
+        }
+
+        return DB::transaction(function () use ($input, $institutionName, $domain, $email): User {
+            $baseSlug = Str::slug($institutionName);
+            $slug = $baseSlug !== '' ? $baseSlug : 'institution';
+            $suffix = 2;
+
+            while (Institution::query()->where('slug', $slug)->exists()) {
+                $slug = $baseSlug.'-'.$suffix;
+                $suffix++;
+            }
+
+            $institution = Institution::query()->create([
+                'name' => $institutionName,
+                'slug' => $slug,
+                'is_active' => false,
+                'support_email' => $email,
+                'support_label' => (string) config('registration.support_label'),
+            ]);
+
+            InstitutionEmailDomain::query()->create([
+                'institution_id' => $institution->id,
+                'domain' => $domain,
+                'is_active' => false,
+            ]);
+
+            $user = User::create([
+                'name' => $input['name'],
+                'email' => $email,
+                'password' => $input['password'],
+                'institution_id' => $institution->id,
+            ]);
+
+            RoleModel::findOrCreate(Role::Institute->value);
+            $user->assignRole(Role::Institute->value);
 
             return $user;
         });
