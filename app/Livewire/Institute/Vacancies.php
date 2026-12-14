@@ -54,12 +54,15 @@ class Vacancies extends Component
         $encoder = app(JobIdEncoder::class);
 
         $listings = JobListing::query()
-            ->with(['employer', 'sector'])
+            ->with(['employer', 'sector', 'creator'])
             ->when($institutionId === null, fn ($q) => $q->whereRaw('1 = 0'))
             ->when($institutionId !== null, function ($q) use ($institutionId): void {
-                $q->whereHas('employer.collaborations', function ($collab) use ($institutionId): void {
-                    $collab->where('institution_id', $institutionId)
-                        ->where('status', EmployerInstitutionStatus::Accepted);
+                $q->where(function ($inner) use ($institutionId): void {
+                    $inner->where('posted_by_institution_id', $institutionId)
+                        ->orWhereHas('employer.collaborations', function ($collab) use ($institutionId): void {
+                            $collab->where('institution_id', $institutionId)
+                                ->where('status', EmployerInstitutionStatus::Accepted);
+                        });
                 });
             })
             ->when($this->filter !== 'all', function ($q): void {
@@ -91,6 +94,7 @@ class Vacancies extends Component
                 'encoder' => $encoder,
                 'canManage' => fn (JobListing $listing): bool => $user !== null && Gate::forUser($user)->allows('update', $listing),
                 'canUnpublish' => fn (JobListing $listing): bool => $user !== null && Gate::forUser($user)->allows('unpublish', $listing),
+                'showUnregistered' => fn (JobListing $listing): bool => $user !== null && Gate::forUser($user)->allows('seeUnregisteredCompany', $listing),
             ],
             'Career Office',
         );

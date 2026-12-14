@@ -3,6 +3,7 @@
 namespace App\Support\Jobs;
 
 use App\Models\JobListing;
+use Illuminate\Support\Facades\Auth;
 use Vinkla\Hashids\Facades\Hashids;
 
 class JobIdEncoder
@@ -42,6 +43,7 @@ class JobIdEncoder
 
         return JobListing::query()
             ->openToStudents()
+            ->visibleToStudentInstitution(Auth::user()?->institution_id)
             ->with('sector')
             ->find($id);
     }

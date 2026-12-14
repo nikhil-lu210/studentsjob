@@ -6,14 +6,13 @@ use App\Actions\Employer\PublishJobListing;
 use App\Actions\Employer\SaveJobListing;
 use App\Actions\Employer\UnpublishJobListing;
 use App\Actions\Institute\SaveInstituteJobListing;
-use App\Enums\EmployerInstitutionStatus;
+use App\Enums\EmployerApprovalStatus;
 use App\Enums\EmploymentType;
 use App\Enums\JobListingLifecycleStatus;
 use App\Enums\PayPeriod;
 use App\Livewire\Concerns\BelongsToInstitution;
 use App\Livewire\Concerns\InteractsWithPortal;
 use App\Models\Employer;
-use App\Models\EmployerInstitution;
 use App\Models\JobListing;
 use App\Models\Sector;
 use App\Support\Jobs\JobIdEncoder;
@@ -35,6 +34,10 @@ class JobForm extends Component
     public bool $previewing = false;
 
     public ?int $employer_id = null;
+
+    public bool $unregistered_company = false;
+
+    public string $company_name = '';
 
     public string $title = '';
 
@@ -82,7 +85,27 @@ class JobForm extends Component
         $listing = $this->resolveManaged($hash, app(JobIdEncoder::class));
         $this->hash = $hash;
         $this->employer_id = $listing->employer_id;
+        $this->unregistered_company = $listing->employer_id === null;
+        $this->company_name = (string) $listing->company_name;
         $this->fillFromListing($listing);
+    }
+
+    public function updatedUnregisteredCompany(bool $value): void
+    {
+        if ($value) {
+            $this->employer_id = null;
+        }
+    }
+
+    public function updatedEmployerId(): void
+    {
+        if ($this->employer_id) {
+            $this->unregistered_company = false;
+            $employer = Employer::query()->find($this->employer_id);
+            if ($employer) {
+                $this->company_name = $employer->company_name;
+            }
+        }
     }
 
     public function updatedIsUnpaid(bool $value): void
@@ -99,7 +122,7 @@ class JobForm extends Component
     public function saveDraft(SaveInstituteJobListing $save): void
     {
         try {
-            $listing = $save->handleForEmployer(Auth::user(), $this->selectedEmployer(), $this->formInput(), $this->currentListing());
+            $listing = $this->persist($save);
         } catch (ValidationException $exception) {
             $this->setErrorBag($exception->validator->getMessageBag());
 
@@ -115,7 +138,7 @@ class JobForm extends Component
     public function preview(SaveInstituteJobListing $save): void
     {
         try {
-            $listing = $save->handleForEmployer(Auth::user(), $this->selectedEmployer(), $this->formInput(), $this->currentListing());
+            $listing = $this->persist($save);
         } catch (ValidationException $exception) {
             $this->setErrorBag($exception->validator->getMessageBag());
 
@@ -131,7 +154,7 @@ class JobForm extends Component
     public function publish(SaveInstituteJobListing $save, PublishJobListing $publish): void
     {
         try {
-            $listing = $save->handleForEmployer(Auth::user(), $this->selectedEmployer(), $this->formInput(), $this->currentListing());
+            $listing = $this->persist($save);
             $publish->handle($listing, Auth::user());
         } catch (ValidationException $exception) {
             $this->setErrorBag($exception->validator->getMessageBag());
@@ -167,15 +190,10 @@ class JobForm extends Component
         $partners = collect();
 
         if ($institutionId !== null) {
-            $partners = EmployerInstitution::query()
-                ->with('employer')
-                ->where('institution_id', $institutionId)
-                ->where('status', EmployerInstitutionStatus::Accepted)
-                ->get()
-                ->pluck('employer')
-                ->filter()
-                ->sortBy('company_name')
-                ->values();
+            $partners = Employer::query()
+                ->where('approval_status', EmployerApprovalStatus::Approved)
+                ->orderBy('company_name')
+                ->get();
         }
 
         $selected = $this->employer_id
@@ -225,15 +243,28 @@ class JobForm extends Component
         ];
     }
 
-    protected function selectedEmployer(): Employer
+    protected function persist(SaveInstituteJobListing $save): JobListing
     {
-        if ($this->employer_id === null) {
-            throw ValidationException::withMessages([
-                'employer_id' => __('Choose the employer this listing belongs to.'),
-            ]);
+        $employer = null;
+        $companyName = trim($this->company_name);
+
+        if (! $this->unregistered_company) {
+            if ($this->employer_id === null) {
+                throw ValidationException::withMessages([
+                    'employer_id' => __('Choose a registered employer, or mark the company as not on the portal.'),
+                ]);
+            }
+
+            $employer = Employer::query()->find($this->employer_id);
+            if ($employer === null) {
+                throw ValidationException::withMessages([
+                    'employer_id' => __('Choose a registered employer, or mark the company as not on the portal.'),
+                ]);
+            }
+            $companyName = $employer->company_name;
         }
 
-        return Employer::query()->findOrFail($this->employer_id);
+        return $save->handleForCompany(Auth::user(), $employer, $companyName, $this->formInput(), $this->currentListing());
     }
 
     protected function currentListing(): ?JobListing

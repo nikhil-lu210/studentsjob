@@ -1,45 +1,129 @@
-<div class="max-w-3xl mx-auto space-y-6">
-    <div class="flex flex-wrap items-center justify-between gap-3">
-        <a href="{{ route('institute.vacancies') }}" wire:navigate class="text-xs font-mono text-muted underline underline-offset-4">← {{ __('Back to vacancies') }}</a>
-        <div class="flex flex-wrap gap-2">
-            @if ($canEdit)
-                <a href="{{ route('institute.vacancies.edit', $hash) }}" wire:navigate class="px-3.5 py-2 text-xs font-mono border border-hairline rounded-lg">{{ __('Edit') }}</a>
-            @endif
+<div class="mx-auto w-full max-w-6xl space-y-6">
+    <header class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+        <div class="min-w-0 space-y-1">
+            <a href="{{ route('institute.vacancies') }}" wire:navigate class="font-mono text-[11px] text-muted hover:text-ink">← {{ __('Vacancies') }}</a>
+            <div class="flex flex-wrap items-center gap-2">
+                <h1 class="text-2xl font-semibold tracking-tight text-ink">{{ $listing->title }}</h1>
+                <x-ui.badge :tone="$listing->lifecycle_status === \App\Enums\JobListingLifecycleStatus::Published ? 'ink' : 'subtle'">
+                    {{ strtoupper($listing->lifecycle_status->label()) }}
+                </x-ui.badge>
+                @if ($showUnregistered)
+                    <x-ui.badge tone="subtle">{{ __('Not registered in portal') }}</x-ui.badge>
+                @endif
+            </div>
+            <p class="text-sm text-muted">
+                {{ $listing->company_name }}
+                @if ($listing->location)
+                    <span class="opacity-40">·</span> {{ $listing->location }}
+                @endif
+                <span class="opacity-40">·</span>
+                {{ __('Posted by :name', ['name' => $listing->creator?->name ?? '—']) }}
+                @if ($listing->ends_on)
+                    <span class="opacity-40">·</span>
+                    {{ __('Closes :date', ['date' => $listing->ends_on->format('d M Y')]) }}
+                @endif
+            </p>
         </div>
+        @if ($canEdit)
+            <a href="{{ route('institute.vacancies.edit', $hash) }}" wire:navigate class="inline-flex shrink-0 rounded-lg bg-ink px-3.5 py-2.5 font-mono text-xs text-paper">{{ __('Edit') }}</a>
+        @endif
+    </header>
+
+    <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <x-ui.stat :label="__('Applications')" :value="$stats['applications']" />
+        <x-ui.stat :label="__('Viewed')" :value="$stats['viewed']" :hint="__('Opened by the employer')" />
+        <x-ui.stat :label="__('Shortlisted')" :value="$stats['shortlisted']" />
+        <x-ui.stat :label="__('Offers')" :value="$stats['offered']" />
+        <x-ui.stat :label="__('Accepted')" :value="$stats['accepted']" class="col-span-2 sm:col-span-1" />
     </div>
 
-    <x-ui.card class="space-y-4">
-        <div class="flex flex-wrap items-center gap-2">
-            <x-ui.badge tone="subtle">{{ strtoupper($listing->lifecycle_status->label()) }}</x-ui.badge>
-            @if ($listing->posted_by_institution_id)
-                <x-ui.badge tone="ink">{{ __('Posted by Career Office') }}</x-ui.badge>
-            @endif
-        </div>
-        <div>
-            <h1 class="text-2xl font-semibold tracking-tight text-ink">{{ $listing->title }}</h1>
-            <p class="mt-1 text-sm text-muted">{{ $listing->company_name }} · {{ $listing->location }}</p>
-        </div>
-        <dl class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
-            <div>
-                <dt class="font-mono text-[10px] uppercase tracking-wider text-muted">{{ __('Sector') }}</dt>
-                <dd class="mt-0.5 text-ink">{{ $listing->sector?->name ?? '—' }}</dd>
-            </div>
-            <div>
-                <dt class="font-mono text-[10px] uppercase tracking-wider text-muted">{{ __('Type') }}</dt>
-                <dd class="mt-0.5 text-ink">{{ $listing->employment_type?->label() ?? '—' }}</dd>
-            </div>
-            <div>
-                <dt class="font-mono text-[10px] uppercase tracking-wider text-muted">{{ __('Hours / week') }}</dt>
-                <dd class="mt-0.5 text-ink">{{ $listing->scheduled_hours_per_week ?? '—' }}</dd>
-            </div>
-            <div>
-                <dt class="font-mono text-[10px] uppercase tracking-wider text-muted">{{ __('Deadline') }}</dt>
-                <dd class="mt-0.5 text-ink">{{ $listing->ends_on?->toDateString() ?? '—' }}</dd>
-            </div>
-        </dl>
-        <div class="border-t border-hairline pt-4">
-            <p class="font-mono text-[10px] uppercase tracking-wider text-muted mb-2">{{ __('Description') }}</p>
-            <p class="text-sm text-ink/90 leading-relaxed whitespace-pre-wrap">{{ $listing->description }}</p>
-        </div>
-    </x-ui.card>
+    <section class="rounded-2xl border border-hairline bg-paper px-5 py-4 text-sm text-muted">
+        <p>
+            {{ $listing->employment_type?->label() ?? '—' }}
+            <span class="opacity-40">·</span>
+            {{ $listing->sector?->name ?? __('No sector') }}
+            <span class="opacity-40">·</span>
+            {{ __(':hours hrs/wk', ['hours' => $listing->scheduled_hours_per_week ?? '—']) }}
+            <span class="opacity-40">·</span>
+            {{ $listing->work_starts_at ? \Illuminate\Support\Str::substr((string) $listing->work_starts_at, 0, 5) : '—' }}
+            –
+            {{ $listing->work_ends_at ? \Illuminate\Support\Str::substr((string) $listing->work_ends_at, 0, 5) : '—' }}
+        </p>
+        @if ($listing->description)
+            <p class="mt-3 whitespace-pre-wrap leading-relaxed text-ink">{{ $listing->description }}</p>
+        @endif
+    </section>
+
+    <section class="space-y-3">
+        <h2 class="text-sm font-semibold text-ink">{{ __('Applications') }}</h2>
+
+        <x-ui.data-table
+            class="w-full"
+            :paginator="$applications"
+            :search-placeholder="__('Search student name or email')"
+            :empty-title="__('No applications yet')"
+            :empty-description="__('Students who apply to this vacancy will appear here.')"
+        >
+            <x-slot:filters>
+                <div class="inline-flex max-w-full flex-wrap rounded-lg border border-hairline bg-paper p-0.5">
+                    <button
+                        type="button"
+                        wire:click="$set('filter', 'all')"
+                        @class([
+                            'rounded-md px-2.5 py-1.5 font-mono text-[10px] transition-colors',
+                            'bg-ink text-paper' => $filter === 'all',
+                            'text-muted hover:text-ink' => $filter !== 'all',
+                        ])
+                    >{{ __('All') }}</button>
+                    @foreach ($statuses as $status)
+                        <button
+                            type="button"
+                            wire:click="$set('filter', '{{ $status->value }}')"
+                            @class([
+                                'rounded-md px-2.5 py-1.5 font-mono text-[10px] transition-colors',
+                                'bg-ink text-paper' => $filter === $status->value,
+                                'text-muted hover:text-ink' => $filter !== $status->value,
+                            ])
+                        >{{ strtoupper($status->label()) }}</button>
+                    @endforeach
+                </div>
+            </x-slot:filters>
+
+            <x-slot:head>
+                <x-ui.data-table-th width="32%">{{ __('Student') }}</x-ui.data-table-th>
+                <x-ui.data-table-th width="18%">{{ __('Status') }}</x-ui.data-table-th>
+                <x-ui.data-table-th width="18%">{{ __('Applied') }}</x-ui.data-table-th>
+                <x-ui.data-table-th>{{ __('Note') }}</x-ui.data-table-th>
+            </x-slot:head>
+
+            <x-slot:body>
+                @foreach ($applications as $application)
+                    @php
+                        $statusTone = match ($application->status) {
+                            \App\Enums\ApplicationStatus::Accepted,
+                            \App\Enums\ApplicationStatus::Offered => 'ink',
+                            \App\Enums\ApplicationStatus::Shortlisted,
+                            \App\Enums\ApplicationStatus::Viewed => 'default',
+                            default => 'subtle',
+                        };
+                    @endphp
+                    <tr class="transition-colors hover:bg-subtle/80" wire:key="vacancy-app-{{ $application->id }}">
+                        <x-ui.data-table-td>
+                            <p class="font-medium text-ink">{{ $application->studentProfile?->user?->name ?? '—' }}</p>
+                            <p class="mt-0.5 truncate text-xs text-muted">{{ $application->studentProfile?->user?->email }}</p>
+                        </x-ui.data-table-td>
+                        <x-ui.data-table-td>
+                            <x-ui.badge :tone="$statusTone">{{ strtoupper($application->status->label()) }}</x-ui.badge>
+                        </x-ui.data-table-td>
+                        <x-ui.data-table-td muted>
+                            <span class="font-mono text-xs">{{ $application->created_at?->format('d M Y') ?? '—' }}</span>
+                        </x-ui.data-table-td>
+                        <x-ui.data-table-td muted>
+                            <p class="line-clamp-2 text-xs">{{ $application->note ?: '—' }}</p>
+                        </x-ui.data-table-td>
+                    </tr>
+                @endforeach
+            </x-slot:body>
+        </x-ui.data-table>
+    </section>
 </div>

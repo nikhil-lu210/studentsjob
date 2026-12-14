@@ -32,6 +32,7 @@ class Jobs extends Component
     {
         $query = JobListing::query()
             ->openToStudents()
+            ->visibleToStudentInstitution(Auth::user()?->institution_id)
             ->with('sector')
             ->orderByDesc('published_at');
 

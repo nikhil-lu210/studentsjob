@@ -3,7 +3,7 @@
         <div class="min-w-0">
             <h1 class="text-2xl font-semibold tracking-tight text-ink">{{ __('Vacancies') }}</h1>
             <p class="mt-1.5 max-w-2xl text-sm text-muted">
-                {{ __('Job listings from collaborating employers. Publish or unpublish only listings your Career Office created.') }}
+                {{ __('Jobs from partner employers, plus posts your Career Office created. Only the person who created a post, or a Super Admin, can edit it.') }}
             </p>
         </div>
         <a
@@ -49,10 +49,11 @@
         </x-slot:empty-action>
 
         <x-slot:head>
-            <x-ui.data-table-th width="34%">{{ __('Job') }}</x-ui.data-table-th>
-            <x-ui.data-table-th width="26%">{{ __('Employer') }}</x-ui.data-table-th>
-            <x-ui.data-table-th width="12%">{{ __('Status') }}</x-ui.data-table-th>
-            <x-ui.data-table-th width="14%">{{ __('Deadline') }}</x-ui.data-table-th>
+            <x-ui.data-table-th width="26%">{{ __('Job') }}</x-ui.data-table-th>
+            <x-ui.data-table-th width="22%">{{ __('Company') }}</x-ui.data-table-th>
+            <x-ui.data-table-th width="18%">{{ __('Created by') }}</x-ui.data-table-th>
+            <x-ui.data-table-th width="10%">{{ __('Status') }}</x-ui.data-table-th>
+            <x-ui.data-table-th width="10%">{{ __('Deadline') }}</x-ui.data-table-th>
             <x-ui.data-table-th align="right" width="14%">{{ __('Actions') }}</x-ui.data-table-th>
         </x-slot:head>
 
@@ -62,6 +63,7 @@
                     $hash = $encoder->encode($listing->id);
                     $manage = ($canManage)($listing);
                     $unpublish = ($canUnpublish)($listing);
+                    $unregistered = ($showUnregistered)($listing);
                 @endphp
                 <tr class="transition-colors hover:bg-subtle" wire:key="vacancy-{{ $listing->id }}">
                     <x-ui.data-table-td>
@@ -72,17 +74,19 @@
                                 @if ($listing->sector?->name)
                                     <span class="opacity-40">·</span> {{ $listing->sector->name }}
                                 @endif
-                                @if ($listing->scheduled_hours_per_week)
-                                    <span class="opacity-40">·</span> {{ __(':hours hrs/wk', ['hours' => $listing->scheduled_hours_per_week]) }}
-                                @endif
                             </p>
-                            @if ($listing->posted_by_institution_id)
-                                <p class="mt-1 font-mono text-[10px] uppercase tracking-wider text-muted">{{ __('Career Office post') }}</p>
-                            @endif
                         </div>
                     </x-ui.data-table-td>
                     <x-ui.data-table-td>
                         <p class="truncate text-sm text-ink">{{ $listing->company_name }}</p>
+                        @if ($unregistered)
+                            <p class="mt-1 font-mono text-[10px] uppercase tracking-wider text-muted">{{ __('Not registered in portal') }}</p>
+                        @elseif ($listing->posted_by_institution_id)
+                            <p class="mt-1 font-mono text-[10px] uppercase tracking-wider text-muted">{{ __('Career Office post') }}</p>
+                        @endif
+                    </x-ui.data-table-td>
+                    <x-ui.data-table-td>
+                        <p class="truncate text-sm text-ink">{{ $listing->creator?->name ?? '—' }}</p>
                     </x-ui.data-table-td>
                     <x-ui.data-table-td>
                         <x-ui.badge

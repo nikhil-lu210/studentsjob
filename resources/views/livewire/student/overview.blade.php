@@ -1,7 +1,11 @@
 @php
     use App\Models\JobListing;
 
-    $eligibleCount = JobListing::query()->openToStudents()->where('is_student_eligible', true)->count();
+    $eligibleCount = JobListing::query()
+        ->openToStudents()
+        ->visibleToStudentInstitution(auth()->user()?->institution_id)
+        ->where('is_student_eligible', true)
+        ->count();
     $recommended = $jobs;
     $recentApps = $applications->take(3);
     $interviewCount = $applications->where('filter', 'interview')->count();

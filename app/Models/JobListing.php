@@ -161,6 +161,24 @@ class JobListing extends Model
             });
     }
 
+    /**
+     * Employer posts are open to every student. Career Office posts are only
+     * visible to students of the institution that created them.
+     *
+     * @param  Builder<JobListing>  $query
+     * @return Builder<JobListing>
+     */
+    public function scopeVisibleToStudentInstitution(Builder $query, ?int $institutionId): Builder
+    {
+        return $query->where(function (Builder $inner) use ($institutionId): void {
+            $inner->whereNull('posted_by_institution_id');
+
+            if ($institutionId !== null) {
+                $inner->orWhere('posted_by_institution_id', $institutionId);
+            }
+        });
+    }
+
     public function isCurrentlyPublished(): bool
     {
         return $this->is_published

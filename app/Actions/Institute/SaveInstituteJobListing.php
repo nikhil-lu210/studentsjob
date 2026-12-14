@@ -3,7 +3,6 @@
 namespace App\Actions\Institute;
 
 use App\Actions\Employer\SaveJobListing;
-use App\Enums\EmployerInstitutionStatus;
 use App\Enums\JobListingLifecycleStatus;
 use App\Enums\Role;
 use App\Models\Employer;
@@ -19,28 +18,35 @@ class SaveInstituteJobListing extends SaveJobListing
      */
     public function handleForEmployer(User $actor, Employer $employer, array $input, ?JobListing $listing = null): JobListing
     {
+        return $this->handleForCompany($actor, $employer, $employer->company_name, $input, $listing);
+    }
+
+    /**
+     * Post for a registered employer, or for a company name with no portal account.
+     *
+     * @param  array<string, mixed>  $input
+     */
+    public function handleForCompany(User $actor, ?Employer $employer, string $companyName, array $input, ?JobListing $listing = null): JobListing
+    {
         if (! $actor->hasRole(Role::Institute->value) || $actor->institution_id === null) {
             throw ValidationException::withMessages([
-                'employer_id' => __('Only Career Office staff can post on behalf of an employer.'),
+                'company_name' => __('Only Career Office staff can post on behalf of a company.'),
             ]);
         }
 
         $institutionId = (int) $actor->institution_id;
+        $companyName = trim($companyName);
 
-        $accepted = $employer->collaborations()
-            ->where('institution_id', $institutionId)
-            ->where('status', EmployerInstitutionStatus::Accepted)
-            ->exists();
-
-        if (! $accepted) {
+        if ($employer !== null) {
+            if (! $employer->isApproved()) {
+                throw ValidationException::withMessages([
+                    'employer_id' => __('That employer account is not approved for listings.'),
+                ]);
+            }
+            $companyName = $employer->company_name;
+        } elseif ($companyName === '') {
             throw ValidationException::withMessages([
-                'employer_id' => __('You can only post for employers with an accepted collaboration.'),
-            ]);
-        }
-
-        if (! $employer->isApproved()) {
-            throw ValidationException::withMessages([
-                'employer_id' => __('That employer account is not approved for listings.'),
+                'company_name' => __('Enter the company name, or choose a registered employer.'),
             ]);
         }
 
@@ -54,20 +60,15 @@ class SaveInstituteJobListing extends SaveJobListing
                     'listing' => __('You can only edit listings your Career Office created.'),
                 ]);
             }
-
-            if ((int) $listing->employer_id !== (int) $employer->id) {
-                throw ValidationException::withMessages([
-                    'employer_id' => __('You cannot move a listing to a different employer after it is created.'),
-                ]);
-            }
         }
 
         $validated = $this->validate($input);
-        $payload = $this->toListingAttributes($validated, $employer);
+        $payload = $this->toListingAttributes($validated, $employer ?? new Employer(['company_name' => $companyName]));
+        $payload['company_name'] = $companyName;
 
         if ($listing === null) {
             $listing = new JobListing([
-                'employer_id' => $employer->id,
+                'employer_id' => $employer?->id,
                 'created_by' => $actor->id,
                 'posted_by_institution_id' => $institutionId,
                 'lifecycle_status' => JobListingLifecycleStatus::Draft,

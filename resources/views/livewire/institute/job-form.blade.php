@@ -8,7 +8,7 @@
         <x-ui.card class="space-y-4">
             <h1 class="text-2xl font-semibold tracking-tight text-ink">{{ $title }}</h1>
             <p class="text-sm text-muted">
-                <span class="font-medium text-ink">{{ $selectedEmployer?->company_name }}</span>
+                <span class="font-medium text-ink">{{ $unregistered_company ? $company_name : ($selectedEmployer?->company_name ?? $company_name) }}</span>
                 · {{ $location }} · {{ $scheduled_hours_per_week }} hrs/wk
             </p>
             <p class="whitespace-pre-wrap text-sm leading-relaxed text-ink/90">{{ $description }}</p>
@@ -21,7 +21,7 @@
         <x-ui.card class="space-y-5">
             <div class="space-y-1">
                 <h1 class="text-2xl font-semibold tracking-tight text-ink">{{ $hash ? __('Edit listing') : __('Post a job for an employer') }}</h1>
-                <p class="text-sm text-muted">{{ __('Create and publish listings only for employers with an accepted collaboration. You can publish or unpublish only jobs your Career Office created.') }}</p>
+                <p class="text-sm text-muted">{{ __('Post for any company. If they have no portal account, enter the name only. Students at this institution can see Career Office posts. Only you or a Super Admin can edit a post you create.') }}</p>
             </div>
 
             @if ($errors->any())
@@ -31,17 +31,29 @@
             @endif
 
             <div class="space-y-4">
-                <x-form.field>
-                    <x-form.label required>{{ __('Employer') }}</x-form.label>
-                    <x-form.select2
-                        model="employer_id"
-                        :value="$employer_id"
-                        :disabled="$hash !== null"
-                        :placeholder="__('Select employer')"
-                        :options="$partners->map(fn ($partner) => ['value' => $partner->id, 'label' => $partner->company_name])->values()->all()"
-                    />
-                    <x-form.error name="employer_id" />
-                </x-form.field>
+                <x-form.checkbox wire:model.live="unregistered_company" :disabled="$hash !== null">
+                    {{ __('Company is not registered in the portal') }}
+                </x-form.checkbox>
+
+                @if ($unregistered_company)
+                    <x-form.field>
+                        <x-form.label required>{{ __('Company name') }}</x-form.label>
+                        <x-form.input wire:model="company_name" :disabled="$hash !== null" placeholder="{{ __('e.g. Harbour Café') }}" />
+                        <x-form.error name="company_name" />
+                    </x-form.field>
+                @else
+                    <x-form.field>
+                        <x-form.label required>{{ __('Registered employer') }}</x-form.label>
+                        <x-form.select2
+                            model="employer_id"
+                            :value="$employer_id"
+                            :disabled="$hash !== null"
+                            :placeholder="__('Select employer')"
+                            :options="$partners->map(fn ($partner) => ['value' => $partner->id, 'label' => $partner->company_name])->values()->all()"
+                        />
+                        <x-form.error name="employer_id" />
+                    </x-form.field>
+                @endif
 
                 <x-form.field>
                     <x-form.label required>{{ __('Title') }}</x-form.label>

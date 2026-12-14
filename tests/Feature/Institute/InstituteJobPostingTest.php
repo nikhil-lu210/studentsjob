@@ -64,37 +64,72 @@ class InstituteJobPostingTest extends TestCase
             ->assertOk();
     }
 
-    public function test_institute_cannot_create_job_for_pending_collaboration_employer(): void
+    public function test_institute_can_post_for_company_without_portal_account(): void
     {
         RoleModel::findOrCreate(Role::Institute->value);
 
         $institution = Institution::factory()->create(['is_active' => true]);
-        $officer = User::factory()->create(['institution_id' => $institution->id]);
+        $officer = User::factory()->create(['institution_id' => $institution->id, 'name' => 'Alex Officer']);
         $officer->assignRole(Role::Institute->value);
-
-        $employer = Employer::factory()->approved()->create();
-        EmployerInstitution::factory()->create([
-            'employer_id' => $employer->id,
-            'institution_id' => $institution->id,
-            'status' => EmployerInstitutionStatus::Pending,
-        ]);
+        $colleague = User::factory()->create(['institution_id' => $institution->id]);
+        $colleague->assignRole(Role::Institute->value);
 
         $sector = Sector::factory()->create();
-
-        $this->expectException(\Illuminate\Validation\ValidationException::class);
-
-        app(SaveInstituteJobListing::class)->handleForEmployer($officer, $employer, [
-            'title' => 'Should fail',
+        $input = [
+            'title' => 'Weekend café shifts',
             'sector_id' => $sector->id,
             'employment_type' => EmploymentType::PartTime->value,
             'is_unpaid' => true,
-            'scheduled_hours_per_week' => 4,
-            'work_days' => ['mon'],
-            'work_starts_at' => '09:00',
-            'work_ends_at' => '13:00',
-            'location' => 'Campus',
-            'ends_on' => now()->addWeeks(2)->toDateString(),
-            'description' => 'This listing must not be created for a pending collaboration partner.',
+            'scheduled_hours_per_week' => 6,
+            'work_days' => ['sat'],
+            'work_starts_at' => '10:00',
+            'work_ends_at' => '16:00',
+            'location' => 'Harbour',
+            'ends_on' => now()->addWeeks(3)->toDateString(),
+            'description' => 'Serve weekend guests. No employer portal account is required for this post.',
+        ];
+
+        $listing = app(SaveInstituteJobListing::class)->handleForCompany($officer, null, 'Harbour Café', $input);
+
+        $this->assertNull($listing->employer_id);
+        $this->assertSame('Harbour Café', $listing->company_name);
+        $this->assertSame($institution->id, $listing->posted_by_institution_id);
+        $this->assertTrue(\Illuminate\Support\Facades\Gate::forUser($officer)->allows('update', $listing));
+        $this->assertTrue(\Illuminate\Support\Facades\Gate::forUser($officer)->allows('seeUnregisteredCompany', $listing));
+        $this->assertFalse(\Illuminate\Support\Facades\Gate::forUser($colleague)->allows('update', $listing));
+        $this->assertFalse(\Illuminate\Support\Facades\Gate::forUser($colleague)->allows('seeUnregisteredCompany', $listing));
+    }
+
+    public function test_career_office_post_is_only_visible_to_that_institutions_students(): void
+    {
+        $institution = Institution::factory()->create();
+        $other = Institution::factory()->create();
+        $sector = Sector::factory()->create();
+
+        $own = \App\Models\JobListing::factory()->create([
+            'posted_by_institution_id' => $institution->id,
+            'employer_id' => null,
+            'company_name' => 'Harbour Café',
+            'sector_id' => $sector->id,
+            'is_published' => true,
+            'published_at' => now()->subHour(),
+            'lifecycle_status' => JobListingLifecycleStatus::Published,
+            'ends_on' => now()->addMonth(),
         ]);
+        $elsewhere = \App\Models\JobListing::factory()->create([
+            'posted_by_institution_id' => $other->id,
+            'is_published' => true,
+            'published_at' => now()->subHour(),
+            'lifecycle_status' => JobListingLifecycleStatus::Published,
+            'ends_on' => now()->addMonth(),
+        ]);
+
+        $visible = \App\Models\JobListing::query()
+            ->openToStudents()
+            ->visibleToStudentInstitution($institution->id)
+            ->pluck('id');
+
+        $this->assertTrue($visible->contains($own->id));
+        $this->assertFalse($visible->contains($elsewhere->id));
     }
 }
