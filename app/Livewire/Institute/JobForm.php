@@ -202,7 +202,7 @@ class JobForm extends Component
 
         return $this->portalView(
             'livewire.institute.job-form',
-            'vacancies',
+            $this->hash ? 'vacancies' : 'vacancies-create',
             'Vacancies',
             $this->hash ? 'Edit listing' : 'Post a job',
             [

@@ -104,7 +104,7 @@ class Internships extends Component
         return $this->portalView(
             'livewire.institute.approvals.internships',
             'approvals-internships',
-            'Approvals',
+            'Applications',
             'Internship confirmations',
             compact('pending', 'selected'),
             'Career Office',

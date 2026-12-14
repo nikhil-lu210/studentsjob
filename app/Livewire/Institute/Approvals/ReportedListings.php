@@ -68,8 +68,8 @@ class ReportedListings extends Component
         return $this->portalView(
             'livewire.institute.approvals.reported-listings',
             'approvals-reported',
-            'Approvals',
-            'Reported listings',
+            'Vacancies',
+            'Reported',
             [
                 'listings' => $listings,
                 'encoder' => app(JobIdEncoder::class),

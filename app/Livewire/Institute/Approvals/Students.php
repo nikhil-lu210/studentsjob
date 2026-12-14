@@ -43,8 +43,8 @@ class Students extends Component
         return $this->portalView(
             'livewire.institute.approvals.students',
             'approvals-students',
-            'Approvals',
             'Students',
+            'Approval Request',
             compact('profiles'),
             'Career Office',
         );

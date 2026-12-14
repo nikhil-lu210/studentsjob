@@ -109,8 +109,8 @@ class Employers extends Component
         return $this->portalView(
             'livewire.institute.approvals.employers',
             'approvals-employers',
-            'Approvals',
             'Employers',
+            'Requests',
             compact('collaborations', 'selected'),
             'Career Office',
         );

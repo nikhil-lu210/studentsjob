@@ -93,7 +93,14 @@ class Applications extends Component
                         ->orWhereHas('user', fn ($user) => $user->where('institution_id', $institutionId));
                 });
             })
-            ->when($this->filter !== 'all', function ($query): void {
+            ->when($this->filter === 'pending', function ($query): void {
+                $query->whereIn('status', [
+                    ApplicationStatus::Submitted,
+                    ApplicationStatus::Viewed,
+                    ApplicationStatus::Shortlisted,
+                ]);
+            })
+            ->when($this->filter !== 'all' && $this->filter !== 'pending', function ($query): void {
                 $status = ApplicationStatus::tryFrom($this->filter);
                 if ($status !== null) {
                     $query->where('status', $status);
@@ -122,9 +129,16 @@ class Applications extends Component
                 ->with(['studentProfile.user', 'studentProfile.program', 'studentProfile.degreeType', 'jobListing'])
                 ->find($this->selectedId);
 
+        $active = match ($this->filter) {
+            'pending' => 'applications-pending',
+            'offered' => 'applications-offers',
+            'accepted' => 'applications-placements',
+            default => 'applications',
+        };
+
         return $this->portalView(
             'livewire.institute.applications',
-            'applications',
+            $active,
             'Applications',
             'Placements',
             [

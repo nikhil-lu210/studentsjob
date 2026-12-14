@@ -13,7 +13,7 @@ use App\Models\StudentProfile;
 class InstituteActionCounts
 {
     /**
-     * @return array{students: int, employers: int, internships: int, reported: int, total: int}
+     * @return array{students: int, employers: int, internships: int, reported: int, applications: int, total: int}
      */
     public static function for(?int $institutionId): array
     {
@@ -23,6 +23,7 @@ class InstituteActionCounts
                 'employers' => 0,
                 'internships' => 0,
                 'reported' => 0,
+                'applications' => 0,
                 'total' => 0,
             ];
         }
@@ -51,11 +52,24 @@ class InstituteActionCounts
             })
             ->count();
 
+        $applications = JobApplication::query()
+            ->whereIn('status', [
+                ApplicationStatus::Submitted,
+                ApplicationStatus::Viewed,
+                ApplicationStatus::Shortlisted,
+            ])
+            ->whereHas('studentProfile', function ($profile) use ($institutionId): void {
+                $profile->where('institution_id', $institutionId)
+                    ->orWhereHas('user', fn ($user) => $user->where('institution_id', $institutionId));
+            })
+            ->count();
+
         return [
             'students' => $students,
             'employers' => $employers,
             'internships' => $internships,
             'reported' => $reported,
+            'applications' => $applications,
             'total' => $students + $employers + $internships + $reported,
         ];
     }

@@ -1,0 +1,129 @@
+<?php
+
+namespace Tests\Feature\Institute;
+
+use App\Enums\EmployerInstitutionStatus;
+use App\Enums\Role;
+use App\Livewire\Institute\Applications;
+use App\Livewire\Institute\AssignStudent;
+use App\Livewire\Institute\CollaborateEmployer;
+use App\Models\Employer;
+use App\Models\Institution;
+use App\Models\JobApplication;
+use App\Models\JobListing;
+use App\Models\StudentProfile;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Livewire\Livewire;
+use Spatie\Permission\Models\Role as RoleModel;
+use Tests\TestCase;
+
+class InstituteNavTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_career_office_sidebar_is_grouped(): void
+    {
+        RoleModel::findOrCreate(Role::Institute->value);
+        $institution = Institution::factory()->create();
+        $officer = User::factory()->create([
+            'institution_id' => $institution->id,
+            'email_verified_at' => now(),
+        ]);
+        $officer->assignRole(Role::Institute->value);
+
+        $this->actingAs($officer)
+            ->get(route('institute.overview'))
+            ->assertOk()
+            ->assertSee('All Students')
+            ->assertSee('Approval Request')
+            ->assertSee('Assign New')
+            ->assertSee('Requests')
+            ->assertSee('Collaborate New')
+            ->assertSee('All Openings')
+            ->assertSee('New Job')
+            ->assertSee('All Applications')
+            ->assertSee('Pending');
+    }
+
+    public function test_officer_can_assign_a_student_on_the_institution_domain(): void
+    {
+        RoleModel::findOrCreate(Role::Institute->value);
+        RoleModel::findOrCreate(Role::Student->value);
+        $institution = Institution::factory()->create(['domain' => 'nup.ac.cy']);
+        $officer = User::factory()->create([
+            'institution_id' => $institution->id,
+            'email_verified_at' => now(),
+        ]);
+        $officer->assignRole(Role::Institute->value);
+
+        Livewire::actingAs($officer)
+            ->test(AssignStudent::class)
+            ->set('name', 'New Student')
+            ->set('emailLocal', 'new.student')
+            ->set('studentId', 'STU-100')
+            ->set('password', '12345678')
+            ->call('save')
+            ->assertHasNoErrors()
+            ->assertRedirect();
+
+        $user = User::query()->where('email', 'new.student@nup.ac.cy')->first();
+        $this->assertNotNull($user);
+        $this->assertTrue($user->hasRole(Role::Student->value));
+        $this->assertSame('STU-100', $user->studentProfile?->student_id);
+        $this->assertSame($institution->id, $user->studentProfile?->institution_id);
+    }
+
+    public function test_officer_can_start_a_collaboration_with_an_approved_employer(): void
+    {
+        RoleModel::findOrCreate(Role::Institute->value);
+        $institution = Institution::factory()->create();
+        $officer = User::factory()->create([
+            'institution_id' => $institution->id,
+            'email_verified_at' => now(),
+        ]);
+        $officer->assignRole(Role::Institute->value);
+        $employer = Employer::factory()->approved()->create(['company_name' => 'Sunset Wraps']);
+
+        Livewire::actingAs($officer)
+            ->test(CollaborateEmployer::class)
+            ->assertSee('Sunset Wraps')
+            ->call('collaborate', $employer->id)
+            ->assertDontSee('Sunset Wraps');
+
+        $this->assertDatabaseHas('employer_institution', [
+            'employer_id' => $employer->id,
+            'institution_id' => $institution->id,
+            'status' => EmployerInstitutionStatus::Accepted->value,
+        ]);
+    }
+
+    public function test_pending_applications_filter_hides_decided_rows(): void
+    {
+        RoleModel::findOrCreate(Role::Institute->value);
+        $institution = Institution::factory()->create();
+        $officer = User::factory()->create([
+            'institution_id' => $institution->id,
+            'email_verified_at' => now(),
+        ]);
+        $officer->assignRole(Role::Institute->value);
+
+        $profile = StudentProfile::factory()->documentsApproved()->create([
+            'institution_id' => $institution->id,
+        ]);
+        $open = JobApplication::factory()->create([
+            'student_profile_id' => $profile->id,
+            'job_listing_id' => JobListing::factory()->published()->create(['title' => 'Open kitchen role'])->id,
+        ]);
+        JobApplication::factory()->accepted()->create([
+            'student_profile_id' => $profile->id,
+            'job_listing_id' => JobListing::factory()->published()->create(['title' => 'Placed kitchen role'])->id,
+        ]);
+
+        Livewire::actingAs($officer)
+            ->withQueryParams(['filter' => 'pending'])
+            ->test(Applications::class)
+            ->assertSee('Open kitchen role')
+            ->assertDontSee('Placed kitchen role');
+    }
+}

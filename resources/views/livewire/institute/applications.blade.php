@@ -12,7 +12,7 @@
     >
         <x-slot:filters>
             <div class="inline-flex max-w-full flex-wrap rounded-lg border border-hairline bg-paper p-0.5">
-                @foreach (['all' => __('All')] + collect(\App\Enums\ApplicationStatus::cases())->mapWithKeys(fn ($s) => [$s->value => strtoupper($s->label())])->all() as $key => $label)
+                @foreach (['all' => __('All'), 'pending' => __('Pending')] + collect(\App\Enums\ApplicationStatus::cases())->mapWithKeys(fn ($s) => [$s->value => strtoupper($s->label())])->all() as $key => $label)
                     <button
                         type="button"
                         wire:click="$set('filter', '{{ $key }}')"
