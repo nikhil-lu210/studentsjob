@@ -64,14 +64,26 @@
                 @endphp
                 <tr class="transition-colors hover:bg-subtle/80" wire:key="application-{{ $application->id }}">
                     <x-ui.data-table-td>
-                        <p class="font-medium text-ink">{{ $application->studentProfile?->user?->name ?? '—' }}</p>
+                        @if ($application->studentProfile)
+                            <a href="{{ route('institute.students.show', $application->studentProfile) }}" wire:navigate class="font-medium text-ink underline decoration-transparent underline-offset-4 hover:decoration-ink">{{ $application->studentProfile->user?->name ?? '—' }}</a>
+                        @else
+                            <p class="font-medium text-ink">—</p>
+                        @endif
                         <p class="mt-0.5 truncate text-xs text-muted">{{ $application->studentProfile?->user?->email }}</p>
                     </x-ui.data-table-td>
                     <x-ui.data-table-td>
-                        <p class="truncate font-medium text-ink">{{ $listing?->title ?? '—' }}</p>
+                        @if ($listing)
+                            <a href="{{ route('institute.vacancies.show', $encoder->encode($listing->id)) }}" wire:navigate class="truncate font-medium text-ink underline decoration-transparent underline-offset-4 hover:decoration-ink">{{ $listing->title }}</a>
+                        @else
+                            <p class="truncate font-medium text-ink">—</p>
+                        @endif
                     </x-ui.data-table-td>
                     <x-ui.data-table-td muted>
-                        <span class="truncate">{{ $employerName ?: '—' }}</span>
+                        @if ($listing?->employer)
+                            <a href="{{ route('institute.employers.show', $listing->employer) }}" wire:navigate class="truncate text-ink underline decoration-transparent underline-offset-4 hover:decoration-ink">{{ $employerName }}</a>
+                        @else
+                            <span class="truncate">{{ $employerName ?: '—' }}</span>
+                        @endif
                     </x-ui.data-table-td>
                     <x-ui.data-table-td>
                         <x-ui.badge :tone="$statusTone">{{ strtoupper($application->status->label()) }}</x-ui.badge>

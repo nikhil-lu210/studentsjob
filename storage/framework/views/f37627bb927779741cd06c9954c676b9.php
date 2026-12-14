@@ -202,7 +202,11 @@
 <?php $component->withAttributes([]); ?>
 <?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::processComponentKey($component); ?>
 
-                        <p class="font-medium text-ink"><?php echo e($application->studentProfile?->user?->name ?? '—'); ?></p>
+                        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($application->studentProfile): ?>
+                            <a href="<?php echo e(route('institute.students.show', $application->studentProfile)); ?>" wire:navigate class="font-medium text-ink underline decoration-transparent underline-offset-4 hover:decoration-ink"><?php echo e($application->studentProfile->user?->name ?? '—'); ?></a>
+                        <?php else: ?>
+                            <p class="font-medium text-ink">—</p>
+                        <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                         <p class="mt-0.5 truncate text-xs text-muted"><?php echo e($application->studentProfile?->user?->email); ?></p>
                      <?php echo $__env->renderComponent(); ?>
 <?php endif; ?>
@@ -226,7 +230,11 @@
 <?php $component->withAttributes([]); ?>
 <?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::processComponentKey($component); ?>
 
-                        <p class="truncate font-medium text-ink"><?php echo e($listing?->title ?? '—'); ?></p>
+                        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($listing): ?>
+                            <a href="<?php echo e(route('institute.vacancies.show', $encoder->encode($listing->id))); ?>" wire:navigate class="truncate font-medium text-ink underline decoration-transparent underline-offset-4 hover:decoration-ink"><?php echo e($listing->title); ?></a>
+                        <?php else: ?>
+                            <p class="truncate font-medium text-ink">—</p>
+                        <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                      <?php echo $__env->renderComponent(); ?>
 <?php endif; ?>
 <?php if (isset($__attributesOriginal948170e4c4bdebcc566c30e721786f29)): ?>
@@ -249,7 +257,11 @@
 <?php $component->withAttributes(['muted' => true]); ?>
 <?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::processComponentKey($component); ?>
 
-                        <span class="truncate"><?php echo e($employerName ?: '—'); ?></span>
+                        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($listing?->employer): ?>
+                            <a href="<?php echo e(route('institute.employers.show', $listing->employer)); ?>" wire:navigate class="truncate text-ink underline decoration-transparent underline-offset-4 hover:decoration-ink"><?php echo e($employerName); ?></a>
+                        <?php else: ?>
+                            <span class="truncate"><?php echo e($employerName ?: '—'); ?></span>
+                        <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                      <?php echo $__env->renderComponent(); ?>
 <?php endif; ?>
 <?php if (isset($__attributesOriginal948170e4c4bdebcc566c30e721786f29)): ?>

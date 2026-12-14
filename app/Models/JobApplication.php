@@ -120,7 +120,7 @@ class JobApplication extends Model
             ],
             ApplicationStatus::Offered => [
                 __('You have an offer'),
-                __('Accept or decline it from Open offers.'),
+                __('Accept it to take a place, or decline it. Accepting counts as hired.'),
             ],
             ApplicationStatus::Accepted => [
                 __('You accepted this role'),

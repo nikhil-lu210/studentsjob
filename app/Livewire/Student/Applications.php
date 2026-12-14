@@ -2,6 +2,8 @@
 
 namespace App\Livewire\Student;
 
+use App\Actions\Student\AcceptOffer;
+use App\Actions\Student\DeclineOffer;
 use App\Actions\Student\WithdrawApplication;
 use App\Enums\ApplicationStatus;
 use App\Livewire\Concerns\InteractsWithPortal;
@@ -25,6 +27,20 @@ class Applications extends Component
         $application = JobApplication::query()->findOrFail($id);
         $action->handle(Auth::user(), $application);
         $this->toast(__('Application withdrawn.'));
+    }
+
+    public function accept(int $id, AcceptOffer $action): void
+    {
+        $application = JobApplication::query()->findOrFail($id);
+        $action->handle(Auth::user(), $application);
+        $this->toast(__('Offer accepted. You are hired for this role.'));
+    }
+
+    public function decline(int $id, DeclineOffer $action): void
+    {
+        $application = JobApplication::query()->findOrFail($id);
+        $action->handle(Auth::user(), $application);
+        $this->toast(__('Offer declined.'));
     }
 
     public function render()

@@ -9,6 +9,7 @@ use App\Livewire\Institute\AssignStudent;
 use App\Livewire\Institute\CollaborateEmployer;
 use App\Models\Employer;
 use App\Models\Institution;
+use App\Support\Jobs\JobIdEncoder;
 use App\Models\JobApplication;
 use App\Models\JobListing;
 use App\Models\StudentProfile;
@@ -160,6 +161,50 @@ class InstituteNavTest extends TestCase
             ->test(Applications::class)
             ->assertSee('Office reception cover')
             ->assertDontSee('Partner retail shift');
+    }
+
+    public function test_application_row_links_the_student_job_and_employer(): void
+    {
+        RoleModel::findOrCreate(Role::Institute->value);
+        $institution = Institution::factory()->create();
+        $officer = User::factory()->create([
+            'institution_id' => $institution->id,
+            'email_verified_at' => now(),
+        ]);
+        $officer->assignRole(Role::Institute->value);
+
+        $profile = StudentProfile::factory()->documentsApproved()->create([
+            'institution_id' => $institution->id,
+        ]);
+        $employer = Employer::factory()->approved()->create(['company_name' => 'Harbour Mart']);
+        $listing = JobListing::factory()->published()->create([
+            'title' => 'Linked kitchen role',
+            'employer_id' => $employer->id,
+            'company_name' => 'Harbour Mart',
+        ]);
+        JobApplication::factory()->create([
+            'student_profile_id' => $profile->id,
+            'job_listing_id' => $listing->id,
+        ]);
+        $stranger = Employer::factory()->approved()->create(['company_name' => 'Unrelated Co']);
+
+        $hash = app(JobIdEncoder::class)->encode($listing->id);
+
+        Livewire::actingAs($officer)
+            ->test(Applications::class)
+            ->assertSee(route('institute.students.show', $profile), false)
+            ->assertSee(route('institute.vacancies.show', $hash), false)
+            ->assertSee(route('institute.employers.show', $employer), false);
+
+        $this->actingAs($officer)
+            ->get(route('institute.employers.show', $employer))
+            ->assertOk()
+            ->assertSee('Harbour Mart')
+            ->assertSee('Linked kitchen role');
+
+        $this->actingAs($officer)
+            ->get(route('institute.employers.show', $stranger))
+            ->assertNotFound();
     }
 
     public function test_review_drawer_shows_hours_semester_classes_and_cv(): void

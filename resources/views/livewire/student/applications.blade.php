@@ -30,6 +30,26 @@
 
                 <x-student.application-pipeline :application="$application" />
 
+                @if ($application->status === \App\Enums\ApplicationStatus::Offered)
+                    <dl class="grid grid-cols-2 gap-3 text-sm">
+                        <div>
+                            <dt class="font-mono text-[10px] uppercase text-muted">{{ __('Weekly hours') }}</dt>
+                            <dd class="font-medium text-ink">{{ $application->offered_hours_per_week ?? $application->jobListing?->scheduled_hours_per_week }}</dd>
+                        </div>
+                        <div>
+                            <dt class="font-mono text-[10px] uppercase text-muted">{{ __('Start date') }}</dt>
+                            <dd class="font-medium text-ink">{{ optional($application->offer_starts_on)->format('d M Y') ?: '—' }}</dd>
+                        </div>
+                    </dl>
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" wire:click="accept({{ $application->id }})" class="px-4 py-2.5 text-xs font-mono bg-ink text-paper rounded-xl">{{ __('Accept offer') }}</button>
+                        <button type="button" wire:click="decline({{ $application->id }})" class="px-4 py-2.5 text-xs font-mono border border-hairline rounded-xl">{{ __('Decline offer') }}</button>
+                    </div>
+                    @error('application')
+                        <p class="text-xs text-red-600">{{ $message }}</p>
+                    @enderror
+                @endif
+
                 @if ($application->internship_awaiting_confirmation)
                     <p class="text-xs text-amber-950 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">{{ __('Accepted — awaiting Career Office confirmation before hours count.') }}</p>
                 @endif

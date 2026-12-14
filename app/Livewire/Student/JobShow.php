@@ -2,7 +2,9 @@
 
 namespace App\Livewire\Student;
 
+use App\Actions\Student\AcceptOffer;
 use App\Actions\Student\ApplyToJob;
+use App\Actions\Student\DeclineOffer;
 use App\Actions\Student\EvaluateListingCompliance;
 use App\Actions\Student\ReportJobListing;
 use App\Enums\ComplianceDecisionContext;
@@ -36,6 +38,20 @@ class JobShow extends Component
         }
 
         $this->hash = $hash;
+    }
+
+    public function accept(int $id, AcceptOffer $action): void
+    {
+        $application = $this->ownApplication($id);
+        $action->handle(Auth::user(), $application);
+        $this->toast(__('Offer accepted. You are hired for this role.'));
+    }
+
+    public function decline(int $id, DeclineOffer $action): void
+    {
+        $application = $this->ownApplication($id);
+        $action->handle(Auth::user(), $application);
+        $this->toast(__('Offer declined.'));
     }
 
     public function apply(ApplyToJob $applyToJob, JobIdEncoder $encoder): void
@@ -98,6 +114,16 @@ class JobShow extends Component
             ],
             'Student Portal',
         );
+    }
+
+    protected function ownApplication(int $id): JobApplication
+    {
+        $profileId = Auth::user()?->studentProfile?->id;
+
+        return JobApplication::query()
+            ->whereKey($id)
+            ->where('student_profile_id', $profileId ?? 0)
+            ->firstOrFail();
     }
 
     protected function resolveOpenListing(JobIdEncoder $encoder): JobListing

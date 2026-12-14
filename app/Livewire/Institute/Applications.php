@@ -8,6 +8,7 @@ use App\Livewire\Concerns\InteractsWithPortal;
 use App\Livewire\Concerns\WithSearchableTable;
 use App\Models\JobApplication;
 use App\Support\Applications\ApplicationDecisionBrief;
+use App\Support\Jobs\JobIdEncoder;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 
@@ -157,6 +158,7 @@ class Applications extends Component
             'Placements',
             [
                 'applications' => $applications,
+                'encoder' => app(JobIdEncoder::class),
                 'selected' => $selected,
                 'officeCanAct' => $selected !== null && $this->officePosted($selected),
                 'brief' => $selected ? app(ApplicationDecisionBrief::class)->for($selected) : null,

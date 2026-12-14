@@ -234,6 +234,22 @@ SPONSORSHIP <?php echo $__env->renderComponent(); ?>
                     <div class="w-full max-w-md space-y-2 rounded-xl border border-hairline bg-subtle px-4 py-3 text-sm">
                         <p class="font-medium text-ink"><?php echo e($pipeline['now']); ?></p>
                         <p class="text-xs leading-relaxed text-muted"><?php echo e($pipeline['next']); ?></p>
+                        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($existingApplication->status === \App\Enums\ApplicationStatus::Offered): ?>
+                            <div class="flex flex-wrap gap-2 pt-1">
+                                <button type="button" wire:click="accept(<?php echo e($existingApplication->id); ?>)" class="px-4 py-2.5 text-xs font-mono bg-ink text-paper rounded-xl"><?php echo e(__('Accept offer')); ?></button>
+                                <button type="button" wire:click="decline(<?php echo e($existingApplication->id); ?>)" class="px-4 py-2.5 text-xs font-mono border border-hairline bg-paper rounded-xl"><?php echo e(__('Decline offer')); ?></button>
+                            </div>
+                            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php $__errorArgs = ['application'];
+$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
+if ($__bag->has($__errorArgs[0])) :
+if (isset($message)) { $__messageOriginal = $message; }
+$message = $__bag->first($__errorArgs[0]); ?>
+                                <p class="text-xs text-red-600"><?php echo e($message); ?></p>
+                            <?php unset($message);
+if (isset($__messageOriginal)) { $message = $__messageOriginal; }
+endif;
+unset($__errorArgs, $__bag); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+                        <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                         <a href="<?php echo e(route('student.applications')); ?>" wire:navigate class="inline-flex font-mono text-[11px] text-ink underline underline-offset-4"><?php echo e(__('View the full progress')); ?></a>
                     </div>
                 <?php elseif(! $eligible): ?>

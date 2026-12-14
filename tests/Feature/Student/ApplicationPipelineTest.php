@@ -56,4 +56,31 @@ class ApplicationPipelineTest extends TestCase
         $this->assertSame('The employer opened your application', $pipeline['now']);
         $this->assertNotNull($pipeline['viewed_on']);
     }
+
+    public function test_an_offer_can_be_accepted_or_declined_on_the_application(): void
+    {
+        RoleModel::findOrCreate(Role::Student->value);
+
+        $user = User::factory()->create();
+        $user->assignRole(Role::Student->value);
+        $profile = StudentProfile::factory()->documentsApproved()->for($user)->create();
+        $listing = JobListing::factory()->published()->create([
+            'title' => 'Evening host',
+            'positions_to_fill' => 1,
+        ]);
+        $application = JobApplication::factory()->offered()->create([
+            'student_profile_id' => $profile->id,
+            'job_listing_id' => $listing->id,
+        ]);
+
+        Livewire::actingAs($user)
+            ->test(Applications::class)
+            ->assertSee('Accept offer')
+            ->assertSee('Decline offer')
+            ->call('decline', $application->id)
+            ->assertHasNoErrors();
+
+        $this->assertSame(ApplicationStatus::Declined, $application->refresh()->status);
+        $this->assertSame(0, $listing->fresh()->hiredCount());
+    }
 }

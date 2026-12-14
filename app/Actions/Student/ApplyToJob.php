@@ -90,6 +90,19 @@ class ApplyToJob
 
         try {
             $application = DB::transaction(function () use ($profile, $listing, $cleanNote, $user): JobApplication {
+                $lockedListing = JobListing::query()->whereKey($listing->id)->lockForUpdate()->first();
+                $hired = JobApplication::query()
+                    ->where('job_listing_id', $listing->id)
+                    ->where('status', ApplicationStatus::Accepted)
+                    ->lockForUpdate()
+                    ->count();
+
+                if ($lockedListing === null || $hired >= (int) ($lockedListing->positions_to_fill ?: 1)) {
+                    throw ValidationException::withMessages([
+                        'application' => __('This role has already hired the number of people it asked for.'),
+                    ]);
+                }
+
                 $application = JobApplication::query()->create([
                     'student_profile_id' => $profile->id,
                     'job_listing_id' => $listing->id,

@@ -135,6 +135,15 @@
                     <div class="w-full max-w-md space-y-2 rounded-xl border border-hairline bg-subtle px-4 py-3 text-sm">
                         <p class="font-medium text-ink">{{ $pipeline['now'] }}</p>
                         <p class="text-xs leading-relaxed text-muted">{{ $pipeline['next'] }}</p>
+                        @if ($existingApplication->status === \App\Enums\ApplicationStatus::Offered)
+                            <div class="flex flex-wrap gap-2 pt-1">
+                                <button type="button" wire:click="accept({{ $existingApplication->id }})" class="px-4 py-2.5 text-xs font-mono bg-ink text-paper rounded-xl">{{ __('Accept offer') }}</button>
+                                <button type="button" wire:click="decline({{ $existingApplication->id }})" class="px-4 py-2.5 text-xs font-mono border border-hairline bg-paper rounded-xl">{{ __('Decline offer') }}</button>
+                            </div>
+                            @error('application')
+                                <p class="text-xs text-red-600">{{ $message }}</p>
+                            @enderror
+                        @endif
                         <a href="{{ route('student.applications') }}" wire:navigate class="inline-flex font-mono text-[11px] text-ink underline underline-offset-4">{{ __('View the full progress') }}</a>
                     </div>
                 @elseif (! $eligible)
