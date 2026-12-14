@@ -92,10 +92,11 @@
             </x-slot:filters>
 
             <x-slot:head>
-                <x-ui.data-table-th width="32%">{{ __('Student') }}</x-ui.data-table-th>
-                <x-ui.data-table-th width="18%">{{ __('Status') }}</x-ui.data-table-th>
-                <x-ui.data-table-th width="18%">{{ __('Applied') }}</x-ui.data-table-th>
+                <x-ui.data-table-th width="28%">{{ __('Student') }}</x-ui.data-table-th>
+                <x-ui.data-table-th width="16%">{{ __('Status') }}</x-ui.data-table-th>
+                <x-ui.data-table-th width="16%">{{ __('Applied') }}</x-ui.data-table-th>
                 <x-ui.data-table-th>{{ __('Note') }}</x-ui.data-table-th>
+                <x-ui.data-table-th width="10%"></x-ui.data-table-th>
             </x-slot:head>
 
             <x-slot:body>
@@ -123,9 +124,27 @@
                         <x-ui.data-table-td muted>
                             <p class="line-clamp-2 text-xs">{{ $application->note ?: '—' }}</p>
                         </x-ui.data-table-td>
+                        <x-ui.data-table-td>
+                            <button type="button" wire:click="openApplication({{ $application->id }})" class="font-mono text-[11px] text-ink underline underline-offset-4">
+                                {{ __('Review') }}
+                            </button>
+                        </x-ui.data-table-td>
                     </tr>
                 @endforeach
             </x-slot:body>
         </x-ui.data-table>
     </section>
+
+    <x-portal.drawer wire:model="drawerOpen" title="{{ __('Application') }}" width="max-w-lg">
+        @if ($selected)
+            <x-application.review-panel
+                :selected="$selected"
+                :brief="$brief"
+                :office-can-act="$officeCanAct"
+                :reject-template="$rejectTemplate"
+                :offer-starts-on="$offerStartsOn"
+                :reject-templates="$rejectTemplates"
+            />
+        @endif
+    </x-portal.drawer>
 </div>

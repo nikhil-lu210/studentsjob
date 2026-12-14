@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Institute;
 
+use App\Actions\Institute\ReviewPostedApplication;
 use App\Enums\ApplicationStatus;
 use App\Enums\EmployerInstitutionStatus;
 use App\Livewire\Concerns\BelongsToInstitution;
@@ -9,6 +10,7 @@ use App\Livewire\Concerns\InteractsWithPortal;
 use App\Livewire\Concerns\WithSearchableTable;
 use App\Models\JobApplication;
 use App\Models\JobListing;
+use App\Support\Applications\ApplicationDecisionBrief;
 use App\Support\Jobs\JobIdEncoder;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
@@ -26,8 +28,21 @@ class VacancyShow extends Component
 
     public string $filter = 'all';
 
+    public bool $drawerOpen = false;
+
+    public ?int $selectedId = null;
+
+    public string $rejectTemplate = 'role_filled';
+
+    public string $rejectNote = '';
+
+    public int $offerHours = 10;
+
+    public string $offerStartsOn = '';
+
     public function mount(string $hash, JobIdEncoder $encoder): void
     {
+        $this->offerStartsOn = now()->addWeek()->toDateString();
         $this->institutionId();
         $id = $encoder->decode($hash);
 
@@ -60,6 +75,40 @@ class VacancyShow extends Component
         $this->resetPage();
     }
 
+    public function openApplication(int $id, ReviewPostedApplication $review): void
+    {
+        $application = $this->findApplication($id);
+
+        if ($this->officePosted()) {
+            $review->markViewed(Auth::user(), $application);
+        }
+
+        $this->selectedId = $application->id;
+        $this->offerHours = (int) ($this->listing->scheduled_hours_per_week ?? 10);
+        $this->drawerOpen = true;
+    }
+
+    public function shortlist(int $id, ReviewPostedApplication $review): void
+    {
+        $review->shortlist(Auth::user(), $this->findApplication($id));
+        $this->toast(__('Applicant shortlisted.'));
+    }
+
+    public function reject(int $id, ReviewPostedApplication $review): void
+    {
+        $review->reject(Auth::user(), $this->findApplication($id), $this->rejectTemplate, $this->rejectNote);
+        $this->drawerOpen = false;
+        $this->rejectNote = '';
+        $this->toast(__('Applicant rejected.'));
+    }
+
+    public function offer(int $id, ReviewPostedApplication $review): void
+    {
+        $review->offer(Auth::user(), $this->findApplication($id), $this->offerHours, $this->offerStartsOn);
+        $this->drawerOpen = false;
+        $this->toast(__('Offer sent.'));
+    }
+
     public function render()
     {
         $canEdit = Gate::allows('update', $this->listing);
@@ -88,6 +137,10 @@ class VacancyShow extends Component
                 + (int) ($counts[ApplicationStatus::Declined->value] ?? 0),
             'accepted' => (int) ($counts[ApplicationStatus::Accepted->value] ?? 0),
         ];
+
+        $selected = $this->selectedId === null
+            ? null
+            : $this->findApplication($this->selectedId);
 
         $applications = JobApplication::query()
             ->with(['studentProfile.user'])
@@ -119,8 +172,29 @@ class VacancyShow extends Component
                 'stats' => $stats,
                 'applications' => $applications,
                 'statuses' => ApplicationStatus::cases(),
+                'selected' => $selected,
+                'officeCanAct' => $selected !== null && $this->officePosted(),
+                'brief' => $selected ? app(ApplicationDecisionBrief::class)->for($selected) : null,
+                'rejectTemplates' => (array) config('student_applications.reject_templates', []),
             ],
             'Career Office',
         );
+    }
+
+    protected function findApplication(int $id): JobApplication
+    {
+        return JobApplication::query()
+            ->with(['studentProfile.user', 'studentProfile.program', 'studentProfile.degreeType', 'studentProfile.experiences', 'jobListing'])
+            ->where('job_listing_id', $this->listing->id)
+            ->whereKey($id)
+            ->firstOrFail();
+    }
+
+    protected function officePosted(): bool
+    {
+        $institutionId = Auth::user()?->institution_id;
+
+        return $institutionId !== null
+            && (int) $this->listing->posted_by_institution_id === (int) $institutionId;
     }
 }
