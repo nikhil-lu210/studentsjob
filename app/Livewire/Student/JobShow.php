@@ -31,6 +31,8 @@ class JobShow extends Component
 
     public bool $reportOpen = false;
 
+    public bool $progressOpen = false;
+
     public function mount(string $hash, JobIdEncoder $encoder): void
     {
         if ($this->listingForVisitor($encoder, $hash) === null) {

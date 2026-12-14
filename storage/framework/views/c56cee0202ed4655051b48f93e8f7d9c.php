@@ -250,7 +250,7 @@ if (isset($__messageOriginal)) { $message = $__messageOriginal; }
 endif;
 unset($__errorArgs, $__bag); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                         <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
-                        <a href="<?php echo e(route('student.applications')); ?>" wire:navigate class="inline-flex font-mono text-[11px] text-ink underline underline-offset-4"><?php echo e(__('View the full progress')); ?></a>
+                        <button type="button" wire:click="$set('progressOpen', true)" class="inline-flex font-mono text-[11px] text-ink underline underline-offset-4"><?php echo e(__('View the full progress')); ?></button>
                     </div>
                 <?php elseif(! $eligible): ?>
                     <p class="max-w-md rounded-lg border border-hairline bg-subtle px-4 py-2.5 text-xs text-ink leading-relaxed">
@@ -338,5 +338,61 @@ unset($__errorArgs, $__bag); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendB
 <?php $component = $__componentOriginaldae4cd48acb67888a4631e1ba48f2f93; ?>
 <?php unset($__componentOriginaldae4cd48acb67888a4631e1ba48f2f93); ?>
 <?php endif; ?>
+
+    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($existingApplication): ?>
+        <?php if (isset($component)) { $__componentOriginald2dd5680f95acb63f2bf356a716472a8 = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginald2dd5680f95acb63f2bf356a716472a8 = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.portal.modal','data' => ['wire:model' => 'progressOpen','title' => __('Application progress'),'maxWidth' => 'max-w-xl']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component->withName('portal.modal'); ?>
+<?php if ($component->shouldRender()): ?>
+<?php $__env->startComponent($component->resolveView(), $component->data()); ?>
+<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
+<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
+<?php endif; ?>
+<?php $component->withAttributes(['wire:model' => 'progressOpen','title' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute(__('Application progress')),'maxWidth' => 'max-w-xl']); ?>
+<?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::processComponentKey($component); ?>
+
+            <div class="space-y-4">
+                <p class="text-xs text-muted"><?php echo e(__('Applied :when', ['when' => $existingApplication->created_at?->timezone(config('app.business_timezone'))->format('j M Y, H:i')])); ?></p>
+                <?php if (isset($component)) { $__componentOriginal2848afca4d7148e3276c84d698f0410e = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginal2848afca4d7148e3276c84d698f0410e = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.student.application-pipeline','data' => ['application' => $existingApplication]] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component->withName('student.application-pipeline'); ?>
+<?php if ($component->shouldRender()): ?>
+<?php $__env->startComponent($component->resolveView(), $component->data()); ?>
+<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
+<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
+<?php endif; ?>
+<?php $component->withAttributes(['application' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($existingApplication)]); ?>
+<?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::processComponentKey($component); ?>
+
+<?php echo $__env->renderComponent(); ?>
+<?php endif; ?>
+<?php if (isset($__attributesOriginal2848afca4d7148e3276c84d698f0410e)): ?>
+<?php $attributes = $__attributesOriginal2848afca4d7148e3276c84d698f0410e; ?>
+<?php unset($__attributesOriginal2848afca4d7148e3276c84d698f0410e); ?>
+<?php endif; ?>
+<?php if (isset($__componentOriginal2848afca4d7148e3276c84d698f0410e)): ?>
+<?php $component = $__componentOriginal2848afca4d7148e3276c84d698f0410e; ?>
+<?php unset($__componentOriginal2848afca4d7148e3276c84d698f0410e); ?>
+<?php endif; ?>
+                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($existingApplication->internship_awaiting_confirmation): ?>
+                    <p class="text-xs text-amber-950 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2"><?php echo e(__('Accepted — awaiting Career Office confirmation before hours count.')); ?></p>
+                <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($existingApplication->rejection_reason): ?>
+                    <p class="text-xs text-ink/90"><?php echo e($existingApplication->rejection_reason); ?></p>
+                <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+            </div>
+         <?php echo $__env->renderComponent(); ?>
+<?php endif; ?>
+<?php if (isset($__attributesOriginald2dd5680f95acb63f2bf356a716472a8)): ?>
+<?php $attributes = $__attributesOriginald2dd5680f95acb63f2bf356a716472a8; ?>
+<?php unset($__attributesOriginald2dd5680f95acb63f2bf356a716472a8); ?>
+<?php endif; ?>
+<?php if (isset($__componentOriginald2dd5680f95acb63f2bf356a716472a8)): ?>
+<?php $component = $__componentOriginald2dd5680f95acb63f2bf356a716472a8; ?>
+<?php unset($__componentOriginald2dd5680f95acb63f2bf356a716472a8); ?>
+<?php endif; ?>
+    <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
 </div>
 <?php /**PATH C:\laragon\www\studentsjob\resources\views/livewire/student/job-show.blade.php ENDPATH**/ ?>

@@ -23,13 +23,9 @@
                 <span class="font-medium text-ink"><?php echo e($unregistered_company ? $company_name : ($selectedEmployer?->company_name ?? $company_name)); ?></span>
                 · <?php echo e($location); ?>
 
-                · <?php echo e(collect($employmentTypes)->first(fn ($type) => $type->value === $employment_type)?->label()); ?>
+                · <?php echo e(\App\Enums\EmploymentType::tryFrom($employment_type)?->kindLabel($is_unpaid)); ?>
 
-                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($employment_type === \App\Enums\EmploymentType::Internship->value): ?>
-                    · <?php echo e($is_unpaid ? __('Unpaid') : __('Paid')); ?>
-
-                <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
-                · <?php echo e($scheduled_hours_per_week); ?> hrs/wk · <?php echo e(trans_choice(':count place|:count places', $positions_to_fill, ['count' => $positions_to_fill])); ?>
+                · <?php echo e(__(':hours hrs/wk', ['hours' => $scheduled_hours_per_week])); ?> · <?php echo e(trans_choice(':count place|:count places', $positions_to_fill, ['count' => $positions_to_fill])); ?>
 
             </p>
             <p class="whitespace-pre-wrap text-sm leading-relaxed text-ink/90"><?php echo e($description); ?></p>

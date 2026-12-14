@@ -144,7 +144,7 @@
                                 <p class="text-xs text-red-600">{{ $message }}</p>
                             @enderror
                         @endif
-                        <a href="{{ route('student.applications') }}" wire:navigate class="inline-flex font-mono text-[11px] text-ink underline underline-offset-4">{{ __('View the full progress') }}</a>
+                        <button type="button" wire:click="$set('progressOpen', true)" class="inline-flex font-mono text-[11px] text-ink underline underline-offset-4">{{ __('View the full progress') }}</button>
                     </div>
                 @elseif (! $eligible)
                     <p class="max-w-md rounded-lg border border-hairline bg-subtle px-4 py-2.5 text-xs text-ink leading-relaxed">
@@ -197,4 +197,19 @@
             @endif
         </div>
     </x-ui.card>
+
+    @if ($existingApplication)
+        <x-portal.modal wire:model="progressOpen" :title="__('Application progress')" maxWidth="max-w-xl">
+            <div class="space-y-4">
+                <p class="text-xs text-muted">{{ __('Applied :when', ['when' => $existingApplication->created_at?->timezone(config('app.business_timezone'))->format('j M Y, H:i')]) }}</p>
+                <x-student.application-pipeline :application="$existingApplication" />
+                @if ($existingApplication->internship_awaiting_confirmation)
+                    <p class="text-xs text-amber-950 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">{{ __('Accepted — awaiting Career Office confirmation before hours count.') }}</p>
+                @endif
+                @if ($existingApplication->rejection_reason)
+                    <p class="text-xs text-ink/90">{{ $existingApplication->rejection_reason }}</p>
+                @endif
+            </div>
+        </x-portal.modal>
+    @endif
 </div>
