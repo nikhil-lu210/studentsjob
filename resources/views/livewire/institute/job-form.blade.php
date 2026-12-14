@@ -9,7 +9,12 @@
             <h1 class="text-2xl font-semibold tracking-tight text-ink">{{ $title }}</h1>
             <p class="text-sm text-muted">
                 <span class="font-medium text-ink">{{ $unregistered_company ? $company_name : ($selectedEmployer?->company_name ?? $company_name) }}</span>
-                · {{ $location }} · {{ $scheduled_hours_per_week }} hrs/wk · {{ trans_choice(':count place|:count places', $positions_to_fill, ['count' => $positions_to_fill]) }}
+                · {{ $location }}
+                · {{ collect($employmentTypes)->first(fn ($type) => $type->value === $employment_type)?->label() }}
+                @if ($employment_type === \App\Enums\EmploymentType::Internship->value)
+                    · {{ $is_unpaid ? __('Unpaid') : __('Paid') }}
+                @endif
+                · {{ $scheduled_hours_per_week }} hrs/wk · {{ trans_choice(':count place|:count places', $positions_to_fill, ['count' => $positions_to_fill]) }}
             </p>
             <p class="whitespace-pre-wrap text-sm leading-relaxed text-ink/90">{{ $description }}</p>
             <div class="flex flex-wrap gap-2 border-t border-hairline pt-4">
@@ -61,32 +66,59 @@
                     <x-form.error name="title" />
                 </x-form.field>
 
-                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    <x-form.field>
-                        <x-form.label required>{{ __('Sector') }}</x-form.label>
-                        <x-form.select2-tags
-                            model="sector_id"
-                            :value="$sector_id"
-                            :placeholder="__('Select or type a sector')"
-                            :options="$sectors->map(fn ($sector) => ['value' => $sector->id, 'label' => $sector->name])->values()->all()"
-                        />
-                        <x-form.error name="sector_id" />
-                    </x-form.field>
+                <x-form.field>
+                    <x-form.label required>{{ __('Sector') }}</x-form.label>
+                    <x-form.select2-tags
+                        model="sector_id"
+                        :value="$sector_id"
+                        :placeholder="__('Select or type a sector')"
+                        :options="$sectors->map(fn ($sector) => ['value' => $sector->id, 'label' => $sector->name])->values()->all()"
+                    />
+                    <x-form.error name="sector_id" />
+                </x-form.field>
 
-                    <x-form.field>
-                        <x-form.label required>{{ __('Type') }}</x-form.label>
-                        <x-form.nice-select
-                            model="employment_type"
-                            :value="$employment_type"
-                            :options="collect($employmentTypes)->map(fn ($type) => ['value' => $type->value, 'label' => $type->label()])->values()->all()"
-                        />
-                        <x-form.error name="employment_type" />
-                    </x-form.field>
-                </div>
+                <x-form.field>
+                    <x-form.label required>{{ __('Role') }}</x-form.label>
+                    <x-form.choice-group
+                        model="employment_type"
+                        :value="$employment_type"
+                        :options="collect($employmentTypes)->map(fn ($type) => ['value' => $type->value, 'label' => $type->label()])->values()->all()"
+                    />
+                    <x-form.error name="employment_type" />
+                    @if ($employment_type === \App\Enums\EmploymentType::Internship->value)
+                        <p class="mt-2 text-xs text-muted">{{ __('When a student accepts, the Career Office confirms the match before the hours count.') }}</p>
+                    @endif
+                </x-form.field>
 
-                <x-form.checkbox wire:model.live="is_unpaid">{{ __('Unpaid role') }}</x-form.checkbox>
+                @if ($employment_type === \App\Enums\EmploymentType::Internship->value)
+                <x-form.field>
+                    <x-form.label required>{{ __('Pay') }}</x-form.label>
+                    <div class="flex flex-wrap gap-2" role="radiogroup">
+                        <button
+                            type="button"
+                            wire:click="$set('is_unpaid', false)"
+                            aria-pressed="{{ $is_unpaid ? 'false' : 'true' }}"
+                            @class([
+                                'rounded-lg border px-3.5 py-2 text-sm transition-colors',
+                                'border-ink bg-ink text-paper' => ! $is_unpaid,
+                                'border-hairline bg-paper text-ink hover:border-ink' => $is_unpaid,
+                            ])
+                        >{{ __('Paid') }}</button>
+                        <button
+                            type="button"
+                            wire:click="$set('is_unpaid', true)"
+                            aria-pressed="{{ $is_unpaid ? 'true' : 'false' }}"
+                            @class([
+                                'rounded-lg border px-3.5 py-2 text-sm transition-colors',
+                                'border-ink bg-ink text-paper' => $is_unpaid,
+                                'border-hairline bg-paper text-ink hover:border-ink' => ! $is_unpaid,
+                            ])
+                        >{{ __('Unpaid') }}</button>
+                    </div>
+                </x-form.field>
+                @endif
 
-                @unless ($is_unpaid)
+                @unless ($employment_type === \App\Enums\EmploymentType::Internship->value && $is_unpaid)
                     <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
                         <x-form.field>
                             <x-form.label required>{{ __('Pay min (EUR)') }}</x-form.label>

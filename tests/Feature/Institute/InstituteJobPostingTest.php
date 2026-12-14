@@ -78,7 +78,7 @@ class InstituteJobPostingTest extends TestCase
         $input = [
             'title' => 'Weekend café shifts',
             'sector_id' => $sector->id,
-            'employment_type' => EmploymentType::PartTime->value,
+            'employment_type' => EmploymentType::Internship->value,
             'is_unpaid' => true,
             'scheduled_hours_per_week' => 6,
             'work_days' => ['sat'],

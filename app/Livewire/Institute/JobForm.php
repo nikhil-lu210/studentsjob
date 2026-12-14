@@ -110,15 +110,42 @@ class JobForm extends Component
         }
     }
 
+    public function updatedEmploymentType(string $value): void
+    {
+        if ($value !== EmploymentType::Internship->value) {
+            $this->is_unpaid = false;
+            $this->restorePayPeriod();
+        }
+    }
+
     public function updatedIsUnpaid(bool $value): void
     {
+        if ($this->employment_type !== EmploymentType::Internship->value) {
+            $this->is_unpaid = false;
+            $this->restorePayPeriod();
+
+            return;
+        }
+
         if ($value) {
             $this->pay_min = null;
             $this->pay_max = null;
             $this->pay_period = null;
-        } elseif ($this->pay_period === null) {
+        } else {
+            $this->restorePayPeriod();
+        }
+    }
+
+    protected function restorePayPeriod(): void
+    {
+        if ($this->pay_period === null || $this->pay_period === '') {
             $this->pay_period = PayPeriod::Hourly->value;
         }
+    }
+
+    protected function internshipIsUnpaid(): bool
+    {
+        return $this->employment_type === EmploymentType::Internship->value && $this->is_unpaid;
     }
 
     public function saveDraft(SaveInstituteJobListing $save): void
@@ -231,10 +258,10 @@ class JobForm extends Component
             'title' => $this->title,
             'sector_id' => $sector->id,
             'employment_type' => $this->employment_type,
-            'is_unpaid' => $this->is_unpaid,
-            'pay_min' => $this->pay_min !== null && $this->pay_min !== '' ? $this->pay_min : null,
-            'pay_max' => $this->pay_max !== null && $this->pay_max !== '' ? $this->pay_max : null,
-            'pay_period' => $this->is_unpaid ? null : $this->pay_period,
+            'is_unpaid' => $this->internshipIsUnpaid(),
+            'pay_min' => $this->internshipIsUnpaid() || $this->pay_min === null || $this->pay_min === '' ? null : $this->pay_min,
+            'pay_max' => $this->internshipIsUnpaid() || $this->pay_max === null || $this->pay_max === '' ? null : $this->pay_max,
+            'pay_period' => $this->internshipIsUnpaid() ? null : $this->pay_period,
             'scheduled_hours_per_week' => $this->scheduled_hours_per_week,
             'positions_to_fill' => $this->positions_to_fill,
             'work_days' => $this->work_days,

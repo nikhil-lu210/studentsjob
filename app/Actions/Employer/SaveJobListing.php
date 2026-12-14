@@ -140,7 +140,17 @@ class SaveJobListing
                 return;
             }
 
+            $type = EmploymentType::tryFrom((string) ($input['employment_type'] ?? ''));
             $unpaid = (bool) ($input['is_unpaid'] ?? false);
+
+            if ($unpaid && $type !== EmploymentType::Internship) {
+                $validator->errors()->add(
+                    'is_unpaid',
+                    __('Only an internship can be unpaid. Part-time and full-time roles must be paid.'),
+                );
+
+                return;
+            }
 
             if ($unpaid) {
                 if (($input['pay_min'] ?? null) !== null || ($input['pay_max'] ?? null) !== null || ($input['pay_period'] ?? null) !== null) {

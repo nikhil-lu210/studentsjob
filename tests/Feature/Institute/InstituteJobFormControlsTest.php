@@ -83,7 +83,7 @@ class InstituteJobFormControlsTest extends TestCase
             ->set('employer_id', $employer->id)
             ->set('title', 'Hotel floor runner')
             ->set('sector_id', $sector->id)
-            ->set('employment_type', 'part_time')
+            ->set('employment_type', 'internship')
             ->set('is_unpaid', true)
             ->set('scheduled_hours_per_week', 8)
             ->set('work_days', ['thu', 'fri'])

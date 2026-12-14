@@ -128,7 +128,7 @@ class EmployerJobListingTest extends TestCase
         $listing = app(SaveJobListing::class)->handle($employer->user, [
             'title' => 'Safe role',
             'sector_id' => $sector->id,
-            'employment_type' => EmploymentType::PartTime->value,
+            'employment_type' => EmploymentType::Internship->value,
             'is_unpaid' => true,
             'scheduled_hours_per_week' => 4,
             'work_days' => ['mon'],
@@ -154,7 +154,7 @@ class EmployerJobListingTest extends TestCase
             app(SaveJobListing::class)->handle($employer->user, [
                 'title' => 'Too many hours',
                 'sector_id' => $sector->id,
-                'employment_type' => EmploymentType::PartTime->value,
+                'employment_type' => EmploymentType::Internship->value,
                 'is_unpaid' => true,
                 'scheduled_hours_per_week' => 20,
                 'work_days' => ['mon', 'tue'],
@@ -203,7 +203,7 @@ class EmployerJobListingTest extends TestCase
             app(SaveJobListing::class)->handle($employer->user, [
                 'title' => 'Harbour evening waiter',
                 'sector_id' => $sector->id,
-                'employment_type' => EmploymentType::PartTime->value,
+                'employment_type' => EmploymentType::Internship->value,
                 'is_unpaid' => true,
                 'scheduled_hours_per_week' => 12,
                 'work_days' => ['fri'],

@@ -209,6 +209,22 @@ class JobListingPublishedScopeTest extends TestCase
         ]);
     }
 
+    public function test_part_time_cannot_be_unpaid(): void
+    {
+        $sector = Sector::factory()->create();
+
+        $this->expectException(ValidationException::class);
+
+        JobListing::factory()->create([
+            'sector_id' => $sector->id,
+            'employment_type' => EmploymentType::PartTime,
+            'is_unpaid' => true,
+            'pay_min' => null,
+            'pay_max' => null,
+            'pay_period' => null,
+        ]);
+    }
+
     public function test_unpaid_job_must_not_have_pay_figures(): void
     {
         $sector = Sector::factory()->create();

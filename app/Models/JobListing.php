@@ -284,6 +284,12 @@ class JobListing extends Model
     public function assertPayRules(): void
     {
         if ($this->is_unpaid) {
+            if ($this->employment_type !== EmploymentType::Internship) {
+                throw ValidationException::withMessages([
+                    'is_unpaid' => __('Only an internship can be unpaid. Part-time and full-time roles must be paid.'),
+                ]);
+            }
+
             if ($this->pay_min !== null || $this->pay_max !== null || $this->pay_period !== null) {
                 throw ValidationException::withMessages([
                     'pay_min' => __('An unpaid role must not have pay figures or a pay period.'),
