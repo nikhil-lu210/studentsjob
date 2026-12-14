@@ -34,7 +34,31 @@
 
                 <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                     <div>
-                        <p class="font-semibold text-ink"><?php echo e($application->jobListing?->title); ?></p>
+                        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($application->jobListing): ?>
+                            <?php if (isset($component)) { $__componentOriginal53c8ea1bcac87d7ec7770e05eb436303 = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginal53c8ea1bcac87d7ec7770e05eb436303 = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.ui.entity-link','data' => ['href' => route('student.jobs.show', $encoder->encode($application->jobListing->id)),'class' => 'font-semibold']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component->withName('ui.entity-link'); ?>
+<?php if ($component->shouldRender()): ?>
+<?php $__env->startComponent($component->resolveView(), $component->data()); ?>
+<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
+<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
+<?php endif; ?>
+<?php $component->withAttributes(['href' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute(route('student.jobs.show', $encoder->encode($application->jobListing->id))),'class' => 'font-semibold']); ?>
+<?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::processComponentKey($component); ?>
+<?php echo e($application->jobListing->title); ?> <?php echo $__env->renderComponent(); ?>
+<?php endif; ?>
+<?php if (isset($__attributesOriginal53c8ea1bcac87d7ec7770e05eb436303)): ?>
+<?php $attributes = $__attributesOriginal53c8ea1bcac87d7ec7770e05eb436303; ?>
+<?php unset($__attributesOriginal53c8ea1bcac87d7ec7770e05eb436303); ?>
+<?php endif; ?>
+<?php if (isset($__componentOriginal53c8ea1bcac87d7ec7770e05eb436303)): ?>
+<?php $component = $__componentOriginal53c8ea1bcac87d7ec7770e05eb436303; ?>
+<?php unset($__componentOriginal53c8ea1bcac87d7ec7770e05eb436303); ?>
+<?php endif; ?>
+                        <?php else: ?>
+                            <p class="font-semibold text-ink">—</p>
+                        <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                         <p class="mt-1 text-xs text-muted"><?php echo e($application->jobListing?->company_name); ?> · <?php echo e($application->jobListing?->location); ?></p>
                         <p class="mt-1 text-xs text-muted"><?php echo e(__('Applied :when', ['when' => $application->created_at?->timezone(config('app.timezone'))->format('j M Y')])); ?></p>
                     </div>

@@ -7,7 +7,6 @@ use App\Livewire\Concerns\BelongsToInstitution;
 use App\Livewire\Concerns\InteractsWithPortal;
 use App\Models\Employer;
 use App\Models\EmployerInstitution;
-use App\Models\JobApplication;
 use App\Models\JobListing;
 use App\Support\Jobs\JobIdEncoder;
 use Illuminate\Support\Facades\Auth;
@@ -22,27 +21,7 @@ class EmployerShow extends Component
 
     public function mount(Employer $employer): void
     {
-        $institutionId = (int) Auth::user()->institution_id;
-
-        $partner = EmployerInstitution::query()
-            ->where('employer_id', $employer->id)
-            ->where('institution_id', $institutionId)
-            ->exists();
-
-        $postedHere = JobListing::query()
-            ->where('employer_id', $employer->id)
-            ->where('posted_by_institution_id', $institutionId)
-            ->exists();
-
-        $studentApplied = JobApplication::query()
-            ->whereHas('studentProfile', fn ($profile) => $profile->where('institution_id', $institutionId))
-            ->whereHas('jobListing', fn ($listing) => $listing->where('employer_id', $employer->id))
-            ->exists();
-
-        if (! $partner && ! $postedHere && ! $studentApplied) {
-            abort(404);
-        }
-
+        $this->institutionId();
         $this->employer = $employer->load('user');
     }
 

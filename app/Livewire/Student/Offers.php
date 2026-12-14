@@ -7,6 +7,7 @@ use App\Actions\Student\DeclineOffer;
 use App\Enums\ApplicationStatus;
 use App\Livewire\Concerns\InteractsWithPortal;
 use App\Models\JobApplication;
+use App\Support\Jobs\JobIdEncoder;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 
@@ -43,7 +44,10 @@ class Offers extends Component
             'offers',
             'Offers',
             'Open offers',
-            ['offers' => $offers],
+            [
+                'offers' => $offers,
+                'encoder' => app(JobIdEncoder::class),
+            ],
             'Student Portal',
         );
     }

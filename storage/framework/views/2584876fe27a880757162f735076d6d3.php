@@ -184,7 +184,27 @@
 <?php $component->withAttributes([]); ?>
 <?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::processComponentKey($component); ?>
 
-                        <p class="truncate font-medium text-ink"><?php echo e($profile->user?->name); ?></p>
+                        <?php if (isset($component)) { $__componentOriginal53c8ea1bcac87d7ec7770e05eb436303 = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginal53c8ea1bcac87d7ec7770e05eb436303 = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.ui.entity-link','data' => ['href' => route('institute.students.show', $profile),'class' => 'block truncate font-medium']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component->withName('ui.entity-link'); ?>
+<?php if ($component->shouldRender()): ?>
+<?php $__env->startComponent($component->resolveView(), $component->data()); ?>
+<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
+<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
+<?php endif; ?>
+<?php $component->withAttributes(['href' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute(route('institute.students.show', $profile)),'class' => 'block truncate font-medium']); ?>
+<?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::processComponentKey($component); ?>
+<?php echo e($profile->user?->name); ?> <?php echo $__env->renderComponent(); ?>
+<?php endif; ?>
+<?php if (isset($__attributesOriginal53c8ea1bcac87d7ec7770e05eb436303)): ?>
+<?php $attributes = $__attributesOriginal53c8ea1bcac87d7ec7770e05eb436303; ?>
+<?php unset($__attributesOriginal53c8ea1bcac87d7ec7770e05eb436303); ?>
+<?php endif; ?>
+<?php if (isset($__componentOriginal53c8ea1bcac87d7ec7770e05eb436303)): ?>
+<?php $component = $__componentOriginal53c8ea1bcac87d7ec7770e05eb436303; ?>
+<?php unset($__componentOriginal53c8ea1bcac87d7ec7770e05eb436303); ?>
+<?php endif; ?>
                         <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($profile->user?->hasRole('alumni')): ?>
                             <p class="mt-0.5 font-mono text-[10px] uppercase tracking-wider text-muted"><?php echo e(__('Alumni')); ?></p>
                         <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>

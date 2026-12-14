@@ -59,7 +59,7 @@
                 <tr class="transition-colors hover:bg-subtle" wire:key="employer-job-{{ $listing->id }}">
                     <x-ui.data-table-td>
                         <div class="min-w-0 pr-2">
-                            <p class="truncate font-medium text-ink">{{ $listing->title }}</p>
+                            <x-ui.entity-link :href="route('employer.jobs.applicants', $hash)" class="block truncate font-medium">{{ $listing->title }}</x-ui.entity-link>
                             <p class="mt-0.5 truncate text-xs text-muted">
                                 {{ $listing->location ?: '—' }}
                                 <span class="opacity-40">·</span> {{ $listing->employment_type->label() }}

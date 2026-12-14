@@ -54,7 +54,7 @@
                 @endphp
                 <tr class="transition-colors hover:bg-subtle" wire:key="approval-student-{{ $profile->id }}">
                     <x-ui.data-table-td>
-                        <p class="truncate font-medium text-ink">{{ $profile->user?->name }}</p>
+                        <x-ui.entity-link :href="route('institute.students.show', $profile)" class="block truncate font-medium">{{ $profile->user?->name }}</x-ui.entity-link>
                         <p class="mt-0.5 truncate text-xs text-muted">{{ $profile->user?->email }}</p>
                     </x-ui.data-table-td>
                     <x-ui.data-table-td>

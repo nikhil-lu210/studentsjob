@@ -12,7 +12,11 @@
                 @endif
             </div>
             <p class="text-sm text-muted">
-                {{ $listing->company_name }}
+                @if ($listing->employer)
+                    <x-ui.entity-link :href="route('institute.employers.show', $listing->employer)">{{ $listing->company_name }}</x-ui.entity-link>
+                @else
+                    {{ $listing->company_name }}
+                @endif
                 @if ($listing->location)
                     <span class="opacity-40">·</span> {{ $listing->location }}
                 @endif
@@ -112,7 +116,11 @@
                     @endphp
                     <tr class="transition-colors hover:bg-subtle/80" wire:key="vacancy-app-{{ $application->id }}">
                         <x-ui.data-table-td>
-                            <p class="font-medium text-ink">{{ $application->studentProfile?->user?->name ?? '—' }}</p>
+                            @if ($application->studentProfile)
+                                <x-ui.entity-link :href="route('institute.students.show', $application->studentProfile)" class="font-medium">{{ $application->studentProfile->user?->name ?? '—' }}</x-ui.entity-link>
+                            @else
+                                <p class="font-medium text-ink">—</p>
+                            @endif
                             <p class="mt-0.5 truncate text-xs text-muted">{{ $application->studentProfile?->user?->email }}</p>
                         </x-ui.data-table-td>
                         <x-ui.data-table-td>

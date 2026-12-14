@@ -40,10 +40,14 @@
                 @endphp
                 <tr class="transition-colors hover:bg-subtle" wire:key="reported-listing-{{ $listing->id }}">
                     <x-ui.data-table-td>
-                        <p class="truncate font-medium text-ink">{{ $listing->title }}</p>
+                        <x-ui.entity-link :href="route('institute.vacancies.show', $hash)" class="block truncate font-medium">{{ $listing->title }}</x-ui.entity-link>
                     </x-ui.data-table-td>
                     <x-ui.data-table-td>
-                        <p class="truncate text-sm text-ink">{{ $listing->company_name }}</p>
+                        @if ($listing->employer)
+                            <x-ui.entity-link :href="route('institute.employers.show', $listing->employer)" class="block truncate text-sm">{{ $listing->company_name }}</x-ui.entity-link>
+                        @else
+                            <p class="truncate text-sm text-ink">{{ $listing->company_name }}</p>
+                        @endif
                     </x-ui.data-table-td>
                     <x-ui.data-table-td>
                         <div class="min-w-0 space-y-1.5">

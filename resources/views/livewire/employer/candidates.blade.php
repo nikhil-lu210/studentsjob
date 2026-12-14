@@ -91,7 +91,13 @@
                 </div>
                 <div class="flex justify-between gap-3">
                     <dt class="text-muted">{{ __('Applied for') }}</dt>
-                    <dd class="text-right text-ink">{{ $application?->jobListing?->title ?? '—' }}</dd>
+                    <dd class="text-right text-ink">
+                        @if ($application?->jobListing)
+                            <x-ui.entity-link :href="route('employer.jobs.applicants', app(\App\Support\Jobs\JobIdEncoder::class)->encode($application->jobListing->id))">{{ $application->jobListing->title }}</x-ui.entity-link>
+                        @else
+                            —
+                        @endif
+                    </dd>
                 </div>
             </dl>
         @else

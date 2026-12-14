@@ -184,7 +184,7 @@ class VacancyShow extends Component
     protected function findApplication(int $id): JobApplication
     {
         return JobApplication::query()
-            ->with(['studentProfile.user', 'studentProfile.program', 'studentProfile.degreeType', 'studentProfile.experiences', 'jobListing'])
+            ->with(['studentProfile.user', 'studentProfile.program', 'studentProfile.degreeType', 'studentProfile.experiences', 'jobListing.employer'])
             ->where('job_listing_id', $this->listing->id)
             ->whereKey($id)
             ->firstOrFail();

@@ -221,7 +221,27 @@
 <?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::processComponentKey($component); ?>
 
                         <div class="min-w-0 pr-2">
-                            <p class="truncate font-medium text-ink"><?php echo e($listing->title); ?></p>
+                            <?php if (isset($component)) { $__componentOriginal53c8ea1bcac87d7ec7770e05eb436303 = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginal53c8ea1bcac87d7ec7770e05eb436303 = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.ui.entity-link','data' => ['href' => route('institute.vacancies.show', $hash),'class' => 'block truncate font-medium']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component->withName('ui.entity-link'); ?>
+<?php if ($component->shouldRender()): ?>
+<?php $__env->startComponent($component->resolveView(), $component->data()); ?>
+<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
+<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
+<?php endif; ?>
+<?php $component->withAttributes(['href' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute(route('institute.vacancies.show', $hash)),'class' => 'block truncate font-medium']); ?>
+<?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::processComponentKey($component); ?>
+<?php echo e($listing->title); ?> <?php echo $__env->renderComponent(); ?>
+<?php endif; ?>
+<?php if (isset($__attributesOriginal53c8ea1bcac87d7ec7770e05eb436303)): ?>
+<?php $attributes = $__attributesOriginal53c8ea1bcac87d7ec7770e05eb436303; ?>
+<?php unset($__attributesOriginal53c8ea1bcac87d7ec7770e05eb436303); ?>
+<?php endif; ?>
+<?php if (isset($__componentOriginal53c8ea1bcac87d7ec7770e05eb436303)): ?>
+<?php $component = $__componentOriginal53c8ea1bcac87d7ec7770e05eb436303; ?>
+<?php unset($__componentOriginal53c8ea1bcac87d7ec7770e05eb436303); ?>
+<?php endif; ?>
                             <p class="mt-0.5 truncate text-xs text-muted">
                                 <?php echo e($listing->location ?: '—'); ?>
 
@@ -256,7 +276,31 @@
 <?php $component->withAttributes([]); ?>
 <?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::processComponentKey($component); ?>
 
-                        <p class="truncate text-sm text-ink"><?php echo e($listing->company_name); ?></p>
+                        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($listing->employer): ?>
+                            <?php if (isset($component)) { $__componentOriginal53c8ea1bcac87d7ec7770e05eb436303 = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginal53c8ea1bcac87d7ec7770e05eb436303 = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.ui.entity-link','data' => ['href' => route('institute.employers.show', $listing->employer),'class' => 'block truncate text-sm']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component->withName('ui.entity-link'); ?>
+<?php if ($component->shouldRender()): ?>
+<?php $__env->startComponent($component->resolveView(), $component->data()); ?>
+<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
+<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
+<?php endif; ?>
+<?php $component->withAttributes(['href' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute(route('institute.employers.show', $listing->employer)),'class' => 'block truncate text-sm']); ?>
+<?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::processComponentKey($component); ?>
+<?php echo e($listing->company_name); ?> <?php echo $__env->renderComponent(); ?>
+<?php endif; ?>
+<?php if (isset($__attributesOriginal53c8ea1bcac87d7ec7770e05eb436303)): ?>
+<?php $attributes = $__attributesOriginal53c8ea1bcac87d7ec7770e05eb436303; ?>
+<?php unset($__attributesOriginal53c8ea1bcac87d7ec7770e05eb436303); ?>
+<?php endif; ?>
+<?php if (isset($__componentOriginal53c8ea1bcac87d7ec7770e05eb436303)): ?>
+<?php $component = $__componentOriginal53c8ea1bcac87d7ec7770e05eb436303; ?>
+<?php unset($__componentOriginal53c8ea1bcac87d7ec7770e05eb436303); ?>
+<?php endif; ?>
+                        <?php else: ?>
+                            <p class="truncate text-sm text-ink"><?php echo e($listing->company_name); ?></p>
+                        <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                         <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($unregistered): ?>
                             <p class="mt-1 font-mono text-[10px] uppercase tracking-wider text-muted"><?php echo e(__('Not registered in portal')); ?></p>
                         <?php elseif($listing->posted_by_institution_id): ?>

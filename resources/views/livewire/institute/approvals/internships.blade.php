@@ -35,14 +35,26 @@
                 <tr class="transition-colors hover:bg-subtle" wire:key="approval-internship-{{ $application->id }}">
                     <x-ui.data-table-td>
                         <div class="min-w-0 pr-2">
-                            <p class="truncate font-medium text-ink">{{ $application->studentProfile?->user?->name ?? '—' }}</p>
+                            @if ($application->studentProfile)
+                                <x-ui.entity-link :href="route('institute.students.show', $application->studentProfile)" class="block truncate font-medium">{{ $application->studentProfile->user?->name ?? '—' }}</x-ui.entity-link>
+                            @else
+                                <p class="truncate font-medium text-ink">—</p>
+                            @endif
                             <p class="mt-0.5 truncate text-xs text-muted">{{ $application->studentProfile?->user?->email ?? '—' }}</p>
                         </div>
                     </x-ui.data-table-td>
                     <x-ui.data-table-td>
                         <div class="min-w-0 pr-2">
-                            <p class="truncate text-sm text-ink">{{ $application->jobListing?->title ?? '—' }}</p>
-                            <p class="mt-0.5 truncate text-xs text-muted">{{ $application->jobListing?->company_name ?? '—' }}</p>
+                            @if ($application->jobListing)
+                                <x-ui.entity-link :href="route('institute.vacancies.show', $encoder->encode($application->jobListing->id))" class="block truncate text-sm">{{ $application->jobListing->title }}</x-ui.entity-link>
+                            @else
+                                <p class="truncate text-sm text-ink">—</p>
+                            @endif
+                            @if ($application->jobListing?->employer)
+                                <x-ui.entity-link :href="route('institute.employers.show', $application->jobListing->employer)" class="mt-0.5 block truncate text-xs text-muted">{{ $application->jobListing->company_name }}</x-ui.entity-link>
+                            @else
+                                <p class="mt-0.5 truncate text-xs text-muted">{{ $application->jobListing?->company_name ?? '—' }}</p>
+                            @endif
                         </div>
                     </x-ui.data-table-td>
                     <x-ui.data-table-td muted>
@@ -63,11 +75,19 @@
         @if ($selected)
             <div class="space-y-5 p-1">
                 <div class="space-y-1">
-                    <p class="text-lg font-semibold tracking-tight text-ink">{{ $selected->studentProfile?->user?->name }}</p>
+                    @if ($selected->studentProfile)
+                        <x-ui.entity-link :href="route('institute.students.show', $selected->studentProfile)" class="text-lg font-semibold tracking-tight">{{ $selected->studentProfile->user?->name }}</x-ui.entity-link>
+                    @endif
                     <p class="text-sm text-muted">
-                        {{ $selected->jobListing?->title }}
+                        @if ($selected->jobListing)
+                            <x-ui.entity-link :href="route('institute.vacancies.show', $encoder->encode($selected->jobListing->id))" class="text-sm">{{ $selected->jobListing->title }}</x-ui.entity-link>
+                        @endif
                         <span class="opacity-40">·</span>
-                        {{ $selected->jobListing?->company_name }}
+                        @if ($selected->jobListing?->employer)
+                            <x-ui.entity-link :href="route('institute.employers.show', $selected->jobListing->employer)" class="text-sm text-muted">{{ $selected->jobListing->company_name }}</x-ui.entity-link>
+                        @else
+                            {{ $selected->jobListing?->company_name }}
+                        @endif
                     </p>
                 </div>
 

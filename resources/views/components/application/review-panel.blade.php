@@ -15,7 +15,11 @@
 
 <div class="space-y-5">
     <div>
-        <p class="text-lg font-semibold text-ink">{{ $profile?->user?->name ?? '—' }}</p>
+        @if ($profile)
+            <x-ui.entity-link :href="route('institute.students.show', $profile)" class="text-lg font-semibold">{{ $profile->user?->name ?? '—' }}</x-ui.entity-link>
+        @else
+            <p class="text-lg font-semibold text-ink">—</p>
+        @endif
         <p class="mt-1 text-sm text-muted">{{ $profile?->user?->email }}</p>
         <p class="mt-1 font-mono text-xs text-muted">{{ __('Applied :when', ['when' => $selected->created_at?->timezone(config('app.business_timezone'))->format('d M Y, H:i')]) }}</p>
     </div>
@@ -41,8 +45,19 @@
 
     <div>
         <p class="font-mono text-[10px] uppercase tracking-wider text-muted">{{ __('Role') }}</p>
-        <p class="mt-1 text-sm font-medium text-ink">{{ $listing?->title }}</p>
-        <p class="text-xs text-muted">{{ $listing?->company_name }} · {{ $listing?->scheduled_hours_per_week }} {{ __('h / week') }}</p>
+        @if ($listing)
+            <x-ui.entity-link :href="route('institute.vacancies.show', app(\App\Support\Jobs\JobIdEncoder::class)->encode($listing->id))" class="mt-1 text-sm font-medium">{{ $listing->title }}</x-ui.entity-link>
+        @else
+            <p class="mt-1 text-sm font-medium text-ink">—</p>
+        @endif
+        <p class="text-xs text-muted">
+            @if ($listing?->employer)
+                <x-ui.entity-link :href="route('institute.employers.show', $listing->employer)" class="text-xs text-muted">{{ $listing->company_name }}</x-ui.entity-link>
+            @else
+                {{ $listing?->company_name }}
+            @endif
+            · {{ $listing?->scheduled_hours_per_week }} {{ __('h / week') }}
+        </p>
     </div>
 
     <div>

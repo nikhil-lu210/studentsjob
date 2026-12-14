@@ -141,7 +141,7 @@ class Applications extends Component
         $selected = $this->selectedId === null
             ? null
             : JobApplication::query()
-                ->with(['studentProfile.user', 'studentProfile.program', 'studentProfile.degreeType', 'studentProfile.experiences', 'jobListing'])
+                ->with(['studentProfile.user', 'studentProfile.program', 'studentProfile.degreeType', 'studentProfile.experiences', 'jobListing.employer'])
                 ->find($this->selectedId);
 
         $active = match ($this->filter) {
@@ -173,7 +173,7 @@ class Applications extends Component
         $institutionId = Auth::user()?->institution_id;
 
         return JobApplication::query()
-            ->with(['studentProfile.user', 'studentProfile.program', 'jobListing'])
+            ->with(['studentProfile.user', 'studentProfile.program', 'jobListing.employer'])
             ->whereKey($id)
             ->whereHas('studentProfile', function ($profile) use ($institutionId): void {
                 $profile->where('institution_id', $institutionId)

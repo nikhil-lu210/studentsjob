@@ -21,7 +21,11 @@
             <x-ui.card class="space-y-4">
                 <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                     <div>
-                        <p class="font-semibold text-ink">{{ $application->jobListing?->title }}</p>
+                        @if ($application->jobListing)
+                            <x-ui.entity-link :href="route('student.jobs.show', $encoder->encode($application->jobListing->id))" class="font-semibold">{{ $application->jobListing->title }}</x-ui.entity-link>
+                        @else
+                            <p class="font-semibold text-ink">—</p>
+                        @endif
                         <p class="mt-1 text-xs text-muted">{{ $application->jobListing?->company_name }} · {{ $application->jobListing?->location }}</p>
                         <p class="mt-1 text-xs text-muted">{{ __('Applied :when', ['when' => $application->created_at?->timezone(config('app.timezone'))->format('j M Y')]) }}</p>
                     </div>

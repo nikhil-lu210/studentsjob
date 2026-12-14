@@ -9,6 +9,7 @@ use App\Livewire\Concerns\BelongsToInstitution;
 use App\Livewire\Concerns\InteractsWithPortal;
 use App\Livewire\Concerns\WithSearchableTable;
 use App\Models\JobApplication;
+use App\Support\Jobs\JobIdEncoder;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 
@@ -68,7 +69,7 @@ class Internships extends Component
         $institutionId = Auth::user()?->institution_id;
 
         $pending = JobApplication::query()
-            ->with(['jobListing', 'studentProfile.user'])
+            ->with(['jobListing.employer', 'studentProfile.user'])
             ->when($institutionId === null, fn ($q) => $q->whereRaw('1 = 0'))
             ->when($institutionId !== null, function ($q) use ($institutionId): void {
                 $q->where('status', ApplicationStatus::Accepted)
@@ -94,7 +95,7 @@ class Internships extends Component
         $selected = null;
         if ($this->selectedApplicationId !== null && $institutionId !== null) {
             $selected = JobApplication::query()
-                ->with(['jobListing', 'studentProfile.user'])
+                ->with(['jobListing.employer', 'studentProfile.user'])
                 ->where('status', ApplicationStatus::Accepted)
                 ->where('internship_awaiting_confirmation', true)
                 ->whereHas('studentProfile', fn ($profile) => $profile->where('institution_id', $institutionId))
@@ -106,7 +107,11 @@ class Internships extends Component
             'approvals-internships',
             'Applications',
             'Internship confirmations',
-            compact('pending', 'selected'),
+            [
+                'pending' => $pending,
+                'selected' => $selected,
+                'encoder' => app(JobIdEncoder::class),
+            ],
             'Career Office',
         );
     }

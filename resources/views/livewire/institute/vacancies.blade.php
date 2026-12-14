@@ -81,7 +81,7 @@
                 <tr class="transition-colors hover:bg-subtle" wire:key="vacancy-{{ $listing->id }}">
                     <x-ui.data-table-td>
                         <div class="min-w-0 pr-2">
-                            <p class="truncate font-medium text-ink">{{ $listing->title }}</p>
+                            <x-ui.entity-link :href="route('institute.vacancies.show', $hash)" class="block truncate font-medium">{{ $listing->title }}</x-ui.entity-link>
                             <p class="mt-0.5 truncate text-xs text-muted">
                                 {{ $listing->location ?: '—' }}
                                 <span class="opacity-40">·</span>
@@ -93,7 +93,11 @@
                         </div>
                     </x-ui.data-table-td>
                     <x-ui.data-table-td>
-                        <p class="truncate text-sm text-ink">{{ $listing->company_name }}</p>
+                        @if ($listing->employer)
+                            <x-ui.entity-link :href="route('institute.employers.show', $listing->employer)" class="block truncate text-sm">{{ $listing->company_name }}</x-ui.entity-link>
+                        @else
+                            <p class="truncate text-sm text-ink">{{ $listing->company_name }}</p>
+                        @endif
                         @if ($unregistered)
                             <p class="mt-1 font-mono text-[10px] uppercase tracking-wider text-muted">{{ __('Not registered in portal') }}</p>
                         @elseif ($listing->posted_by_institution_id)

@@ -22,7 +22,7 @@
             @foreach ($employers as $employer)
                 <tr class="transition-colors hover:bg-subtle" wire:key="employer-{{ $employer->id }}">
                     <x-ui.data-table-td>
-                        <p class="truncate font-medium text-ink">{{ $employer->company_name }}</p>
+                        <x-ui.entity-link :href="route('institute.employers.show', $employer)" class="block truncate font-medium">{{ $employer->company_name }}</x-ui.entity-link>
                     </x-ui.data-table-td>
                     <x-ui.data-table-td muted>
                         <span class="truncate">{{ $employer->user?->email }}</span>

@@ -33,7 +33,7 @@ class JobShow extends Component
 
     public function mount(string $hash, JobIdEncoder $encoder): void
     {
-        if ($encoder->findPublished($hash) === null) {
+        if ($this->listingForVisitor($encoder, $hash) === null) {
             abort(404);
         }
 
@@ -71,7 +71,7 @@ class JobShow extends Component
 
     public function render(JobIdEncoder $encoder, EvaluateListingCompliance $evaluate)
     {
-        $listing = $this->resolveOpenListing($encoder);
+        $listing = $this->listingForVisitor($encoder);
         $profile = Auth::user()?->studentProfile;
         $existing = null;
         if ($profile !== null) {
@@ -124,6 +124,30 @@ class JobShow extends Component
             ->whereKey($id)
             ->where('student_profile_id', $profileId ?? 0)
             ->firstOrFail();
+    }
+
+    protected function listingForVisitor(JobIdEncoder $encoder, ?string $hash = null): ?JobListing
+    {
+        $hash = $hash ?? $this->hash;
+        $open = $encoder->findPublished($hash);
+
+        if ($open !== null) {
+            return $open;
+        }
+
+        $listing = $encoder->findAny($hash);
+        $profileId = Auth::user()?->studentProfile?->id;
+
+        if ($listing === null || $profileId === null) {
+            return null;
+        }
+
+        $applied = JobApplication::query()
+            ->where('student_profile_id', $profileId)
+            ->where('job_listing_id', $listing->id)
+            ->exists();
+
+        return $applied ? $listing->loadMissing('sector') : null;
     }
 
     protected function resolveOpenListing(JobIdEncoder $encoder): JobListing

@@ -8,6 +8,7 @@ use App\Actions\Student\WithdrawApplication;
 use App\Enums\ApplicationStatus;
 use App\Livewire\Concerns\InteractsWithPortal;
 use App\Models\JobApplication;
+use App\Support\Jobs\JobIdEncoder;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 
@@ -65,6 +66,7 @@ class Applications extends Component
             'My applications',
             [
                 'applications' => $query->get(),
+                'encoder' => app(JobIdEncoder::class),
                 'statuses' => ApplicationStatus::cases(),
             ],
             'Student Portal',

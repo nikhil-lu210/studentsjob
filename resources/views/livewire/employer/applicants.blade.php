@@ -55,7 +55,7 @@
             @foreach ($applicants as $applicant)
                 <tr class="transition-colors hover:bg-subtle" wire:key="applicant-{{ $applicant->id }}">
                     <x-ui.data-table-td>
-                        <p class="truncate font-medium text-ink">{{ $applicant->studentProfile?->user?->name }}</p>
+                        <button type="button" wire:click="openSummary({{ $applicant->id }})" class="truncate font-medium text-ink underline decoration-transparent underline-offset-4 hover:decoration-ink">{{ $applicant->studentProfile?->user?->name }}</button>
                     </x-ui.data-table-td>
                     <x-ui.data-table-td muted>
                         <span class="text-xs">{{ $applicant->studentProfile?->student_status?->value ?? '—' }}</span>

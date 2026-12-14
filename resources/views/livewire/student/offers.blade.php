@@ -9,7 +9,11 @@
         @forelse ($offers as $offer)
             <x-ui.card class="space-y-4">
                 <div>
-                    <p class="font-semibold text-ink">{{ $offer->jobListing?->title }}</p>
+                    @if ($offer->jobListing)
+                        <x-ui.entity-link :href="route('student.jobs.show', $encoder->encode($offer->jobListing->id))" class="font-semibold">{{ $offer->jobListing->title }}</x-ui.entity-link>
+                    @else
+                        <p class="font-semibold text-ink">—</p>
+                    @endif
                     <p class="text-xs text-muted mt-1">{{ $offer->jobListing?->company_name }}</p>
                 </div>
                 <dl class="grid grid-cols-2 gap-3 text-sm">

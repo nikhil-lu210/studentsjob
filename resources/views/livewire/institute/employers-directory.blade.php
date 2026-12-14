@@ -67,7 +67,11 @@
                 <tr class="transition-colors hover:bg-subtle" wire:key="employer-collab-{{ $collaboration->id }}">
                     <x-ui.data-table-td>
                         <div class="min-w-0 pr-2">
-                            <p class="truncate font-medium text-ink">{{ $employer?->company_name ?? '—' }}</p>
+                            @if ($employer)
+                                <x-ui.entity-link :href="route('institute.employers.show', $employer)" class="block truncate font-medium">{{ $employer->company_name }}</x-ui.entity-link>
+                            @else
+                                <p class="truncate font-medium text-ink">—</p>
+                            @endif
                             @if ($employer?->registration_id)
                                 <p class="mt-0.5 truncate font-mono text-[11px] text-muted">{{ $employer->registration_id }}</p>
                             @endif

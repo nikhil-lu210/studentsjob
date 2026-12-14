@@ -34,7 +34,11 @@
             @foreach ($collaborations as $collaboration)
                 <tr class="transition-colors hover:bg-subtle" wire:key="approval-employer-{{ $collaboration->id }}">
                     <x-ui.data-table-td>
-                        <p class="truncate font-medium text-ink">{{ $collaboration->employer?->company_name }}</p>
+                        @if ($collaboration->employer)
+                            <x-ui.entity-link :href="route('institute.employers.show', $collaboration->employer)" class="block truncate font-medium">{{ $collaboration->employer->company_name }}</x-ui.entity-link>
+                        @else
+                            <p class="truncate font-medium text-ink">—</p>
+                        @endif
                     </x-ui.data-table-td>
                     <x-ui.data-table-td>
                         <p class="truncate text-sm text-ink">{{ $collaboration->employer?->user?->name ?? '—' }}</p>

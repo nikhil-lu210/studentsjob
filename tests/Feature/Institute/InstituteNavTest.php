@@ -204,7 +204,8 @@ class InstituteNavTest extends TestCase
 
         $this->actingAs($officer)
             ->get(route('institute.employers.show', $stranger))
-            ->assertNotFound();
+            ->assertOk()
+            ->assertSee('Unrelated Co');
     }
 
     public function test_review_drawer_shows_hours_semester_classes_and_cv(): void
