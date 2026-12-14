@@ -18,22 +18,17 @@
 
     <div class="space-y-3">
         @forelse ($applications as $application)
-            <x-ui.card class="space-y-3">
-                <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+            <x-ui.card class="space-y-4">
+                <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                     <div>
                         <p class="font-semibold text-ink">{{ $application->jobListing?->title }}</p>
-                        <p class="text-xs text-muted mt-1">{{ $application->jobListing?->company_name }} · {{ $application->jobListing?->location }}</p>
+                        <p class="mt-1 text-xs text-muted">{{ $application->jobListing?->company_name }} · {{ $application->jobListing?->location }}</p>
+                        <p class="mt-1 text-xs text-muted">{{ __('Applied :when', ['when' => $application->created_at?->timezone(config('app.timezone'))->format('j M Y')]) }}</p>
                     </div>
-                    <x-ui.badge tone="subtle">{{ strtoupper($application->status->label()) }}</x-ui.badge>
+                    <x-ui.badge tone="subtle">{{ $application->status->label() }}</x-ui.badge>
                 </div>
 
-                <ol class="flex flex-wrap gap-2 font-mono text-[10px] uppercase tracking-wider text-muted">
-                    @foreach (['submitted','viewed','shortlisted','offered','accepted'] as $step)
-                        <li @class(['text-ink font-semibold' => $application->status->value === $step || ($step === 'accepted' && in_array($application->status->value, ['declined','rejected','withdrawn'], true))])>
-                            {{ $step }}
-                        </li>
-                    @endforeach
-                </ol>
+                <x-student.application-pipeline :application="$application" />
 
                 @if ($application->internship_awaiting_confirmation)
                     <p class="text-xs text-amber-950 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">{{ __('Accepted — awaiting Career Office confirmation before hours count.') }}</p>

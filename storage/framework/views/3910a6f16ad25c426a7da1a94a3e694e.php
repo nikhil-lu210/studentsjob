@@ -22,20 +22,21 @@
         <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__empty_1 = true; $__currentLoopData = $applications; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $application): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoopIteration(); ?><?php endif; ?>
             <?php if (isset($component)) { $__componentOriginaldae4cd48acb67888a4631e1ba48f2f93 = $component; } ?>
 <?php if (isset($attributes)) { $__attributesOriginaldae4cd48acb67888a4631e1ba48f2f93 = $attributes; } ?>
-<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.ui.card','data' => ['class' => 'space-y-3']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.ui.card','data' => ['class' => 'space-y-4']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
 <?php $component->withName('ui.card'); ?>
 <?php if ($component->shouldRender()): ?>
 <?php $__env->startComponent($component->resolveView(), $component->data()); ?>
 <?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
 <?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
 <?php endif; ?>
-<?php $component->withAttributes(['class' => 'space-y-3']); ?>
+<?php $component->withAttributes(['class' => 'space-y-4']); ?>
 <?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::processComponentKey($component); ?>
 
-                <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                     <div>
                         <p class="font-semibold text-ink"><?php echo e($application->jobListing?->title); ?></p>
-                        <p class="text-xs text-muted mt-1"><?php echo e($application->jobListing?->company_name); ?> · <?php echo e($application->jobListing?->location); ?></p>
+                        <p class="mt-1 text-xs text-muted"><?php echo e($application->jobListing?->company_name); ?> · <?php echo e($application->jobListing?->location); ?></p>
+                        <p class="mt-1 text-xs text-muted"><?php echo e(__('Applied :when', ['when' => $application->created_at?->timezone(config('app.timezone'))->format('j M Y')])); ?></p>
                     </div>
                     <?php if (isset($component)) { $__componentOriginalab7baa01105b3dfe1e0cf1dfc58879b4 = $component; } ?>
 <?php if (isset($attributes)) { $__attributesOriginalab7baa01105b3dfe1e0cf1dfc58879b4 = $attributes; } ?>
@@ -48,7 +49,7 @@
 <?php endif; ?>
 <?php $component->withAttributes(['tone' => 'subtle']); ?>
 <?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::processComponentKey($component); ?>
-<?php echo e(strtoupper($application->status->label())); ?> <?php echo $__env->renderComponent(); ?>
+<?php echo e($application->status->label()); ?> <?php echo $__env->renderComponent(); ?>
 <?php endif; ?>
 <?php if (isset($__attributesOriginalab7baa01105b3dfe1e0cf1dfc58879b4)): ?>
 <?php $attributes = $__attributesOriginalab7baa01105b3dfe1e0cf1dfc58879b4; ?>
@@ -60,14 +61,28 @@
 <?php endif; ?>
                 </div>
 
-                <ol class="flex flex-wrap gap-2 font-mono text-[10px] uppercase tracking-wider text-muted">
-                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__currentLoopData = ['submitted','viewed','shortlisted','offered','accepted']; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $step): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoopIteration(); ?><?php endif; ?>
-                        <li class="<?php echo \Illuminate\Support\Arr::toCssClasses(['text-ink font-semibold' => $application->status->value === $step || ($step === 'accepted' && in_array($application->status->value, ['declined','rejected','withdrawn'], true))]); ?>">
-                            <?php echo e($step); ?>
+                <?php if (isset($component)) { $__componentOriginal2848afca4d7148e3276c84d698f0410e = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginal2848afca4d7148e3276c84d698f0410e = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.student.application-pipeline','data' => ['application' => $application]] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component->withName('student.application-pipeline'); ?>
+<?php if ($component->shouldRender()): ?>
+<?php $__env->startComponent($component->resolveView(), $component->data()); ?>
+<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
+<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
+<?php endif; ?>
+<?php $component->withAttributes(['application' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($application)]); ?>
+<?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::processComponentKey($component); ?>
 
-                        </li>
-                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::endLoop(); ?><?php endif; ?><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::closeLoop(); ?><?php endif; ?>
-                </ol>
+<?php echo $__env->renderComponent(); ?>
+<?php endif; ?>
+<?php if (isset($__attributesOriginal2848afca4d7148e3276c84d698f0410e)): ?>
+<?php $attributes = $__attributesOriginal2848afca4d7148e3276c84d698f0410e; ?>
+<?php unset($__attributesOriginal2848afca4d7148e3276c84d698f0410e); ?>
+<?php endif; ?>
+<?php if (isset($__componentOriginal2848afca4d7148e3276c84d698f0410e)): ?>
+<?php $component = $__componentOriginal2848afca4d7148e3276c84d698f0410e; ?>
+<?php unset($__componentOriginal2848afca4d7148e3276c84d698f0410e); ?>
+<?php endif; ?>
 
                 <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($application->internship_awaiting_confirmation): ?>
                     <p class="text-xs text-amber-950 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2"><?php echo e(__('Accepted — awaiting Career Office confirmation before hours count.')); ?></p>

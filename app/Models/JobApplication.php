@@ -62,6 +62,105 @@ class JobApplication extends Model
             ->where('internship_awaiting_confirmation', false);
     }
 
+    /**
+     * Student-facing progress: which steps are done, what is happening now, and what comes next.
+     *
+     * @return array{
+     *     steps: list<array{label: string, state: string}>,
+     *     now: string,
+     *     next: string,
+     *     viewed_on: string|null
+     * }
+     */
+    public function pipeline(): array
+    {
+        $labels = [
+            __('Submitted'),
+            __('Viewed'),
+            __('Shortlisted'),
+            __('Offer'),
+            __('Accepted'),
+        ];
+
+        [$index, $stopped] = match ($this->status) {
+            ApplicationStatus::Submitted => [0, false],
+            ApplicationStatus::Viewed => [1, false],
+            ApplicationStatus::Shortlisted => [2, false],
+            ApplicationStatus::Offered => [3, false],
+            ApplicationStatus::Accepted => [4, false],
+            ApplicationStatus::Declined => [3, true],
+            ApplicationStatus::Rejected, ApplicationStatus::Withdrawn => [$this->stoppedStepIndex(), true],
+        };
+
+        $steps = [];
+        foreach ($labels as $i => $label) {
+            $steps[] = [
+                'label' => $label,
+                'state' => match (true) {
+                    $stopped && $i === $index => 'stopped',
+                    $i < $index => 'done',
+                    $i === $index => 'current',
+                    default => 'upcoming',
+                },
+            ];
+        }
+
+        [$now, $next] = match ($this->status) {
+            ApplicationStatus::Submitted => [
+                __('Sent to the employer'),
+                __('The employer opens your application. This step changes to Viewed when they do.'),
+            ],
+            ApplicationStatus::Viewed => [
+                __('The employer opened your application'),
+                __('They decide whether to shortlist you. Nothing is needed from you yet.'),
+            ],
+            ApplicationStatus::Shortlisted => [
+                __('You are on the shortlist'),
+                __('The employer may send an offer. You will accept or decline it here.'),
+            ],
+            ApplicationStatus::Offered => [
+                __('You have an offer'),
+                __('Accept or decline it from Open offers.'),
+            ],
+            ApplicationStatus::Accepted => [
+                __('You accepted this role'),
+                __('Nothing further. This application is complete.'),
+            ],
+            ApplicationStatus::Declined => [
+                __('You declined the offer'),
+                __('This application is closed.'),
+            ],
+            ApplicationStatus::Rejected => [
+                __('The employer did not continue with this application'),
+                __('This application is closed.'),
+            ],
+            ApplicationStatus::Withdrawn => [
+                __('You withdrew this application'),
+                __('This application is closed.'),
+            ],
+        };
+
+        return [
+            'steps' => $steps,
+            'now' => $now,
+            'next' => $next,
+            'viewed_on' => $this->viewed_at?->timezone(config('app.timezone'))->format('j M Y, H:i'),
+        ];
+    }
+
+    protected function stoppedStepIndex(): int
+    {
+        if ($this->offered_at !== null) {
+            return 3;
+        }
+
+        if ($this->viewed_at !== null) {
+            return 1;
+        }
+
+        return 0;
+    }
+
     public function hoursTowardCap(): int
     {
         if ($this->offered_hours_per_week !== null) {
