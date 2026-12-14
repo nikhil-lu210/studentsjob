@@ -97,7 +97,7 @@ unset($__defined_vars, $__key, $__value); ?>
     <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
 
     
-    <div class="w-full overflow-x-auto" wire:loading.class="opacity-60" wire:target="search,perPage,gotoPage,previousPage,nextPage,filter">
+    <div class="w-full overflow-x-auto" wire:loading.class="opacity-60" wire:target="search,perPage,gotoPage,previousPage,nextPage,filter,source">
         <table class="w-full border-collapse text-left text-sm" style="width: 100%; min-width: 100%;">
             <thead class="border-b border-hairline bg-subtle">
                 <tr class="font-mono text-[10px] uppercase tracking-wider text-muted">

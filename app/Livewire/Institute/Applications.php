@@ -18,6 +18,8 @@ class Applications extends Component
 
     public string $filter = 'all';
 
+    public string $source = 'all';
+
     public bool $drawerOpen = false;
 
     public ?int $selectedId = null;
@@ -33,6 +35,7 @@ class Applications extends Component
     public function mount(): void
     {
         $this->filter = (string) request()->query('filter', 'all');
+        $this->source = request()->query('source') === 'office' ? 'office' : 'all';
         $this->offerStartsOn = now()->addWeek()->toDateString();
 
         $open = request()->integer('application');
@@ -42,6 +45,11 @@ class Applications extends Component
     }
 
     public function updatedFilter(): void
+    {
+        $this->resetPage();
+    }
+
+    public function updatedSource(): void
     {
         $this->resetPage();
     }
@@ -92,6 +100,11 @@ class Applications extends Component
                 $query->whereHas('studentProfile', function ($profile) use ($institutionId): void {
                     $profile->where('institution_id', $institutionId)
                         ->orWhereHas('user', fn ($user) => $user->where('institution_id', $institutionId));
+                });
+            })
+            ->when($this->source === 'office' && $institutionId !== null, function ($query) use ($institutionId): void {
+                $query->whereHas('jobListing', function ($listing) use ($institutionId): void {
+                    $listing->where('posted_by_institution_id', $institutionId);
                 });
             })
             ->when($this->filter === 'pending', function ($query): void {

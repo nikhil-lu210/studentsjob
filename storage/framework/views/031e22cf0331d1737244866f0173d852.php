@@ -199,6 +199,9 @@
             <?php echo e(__(':hours hrs/wk', ['hours' => $listing->scheduled_hours_per_week ?? '—'])); ?>
 
             <span class="opacity-40">·</span>
+            <?php echo e(__(':hired of :places hired', ['hired' => $listing->hiredCount(), 'places' => $listing->positions_to_fill])); ?>
+
+            <span class="opacity-40">·</span>
             <?php echo e($listing->work_starts_at ? \Illuminate\Support\Str::substr((string) $listing->work_starts_at, 0, 5) : '—'); ?>
 
             –
@@ -428,7 +431,7 @@
 <?php $component->withAttributes(['muted' => true]); ?>
 <?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::processComponentKey($component); ?>
 
-                            <span class="font-mono text-xs"><?php echo e($application->created_at?->format('d M Y') ?? '—'); ?></span>
+                            <span class="font-mono text-xs"><?php echo e($application->created_at?->timezone(config('app.business_timezone'))->format('d M Y, H:i') ?? '—'); ?></span>
                          <?php echo $__env->renderComponent(); ?>
 <?php endif; ?>
 <?php if (isset($__attributesOriginal948170e4c4bdebcc566c30e721786f29)): ?>

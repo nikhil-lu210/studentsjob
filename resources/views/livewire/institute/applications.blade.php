@@ -11,6 +11,19 @@
         :empty-description="__('Try another status filter or clear your search.')"
     >
         <x-slot:filters>
+            <div class="inline-flex rounded-lg border border-hairline bg-paper p-0.5">
+                @foreach (['all' => __('All jobs'), 'office' => __('Posted by us')] as $key => $label)
+                    <button
+                        type="button"
+                        wire:click="$set('source', '{{ $key }}')"
+                        @class([
+                            'rounded-md px-2.5 py-1.5 font-mono text-[10px] transition-colors',
+                            'bg-ink text-paper' => $source === $key,
+                            'text-muted hover:text-ink' => $source !== $key,
+                        ])
+                    >{{ $label }}</button>
+                @endforeach
+            </div>
             <div class="inline-flex max-w-full flex-wrap rounded-lg border border-hairline bg-paper p-0.5">
                 @foreach (['all' => __('All'), 'pending' => __('Pending')] + collect(\App\Enums\ApplicationStatus::cases())->mapWithKeys(fn ($s) => [$s->value => strtoupper($s->label())])->all() as $key => $label)
                     <button

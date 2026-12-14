@@ -24,6 +24,19 @@
     >
         <x-slot:filters>
             <div class="inline-flex rounded-lg border border-hairline bg-paper p-0.5">
+                @foreach (['all' => __('All posts'), 'office' => __('Posted by us')] as $key => $label)
+                    <button
+                        type="button"
+                        wire:click="$set('source', '{{ $key }}')"
+                        @class([
+                            'rounded-md px-3 py-1.5 font-mono text-[11px] transition-colors',
+                            'bg-ink text-paper' => $source === $key,
+                            'text-muted hover:text-ink' => $source !== $key,
+                        ])
+                    >{{ $label }}</button>
+                @endforeach
+            </div>
+            <div class="inline-flex rounded-lg border border-hairline bg-paper p-0.5">
                 @foreach (['published' => __('Active'), 'paused' => __('Paused'), 'closed' => __('Closed')] as $key => $label)
                     <button
                         type="button"

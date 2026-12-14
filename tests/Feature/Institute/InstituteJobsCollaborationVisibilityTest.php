@@ -57,6 +57,39 @@ class InstituteJobsCollaborationVisibilityTest extends TestCase
             ->assertDontSee($hidden->title);
     }
 
+    public function test_posted_by_us_filter_hides_partner_listings(): void
+    {
+        RoleModel::findOrCreate(Role::Institute->value);
+
+        $institution = Institution::factory()->create(['is_active' => true]);
+        $officer = User::factory()->create(['institution_id' => $institution->id]);
+        $officer->assignRole(Role::Institute->value);
+
+        $employer = Employer::factory()->approved()->create();
+        EmployerInstitution::factory()->create([
+            'employer_id' => $employer->id,
+            'institution_id' => $institution->id,
+            'status' => EmployerInstitutionStatus::Accepted,
+        ]);
+
+        JobListing::factory()->published()->create([
+            'employer_id' => $employer->id,
+            'posted_by_institution_id' => null,
+            'title' => 'Partner cafe shift',
+        ]);
+        JobListing::factory()->published()->create([
+            'posted_by_institution_id' => $institution->id,
+            'created_by' => $officer->id,
+            'title' => 'Career office kitchen role',
+        ]);
+
+        Livewire::actingAs($officer)
+            ->withQueryParams(['source' => 'office'])
+            ->test(Vacancies::class)
+            ->assertSee('Career office kitchen role')
+            ->assertDontSee('Partner cafe shift');
+    }
+
     public function test_institute_cannot_unpublish_employer_created_listing(): void
     {
         RoleModel::findOrCreate(Role::Institute->value);

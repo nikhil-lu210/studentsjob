@@ -22,12 +22,20 @@ class Vacancies extends Component
 
     public string $filter = 'published';
 
+    public string $source = 'all';
+
     public function mount(): void
     {
         $this->filter = (string) request()->query('filter', 'published');
+        $this->source = request()->query('source') === 'office' ? 'office' : 'all';
     }
 
     public function updatedFilter(): void
+    {
+        $this->resetPage();
+    }
+
+    public function updatedSource(): void
     {
         $this->resetPage();
     }
@@ -65,6 +73,9 @@ class Vacancies extends Component
                                 ->where('status', EmployerInstitutionStatus::Accepted);
                         });
                 });
+            })
+            ->when($this->source === 'office' && $institutionId !== null, function ($q) use ($institutionId): void {
+                $q->where('posted_by_institution_id', $institutionId);
             })
             ->when($this->filter !== 'all', function ($q): void {
                 $status = JobListingLifecycleStatus::tryFrom($this->filter);

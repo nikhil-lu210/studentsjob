@@ -127,6 +127,41 @@ class InstituteNavTest extends TestCase
             ->assertDontSee('Placed kitchen role');
     }
 
+    public function test_posted_by_us_filter_hides_partner_applications(): void
+    {
+        RoleModel::findOrCreate(Role::Institute->value);
+        $institution = Institution::factory()->create();
+        $officer = User::factory()->create([
+            'institution_id' => $institution->id,
+            'email_verified_at' => now(),
+        ]);
+        $officer->assignRole(Role::Institute->value);
+
+        $profile = StudentProfile::factory()->documentsApproved()->create([
+            'institution_id' => $institution->id,
+        ]);
+        JobApplication::factory()->create([
+            'student_profile_id' => $profile->id,
+            'job_listing_id' => JobListing::factory()->published()->create([
+                'title' => 'Partner retail shift',
+                'posted_by_institution_id' => null,
+            ])->id,
+        ]);
+        JobApplication::factory()->create([
+            'student_profile_id' => $profile->id,
+            'job_listing_id' => JobListing::factory()->published()->create([
+                'title' => 'Office reception cover',
+                'posted_by_institution_id' => $institution->id,
+            ])->id,
+        ]);
+
+        Livewire::actingAs($officer)
+            ->withQueryParams(['source' => 'office'])
+            ->test(Applications::class)
+            ->assertSee('Office reception cover')
+            ->assertDontSee('Partner retail shift');
+    }
+
     public function test_review_drawer_shows_hours_semester_classes_and_cv(): void
     {
         RoleModel::findOrCreate(Role::Institute->value);
