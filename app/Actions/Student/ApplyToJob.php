@@ -2,6 +2,7 @@
 
 namespace App\Actions\Student;
 
+use App\Actions\Institute\NotifyCareerOfficeOfApplication;
 use App\Enums\ApplicationStatus;
 use App\Enums\ComplianceDecisionContext;
 use App\Models\JobApplication;
@@ -24,6 +25,7 @@ class ApplyToJob
         protected PlainTextSanitizer $sanitizer,
         protected FindValidProgramRoutine $validProgramRoutine,
         protected StudentWorkAllowance $workAllowance,
+        protected NotifyCareerOfficeOfApplication $notifyCareerOffice,
     ) {}
 
     public function apply(User $user, JobListing $listing, string $note = ''): JobApplication
@@ -87,7 +89,7 @@ class ApplyToJob
         }
 
         try {
-            return DB::transaction(function () use ($profile, $listing, $cleanNote, $user): JobApplication {
+            $application = DB::transaction(function () use ($profile, $listing, $cleanNote, $user): JobApplication {
                 $application = JobApplication::query()->create([
                     'student_profile_id' => $profile->id,
                     'job_listing_id' => $listing->id,
@@ -103,6 +105,10 @@ class ApplyToJob
 
                 return $application;
             });
+
+            $this->notifyCareerOffice->handle($application);
+
+            return $application;
         } catch (QueryException $exception) {
             if ($this->isUniqueViolation($exception)) {
                 throw ValidationException::withMessages([

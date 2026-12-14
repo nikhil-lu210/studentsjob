@@ -85,30 +85,32 @@ unset($__defined_vars, $__key, $__value); ?>
                 </span>
             <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
 
-            <div class="relative" x-data="{ open: false }" @click.outside="open = false">
-                <button type="button" class="relative p-2.5 rounded-lg border border-hairline bg-paper shadow-soft" @click="open = !open" aria-label="Notifications">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 10-12 0v3.2c0 .5-.2 1-.6 1.4L4 17h5m6 0a3 3 0 11-6 0" />
-                    </svg>
-                    <span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-ink ring-2 ring-paper"></span>
-                </button>
-                <div x-show="open" x-cloak class="absolute right-0 mt-2 w-80 bg-paper border border-hairline rounded-xl shadow-dropdown overflow-hidden">
-                    <div class="px-4 py-3 border-b border-hairline flex items-center justify-between">
-                        <span class="text-sm font-semibold">Notifications</span>
-                        <span class="font-mono text-[10px] px-1.5 py-0.5 bg-ink text-paper rounded">2 NEW</span>
-                    </div>
-                    <div class="divide-y divide-hairline max-h-80 overflow-y-auto text-sm">
-                        <div class="px-4 py-3">
-                            <p class="font-medium text-ink">Application update</p>
-                            <p class="font-mono text-[11px] text-muted mt-1">Interview invite received</p>
-                        </div>
-                        <div class="px-4 py-3">
-                            <p class="font-medium text-ink">Seal status</p>
-                            <p class="font-mono text-[11px] text-muted mt-1">Work-right attestation active</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
+            <?php
+$__split = function ($name, $params = []) {
+    return [$name, $params];
+};
+[$__name, $__params] = $__split('portal.notification-menu', []);
+
+$__keyOuter = $__key ?? null;
+
+$__key = null;
+$__componentSlots = [];
+
+$__key ??= \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::generateKey('lw-2942041412-0', $__key);
+
+$__html = app('livewire')->mount($__name, $__params, $__key, $__componentSlots);
+
+echo $__html;
+
+unset($__html);
+unset($__key);
+$__key = $__keyOuter;
+unset($__keyOuter);
+unset($__name);
+unset($__params);
+unset($__componentSlots);
+unset($__split);
+?>
 
             <div class="relative" x-data="{ open: false }" @click.outside="open = false">
                 <button type="button" class="flex items-center gap-2 px-2 py-1.5 rounded-lg border border-hairline bg-paper shadow-soft" @click="open = !open">

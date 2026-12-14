@@ -226,11 +226,12 @@ SPONSORSHIP <?php echo $__env->renderComponent(); ?>
 
             <div class="flex flex-col gap-3 sm:items-end w-full sm:w-auto">
                 <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($existingApplication): ?>
-                    <p class="max-w-md rounded-lg border border-hairline bg-subtle px-4 py-2.5 text-xs text-ink leading-relaxed">
-                        <?php echo e(__('You applied — status: :status.', ['status' => $existingApplication->status->label()])); ?>
-
-                        <a href="<?php echo e(route('student.applications')); ?>" wire:navigate class="underline underline-offset-4"><?php echo e(__('View applications')); ?></a>
-                    </p>
+                    <?php $pipeline = $existingApplication->pipeline(); ?>
+                    <div class="w-full max-w-md space-y-2 rounded-xl border border-hairline bg-subtle px-4 py-3 text-sm">
+                        <p class="font-medium text-ink"><?php echo e($pipeline['now']); ?></p>
+                        <p class="text-xs leading-relaxed text-muted"><?php echo e($pipeline['next']); ?></p>
+                        <a href="<?php echo e(route('student.applications')); ?>" wire:navigate class="inline-flex font-mono text-[11px] text-ink underline underline-offset-4"><?php echo e(__('View the full progress')); ?></a>
+                    </div>
                 <?php elseif(! $eligible): ?>
                     <p class="max-w-md rounded-lg border border-hairline bg-subtle px-4 py-2.5 text-xs text-ink leading-relaxed">
                         <?php echo e(__('This role isn’t open for student applications right now.')); ?>

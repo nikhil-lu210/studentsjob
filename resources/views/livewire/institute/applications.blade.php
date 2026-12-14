@@ -1,7 +1,7 @@
 <div class="mx-auto max-w-7xl space-y-5">
     <div>
         <h1 class="text-2xl font-semibold tracking-tight text-ink">{{ __('Applications & placements') }}</h1>
-        <p class="mt-1.5 max-w-2xl text-sm text-muted">{{ __('Read-only tracker of your students’ job applications.') }}</p>
+        <p class="mt-1.5 max-w-2xl text-sm text-muted">{{ __('Applications from your students. Open a row to see the student and, for jobs your office posted, to shortlist, reject, or offer.') }}</p>
     </div>
 
     <x-ui.data-table
@@ -27,11 +27,12 @@
         </x-slot:filters>
 
         <x-slot:head>
-            <x-ui.data-table-th width="24%">{{ __('Student') }}</x-ui.data-table-th>
-            <x-ui.data-table-th width="26%">{{ __('Role / job') }}</x-ui.data-table-th>
-            <x-ui.data-table-th width="22%">{{ __('Employer') }}</x-ui.data-table-th>
-            <x-ui.data-table-th width="14%">{{ __('Status') }}</x-ui.data-table-th>
-            <x-ui.data-table-th width="14%">{{ __('Applied') }}</x-ui.data-table-th>
+            <x-ui.data-table-th width="22%">{{ __('Student') }}</x-ui.data-table-th>
+            <x-ui.data-table-th width="22%">{{ __('Role / job') }}</x-ui.data-table-th>
+            <x-ui.data-table-th width="18%">{{ __('Employer') }}</x-ui.data-table-th>
+            <x-ui.data-table-th width="12%">{{ __('Status') }}</x-ui.data-table-th>
+            <x-ui.data-table-th width="16%">{{ __('Applied') }}</x-ui.data-table-th>
+            <x-ui.data-table-th width="10%"></x-ui.data-table-th>
         </x-slot:head>
 
         <x-slot:body>
@@ -63,10 +64,99 @@
                         <x-ui.badge :tone="$statusTone">{{ strtoupper($application->status->label()) }}</x-ui.badge>
                     </x-ui.data-table-td>
                     <x-ui.data-table-td muted>
-                        <span class="font-mono text-xs">{{ $application->created_at?->format('d M Y') ?? '—' }}</span>
+                        <span class="font-mono text-xs">{{ $application->created_at?->timezone(config('app.business_timezone'))->format('d M Y, H:i') ?? '—' }}</span>
+                    </x-ui.data-table-td>
+                    <x-ui.data-table-td>
+                        <button type="button" wire:click="openApplication({{ $application->id }})" class="font-mono text-[11px] text-ink underline underline-offset-4">
+                            {{ __('Review') }}
+                        </button>
                     </x-ui.data-table-td>
                 </tr>
             @endforeach
         </x-slot:body>
     </x-ui.data-table>
+
+    <x-portal.drawer wire:model="drawerOpen" title="{{ __('Application') }}" width="max-w-lg">
+        @if ($selected)
+            @php
+                $profile = $selected->studentProfile;
+                $listing = $selected->jobListing;
+                $rejectOptions = collect($rejectTemplates)->map(fn ($label, $key) => ['value' => $key, 'label' => $label])->values()->all();
+            @endphp
+            <div class="space-y-5">
+                <div>
+                    <p class="text-lg font-semibold text-ink">{{ $profile?->user?->name ?? '—' }}</p>
+                    <p class="mt-1 text-sm text-muted">{{ $profile?->user?->email }}</p>
+                    <p class="mt-1 font-mono text-xs text-muted">{{ __('Applied :when', ['when' => $selected->created_at?->timezone(config('app.business_timezone'))->format('d M Y, H:i')]) }}</p>
+                </div>
+
+                <dl class="grid grid-cols-2 gap-3 text-sm">
+                    <div>
+                        <dt class="font-mono text-[10px] uppercase tracking-wider text-muted">{{ __('Student ID') }}</dt>
+                        <dd class="mt-0.5 text-ink">{{ $profile?->student_id ?: '—' }}</dd>
+                    </div>
+                    <div>
+                        <dt class="font-mono text-[10px] uppercase tracking-wider text-muted">{{ __('Programme') }}</dt>
+                        <dd class="mt-0.5 text-ink">{{ $profile?->program?->name ?: '—' }}</dd>
+                    </div>
+                    <div>
+                        <dt class="font-mono text-[10px] uppercase tracking-wider text-muted">{{ __('Phone') }}</dt>
+                        <dd class="mt-0.5 text-ink">{{ $profile?->phone ?: '—' }}</dd>
+                    </div>
+                    <div>
+                        <dt class="font-mono text-[10px] uppercase tracking-wider text-muted">{{ __('Status') }}</dt>
+                        <dd class="mt-0.5 text-ink">{{ $selected->status->label() }}</dd>
+                    </div>
+                </dl>
+
+                <div>
+                    <p class="font-mono text-[10px] uppercase tracking-wider text-muted">{{ __('Role') }}</p>
+                    <p class="mt-1 text-sm font-medium text-ink">{{ $listing?->title }}</p>
+                    <p class="text-xs text-muted">{{ $listing?->company_name }} · {{ $listing?->scheduled_hours_per_week }} {{ __('h / week') }}</p>
+                </div>
+
+                <div>
+                    <p class="font-mono text-[10px] uppercase tracking-wider text-muted">{{ __('Note') }}</p>
+                    <p class="mt-1 text-sm text-ink">{{ filled($selected->note) ? $selected->note : __('No note added.') }}</p>
+                </div>
+
+                @if ($selected->viewed_at)
+                    <p class="text-xs text-muted">{{ __('Opened :when', ['when' => $selected->viewed_at->timezone(config('app.business_timezone'))->format('d M Y, H:i')]) }}</p>
+                @endif
+
+                @if ($officeCanAct && ! $selected->status->isTerminal() && $selected->status !== \App\Enums\ApplicationStatus::Offered)
+                    <button type="button" wire:click="shortlist({{ $selected->id }})" class="w-full rounded-lg border border-hairline px-4 py-2.5 font-mono text-xs">
+                        {{ __('Shortlist') }}
+                    </button>
+
+                    <div class="space-y-2 border-t border-hairline pt-4">
+                        <x-form.label>{{ __('Reject reason') }}</x-form.label>
+                        <x-form.nice-select model="rejectTemplate" :value="$rejectTemplate" :options="$rejectOptions" />
+                        <x-form.textarea wire:model="rejectNote" rows="2" placeholder="{{ __('Optional note') }}" />
+                        <button type="button" wire:click="reject({{ $selected->id }})" class="w-full rounded-lg border border-hairline px-4 py-2.5 font-mono text-xs">
+                            {{ __('Reject') }}
+                        </button>
+                    </div>
+
+                    <div class="space-y-3 border-t border-hairline pt-4">
+                        <x-form.field>
+                            <x-form.label>{{ __('Offer weekly hours') }}</x-form.label>
+                            <x-form.input type="number" min="1" wire:model="offerHours" />
+                            <x-form.error name="offered_hours_per_week" />
+                        </x-form.field>
+                        <x-form.field>
+                            <x-form.label>{{ __('Start date') }}</x-form.label>
+                            <x-form.date model="offerStartsOn" :value="$offerStartsOn" />
+                            <x-form.error name="offer_starts_on" />
+                        </x-form.field>
+                        <button type="button" wire:click="offer({{ $selected->id }})" class="w-full rounded-lg bg-ink px-4 py-2.5 font-mono text-xs text-paper">
+                            {{ __('Make offer') }}
+                        </button>
+                    </div>
+                @elseif (! $officeCanAct)
+                    <p class="rounded-lg border border-hairline bg-subtle px-3 py-2 text-sm text-muted">{{ __('The employer reviews this application. Your office can see the record, and the hiring actions stay with them.') }}</p>
+                @endif
+            </div>
+        @endif
+    </x-portal.drawer>
 </div>

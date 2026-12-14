@@ -42,8 +42,8 @@ class JobListingsBrowseTest extends TestCase
         $this->actingAs($user)
             ->get(route('student.jobs'))
             ->assertOk()
-            ->assertSee('No published jobs match this filter.', false)
-            ->assertSee('SHOW ALL JOBS', false);
+            ->assertSee('No roles match these filters.', false)
+            ->assertSee('Clear filters', false);
     }
 
     public function test_empty_overview_recommendations_link_to_browse(): void
@@ -116,6 +116,38 @@ class JobListingsBrowseTest extends TestCase
             ->set('filter', 'internship')
             ->assertSee('Only internship on list', false)
             ->assertSet('paginators.page', 1);
+    }
+
+    public function test_search_and_hours_filters_can_be_combined(): void
+    {
+        $user = $this->studentWithProfile(fn ($factory) => $factory->documentsApproved()->create());
+
+        JobListing::factory()->published()->create([
+            'title' => 'Harbour cafe shift',
+            'company_name' => 'Sunset Wraps',
+            'location' => 'Paphos harbour',
+            'scheduled_hours_per_week' => 8,
+        ]);
+        JobListing::factory()->published()->create([
+            'title' => 'Harbour night manager',
+            'company_name' => 'Sunset Wraps',
+            'location' => 'Paphos harbour',
+            'scheduled_hours_per_week' => 30,
+        ]);
+        JobListing::factory()->published()->create([
+            'title' => 'Office assistant',
+            'company_name' => 'Kings Avenue Books',
+            'location' => 'Nicosia',
+            'scheduled_hours_per_week' => 8,
+        ]);
+
+        Livewire::actingAs($user)
+            ->test(Jobs::class)
+            ->set('search', 'Harbour')
+            ->set('hours', '10')
+            ->assertSee('Harbour cafe shift')
+            ->assertDontSee('Harbour night manager')
+            ->assertDontSee('Office assistant');
     }
 
     public function test_html_in_listing_text_fields_is_escaped_in_raw_output(): void

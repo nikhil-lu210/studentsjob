@@ -1,44 +1,82 @@
 @php
-    $filterOptions = [
-        'all' => 'ALL',
-        'part_time' => 'PART-TIME',
-        'full_time' => 'FULL-TIME',
-        'internship' => 'INTERNSHIP',
-        'sponsorship' => 'SPONSORSHIP',
+    $typeOptions = [
+        'all' => __('All'),
+        'part_time' => __('Part-time'),
+        'full_time' => __('Full-time'),
+        'internship' => __('Internship'),
     ];
 @endphp
 
 <div class="max-w-7xl mx-auto space-y-6">
     <x-student.documents-apply-gate :profile="$studentProfile ?? null" />
 
-    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
-        <div>
-            <span class="font-mono text-xs text-muted uppercase tracking-wider">Campus-Vetted Feed</span>
-            <h1 class="text-2xl font-semibold tracking-tight mt-1 text-ink">All Verified Jobs</h1>
-        </div>
-        <div class="flex flex-wrap gap-2">
-            @foreach ($filterOptions as $key => $label)
-                <button
-                    type="button"
-                    wire:click="$set('filter', '{{ $key }}')"
-                    @class([
-                        'px-3.5 py-2 text-xs font-mono rounded-lg border shadow-soft transition-colors',
-                        'bg-ink text-paper border-ink' => $filter === $key,
-                        'bg-paper text-ink border-hairline hover:border-ink' => $filter !== $key,
-                    ])
-                >
-                    {{ $label }}
-                </button>
-            @endforeach
-        </div>
+    <div>
+        <span class="font-mono text-xs text-muted uppercase tracking-wider">{{ __('Campus-vetted feed') }}</span>
+        <h1 class="text-2xl font-semibold tracking-tight mt-1 text-ink">{{ __('Verified jobs') }}</h1>
     </div>
 
-    <x-ui.card class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
-        <p class="text-sm text-muted font-mono text-[11px] flex items-center gap-2">
-            <span class="w-1.5 h-1.5 rounded-full bg-ink"></span>
-            SHOWING PUBLISHED ROLES — LOCKED ROLES ARE NOT OPEN FOR STUDENT APPLICATIONS YET
-        </p>
-    </x-ui.card>
+    <section class="space-y-4 rounded-2xl border border-hairline bg-paper p-4 shadow-card sm:p-5">
+        <label class="block">
+            <span class="font-mono text-[10px] uppercase tracking-wider text-muted">{{ __('Search') }}</span>
+            <input
+                type="search"
+                wire:model.live.debounce.300ms="search"
+                placeholder="{{ __('Title, company, or location') }}"
+                class="mt-1.5 w-full rounded-lg border border-hairline bg-paper px-3.5 py-2.5 text-sm text-ink placeholder:text-muted focus:border-ink focus:outline-none"
+            />
+        </label>
+
+        <div>
+            <p class="font-mono text-[10px] uppercase tracking-wider text-muted">{{ __('Type') }}</p>
+            <div class="mt-1.5 flex flex-wrap gap-2">
+                @foreach ($typeOptions as $key => $label)
+                    <button
+                        type="button"
+                        wire:click="$set('filter', '{{ $key }}')"
+                        @class([
+                            'rounded-lg border px-3.5 py-2 text-sm transition-colors',
+                            'border-ink bg-ink text-paper' => $filter === $key,
+                            'border-hairline bg-paper text-ink hover:border-ink' => $filter !== $key,
+                        ])
+                    >
+                        {{ $label }}
+                    </button>
+                @endforeach
+            </div>
+        </div>
+
+        <div class="grid gap-3 sm:grid-cols-3">
+            <label class="block">
+                <span class="font-mono text-[10px] uppercase tracking-wider text-muted">{{ __('Hours a week') }}</span>
+                <select wire:model.live="hours" class="mt-1.5 w-full rounded-lg border border-hairline bg-paper px-3.5 py-2.5 text-sm text-ink focus:border-ink focus:outline-none">
+                    <option value="any">{{ __('Any hours') }}</option>
+                    <option value="10">{{ __('Up to 10 hours') }}</option>
+                    <option value="20">{{ __('Up to 20 hours') }}</option>
+                    <option value="over20">{{ __('More than 20 hours') }}</option>
+                </select>
+            </label>
+            <label class="block">
+                <span class="font-mono text-[10px] uppercase tracking-wider text-muted">{{ __('Sector') }}</span>
+                <select wire:model.live="sector" class="mt-1.5 w-full rounded-lg border border-hairline bg-paper px-3.5 py-2.5 text-sm text-ink focus:border-ink focus:outline-none">
+                    <option value="">{{ __('All sectors') }}</option>
+                    @foreach ($sectors as $sectorOption)
+                        <option value="{{ $sectorOption->id }}">{{ $sectorOption->name }}</option>
+                    @endforeach
+                </select>
+            </label>
+            <label class="flex items-center gap-2 self-end rounded-lg border border-hairline px-3.5 py-2.5 text-sm text-ink">
+                <input type="checkbox" wire:model.live="sponsorship" class="rounded border-hairline text-ink focus:ring-ink" />
+                {{ __('Visa sponsorship') }}
+            </label>
+        </div>
+    </section>
+
+    <div class="flex items-center justify-between gap-3 text-sm text-muted">
+        <p>{{ trans_choice(':count role|:count roles', $jobs->total(), ['count' => $jobs->total()]) }}</p>
+        @if ($filtersActive)
+            <button type="button" wire:click="clearFilters" class="font-mono text-[11px] text-ink underline underline-offset-4">{{ __('Clear filters') }}</button>
+        @endif
+    </div>
 
     <div class="space-y-3.5">
         @forelse ($jobs as $job)
@@ -65,6 +103,8 @@
                                 <span>{{ $job->location }}</span>
                                 <span>•</span>
                                 <span class="font-mono text-ink">{{ $job->payLabel() }}</span>
+                                <span>•</span>
+                                <span>{{ $job->scheduled_hours_per_week }} {{ __('h / week') }}</span>
                             </div>
                         </div>
                         <div class="flex items-center justify-between lg:justify-end gap-3 pt-3 lg:pt-0 border-t lg:border-t-0 border-hairline shrink-0">
@@ -94,6 +134,8 @@
                                 <span>{{ $job->location }}</span>
                                 <span>•</span>
                                 <span class="font-mono text-ink">{{ $job->payLabel() }}</span>
+                                <span>•</span>
+                                <span>{{ $job->scheduled_hours_per_week }} {{ __('h / week') }}</span>
                             </div>
                             <p class="text-[11px] font-mono text-muted">This role isn’t open for student applications right now.</p>
                         </div>
@@ -104,10 +146,10 @@
                 </article>
             @endif
         @empty
-            <x-ui.card class="text-center space-y-3 py-12">
-                <p class="font-mono text-xs text-muted">No published jobs match this filter.</p>
-                <button type="button" wire:click="$set('filter', 'all')" class="px-4 py-2 bg-ink text-paper text-xs font-mono rounded-lg">
-                    SHOW ALL JOBS
+            <x-ui.card class="space-y-3 py-12 text-center">
+                <p class="text-sm text-muted">{{ __('No roles match these filters.') }}</p>
+                <button type="button" wire:click="clearFilters" class="rounded-lg bg-ink px-4 py-2 font-mono text-xs text-paper">
+                    {{ __('Clear filters') }}
                 </button>
             </x-ui.card>
         @endforelse

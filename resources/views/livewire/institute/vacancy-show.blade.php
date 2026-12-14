@@ -116,7 +116,7 @@
                             <x-ui.badge :tone="$statusTone">{{ strtoupper($application->status->label()) }}</x-ui.badge>
                         </x-ui.data-table-td>
                         <x-ui.data-table-td muted>
-                            <span class="font-mono text-xs">{{ $application->created_at?->format('d M Y') ?? '—' }}</span>
+                            <span class="font-mono text-xs">{{ $application->created_at?->timezone(config('app.business_timezone'))->format('d M Y, H:i') ?? '—' }}</span>
                         </x-ui.data-table-td>
                         <x-ui.data-table-td muted>
                             <p class="line-clamp-2 text-xs">{{ $application->note ?: '—' }}</p>

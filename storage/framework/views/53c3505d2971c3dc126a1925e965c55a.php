@@ -1,11 +1,10 @@
 <?php # [BlazeVersion]:{v3} ?>
 <?php
-    $filterOptions = [
-        'all' => 'ALL',
-        'part_time' => 'PART-TIME',
-        'full_time' => 'FULL-TIME',
-        'internship' => 'INTERNSHIP',
-        'sponsorship' => 'SPONSORSHIP',
+    $typeOptions = [
+        'all' => __('All'),
+        'part_time' => __('Part-time'),
+        'full_time' => __('Full-time'),
+        'internship' => __('Internship'),
     ];
 ?>
 
@@ -33,55 +32,75 @@
 <?php unset($__componentOriginal124497ebd69895fa034b71d1447d658e); ?>
 <?php endif; ?>
 
-    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
-        <div>
-            <span class="font-mono text-xs text-muted uppercase tracking-wider">Campus-Vetted Feed</span>
-            <h1 class="text-2xl font-semibold tracking-tight mt-1 text-ink">All Verified Jobs</h1>
-        </div>
-        <div class="flex flex-wrap gap-2">
-            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__currentLoopData = $filterOptions; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $key => $label): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoopIteration(); ?><?php endif; ?>
-                <button
-                    type="button"
-                    wire:click="$set('filter', '<?php echo e($key); ?>')"
-                    class="<?php echo \Illuminate\Support\Arr::toCssClasses([
-                        'px-3.5 py-2 text-xs font-mono rounded-lg border shadow-soft transition-colors',
-                        'bg-ink text-paper border-ink' => $filter === $key,
-                        'bg-paper text-ink border-hairline hover:border-ink' => $filter !== $key,
-                    ]); ?>"
-                >
-                    <?php echo e($label); ?>
-
-                </button>
-            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::endLoop(); ?><?php endif; ?><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::closeLoop(); ?><?php endif; ?>
-        </div>
+    <div>
+        <span class="font-mono text-xs text-muted uppercase tracking-wider"><?php echo e(__('Campus-vetted feed')); ?></span>
+        <h1 class="text-2xl font-semibold tracking-tight mt-1 text-ink"><?php echo e(__('Verified jobs')); ?></h1>
     </div>
 
-    <?php if (isset($component)) { $__componentOriginaldae4cd48acb67888a4631e1ba48f2f93 = $component; } ?>
-<?php if (isset($attributes)) { $__attributesOriginaldae4cd48acb67888a4631e1ba48f2f93 = $attributes; } ?>
-<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.ui.card','data' => ['class' => 'flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
-<?php $component->withName('ui.card'); ?>
-<?php if ($component->shouldRender()): ?>
-<?php $__env->startComponent($component->resolveView(), $component->data()); ?>
-<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
-<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
-<?php endif; ?>
-<?php $component->withAttributes(['class' => 'flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between']); ?>
-<?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::processComponentKey($component); ?>
+    <section class="space-y-4 rounded-2xl border border-hairline bg-paper p-4 shadow-card sm:p-5">
+        <label class="block">
+            <span class="font-mono text-[10px] uppercase tracking-wider text-muted"><?php echo e(__('Search')); ?></span>
+            <input
+                type="search"
+                wire:model.live.debounce.300ms="search"
+                placeholder="<?php echo e(__('Title, company, or location')); ?>"
+                class="mt-1.5 w-full rounded-lg border border-hairline bg-paper px-3.5 py-2.5 text-sm text-ink placeholder:text-muted focus:border-ink focus:outline-none"
+            />
+        </label>
 
-        <p class="text-sm text-muted font-mono text-[11px] flex items-center gap-2">
-            <span class="w-1.5 h-1.5 rounded-full bg-ink"></span>
-            SHOWING PUBLISHED ROLES — LOCKED ROLES ARE NOT OPEN FOR STUDENT APPLICATIONS YET
-        </p>
-     <?php echo $__env->renderComponent(); ?>
-<?php endif; ?>
-<?php if (isset($__attributesOriginaldae4cd48acb67888a4631e1ba48f2f93)): ?>
-<?php $attributes = $__attributesOriginaldae4cd48acb67888a4631e1ba48f2f93; ?>
-<?php unset($__attributesOriginaldae4cd48acb67888a4631e1ba48f2f93); ?>
-<?php endif; ?>
-<?php if (isset($__componentOriginaldae4cd48acb67888a4631e1ba48f2f93)): ?>
-<?php $component = $__componentOriginaldae4cd48acb67888a4631e1ba48f2f93; ?>
-<?php unset($__componentOriginaldae4cd48acb67888a4631e1ba48f2f93); ?>
-<?php endif; ?>
+        <div>
+            <p class="font-mono text-[10px] uppercase tracking-wider text-muted"><?php echo e(__('Type')); ?></p>
+            <div class="mt-1.5 flex flex-wrap gap-2">
+                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__currentLoopData = $typeOptions; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $key => $label): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoopIteration(); ?><?php endif; ?>
+                    <button
+                        type="button"
+                        wire:click="$set('filter', '<?php echo e($key); ?>')"
+                        class="<?php echo \Illuminate\Support\Arr::toCssClasses([
+                            'rounded-lg border px-3.5 py-2 text-sm transition-colors',
+                            'border-ink bg-ink text-paper' => $filter === $key,
+                            'border-hairline bg-paper text-ink hover:border-ink' => $filter !== $key,
+                        ]); ?>"
+                    >
+                        <?php echo e($label); ?>
+
+                    </button>
+                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::endLoop(); ?><?php endif; ?><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::closeLoop(); ?><?php endif; ?>
+            </div>
+        </div>
+
+        <div class="grid gap-3 sm:grid-cols-3">
+            <label class="block">
+                <span class="font-mono text-[10px] uppercase tracking-wider text-muted"><?php echo e(__('Hours a week')); ?></span>
+                <select wire:model.live="hours" class="mt-1.5 w-full rounded-lg border border-hairline bg-paper px-3.5 py-2.5 text-sm text-ink focus:border-ink focus:outline-none">
+                    <option value="any"><?php echo e(__('Any hours')); ?></option>
+                    <option value="10"><?php echo e(__('Up to 10 hours')); ?></option>
+                    <option value="20"><?php echo e(__('Up to 20 hours')); ?></option>
+                    <option value="over20"><?php echo e(__('More than 20 hours')); ?></option>
+                </select>
+            </label>
+            <label class="block">
+                <span class="font-mono text-[10px] uppercase tracking-wider text-muted"><?php echo e(__('Sector')); ?></span>
+                <select wire:model.live="sector" class="mt-1.5 w-full rounded-lg border border-hairline bg-paper px-3.5 py-2.5 text-sm text-ink focus:border-ink focus:outline-none">
+                    <option value=""><?php echo e(__('All sectors')); ?></option>
+                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__currentLoopData = $sectors; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $sectorOption): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoopIteration(); ?><?php endif; ?>
+                        <option value="<?php echo e($sectorOption->id); ?>"><?php echo e($sectorOption->name); ?></option>
+                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::endLoop(); ?><?php endif; ?><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::closeLoop(); ?><?php endif; ?>
+                </select>
+            </label>
+            <label class="flex items-center gap-2 self-end rounded-lg border border-hairline px-3.5 py-2.5 text-sm text-ink">
+                <input type="checkbox" wire:model.live="sponsorship" class="rounded border-hairline text-ink focus:ring-ink" />
+                <?php echo e(__('Visa sponsorship')); ?>
+
+            </label>
+        </div>
+    </section>
+
+    <div class="flex items-center justify-between gap-3 text-sm text-muted">
+        <p><?php echo e(trans_choice(':count role|:count roles', $jobs->total(), ['count' => $jobs->total()])); ?></p>
+        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($filtersActive): ?>
+            <button type="button" wire:click="clearFilters" class="font-mono text-[11px] text-ink underline underline-offset-4"><?php echo e(__('Clear filters')); ?></button>
+        <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+    </div>
 
     <div class="space-y-3.5">
         <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__empty_1 = true; $__currentLoopData = $jobs; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $job): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoopIteration(); ?><?php endif; ?>
@@ -128,6 +147,8 @@
                                 <span><?php echo e($job->location); ?></span>
                                 <span>•</span>
                                 <span class="font-mono text-ink"><?php echo e($job->payLabel()); ?></span>
+                                <span>•</span>
+                                <span><?php echo e($job->scheduled_hours_per_week); ?> <?php echo e(__('h / week')); ?></span>
                             </div>
                         </div>
                         <div class="flex items-center justify-between lg:justify-end gap-3 pt-3 lg:pt-0 border-t lg:border-t-0 border-hairline shrink-0">
@@ -217,6 +238,8 @@ LOCKED <?php echo $__env->renderComponent(); ?>
                                 <span><?php echo e($job->location); ?></span>
                                 <span>•</span>
                                 <span class="font-mono text-ink"><?php echo e($job->payLabel()); ?></span>
+                                <span>•</span>
+                                <span><?php echo e($job->scheduled_hours_per_week); ?> <?php echo e(__('h / week')); ?></span>
                             </div>
                             <p class="text-[11px] font-mono text-muted">This role isn’t open for student applications right now.</p>
                         </div>
@@ -249,19 +272,20 @@ NOT OPEN <?php echo $__env->renderComponent(); ?>
         <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::endLoop(); ?><?php endif; ?><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::closeLoop(); ?><?php endif; ?>
             <?php if (isset($component)) { $__componentOriginaldae4cd48acb67888a4631e1ba48f2f93 = $component; } ?>
 <?php if (isset($attributes)) { $__attributesOriginaldae4cd48acb67888a4631e1ba48f2f93 = $attributes; } ?>
-<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.ui.card','data' => ['class' => 'text-center space-y-3 py-12']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.ui.card','data' => ['class' => 'space-y-3 py-12 text-center']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
 <?php $component->withName('ui.card'); ?>
 <?php if ($component->shouldRender()): ?>
 <?php $__env->startComponent($component->resolveView(), $component->data()); ?>
 <?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
 <?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
 <?php endif; ?>
-<?php $component->withAttributes(['class' => 'text-center space-y-3 py-12']); ?>
+<?php $component->withAttributes(['class' => 'space-y-3 py-12 text-center']); ?>
 <?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::processComponentKey($component); ?>
 
-                <p class="font-mono text-xs text-muted">No published jobs match this filter.</p>
-                <button type="button" wire:click="$set('filter', 'all')" class="px-4 py-2 bg-ink text-paper text-xs font-mono rounded-lg">
-                    SHOW ALL JOBS
+                <p class="text-sm text-muted"><?php echo e(__('No roles match these filters.')); ?></p>
+                <button type="button" wire:click="clearFilters" class="rounded-lg bg-ink px-4 py-2 font-mono text-xs text-paper">
+                    <?php echo e(__('Clear filters')); ?>
+
                 </button>
              <?php echo $__env->renderComponent(); ?>
 <?php endif; ?>

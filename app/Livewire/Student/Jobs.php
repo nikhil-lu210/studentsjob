@@ -5,8 +5,10 @@ namespace App\Livewire\Student;
 use App\Enums\EmploymentType;
 use App\Livewire\Concerns\InteractsWithPortal;
 use App\Models\JobListing;
+use App\Models\Sector;
 use App\Support\Jobs\JobIdEncoder;
 use App\Support\Student\StudentCanApply;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -18,9 +20,31 @@ class Jobs extends Component
 
     public string $filter = 'all';
 
+    public string $search = '';
+
+    public string $hours = 'any';
+
+    public string $sector = '';
+
+    public bool $sponsorship = false;
+
     public function mount(): void
     {
-        $this->filter = (string) request()->query('filter', request()->query('section', request()->query('action', 'all')));
+        $incoming = (string) request()->query('filter', request()->query('section', request()->query('action', 'all')));
+
+        if (in_array($incoming, ['visa', 'sponsorship'], true)) {
+            $this->sponsorship = true;
+            $this->filter = 'all';
+
+            return;
+        }
+
+        $this->filter = match ($incoming) {
+            'part-time' => 'part_time',
+            'full-time' => 'full_time',
+            'part_time', 'full_time', 'internship' => $incoming,
+            default => 'all',
+        };
     }
 
     public function updatingFilter(): void
@@ -28,22 +52,51 @@ class Jobs extends Component
         $this->resetPage();
     }
 
+    public function updatingSearch(): void
+    {
+        $this->resetPage();
+    }
+
+    public function updatingHours(): void
+    {
+        $this->resetPage();
+    }
+
+    public function updatingSector(): void
+    {
+        $this->resetPage();
+    }
+
+    public function updatingSponsorship(): void
+    {
+        $this->resetPage();
+    }
+
+    public function clearFilters(): void
+    {
+        $this->filter = 'all';
+        $this->search = '';
+        $this->hours = 'any';
+        $this->sector = '';
+        $this->sponsorship = false;
+        $this->resetPage();
+    }
+
     public function render(JobIdEncoder $encoder)
     {
-        $query = JobListing::query()
+        $base = JobListing::query()
             ->openToStudents()
             ->visibleToStudentInstitution(Auth::user()?->institution_id)
-            ->withinWorkAllowance(Auth::user())
+            ->withinWorkAllowance(Auth::user());
+
+        $sectors = Sector::query()
+            ->whereIn('id', (clone $base)->whereNotNull('sector_id')->distinct()->pluck('sector_id'))
+            ->orderBy('name')
+            ->get(['id', 'name']);
+
+        $query = $this->applyFilters(clone $base)
             ->with('sector')
             ->orderByDesc('published_at');
-
-        $query = match ($this->filter) {
-            'part_time', 'part-time' => $query->where('employment_type', EmploymentType::PartTime),
-            'full_time', 'full-time' => $query->where('employment_type', EmploymentType::FullTime),
-            'internship' => $query->where('employment_type', EmploymentType::Internship),
-            'sponsorship', 'visa' => $query->where('sponsorship_offered', true),
-            default => $query,
-        };
 
         $jobs = $query->paginate(10)->through(function (JobListing $job) use ($encoder) {
             $job->setAttribute('hash', $encoder->encode($job->id));
@@ -58,10 +111,62 @@ class Jobs extends Component
             'Jobs Workspace',
             [
                 'jobs' => $jobs,
+                'sectors' => $sectors,
+                'filtersActive' => $this->filtersActive(),
                 'studentProfile' => Auth::user()?->studentProfile,
                 'canApply' => StudentCanApply::check(Auth::user()),
             ],
             'Student Portal',
         );
+    }
+
+    protected function applyFilters(Builder $query): Builder
+    {
+        $type = match ($this->filter) {
+            'part_time', 'part-time' => EmploymentType::PartTime,
+            'full_time', 'full-time' => EmploymentType::FullTime,
+            'internship' => EmploymentType::Internship,
+            default => null,
+        };
+
+        if ($type !== null) {
+            $query->where('employment_type', $type);
+        }
+
+        if ($this->sponsorship || in_array($this->filter, ['sponsorship', 'visa'], true)) {
+            $query->where('sponsorship_offered', true);
+        }
+
+        $search = trim($this->search);
+        if ($search !== '') {
+            $like = '%'.addcslashes($search, '%_\\').'%';
+            $query->where(function (Builder $inner) use ($like): void {
+                $inner->where('title', 'like', $like)
+                    ->orWhere('company_name', 'like', $like)
+                    ->orWhere('location', 'like', $like);
+            });
+        }
+
+        $query = match ($this->hours) {
+            '10' => $query->where('scheduled_hours_per_week', '<=', 10),
+            '20' => $query->where('scheduled_hours_per_week', '<=', 20),
+            'over20' => $query->where('scheduled_hours_per_week', '>', 20),
+            default => $query,
+        };
+
+        if ($this->sector !== '') {
+            $query->where('sector_id', (int) $this->sector);
+        }
+
+        return $query;
+    }
+
+    protected function filtersActive(): bool
+    {
+        return $this->filter !== 'all'
+            || trim($this->search) !== ''
+            || $this->hours !== 'any'
+            || $this->sector !== ''
+            || $this->sponsorship;
     }
 }
