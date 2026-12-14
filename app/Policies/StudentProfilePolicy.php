@@ -9,7 +9,7 @@ use App\Models\User;
 class StudentProfilePolicy
 {
     /** @var list<string> */
-    private const ALLOWED_DOCUMENT_KINDS = ['passport', 'residence'];
+    private const ALLOWED_DOCUMENT_KINDS = ['passport', 'residence', 'cv', 'certificate', 'transcript'];
 
     public function viewOwnDocument(User $user, StudentProfile $studentProfile, string $kind): bool
     {

@@ -11,6 +11,8 @@
     $current = $value !== null && $value !== '' ? (string) $value : '';
 @endphp
 
+<div class="js-enhanced-select-field">
+    <input type="hidden" wire:model="{{ $model }}" value="{{ $current }}" class="js-enhanced-model" data-for="{{ $model }}" />
 <div
     wire:ignore
     class="js-enhanced-select"
@@ -33,4 +35,5 @@
             {{ $slot }}
         @endif
     </select>
+</div>
 </div>

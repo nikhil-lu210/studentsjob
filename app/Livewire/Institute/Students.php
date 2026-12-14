@@ -6,6 +6,7 @@ use App\Enums\DocumentsStatus;
 use App\Livewire\Concerns\InteractsWithPortal;
 use App\Livewire\Concerns\WithSearchableTable;
 use App\Models\StudentProfile;
+use App\Support\Academic\SyncStudentLifecycle;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 
@@ -47,6 +48,11 @@ class Students extends Component
             })
             ->latest()
             ->paginate($this->perPage);
+
+        $lifecycle = app(SyncStudentLifecycle::class);
+        $profiles->getCollection()->each(function (StudentProfile $profile) use ($lifecycle): void {
+            $lifecycle->promoteIfFinished($profile);
+        });
 
         return $this->portalView(
             'livewire.institute.students',

@@ -11,8 +11,10 @@ use App\Models\DegreeType;
 use App\Models\Program;
 use App\Models\StudentProfile;
 use App\Models\User;
+use App\Support\Academic\SyncStudentLifecycle;
 use App\Services\Student\StudentAccountPurger;
 use App\Services\Student\StudentDocumentRequirements;
+use App\Services\Student\StudentDocumentStorage;
 use App\Services\Student\StudentDocumentReviewer;
 use App\Support\Academic\FindValidProgramRoutine;
 use App\Support\Academic\ResolveStudentSemester;
@@ -22,11 +24,14 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Livewire\Component;
+use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
+use Livewire\WithFileUploads;
 
 class StudentShow extends Component
 {
     use BelongsToInstitution;
     use InteractsWithPortal;
+    use WithFileUploads;
 
     public int $profileId;
 
@@ -79,6 +84,16 @@ class StudentShow extends Component
     public bool $is_first_semester = false;
 
     public bool $has_no_job_experience = false;
+
+    public ?TemporaryUploadedFile $cv_upload = null;
+
+    public ?TemporaryUploadedFile $certificate_upload = null;
+
+    public ?TemporaryUploadedFile $transcript_upload = null;
+
+    public ?TemporaryUploadedFile $passport_upload = null;
+
+    public ?TemporaryUploadedFile $residence_upload = null;
 
     /** @var string 'all'|Mon|Tue|... */
     public string $routineDay = 'all';
@@ -154,6 +169,50 @@ class StudentShow extends Component
 
         $this->closeRejectModal();
         $this->toast(__('Documents rejected.'));
+    }
+
+    public function updatedCvUpload(): void
+    {
+        $this->storeStudentFile('cv_path', $this->cv_upload, 'cv_upload');
+    }
+
+    public function updatedCertificateUpload(): void
+    {
+        $this->storeStudentFile('certificate_path', $this->certificate_upload, 'certificate_upload');
+    }
+
+    public function updatedTranscriptUpload(): void
+    {
+        $this->storeStudentFile('transcript_path', $this->transcript_upload, 'transcript_upload');
+    }
+
+    public function updatedPassportUpload(): void
+    {
+        $this->storeStudentFile('passport_document_path', $this->passport_upload, 'passport_upload');
+    }
+
+    public function updatedResidenceUpload(): void
+    {
+        $this->storeStudentFile('residence_document_path', $this->residence_upload, 'residence_upload');
+    }
+
+    protected function storeStudentFile(string $column, ?TemporaryUploadedFile $file, string $property): void
+    {
+        if ($file === null) {
+            return;
+        }
+
+        $profile = $this->scopedProfile();
+        $path = app(StudentDocumentStorage::class)->storeForProfile(
+            $profile,
+            $file,
+            $profile->{$column},
+            $property,
+        );
+
+        $profile->update([$column => $path]);
+        $this->reset($property);
+        $this->toast(__('File saved.'));
     }
 
     public function startEditing(): void
@@ -262,8 +321,11 @@ class StudentShow extends Component
 
         $status = StudentStatus::from($validated['student_status']);
         $needsResidence = $requirements->requiresResidenceDocument($status);
+        $passport = $validated['passport_no'] !== '' ? $validated['passport_no'] : null;
+        $residence = $needsResidence && $validated['residence_doc_no'] !== '' ? $validated['residence_doc_no'] : null;
+        $documentsStatus = $validated['documents_status'] !== '' ? $validated['documents_status'] : null;
 
-        $profile->update([
+        $attributes = [
             'student_id' => $validated['student_id'],
             'student_status' => $status,
             'degree_type_id' => $validated['degree_type_id'],
@@ -277,16 +339,67 @@ class StudentShow extends Component
             'emergency_contact_name' => $validated['emergency_contact_name'] ?: null,
             'emergency_contact_phone' => $validated['emergency_contact_phone'] ?: null,
             'preferred_contact_method' => $validated['preferred_contact_method'],
-            'passport_no' => $validated['passport_no'] ?: null,
-            'residence_doc_no' => $needsResidence ? ($validated['residence_doc_no'] ?: null) : null,
             'residence_doc_type' => $needsResidence ? $requirements->residenceDocumentType($status) : null,
-            'documents_status' => $validated['documents_status'] !== '' ? $validated['documents_status'] : null,
             'is_first_semester' => $validated['is_first_semester'],
             'has_no_job_experience' => $validated['has_no_job_experience'],
-        ]);
+        ];
+
+        if ($passport !== $profile->passport_no) {
+            $attributes['passport_no'] = $passport;
+        }
+
+        if ($residence !== $profile->residence_doc_no) {
+            $attributes['residence_doc_no'] = $residence;
+        }
+
+        $profile->update($attributes);
+
+        $storedStatus = $profile->fresh()->documents_status?->value;
+
+        if ($storedStatus !== $documentsStatus) {
+            StudentProfile::query()->whereKey($profile->id)->update([
+                'documents_status' => $documentsStatus,
+                'documents_reviewed_at' => $documentsStatus === null ? null : now(),
+                'documents_reviewed_by' => $documentsStatus === null ? null : Auth::id(),
+                'documents_rejection_reason' => $documentsStatus === DocumentsStatus::Rejected->value
+                    ? $profile->documents_rejection_reason
+                    : null,
+            ]);
+        }
+
+        $this->syncCurrentEnrolment($profile->fresh(['program.degreeType', 'institution']));
+        app(SyncStudentLifecycle::class)->promoteIfFinished($profile->fresh(['user', 'program', 'academicSession', 'institution']));
 
         $this->editing = false;
         $this->toast(__('Student record updated.'));
+    }
+
+    protected function syncCurrentEnrolment(StudentProfile $profile): void
+    {
+        $education = $profile->educations()
+            ->where(function ($query): void {
+                $query->where('is_current', true)
+                    ->orWhere('is_current_nup_enrolment', true);
+            })
+            ->first();
+
+        $values = [
+            'institution' => $profile->institution?->name,
+            'programme' => $profile->program?->name,
+            'level' => $profile->program?->degreeType?->name ?? $profile->degreeType?->name,
+            'field_of_study' => $profile->program?->name,
+            'start_year' => $profile->start_year,
+            'is_current' => true,
+            'is_current_nup_enrolment' => true,
+        ];
+
+        if ($education === null) {
+            $profile->educations()->create($values);
+
+            return;
+        }
+
+        $education->update($values);
     }
 
     public function openDeleteModal(): void
@@ -333,6 +446,10 @@ class StudentShow extends Component
         $needsResidence = $status !== null && $requirements->requiresResidenceDocument($status);
         $docs = $profile->documents_status;
 
+        app(SyncStudentLifecycle::class)->promoteIfFinished($profile);
+        $profile->unsetRelation('user');
+        $profile->load('user');
+
         $today = Carbon::now()->startOfDay();
         $resolution = $semesterResolver->forProfile($profile, $today);
         $routine = $routineFinder->forProfile($profile, $today);
@@ -366,7 +483,7 @@ class StudentShow extends Component
                 'profile' => $profile,
                 'needsResidence' => $needsResidence,
                 'residenceLabel' => $status !== null
-                    ? $requirements->residenceDocumentType($status)
+                    ? $requirements->residenceDocumentLabel($status)
                     : null,
                 'canApprove' => $docs !== DocumentsStatus::Approved,
                 'canReject' => $docs !== DocumentsStatus::Rejected,

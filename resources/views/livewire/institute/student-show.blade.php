@@ -27,14 +27,15 @@
         'Sun' => __('Sunday'),
     ];
 
-    $semesterLabel = $resolution['semester_number']
-        ? __('Semester :n', ['n' => $resolution['semester_number']])
-        : null;
+    $isAlumni = $profile->user?->hasRole('alumni') || ($resolution['reason'] ?? null) === 'after_program_end';
 
-    $routineTitle = trim(implode(' ', array_filter([
-        $routineSession?->name,
-        $resolution['session_year'] ?? $routine?->session_year,
-    ])));
+    $semesterLabel = match (true) {
+        $isAlumni => __('Alumni'),
+        (bool) $resolution['semester_number'] && $resolution['is_last_no_classes'] => __('Semester :n · Thesis', ['n' => $resolution['semester_number']]),
+        (bool) $resolution['semester_number'] => __('Semester :n', ['n' => $resolution['semester_number']]),
+        ($resolution['reason'] ?? null) === 'summer_break' => __('Break'),
+        default => null,
+    };
 
     $windowLabel = null;
     if (! empty($resolution['window']['starts_on']) && ! empty($resolution['window']['ends_on'])) {
@@ -62,37 +63,35 @@
         </div>
 
         <div class="flex flex-col gap-5 px-5 py-5 sm:flex-row sm:items-start sm:justify-between sm:px-6">
-            <div class="min-w-0 space-y-3">
+            <div class="min-w-0 space-y-2">
                 <div class="flex flex-wrap items-center gap-2">
                     <h1 class="text-2xl font-semibold tracking-tight text-ink">{{ $profile->user?->name }}</h1>
+                    <x-ui.badge tone="subtle">{{ $isAlumni ? __('Alumni') : __('Student') }}</x-ui.badge>
                     <x-ui.badge :tone="$docsTone">{{ $docsLabel }}</x-ui.badge>
                 </div>
-
-                <div class="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
-                    <span>{{ $profile->user?->email }}</span>
-                    <span class="font-mono text-xs">{{ __('ID') }} {{ $profile->student_id ?? '—' }}</span>
-                    <span>{{ $statusLabel }}</span>
-                </div>
-
-                <div class="flex flex-wrap gap-2">
-                    @if ($profile->degreeType || $profile->program)
-                        <span class="inline-flex items-center rounded-lg border border-hairline bg-subtle px-2.5 py-1 text-xs text-ink">
-                            {{ $profile->degreeType?->name }}
-                            @if ($profile->degreeType && $profile->program) · @endif
-                            {{ $profile->program?->name }}
-                        </span>
-                    @endif
+                <dl class="grid gap-3 pt-2 text-sm sm:grid-cols-3">
+                    <div>
+                        <dt class="font-mono text-[10px] uppercase tracking-wider text-muted">{{ __('Email') }}</dt>
+                        <dd class="mt-0.5 text-ink">{{ $profile->user?->email }}</dd>
+                    </div>
+                    <div>
+                        <dt class="font-mono text-[10px] uppercase tracking-wider text-muted">{{ __('Student ID') }}</dt>
+                        <dd class="mt-0.5 font-mono text-ink">{{ $profile->student_id ?: '—' }}</dd>
+                    </div>
+                    <div>
+                        <dt class="font-mono text-[10px] uppercase tracking-wider text-muted">{{ __('Status') }}</dt>
+                        <dd class="mt-0.5 text-ink">{{ $statusLabel }}</dd>
+                    </div>
+                </dl>
+                <p class="text-sm text-ink">
+                    {{ trim(($profile->degreeType?->name ? $profile->degreeType->name.' · ' : '').($profile->program?->name ?? '')) ?: '—' }}
                     @if ($semesterLabel)
-                        <span class="inline-flex items-center rounded-lg border border-hairline bg-subtle px-2.5 py-1 font-mono text-[11px] text-ink">
-                            {{ $semesterLabel }}
-                        </span>
+                        <span class="text-muted"> · {{ $semesterLabel }}</span>
                     @endif
-                    @if ($routineTitle !== '')
-                        <span class="inline-flex items-center rounded-lg border border-hairline bg-subtle px-2.5 py-1 font-mono text-[11px] text-ink">
-                            {{ $routineTitle }}
-                        </span>
+                    @if ($profile->academicSession)
+                        <span class="text-muted"> · {{ $profile->academicSession->name }} {{ $profile->start_year }}</span>
                     @endif
-                </div>
+                </p>
             </div>
 
             <div class="flex shrink-0 flex-wrap gap-2">
@@ -146,6 +145,33 @@
         @endif
     </header>
 
+    <section class="overflow-hidden rounded-2xl border border-hairline bg-paper shadow-card">
+        <div class="border-b border-hairline px-5 py-4 sm:px-6">
+            <h2 class="text-base font-semibold text-ink">{{ __('Files') }}</h2>
+            <p class="mt-1 text-sm text-muted">{{ __('CV, certificates, transcripts, and identity scans. PDF, JPG, or PNG, up to 5 MB.') }}</p>
+        </div>
+        @php
+            $fileRows = [
+                ['label' => __('CV'), 'hint' => __('No CV uploaded yet.'), 'column' => 'cv_path', 'kind' => 'cv', 'model' => 'cv_upload'],
+                ['label' => __('Certificates'), 'hint' => __('Degree or award certificates.'), 'column' => 'certificate_path', 'kind' => 'certificate', 'model' => 'certificate_upload'],
+                ['label' => __('Transcripts'), 'hint' => __('Official academic transcript.'), 'column' => 'transcript_path', 'kind' => 'transcript', 'model' => 'transcript_upload'],
+                ['label' => __('Passport / ID scan'), 'hint' => __('Identity document scan.'), 'column' => 'passport_document_path', 'kind' => 'passport', 'model' => 'passport_upload'],
+            ];
+            if ($needsResidence) {
+                $fileRows[] = ['label' => $residenceLabel ?: __('Residence document'), 'hint' => __('Residence document scan.'), 'column' => 'residence_document_path', 'kind' => 'residence', 'model' => 'residence_upload'];
+            }
+        @endphp
+        @foreach ($fileRows as $file)
+            <x-student.file-slot
+                :label="$file['label']"
+                :hint="$file['hint']"
+                :path="$profile->{$file['column']}"
+                :model="$file['model']"
+                :download-url="$profile->{$file['column']} ? route('staff.documents.download', ['studentProfile' => $profile, 'kind' => $file['kind']]) : null"
+            />
+        @endforeach
+    </section>
+
     @if ($editing)
         <form wire:submit="saveStudent" class="space-y-5 rounded-2xl border border-hairline bg-paper p-5 shadow-card sm:p-6">
             <div>
@@ -193,12 +219,12 @@
                     />
                     <x-form.error name="degree_type_id" />
                 </x-form.field>
-                <x-form.field>
+                <x-form.field class="sm:col-span-2">
                     <x-form.label required>{{ __('Programme') }}</x-form.label>
-                    <x-form.nice-select
+                    <x-form.select2
                         model="program_id"
                         :value="$program_id"
-                        :placeholder="__('Select programme')"
+                        :placeholder="__('Search programme')"
                         :options="$programs->map(fn ($program) => ['value' => $program->id, 'label' => trim(($program->degreeType?->name ? $program->degreeType->name.' · ' : '').$program->name)])->values()->all()"
                     />
                     <x-form.error name="program_id" />
@@ -312,13 +338,19 @@
         </div>
         <div class="rounded-2xl border border-hairline bg-paper px-4 py-3.5 shadow-card">
             <p class="font-mono text-[10px] uppercase tracking-wider text-muted">{{ __('Active semester') }}</p>
-            <p class="mt-1 text-sm font-semibold text-ink">
-                {{ $semesterLabel ?? ($resolution['reason'] === 'summer_break' ? __('Break') : ($resolution['is_last_no_classes'] ? __('Final · no classes') : '—')) }}
-            </p>
+            <p class="mt-1 text-sm font-semibold text-ink">{{ $semesterLabel ?? '—' }}</p>
         </div>
         <div class="rounded-2xl border border-hairline bg-paper px-4 py-3.5 shadow-card">
             <p class="font-mono text-[10px] uppercase tracking-wider text-muted">{{ __('Hours cap') }}</p>
-            <p class="mt-1 text-sm font-semibold text-ink">{{ $profile->max_weekly_hours ?? '—' }} {{ __('hrs / week') }}</p>
+            @if ($isAlumni)
+                <p class="mt-1 text-sm font-semibold text-ink">{{ __('Open for work') }}</p>
+                <p class="mt-0.5 text-xs text-muted">{{ __('Programme finished. Internships and hiring positions are allowed.') }}</p>
+            @elseif ($resolution['is_last_no_classes'])
+                <p class="mt-1 text-sm font-semibold text-ink">{{ __('Open for work') }}</p>
+                <p class="mt-0.5 text-xs text-muted">{{ __('Thesis semester. Internships and hiring positions are allowed.') }}</p>
+            @else
+                <p class="mt-1 text-sm font-semibold text-ink">{{ $profile->max_weekly_hours ?? '—' }} {{ __('hrs / week') }}</p>
+            @endif
         </div>
         <div class="rounded-2xl border border-hairline bg-paper px-4 py-3.5 shadow-card">
             <p class="font-mono text-[10px] uppercase tracking-wider text-muted">{{ __('Phone') }}</p>
@@ -339,8 +371,10 @@
                         @endif
                     @elseif ($resolution['is_teaching'])
                         {{ __('No published routine matches this student’s program and semester yet.') }}
+                    @elseif ($isAlumni)
+                        {{ __('This student has finished the programme and is now an alumnus. There is no class routine.') }}
                     @elseif ($resolution['is_last_no_classes'])
-                        {{ __('Final semester — no classes expected on the official routine.') }}
+                        {{ __('Thesis semester. There are no classes, so internships and hiring positions are open.') }}
                     @elseif ($resolution['reason'] === 'summer_break')
                         {{ __('Currently in a break / non-teaching period.') }}
                     @else
@@ -433,24 +467,15 @@
                     </div>
                 @endforeach
             </div>
-        @else
-            <div class="px-5 py-10 text-center sm:px-6">
-                <p class="text-sm text-muted">
-                    @if ($resolution['is_teaching'])
-                        {{ __('Upload a class routine for this session, or add rows for this program and semester.') }}
-                    @else
-                        {{ __('Nothing to show for the current academic window.') }}
-                    @endif
-                </p>
-                @if ($resolution['is_teaching'])
-                    <a
-                        href="{{ route('institute.academic.class-routine') }}"
-                        wire:navigate
-                        class="mt-4 inline-flex rounded-lg border border-hairline px-3.5 py-2 font-mono text-[11px] hover:border-ink"
-                    >
-                        {{ __('Open class routines →') }}
-                    </a>
-                @endif
+        @elseif ($resolution['is_teaching'])
+            <div class="px-5 py-4 sm:px-6">
+                <a
+                    href="{{ route('institute.academic.class-routine') }}"
+                    wire:navigate
+                    class="inline-flex rounded-lg border border-hairline px-3.5 py-2 font-mono text-[11px] hover:border-ink"
+                >
+                    {{ __('Open class routines →') }}
+                </a>
             </div>
         @endif
     </section>
@@ -458,57 +483,28 @@
     {{-- Details --}}
     <div class="grid gap-4 lg:grid-cols-2">
         <section class="rounded-2xl border border-hairline bg-paper p-5 shadow-card sm:p-6">
-            <h2 class="text-sm font-semibold text-ink">{{ __('Identity & documents') }}</h2>
-            <dl class="mt-4 space-y-3 text-sm">
-                <div class="flex items-center justify-between gap-3 border-b border-hairline pb-3">
-                    <dt class="text-muted">{{ __('Passport / ID') }}</dt>
-                    <dd class="font-mono text-xs text-ink">{{ filled($profile->passport_no) ? __('On file') : '—' }}</dd>
-                </div>
+            <h2 class="text-sm font-semibold text-ink">{{ __('Contact & documents') }}</h2>
+            <dl class="mt-4 divide-y divide-hairline text-sm">
+                @foreach ([
+                    __('Phone') => $profile->phone,
+                    __('Secondary phone') => $profile->secondary_phone,
+                    __('Preferred contact') => $profile->preferred_contact_method ? ucfirst((string) $profile->preferred_contact_method) : null,
+                    __('Address') => $profile->house_address,
+                    __('Emergency contact') => trim(($profile->emergency_contact_name ?: '').($profile->emergency_contact_phone ? ' · '.$profile->emergency_contact_phone : '')),
+                    __('Passport / ID') => filled($profile->passport_no) ? $profile->passport_no : null,
+                ] as $label => $value)
+                    <div class="flex items-start justify-between gap-4 py-3 first:pt-0">
+                        <dt class="shrink-0 text-muted">{{ $label }}</dt>
+                        <dd class="max-w-[65%] text-right text-ink">{{ $value !== null && $value !== '' ? $value : '—' }}</dd>
+                    </div>
+                @endforeach
                 @if ($needsResidence)
-                    <div class="flex items-center justify-between gap-3 border-b border-hairline pb-3">
-                        <dt class="text-muted">{{ $residenceLabel ?: __('Residence document') }}</dt>
-                        <dd class="font-mono text-xs text-ink">{{ filled($profile->residence_doc_no) ? __('On file') : '—' }}</dd>
+                    <div class="flex items-start justify-between gap-4 py-3">
+                        <dt class="shrink-0 text-muted">{{ $residenceLabel ?: __('Residence document') }}</dt>
+                        <dd class="max-w-[65%] text-right font-mono text-xs text-ink">{{ filled($profile->residence_doc_no) ? $profile->residence_doc_no : '—' }}</dd>
                     </div>
                 @endif
-                <div class="flex items-start justify-between gap-3 border-b border-hairline pb-3">
-                    <dt class="text-muted">{{ __('Address') }}</dt>
-                    <dd class="max-w-[60%] text-right text-ink">{{ $profile->house_address ?: '—' }}</dd>
-                </div>
-                <div class="flex items-start justify-between gap-3">
-                    <dt class="text-muted">{{ __('Emergency contact') }}</dt>
-                    <dd class="max-w-[60%] text-right text-ink">
-                        {{ $profile->emergency_contact_name ?: '—' }}
-                        @if ($profile->emergency_contact_phone)
-                            <span class="mt-0.5 block font-mono text-xs text-muted">{{ $profile->emergency_contact_phone }}</span>
-                        @endif
-                    </dd>
-                </div>
             </dl>
-
-            <div class="mt-5 space-y-2">
-                <div class="flex items-center justify-between gap-3 rounded-xl border border-hairline bg-subtle/30 px-3.5 py-2.5">
-                    <span class="text-sm text-ink">{{ __('Passport / ID scan') }}</span>
-                    @if ($profile->passport_document_path)
-                        <a href="{{ route('staff.documents.download', ['studentProfile' => $profile, 'kind' => 'passport']) }}" class="font-mono text-[11px] text-ink underline decoration-hairline underline-offset-2 hover:decoration-ink">
-                            {{ __('Download') }}
-                        </a>
-                    @else
-                        <span class="font-mono text-[11px] text-muted">{{ __('Missing') }}</span>
-                    @endif
-                </div>
-                @if ($needsResidence)
-                    <div class="flex items-center justify-between gap-3 rounded-xl border border-hairline bg-subtle/30 px-3.5 py-2.5">
-                        <span class="text-sm text-ink">{{ $residenceLabel ?: __('Residence document') }}</span>
-                        @if ($profile->residence_document_path)
-                            <a href="{{ route('staff.documents.download', ['studentProfile' => $profile, 'kind' => 'residence']) }}" class="font-mono text-[11px] text-ink underline decoration-hairline underline-offset-2 hover:decoration-ink">
-                                {{ __('Download') }}
-                            </a>
-                        @else
-                            <span class="font-mono text-[11px] text-muted">{{ __('Missing') }}</span>
-                        @endif
-                    </div>
-                @endif
-            </div>
         </section>
 
         <section class="rounded-2xl border border-hairline bg-paper p-5 shadow-card sm:p-6">

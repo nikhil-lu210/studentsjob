@@ -13,10 +13,12 @@ use App\Enums\EmploymentType;
 use App\Enums\Role;
 use App\Enums\StudentStatus;
 use App\Models\AcademicPeriod;
+use App\Models\AcademicSession;
 use App\Models\AcademicTerm;
 use App\Models\ComplianceDecision;
 use App\Models\Institution;
 use App\Models\JobListing;
+use App\Models\Program;
 use App\Models\Sector;
 use App\Models\StudentProfile;
 use App\Models\User;
@@ -178,6 +180,54 @@ class ComplianceCheckerTest extends TestCase
         $this->expectExceptionMessage('Tuesday class 10:00 to 12:00');
 
         app(ApplyToJob::class)->apply($user, $listing, 'I can cover weekend harbour shifts.');
+    }
+
+    public function test_thesis_semester_can_take_a_full_time_hiring_role_without_a_timetable(): void
+    {
+        [$user, $listing] = $this->approvedStudentAndListing([
+            'employment_type' => EmploymentType::FullTime,
+            'scheduled_hours_per_week' => 40,
+            'work_days' => ['mon', 'tue', 'wed', 'thu', 'fri'],
+            'work_starts_at' => '09:00',
+            'work_ends_at' => '17:00',
+        ], StudentStatus::ThirdCountry);
+
+        $profile = $user->studentProfile;
+        $winter = AcademicSession::factory()->winter()->create([
+            'institution_id' => $profile->institution_id,
+            'name' => 'Winter',
+            'sort_order' => 0,
+        ]);
+        AcademicSession::factory()->spring()->create([
+            'institution_id' => $profile->institution_id,
+            'name' => 'Spring',
+            'sort_order' => 1,
+        ]);
+        $program = Program::factory()->create([
+            'institution_id' => $profile->institution_id,
+            'teaching_semester_count' => 3,
+        ]);
+        $profile->forceFill([
+            'program_id' => $program->id,
+            'academic_session_id' => $winter->id,
+            'start_year' => 2025,
+        ])->save();
+
+        AcademicTerm::factory()->create([
+            'institution_id' => $profile->institution_id,
+            'starts_on' => '2026-09-01',
+            'ends_on' => '2027-08-31',
+            'is_active' => true,
+        ]);
+
+        $result = app(EvaluateListingCompliance::class)->handle(
+            $user->fresh(['studentProfile']),
+            $listing,
+            ComplianceDecisionContext::View,
+            persist: false,
+        );
+
+        $this->assertSame(ComplianceOutcome::Pass, $result->outcome);
     }
 
     public function test_offer_acceptance_hook_enforces_same_check(): void

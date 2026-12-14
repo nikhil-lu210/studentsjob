@@ -1,10 +1,13 @@
 <?php # [BlazeVersion]:{v3} ?>
 <?php
     $student = $students->first();
-    $userName = auth()->user()?->name ?? ($student['name'] ?? 'Alex Mercer');
-    $userEmail = auth()->user()?->email ?? 'alex.mercer@polytechnic.edu';
-    $studentId = $student['id'] ?? 'STU-8492';
-    $hoursCap = $student['hours'] ?? '≤20h/wk';
+    $profile?->loadMissing(['institution', 'program', 'degreeType']);
+    $userName = auth()->user()?->name ?? ($student['name'] ?? '');
+    $userEmail = auth()->user()?->email ?? '';
+    $studentId = $profile?->student_id ?: ($student['id'] ?? '—');
+    $institutionName = $profile?->institution?->name ?? __('Your institute');
+    $programmeName = trim(($profile?->degreeType?->name ? $profile->degreeType->name.' · ' : '').($profile?->program?->name ?? ''));
+    $hoursCap = $profile?->max_weekly_hours ? $profile->max_weekly_hours.'h/wk' : ($student['hours'] ?? '—');
     $showCv = in_array($filter, ['all', 'cv'], true);
     $showHours = in_array($filter, ['all', 'hours'], true);
 ?>
@@ -51,17 +54,17 @@
 
                     <?php if (isset($component)) { $__componentOriginal84e0e17c30b5313c5bcf8c653da95c1c = $component; } ?>
 <?php if (isset($attributes)) { $__attributesOriginal84e0e17c30b5313c5bcf8c653da95c1c = $attributes; } ?>
-<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.seal.work-right','data' => ['label' => 'Institute Work-Right Seal','status' => 'ACTIVE','detail' => $hoursCap . ' • Polytechnic Institute']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.seal.work-right','data' => ['label' => 'Institute Work-Right Seal','status' => 'ACTIVE','detail' => $hoursCap . ' • ' . $institutionName]] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
 <?php $component->withName('seal.work-right'); ?>
 <?php if ($component->shouldRender()): ?>
 <?php $__env->startComponent($component->resolveView(), $component->data()); ?>
 <?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
 <?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
 <?php endif; ?>
-<?php $component->withAttributes(['label' => 'Institute Work-Right Seal','status' => 'ACTIVE','detail' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($hoursCap . ' • Polytechnic Institute')]); ?>
+<?php $component->withAttributes(['label' => 'Institute Work-Right Seal','status' => 'ACTIVE','detail' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($hoursCap . ' • ' . $institutionName)]); ?>
 <?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::processComponentKey($component); ?>
 
-                        <p class="font-mono text-[10px] text-muted mt-2">CERT: SJW-POLY-2026-8492</p>
+                        <p class="font-mono text-[10px] text-muted mt-2"><?php echo e(__('Documents')); ?>: <?php echo e(strtoupper((string) ($profile?->documents_status?->value ?? '—'))); ?></p>
                      <?php echo $__env->renderComponent(); ?>
 <?php endif; ?>
 <?php if (isset($__attributesOriginal84e0e17c30b5313c5bcf8c653da95c1c)): ?>
@@ -76,8 +79,8 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
                         <div class="p-4 bg-subtle border border-hairline rounded-xl space-y-1">
                             <span class="font-mono text-[10px] text-muted uppercase">Issuing Institute</span>
-                            <p class="font-semibold text-ink">Polytechnic Institute</p>
-                            <p class="text-muted">Faculty of Computer Science</p>
+                            <p class="font-semibold text-ink"><?php echo e($institutionName); ?></p>
+                            <p class="text-muted"><?php echo e($programmeName !== '' ? $programmeName : '—'); ?></p>
                         </div>
                         <div class="p-4 bg-subtle border border-hairline rounded-xl space-y-1">
                             <span class="font-mono text-[10px] text-muted uppercase">Statutory Authorization</span>
@@ -86,7 +89,7 @@
                         </div>
                         <div class="p-4 bg-subtle border border-hairline rounded-xl space-y-1">
                             <span class="font-mono text-[10px] text-muted uppercase">Verification Hash</span>
-                            <p class="font-mono font-semibold text-ink">SJW-POLY-2026-8492</p>
+                            <p class="font-mono font-semibold text-ink"><?php echo e($studentId); ?></p>
                             <p class="text-muted">Auto-attached to all applications</p>
                         </div>
                         <div class="p-4 bg-subtle border border-hairline rounded-xl space-y-1">
@@ -117,53 +120,89 @@
 <?php endif; ?>
 
             <div class="lg:col-span-5 space-y-6">
-                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($showCv): ?>
+                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($showCv && $profile): ?>
                     <?php if (isset($component)) { $__componentOriginaldae4cd48acb67888a4631e1ba48f2f93 = $component; } ?>
 <?php if (isset($attributes)) { $__attributesOriginaldae4cd48acb67888a4631e1ba48f2f93 = $attributes; } ?>
-<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.ui.card','data' => ['class' => 'space-y-4','id' => 'cv']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.ui.card','data' => ['padding' => false,'class' => 'overflow-hidden','id' => 'cv']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
 <?php $component->withName('ui.card'); ?>
 <?php if ($component->shouldRender()): ?>
 <?php $__env->startComponent($component->resolveView(), $component->data()); ?>
 <?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
 <?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
 <?php endif; ?>
-<?php $component->withAttributes(['class' => 'space-y-4','id' => 'cv']); ?>
+<?php $component->withAttributes(['padding' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute(false),'class' => 'overflow-hidden','id' => 'cv']); ?>
 <?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::processComponentKey($component); ?>
 
-                        <div class="flex items-center justify-between">
-                            <span class="font-mono text-xs font-semibold uppercase">Verified CV &amp; Transcript</span>
-                            <?php if (isset($component)) { $__componentOriginalab7baa01105b3dfe1e0cf1dfc58879b4 = $component; } ?>
-<?php if (isset($attributes)) { $__attributesOriginalab7baa01105b3dfe1e0cf1dfc58879b4 = $attributes; } ?>
-<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.ui.badge','data' => ['tone' => 'subtle']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
-<?php $component->withName('ui.badge'); ?>
+                        <div class="border-b border-hairline px-5 py-4">
+                            <span class="font-mono text-xs font-semibold uppercase">CV, certificates &amp; transcripts</span>
+                            <p class="mt-1 text-xs text-muted"><?php echo e(__('PDF, JPG, or PNG, up to 5 MB. The career office can open these files.')); ?></p>
+                        </div>
+                        <?php if (isset($component)) { $__componentOriginal018e291691798a72bf50ee7bb1ff5565 = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginal018e291691798a72bf50ee7bb1ff5565 = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.student.file-slot','data' => ['label' => __('CV'),'hint' => __('No CV uploaded yet.'),'path' => $profile->cv_path,'model' => 'cv_upload','downloadUrl' => $profile->cv_path ? route('student.documents.download', ['studentProfile' => $profile, 'kind' => 'cv']) : null]] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component->withName('student.file-slot'); ?>
 <?php if ($component->shouldRender()): ?>
 <?php $__env->startComponent($component->resolveView(), $component->data()); ?>
 <?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
 <?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
 <?php endif; ?>
-<?php $component->withAttributes(['tone' => 'subtle']); ?>
+<?php $component->withAttributes(['label' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute(__('CV')),'hint' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute(__('No CV uploaded yet.')),'path' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($profile->cv_path),'model' => 'cv_upload','download-url' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($profile->cv_path ? route('student.documents.download', ['studentProfile' => $profile, 'kind' => 'cv']) : null)]); ?>
 <?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::processComponentKey($component); ?>
-ACTIVE <?php echo $__env->renderComponent(); ?>
+
+<?php echo $__env->renderComponent(); ?>
 <?php endif; ?>
-<?php if (isset($__attributesOriginalab7baa01105b3dfe1e0cf1dfc58879b4)): ?>
-<?php $attributes = $__attributesOriginalab7baa01105b3dfe1e0cf1dfc58879b4; ?>
-<?php unset($__attributesOriginalab7baa01105b3dfe1e0cf1dfc58879b4); ?>
+<?php if (isset($__attributesOriginal018e291691798a72bf50ee7bb1ff5565)): ?>
+<?php $attributes = $__attributesOriginal018e291691798a72bf50ee7bb1ff5565; ?>
+<?php unset($__attributesOriginal018e291691798a72bf50ee7bb1ff5565); ?>
 <?php endif; ?>
-<?php if (isset($__componentOriginalab7baa01105b3dfe1e0cf1dfc58879b4)): ?>
-<?php $component = $__componentOriginalab7baa01105b3dfe1e0cf1dfc58879b4; ?>
-<?php unset($__componentOriginalab7baa01105b3dfe1e0cf1dfc58879b4); ?>
+<?php if (isset($__componentOriginal018e291691798a72bf50ee7bb1ff5565)): ?>
+<?php $component = $__componentOriginal018e291691798a72bf50ee7bb1ff5565; ?>
+<?php unset($__componentOriginal018e291691798a72bf50ee7bb1ff5565); ?>
 <?php endif; ?>
-                        </div>
-                        <div class="p-4 bg-subtle border border-hairline rounded-xl flex items-center justify-between gap-3">
-                            <div class="min-w-0">
-                                <p class="text-xs font-semibold text-ink truncate"><?php echo e(str_replace(' ', '_', $userName)); ?>_CV_2026_Verified.pdf</p>
-                                <p class="font-mono text-[10px] text-muted mt-0.5">Stamped by Career Office • 420 KB</p>
-                            </div>
-                            <span class="font-mono text-[11px] text-ink shrink-0">✓</span>
-                        </div>
-                        <button type="button" class="w-full py-2.5 px-4 bg-paper border border-hairline rounded-xl shadow-soft hover:border-ink text-xs font-mono text-ink transition-colors">
-                            UPLOAD NEW CV REVISION
-                        </button>
+                        <?php if (isset($component)) { $__componentOriginal018e291691798a72bf50ee7bb1ff5565 = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginal018e291691798a72bf50ee7bb1ff5565 = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.student.file-slot','data' => ['label' => __('Certificates'),'hint' => __('Degree or award certificates.'),'path' => $profile->certificate_path,'model' => 'certificate_upload','downloadUrl' => $profile->certificate_path ? route('student.documents.download', ['studentProfile' => $profile, 'kind' => 'certificate']) : null]] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component->withName('student.file-slot'); ?>
+<?php if ($component->shouldRender()): ?>
+<?php $__env->startComponent($component->resolveView(), $component->data()); ?>
+<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
+<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
+<?php endif; ?>
+<?php $component->withAttributes(['label' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute(__('Certificates')),'hint' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute(__('Degree or award certificates.')),'path' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($profile->certificate_path),'model' => 'certificate_upload','download-url' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($profile->certificate_path ? route('student.documents.download', ['studentProfile' => $profile, 'kind' => 'certificate']) : null)]); ?>
+<?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::processComponentKey($component); ?>
+
+<?php echo $__env->renderComponent(); ?>
+<?php endif; ?>
+<?php if (isset($__attributesOriginal018e291691798a72bf50ee7bb1ff5565)): ?>
+<?php $attributes = $__attributesOriginal018e291691798a72bf50ee7bb1ff5565; ?>
+<?php unset($__attributesOriginal018e291691798a72bf50ee7bb1ff5565); ?>
+<?php endif; ?>
+<?php if (isset($__componentOriginal018e291691798a72bf50ee7bb1ff5565)): ?>
+<?php $component = $__componentOriginal018e291691798a72bf50ee7bb1ff5565; ?>
+<?php unset($__componentOriginal018e291691798a72bf50ee7bb1ff5565); ?>
+<?php endif; ?>
+                        <?php if (isset($component)) { $__componentOriginal018e291691798a72bf50ee7bb1ff5565 = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginal018e291691798a72bf50ee7bb1ff5565 = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.student.file-slot','data' => ['label' => __('Transcripts'),'hint' => __('Official academic transcript.'),'path' => $profile->transcript_path,'model' => 'transcript_upload','downloadUrl' => $profile->transcript_path ? route('student.documents.download', ['studentProfile' => $profile, 'kind' => 'transcript']) : null]] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component->withName('student.file-slot'); ?>
+<?php if ($component->shouldRender()): ?>
+<?php $__env->startComponent($component->resolveView(), $component->data()); ?>
+<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
+<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
+<?php endif; ?>
+<?php $component->withAttributes(['label' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute(__('Transcripts')),'hint' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute(__('Official academic transcript.')),'path' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($profile->transcript_path),'model' => 'transcript_upload','download-url' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($profile->transcript_path ? route('student.documents.download', ['studentProfile' => $profile, 'kind' => 'transcript']) : null)]); ?>
+<?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::processComponentKey($component); ?>
+
+<?php echo $__env->renderComponent(); ?>
+<?php endif; ?>
+<?php if (isset($__attributesOriginal018e291691798a72bf50ee7bb1ff5565)): ?>
+<?php $attributes = $__attributesOriginal018e291691798a72bf50ee7bb1ff5565; ?>
+<?php unset($__attributesOriginal018e291691798a72bf50ee7bb1ff5565); ?>
+<?php endif; ?>
+<?php if (isset($__componentOriginal018e291691798a72bf50ee7bb1ff5565)): ?>
+<?php $component = $__componentOriginal018e291691798a72bf50ee7bb1ff5565; ?>
+<?php unset($__componentOriginal018e291691798a72bf50ee7bb1ff5565); ?>
+<?php endif; ?>
                      <?php echo $__env->renderComponent(); ?>
 <?php endif; ?>
 <?php if (isset($__attributesOriginaldae4cd48acb67888a4631e1ba48f2f93)): ?>

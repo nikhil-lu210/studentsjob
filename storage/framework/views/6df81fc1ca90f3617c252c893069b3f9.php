@@ -28,14 +28,15 @@
         'Sun' => __('Sunday'),
     ];
 
-    $semesterLabel = $resolution['semester_number']
-        ? __('Semester :n', ['n' => $resolution['semester_number']])
-        : null;
+    $isAlumni = $profile->user?->hasRole('alumni') || ($resolution['reason'] ?? null) === 'after_program_end';
 
-    $routineTitle = trim(implode(' ', array_filter([
-        $routineSession?->name,
-        $resolution['session_year'] ?? $routine?->session_year,
-    ])));
+    $semesterLabel = match (true) {
+        $isAlumni => __('Alumni'),
+        (bool) $resolution['semester_number'] && $resolution['is_last_no_classes'] => __('Semester :n · Thesis', ['n' => $resolution['semester_number']]),
+        (bool) $resolution['semester_number'] => __('Semester :n', ['n' => $resolution['semester_number']]),
+        ($resolution['reason'] ?? null) === 'summer_break' => __('Break'),
+        default => null,
+    };
 
     $windowLabel = null;
     if (! empty($resolution['window']['starts_on']) && ! empty($resolution['window']['ends_on'])) {
@@ -64,9 +65,30 @@
         </div>
 
         <div class="flex flex-col gap-5 px-5 py-5 sm:flex-row sm:items-start sm:justify-between sm:px-6">
-            <div class="min-w-0 space-y-3">
+            <div class="min-w-0 space-y-2">
                 <div class="flex flex-wrap items-center gap-2">
                     <h1 class="text-2xl font-semibold tracking-tight text-ink"><?php echo e($profile->user?->name); ?></h1>
+                    <?php if (isset($component)) { $__componentOriginalab7baa01105b3dfe1e0cf1dfc58879b4 = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginalab7baa01105b3dfe1e0cf1dfc58879b4 = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.ui.badge','data' => ['tone' => 'subtle']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component->withName('ui.badge'); ?>
+<?php if ($component->shouldRender()): ?>
+<?php $__env->startComponent($component->resolveView(), $component->data()); ?>
+<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
+<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
+<?php endif; ?>
+<?php $component->withAttributes(['tone' => 'subtle']); ?>
+<?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::processComponentKey($component); ?>
+<?php echo e($isAlumni ? __('Alumni') : __('Student')); ?> <?php echo $__env->renderComponent(); ?>
+<?php endif; ?>
+<?php if (isset($__attributesOriginalab7baa01105b3dfe1e0cf1dfc58879b4)): ?>
+<?php $attributes = $__attributesOriginalab7baa01105b3dfe1e0cf1dfc58879b4; ?>
+<?php unset($__attributesOriginalab7baa01105b3dfe1e0cf1dfc58879b4); ?>
+<?php endif; ?>
+<?php if (isset($__componentOriginalab7baa01105b3dfe1e0cf1dfc58879b4)): ?>
+<?php $component = $__componentOriginalab7baa01105b3dfe1e0cf1dfc58879b4; ?>
+<?php unset($__componentOriginalab7baa01105b3dfe1e0cf1dfc58879b4); ?>
+<?php endif; ?>
                     <?php if (isset($component)) { $__componentOriginalab7baa01105b3dfe1e0cf1dfc58879b4 = $component; } ?>
 <?php if (isset($attributes)) { $__attributesOriginalab7baa01105b3dfe1e0cf1dfc58879b4 = $attributes; } ?>
 <?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.ui.badge','data' => ['tone' => $docsTone]] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
@@ -89,36 +111,30 @@
 <?php unset($__componentOriginalab7baa01105b3dfe1e0cf1dfc58879b4); ?>
 <?php endif; ?>
                 </div>
+                <dl class="grid gap-3 pt-2 text-sm sm:grid-cols-3">
+                    <div>
+                        <dt class="font-mono text-[10px] uppercase tracking-wider text-muted"><?php echo e(__('Email')); ?></dt>
+                        <dd class="mt-0.5 text-ink"><?php echo e($profile->user?->email); ?></dd>
+                    </div>
+                    <div>
+                        <dt class="font-mono text-[10px] uppercase tracking-wider text-muted"><?php echo e(__('Student ID')); ?></dt>
+                        <dd class="mt-0.5 font-mono text-ink"><?php echo e($profile->student_id ?: '—'); ?></dd>
+                    </div>
+                    <div>
+                        <dt class="font-mono text-[10px] uppercase tracking-wider text-muted"><?php echo e(__('Status')); ?></dt>
+                        <dd class="mt-0.5 text-ink"><?php echo e($statusLabel); ?></dd>
+                    </div>
+                </dl>
+                <p class="text-sm text-ink">
+                    <?php echo e(trim(($profile->degreeType?->name ? $profile->degreeType->name.' · ' : '').($profile->program?->name ?? '')) ?: '—'); ?>
 
-                <div class="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
-                    <span><?php echo e($profile->user?->email); ?></span>
-                    <span class="font-mono text-xs"><?php echo e(__('ID')); ?> <?php echo e($profile->student_id ?? '—'); ?></span>
-                    <span><?php echo e($statusLabel); ?></span>
-                </div>
-
-                <div class="flex flex-wrap gap-2">
-                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($profile->degreeType || $profile->program): ?>
-                        <span class="inline-flex items-center rounded-lg border border-hairline bg-subtle px-2.5 py-1 text-xs text-ink">
-                            <?php echo e($profile->degreeType?->name); ?>
-
-                            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($profile->degreeType && $profile->program): ?> · <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
-                            <?php echo e($profile->program?->name); ?>
-
-                        </span>
-                    <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                     <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($semesterLabel): ?>
-                        <span class="inline-flex items-center rounded-lg border border-hairline bg-subtle px-2.5 py-1 font-mono text-[11px] text-ink">
-                            <?php echo e($semesterLabel); ?>
-
-                        </span>
+                        <span class="text-muted"> · <?php echo e($semesterLabel); ?></span>
                     <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
-                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($routineTitle !== ''): ?>
-                        <span class="inline-flex items-center rounded-lg border border-hairline bg-subtle px-2.5 py-1 font-mono text-[11px] text-ink">
-                            <?php echo e($routineTitle); ?>
-
-                        </span>
+                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($profile->academicSession): ?>
+                        <span class="text-muted"> · <?php echo e($profile->academicSession->name); ?> <?php echo e($profile->start_year); ?></span>
                     <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
-                </div>
+                </p>
             </div>
 
             <div class="flex shrink-0 flex-wrap gap-2">
@@ -177,6 +193,48 @@
             </div>
         <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
     </header>
+
+    <section class="overflow-hidden rounded-2xl border border-hairline bg-paper shadow-card">
+        <div class="border-b border-hairline px-5 py-4 sm:px-6">
+            <h2 class="text-base font-semibold text-ink"><?php echo e(__('Files')); ?></h2>
+            <p class="mt-1 text-sm text-muted"><?php echo e(__('CV, certificates, transcripts, and identity scans. PDF, JPG, or PNG, up to 5 MB.')); ?></p>
+        </div>
+        <?php
+            $fileRows = [
+                ['label' => __('CV'), 'hint' => __('No CV uploaded yet.'), 'column' => 'cv_path', 'kind' => 'cv', 'model' => 'cv_upload'],
+                ['label' => __('Certificates'), 'hint' => __('Degree or award certificates.'), 'column' => 'certificate_path', 'kind' => 'certificate', 'model' => 'certificate_upload'],
+                ['label' => __('Transcripts'), 'hint' => __('Official academic transcript.'), 'column' => 'transcript_path', 'kind' => 'transcript', 'model' => 'transcript_upload'],
+                ['label' => __('Passport / ID scan'), 'hint' => __('Identity document scan.'), 'column' => 'passport_document_path', 'kind' => 'passport', 'model' => 'passport_upload'],
+            ];
+            if ($needsResidence) {
+                $fileRows[] = ['label' => $residenceLabel ?: __('Residence document'), 'hint' => __('Residence document scan.'), 'column' => 'residence_document_path', 'kind' => 'residence', 'model' => 'residence_upload'];
+            }
+        ?>
+        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__currentLoopData = $fileRows; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $file): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoopIteration(); ?><?php endif; ?>
+            <?php if (isset($component)) { $__componentOriginal018e291691798a72bf50ee7bb1ff5565 = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginal018e291691798a72bf50ee7bb1ff5565 = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.student.file-slot','data' => ['label' => $file['label'],'hint' => $file['hint'],'path' => $profile->{$file['column']},'model' => $file['model'],'downloadUrl' => $profile->{$file['column']} ? route('staff.documents.download', ['studentProfile' => $profile, 'kind' => $file['kind']]) : null]] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component->withName('student.file-slot'); ?>
+<?php if ($component->shouldRender()): ?>
+<?php $__env->startComponent($component->resolveView(), $component->data()); ?>
+<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
+<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
+<?php endif; ?>
+<?php $component->withAttributes(['label' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($file['label']),'hint' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($file['hint']),'path' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($profile->{$file['column']}),'model' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($file['model']),'download-url' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($profile->{$file['column']} ? route('staff.documents.download', ['studentProfile' => $profile, 'kind' => $file['kind']]) : null)]); ?>
+<?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::processComponentKey($component); ?>
+
+<?php echo $__env->renderComponent(); ?>
+<?php endif; ?>
+<?php if (isset($__attributesOriginal018e291691798a72bf50ee7bb1ff5565)): ?>
+<?php $attributes = $__attributesOriginal018e291691798a72bf50ee7bb1ff5565; ?>
+<?php unset($__attributesOriginal018e291691798a72bf50ee7bb1ff5565); ?>
+<?php endif; ?>
+<?php if (isset($__componentOriginal018e291691798a72bf50ee7bb1ff5565)): ?>
+<?php $component = $__componentOriginal018e291691798a72bf50ee7bb1ff5565; ?>
+<?php unset($__componentOriginal018e291691798a72bf50ee7bb1ff5565); ?>
+<?php endif; ?>
+        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::endLoop(); ?><?php endif; ?><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::closeLoop(); ?><?php endif; ?>
+    </section>
 
     <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($editing): ?>
         <form wire:submit="saveStudent" class="space-y-5 rounded-2xl border border-hairline bg-paper p-5 shadow-card sm:p-6">
@@ -631,14 +689,14 @@
 <?php endif; ?>
                 <?php if (isset($component)) { $__componentOriginal45920e144996b26f3340500ed9e02bd3 = $component; } ?>
 <?php if (isset($attributes)) { $__attributesOriginal45920e144996b26f3340500ed9e02bd3 = $attributes; } ?>
-<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.form.field','data' => []] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.form.field','data' => ['class' => 'sm:col-span-2']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
 <?php $component->withName('form.field'); ?>
 <?php if ($component->shouldRender()): ?>
 <?php $__env->startComponent($component->resolveView(), $component->data()); ?>
 <?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
 <?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
 <?php endif; ?>
-<?php $component->withAttributes([]); ?>
+<?php $component->withAttributes(['class' => 'sm:col-span-2']); ?>
 <?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::processComponentKey($component); ?>
 
                     <?php if (isset($component)) { $__componentOriginal306f477fe089d4f950325a3d0a498c1c = $component; } ?>
@@ -662,27 +720,27 @@
 <?php $component = $__componentOriginal306f477fe089d4f950325a3d0a498c1c; ?>
 <?php unset($__componentOriginal306f477fe089d4f950325a3d0a498c1c); ?>
 <?php endif; ?>
-                    <?php if (isset($component)) { $__componentOriginal6d9a7267b666881fecdbfee497fb9618 = $component; } ?>
-<?php if (isset($attributes)) { $__attributesOriginal6d9a7267b666881fecdbfee497fb9618 = $attributes; } ?>
-<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.form.nice-select','data' => ['model' => 'program_id','value' => $program_id,'placeholder' => __('Select programme'),'options' => $programs->map(fn ($program) => ['value' => $program->id, 'label' => trim(($program->degreeType?->name ? $program->degreeType->name.' · ' : '').$program->name)])->values()->all()]] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
-<?php $component->withName('form.nice-select'); ?>
+                    <?php if (isset($component)) { $__componentOriginal4bb81a13d733a56131daa0f1ee8b83f7 = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginal4bb81a13d733a56131daa0f1ee8b83f7 = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.form.select2','data' => ['model' => 'program_id','value' => $program_id,'placeholder' => __('Search programme'),'options' => $programs->map(fn ($program) => ['value' => $program->id, 'label' => trim(($program->degreeType?->name ? $program->degreeType->name.' · ' : '').$program->name)])->values()->all()]] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component->withName('form.select2'); ?>
 <?php if ($component->shouldRender()): ?>
 <?php $__env->startComponent($component->resolveView(), $component->data()); ?>
 <?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
 <?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
 <?php endif; ?>
-<?php $component->withAttributes(['model' => 'program_id','value' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($program_id),'placeholder' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute(__('Select programme')),'options' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($programs->map(fn ($program) => ['value' => $program->id, 'label' => trim(($program->degreeType?->name ? $program->degreeType->name.' · ' : '').$program->name)])->values()->all())]); ?>
+<?php $component->withAttributes(['model' => 'program_id','value' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($program_id),'placeholder' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute(__('Search programme')),'options' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($programs->map(fn ($program) => ['value' => $program->id, 'label' => trim(($program->degreeType?->name ? $program->degreeType->name.' · ' : '').$program->name)])->values()->all())]); ?>
 <?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::processComponentKey($component); ?>
 
 <?php echo $__env->renderComponent(); ?>
 <?php endif; ?>
-<?php if (isset($__attributesOriginal6d9a7267b666881fecdbfee497fb9618)): ?>
-<?php $attributes = $__attributesOriginal6d9a7267b666881fecdbfee497fb9618; ?>
-<?php unset($__attributesOriginal6d9a7267b666881fecdbfee497fb9618); ?>
+<?php if (isset($__attributesOriginal4bb81a13d733a56131daa0f1ee8b83f7)): ?>
+<?php $attributes = $__attributesOriginal4bb81a13d733a56131daa0f1ee8b83f7; ?>
+<?php unset($__attributesOriginal4bb81a13d733a56131daa0f1ee8b83f7); ?>
 <?php endif; ?>
-<?php if (isset($__componentOriginal6d9a7267b666881fecdbfee497fb9618)): ?>
-<?php $component = $__componentOriginal6d9a7267b666881fecdbfee497fb9618; ?>
-<?php unset($__componentOriginal6d9a7267b666881fecdbfee497fb9618); ?>
+<?php if (isset($__componentOriginal4bb81a13d733a56131daa0f1ee8b83f7)): ?>
+<?php $component = $__componentOriginal4bb81a13d733a56131daa0f1ee8b83f7; ?>
+<?php unset($__componentOriginal4bb81a13d733a56131daa0f1ee8b83f7); ?>
 <?php endif; ?>
                     <?php if (isset($component)) { $__componentOriginal8a61cf4ce6144d9e2012fbc98db0155f = $component; } ?>
 <?php if (isset($attributes)) { $__attributesOriginal8a61cf4ce6144d9e2012fbc98db0155f = $attributes; } ?>
@@ -1844,14 +1902,19 @@
         </div>
         <div class="rounded-2xl border border-hairline bg-paper px-4 py-3.5 shadow-card">
             <p class="font-mono text-[10px] uppercase tracking-wider text-muted"><?php echo e(__('Active semester')); ?></p>
-            <p class="mt-1 text-sm font-semibold text-ink">
-                <?php echo e($semesterLabel ?? ($resolution['reason'] === 'summer_break' ? __('Break') : ($resolution['is_last_no_classes'] ? __('Final · no classes') : '—'))); ?>
-
-            </p>
+            <p class="mt-1 text-sm font-semibold text-ink"><?php echo e($semesterLabel ?? '—'); ?></p>
         </div>
         <div class="rounded-2xl border border-hairline bg-paper px-4 py-3.5 shadow-card">
             <p class="font-mono text-[10px] uppercase tracking-wider text-muted"><?php echo e(__('Hours cap')); ?></p>
-            <p class="mt-1 text-sm font-semibold text-ink"><?php echo e($profile->max_weekly_hours ?? '—'); ?> <?php echo e(__('hrs / week')); ?></p>
+            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($isAlumni): ?>
+                <p class="mt-1 text-sm font-semibold text-ink"><?php echo e(__('Open for work')); ?></p>
+                <p class="mt-0.5 text-xs text-muted"><?php echo e(__('Programme finished. Internships and hiring positions are allowed.')); ?></p>
+            <?php elseif($resolution['is_last_no_classes']): ?>
+                <p class="mt-1 text-sm font-semibold text-ink"><?php echo e(__('Open for work')); ?></p>
+                <p class="mt-0.5 text-xs text-muted"><?php echo e(__('Thesis semester. Internships and hiring positions are allowed.')); ?></p>
+            <?php else: ?>
+                <p class="mt-1 text-sm font-semibold text-ink"><?php echo e($profile->max_weekly_hours ?? '—'); ?> <?php echo e(__('hrs / week')); ?></p>
+            <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
         </div>
         <div class="rounded-2xl border border-hairline bg-paper px-4 py-3.5 shadow-card">
             <p class="font-mono text-[10px] uppercase tracking-wider text-muted"><?php echo e(__('Phone')); ?></p>
@@ -1874,8 +1937,11 @@
                     <?php elseif($resolution['is_teaching']): ?>
                         <?php echo e(__('No published routine matches this student’s program and semester yet.')); ?>
 
+                    <?php elseif($isAlumni): ?>
+                        <?php echo e(__('This student has finished the programme and is now an alumnus. There is no class routine.')); ?>
+
                     <?php elseif($resolution['is_last_no_classes']): ?>
-                        <?php echo e(__('Final semester — no classes expected on the official routine.')); ?>
+                        <?php echo e(__('Thesis semester. There are no classes, so internships and hiring positions are open.')); ?>
 
                     <?php elseif($resolution['reason'] === 'summer_break'): ?>
                         <?php echo e(__('Currently in a break / non-teaching period.')); ?>
@@ -1978,27 +2044,16 @@
                     </div>
                 <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::endLoop(); ?><?php endif; ?><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::closeLoop(); ?><?php endif; ?>
             </div>
-        <?php else: ?>
-            <div class="px-5 py-10 text-center sm:px-6">
-                <p class="text-sm text-muted">
-                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($resolution['is_teaching']): ?>
-                        <?php echo e(__('Upload a class routine for this session, or add rows for this program and semester.')); ?>
+        <?php elseif($resolution['is_teaching']): ?>
+            <div class="px-5 py-4 sm:px-6">
+                <a
+                    href="<?php echo e(route('institute.academic.class-routine')); ?>"
+                    wire:navigate
+                    class="inline-flex rounded-lg border border-hairline px-3.5 py-2 font-mono text-[11px] hover:border-ink"
+                >
+                    <?php echo e(__('Open class routines →')); ?>
 
-                    <?php else: ?>
-                        <?php echo e(__('Nothing to show for the current academic window.')); ?>
-
-                    <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
-                </p>
-                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($resolution['is_teaching']): ?>
-                    <a
-                        href="<?php echo e(route('institute.academic.class-routine')); ?>"
-                        wire:navigate
-                        class="mt-4 inline-flex rounded-lg border border-hairline px-3.5 py-2 font-mono text-[11px] hover:border-ink"
-                    >
-                        <?php echo e(__('Open class routines →')); ?>
-
-                    </a>
-                <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+                </a>
             </div>
         <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
     </section>
@@ -2006,60 +2061,28 @@
     
     <div class="grid gap-4 lg:grid-cols-2">
         <section class="rounded-2xl border border-hairline bg-paper p-5 shadow-card sm:p-6">
-            <h2 class="text-sm font-semibold text-ink"><?php echo e(__('Identity & documents')); ?></h2>
-            <dl class="mt-4 space-y-3 text-sm">
-                <div class="flex items-center justify-between gap-3 border-b border-hairline pb-3">
-                    <dt class="text-muted"><?php echo e(__('Passport / ID')); ?></dt>
-                    <dd class="font-mono text-xs text-ink"><?php echo e(filled($profile->passport_no) ? __('On file') : '—'); ?></dd>
-                </div>
+            <h2 class="text-sm font-semibold text-ink"><?php echo e(__('Contact & documents')); ?></h2>
+            <dl class="mt-4 divide-y divide-hairline text-sm">
+                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__currentLoopData = [
+                    __('Phone') => $profile->phone,
+                    __('Secondary phone') => $profile->secondary_phone,
+                    __('Preferred contact') => $profile->preferred_contact_method ? ucfirst((string) $profile->preferred_contact_method) : null,
+                    __('Address') => $profile->house_address,
+                    __('Emergency contact') => trim(($profile->emergency_contact_name ?: '').($profile->emergency_contact_phone ? ' · '.$profile->emergency_contact_phone : '')),
+                    __('Passport / ID') => filled($profile->passport_no) ? $profile->passport_no : null,
+                ]; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $label => $value): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoopIteration(); ?><?php endif; ?>
+                    <div class="flex items-start justify-between gap-4 py-3 first:pt-0">
+                        <dt class="shrink-0 text-muted"><?php echo e($label); ?></dt>
+                        <dd class="max-w-[65%] text-right text-ink"><?php echo e($value !== null && $value !== '' ? $value : '—'); ?></dd>
+                    </div>
+                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::endLoop(); ?><?php endif; ?><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::closeLoop(); ?><?php endif; ?>
                 <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($needsResidence): ?>
-                    <div class="flex items-center justify-between gap-3 border-b border-hairline pb-3">
-                        <dt class="text-muted"><?php echo e($residenceLabel ?: __('Residence document')); ?></dt>
-                        <dd class="font-mono text-xs text-ink"><?php echo e(filled($profile->residence_doc_no) ? __('On file') : '—'); ?></dd>
+                    <div class="flex items-start justify-between gap-4 py-3">
+                        <dt class="shrink-0 text-muted"><?php echo e($residenceLabel ?: __('Residence document')); ?></dt>
+                        <dd class="max-w-[65%] text-right font-mono text-xs text-ink"><?php echo e(filled($profile->residence_doc_no) ? $profile->residence_doc_no : '—'); ?></dd>
                     </div>
                 <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
-                <div class="flex items-start justify-between gap-3 border-b border-hairline pb-3">
-                    <dt class="text-muted"><?php echo e(__('Address')); ?></dt>
-                    <dd class="max-w-[60%] text-right text-ink"><?php echo e($profile->house_address ?: '—'); ?></dd>
-                </div>
-                <div class="flex items-start justify-between gap-3">
-                    <dt class="text-muted"><?php echo e(__('Emergency contact')); ?></dt>
-                    <dd class="max-w-[60%] text-right text-ink">
-                        <?php echo e($profile->emergency_contact_name ?: '—'); ?>
-
-                        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($profile->emergency_contact_phone): ?>
-                            <span class="mt-0.5 block font-mono text-xs text-muted"><?php echo e($profile->emergency_contact_phone); ?></span>
-                        <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
-                    </dd>
-                </div>
             </dl>
-
-            <div class="mt-5 space-y-2">
-                <div class="flex items-center justify-between gap-3 rounded-xl border border-hairline bg-subtle/30 px-3.5 py-2.5">
-                    <span class="text-sm text-ink"><?php echo e(__('Passport / ID scan')); ?></span>
-                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($profile->passport_document_path): ?>
-                        <a href="<?php echo e(route('staff.documents.download', ['studentProfile' => $profile, 'kind' => 'passport'])); ?>" class="font-mono text-[11px] text-ink underline decoration-hairline underline-offset-2 hover:decoration-ink">
-                            <?php echo e(__('Download')); ?>
-
-                        </a>
-                    <?php else: ?>
-                        <span class="font-mono text-[11px] text-muted"><?php echo e(__('Missing')); ?></span>
-                    <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
-                </div>
-                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($needsResidence): ?>
-                    <div class="flex items-center justify-between gap-3 rounded-xl border border-hairline bg-subtle/30 px-3.5 py-2.5">
-                        <span class="text-sm text-ink"><?php echo e($residenceLabel ?: __('Residence document')); ?></span>
-                        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($profile->residence_document_path): ?>
-                            <a href="<?php echo e(route('staff.documents.download', ['studentProfile' => $profile, 'kind' => 'residence'])); ?>" class="font-mono text-[11px] text-ink underline decoration-hairline underline-offset-2 hover:decoration-ink">
-                                <?php echo e(__('Download')); ?>
-
-                            </a>
-                        <?php else: ?>
-                            <span class="font-mono text-[11px] text-muted"><?php echo e(__('Missing')); ?></span>
-                        <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
-                    </div>
-                <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
-            </div>
         </section>
 
         <section class="rounded-2xl border border-hairline bg-paper p-5 shadow-card sm:p-6">

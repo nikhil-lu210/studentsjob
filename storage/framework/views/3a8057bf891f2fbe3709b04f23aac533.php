@@ -46,6 +46,8 @@ unset($__defined_vars, $__key, $__value); ?>
     $current = $value !== null && $value !== '' ? (string) $value : '';
 ?>
 
+<div class="js-enhanced-select-field">
+    <input type="hidden" wire:model="<?php echo e($model); ?>" value="<?php echo e($current); ?>" class="js-enhanced-model" data-for="<?php echo e($model); ?>" />
 <div
     wire:ignore
     class="js-enhanced-select"
@@ -69,4 +71,5 @@ unset($__defined_vars, $__key, $__value); ?>
 
         <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
     </select>
+</div>
 </div><?php /**PATH C:\laragon\www\studentsjob\resources\views/components/form/nice-select.blade.php ENDPATH**/ ?>

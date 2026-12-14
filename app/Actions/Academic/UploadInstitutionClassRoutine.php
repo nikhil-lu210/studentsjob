@@ -348,15 +348,10 @@ class UploadInstitutionClassRoutine
             $program->setRelation('degreeType', $degree);
             $catalog['programs']->put($this->programKey($degree->name, $program->name), $program);
         } else {
-            $updates = [];
+            // Keep the catalogue length. The last semester is thesis and must stay no-classes
+            // even when an older routine file still lists that semester.
             if (! $program->is_active) {
-                $updates['is_active'] = true;
-            }
-            if ((int) $program->teaching_semester_count < $requiredLength) {
-                $updates['teaching_semester_count'] = $requiredLength;
-            }
-            if ($updates !== []) {
-                $program->forceFill($updates)->save();
+                $program->forceFill(['is_active' => true])->save();
             }
             $catalog['programs']->put($this->programKey($degree->name, $program->name), $program);
         }

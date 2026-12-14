@@ -32,11 +32,7 @@ class DocumentController extends Controller
 
     protected function streamDocument(Request $request, StudentProfile $studentProfile, string $kind): StreamedResponse
     {
-        $path = match ($kind) {
-            'passport' => $studentProfile->passport_document_path,
-            'residence' => $studentProfile->residence_document_path,
-            default => null,
-        };
+        $path = $studentProfile->documentPath($kind);
 
         $disk = (string) config('student_documents.storage_disk', 'private');
 
@@ -49,6 +45,8 @@ class DocumentController extends Controller
             $this->documentAccessLogger->logDownload($user, $studentProfile, $kind, $request);
         }
 
-        return Storage::disk($disk)->download($path, $kind.'-document.pdf');
+        $extension = pathinfo($path, PATHINFO_EXTENSION) ?: 'pdf';
+
+        return Storage::disk($disk)->download($path, $kind.'.'.$extension);
     }
 }

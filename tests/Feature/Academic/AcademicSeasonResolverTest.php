@@ -139,4 +139,53 @@ class AcademicSeasonResolverTest extends TestCase
 
         $this->assertNotNull($finder->forProfile($profile, Carbon::parse('2026-11-01')));
     }
+
+    public function test_final_semester_ignores_class_rows_for_that_semester(): void
+    {
+        $institution = Institution::factory()->create();
+        $winter = AcademicSession::factory()->winter()->create([
+            'institution_id' => $institution->id,
+            'name' => 'Winter',
+            'sort_order' => 0,
+        ]);
+        AcademicSession::factory()->spring()->create([
+            'institution_id' => $institution->id,
+            'name' => 'Spring',
+            'sort_order' => 1,
+        ]);
+
+        $program = Program::factory()->create([
+            'institution_id' => $institution->id,
+            'teaching_semester_count' => 3,
+        ]);
+        $profile = StudentProfile::factory()->create([
+            'institution_id' => $institution->id,
+            'program_id' => $program->id,
+            'academic_session_id' => $winter->id,
+            'start_year' => 2025,
+        ]);
+
+        $routine = InstitutionClassRoutine::query()->create([
+            'institution_id' => $institution->id,
+            'academic_session_id' => $winter->id,
+            'session_year' => 2026,
+            'window_starts_on' => '2026-10-01',
+            'window_ends_on' => '2027-01-31',
+            'uploaded_at' => now(),
+        ]);
+
+        InstitutionRoutineSlot::query()->create([
+            'institution_class_routine_id' => $routine->id,
+            'degree_type_id' => $program->degree_type_id,
+            'program_id' => $program->id,
+            'semester_number' => 3,
+            'day' => 'Wed',
+            'start_time' => '16:45:00',
+            'end_time' => '18:15:00',
+            'subject_code' => 'ACC120',
+            'subject' => 'Corporate Finance',
+        ]);
+
+        $this->assertNull(app(FindValidProgramRoutine::class)->forProfile($profile, Carbon::parse('2026-12-14')));
+    }
 }

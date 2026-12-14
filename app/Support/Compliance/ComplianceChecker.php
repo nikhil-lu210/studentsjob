@@ -14,6 +14,7 @@ use App\Models\JobListing;
 use App\Models\StudentClassSlot;
 use App\Models\StudentProfile;
 use App\Models\StudentTimetable;
+use App\Support\Academic\ResolveStudentSemester;
 use App\Support\Applications\ActivePlatformHours;
 use App\Support\BusinessClock;
 use Illuminate\Support\Collection;
@@ -70,7 +71,11 @@ class ComplianceChecker
             ->where('academic_term_id', $term->id)
             ->first();
 
-        if ($timetable === null) {
+        $resolution = app(ResolveStudentSemester::class)->forProfile($profile);
+        $openWork = (bool) ($resolution['is_last_no_classes'] ?? false)
+            || ($resolution['reason'] ?? null) === 'after_program_end';
+
+        if ($timetable === null && ! $openWork) {
             return ComplianceResult::blocked(
                 __('Save your class timetable for the current term before we can check this job. Open Class timetable, add your classes, then return here.'),
                 $ruleSet,
@@ -93,7 +98,7 @@ class ComplianceChecker
         $details = [
             'period_kind' => $periodKind->value,
             'period_label' => $period?->label,
-            'outside_hours' => (int) $timetable->outside_hours_per_week,
+            'outside_hours' => (int) ($timetable?->outside_hours_per_week ?? 0),
             'listing_hours' => $thisHours,
             'platform_hours' => $platformHours,
             'outside_hours_self_declared' => true,
@@ -103,7 +108,7 @@ class ComplianceChecker
 
         $this->collectUnverified($rules, $unverified);
 
-        $groupResult = $this->checkStudentGroup($rules, $profile, $listing);
+        $groupResult = $this->checkStudentGroup($rules, $profile, $listing, $openWork);
         $this->mergeCheck($groupResult, $outcome, $reasons, $notes);
 
         $semesterResult = $this->checkFirstSemester($rules, $profile, $listing, $thisHours);
@@ -112,13 +117,18 @@ class ComplianceChecker
         $sectorResult = $this->checkSectorPermission($rules, $profile, $listing);
         $this->mergeCheck($sectorResult, $outcome, $reasons, $notes);
 
-        $capResult = $this->checkWeeklyHourCap($rules, $profile, $listing, $periodKind, $timetable, $thisHours, $platformHours);
-        $this->mergeCheck($capResult, $outcome, $reasons, $notes);
-        $details['weekly_cap'] = $capResult['details']['weekly_cap'] ?? null;
-        $details['proposed_hours'] = $capResult['details']['proposed_hours'] ?? null;
+        if ($openWork) {
+            $notes[] = __('No class timetable applies, so internships and hiring positions stay open.');
+            $details['open_work'] = true;
+        } else {
+            $capResult = $this->checkWeeklyHourCap($rules, $profile, $listing, $periodKind, $timetable, $thisHours, $platformHours);
+            $this->mergeCheck($capResult, $outcome, $reasons, $notes);
+            $details['weekly_cap'] = $capResult['details']['weekly_cap'] ?? null;
+            $details['proposed_hours'] = $capResult['details']['proposed_hours'] ?? null;
 
-        $overlapResult = $this->checkClassOverlap($rules, $listing, $timetable);
-        $this->mergeCheck($overlapResult, $outcome, $reasons, $notes);
+            $overlapResult = $this->checkClassOverlap($rules, $listing, $timetable);
+            $this->mergeCheck($overlapResult, $outcome, $reasons, $notes);
+        }
 
         return new ComplianceResult(
             outcome: $outcome,
@@ -225,7 +235,7 @@ class ComplianceChecker
      * @param  Collection<int, ComplianceRule>  $rules
      * @return array{outcome: ComplianceOutcome, reasons: list<string>, notes: list<string>, details?: array<string, mixed>}
      */
-    protected function checkStudentGroup(Collection $rules, StudentProfile $profile, JobListing $listing): array
+    protected function checkStudentGroup(Collection $rules, StudentProfile $profile, JobListing $listing, bool $openWork = false): array
     {
         $rule = $this->matchRule($rules, ComplianceCheckKey::StudentGroup, $profile->student_status);
 
@@ -238,7 +248,9 @@ class ComplianceChecker
         }
 
         $allowed = (bool) ($rule->config['may_work'] ?? false);
-        $blockedTypes = array_map('strval', $rule->config['blocked_employment_types'] ?? []);
+        $blockedTypes = $openWork
+            ? []
+            : array_map('strval', $rule->config['blocked_employment_types'] ?? []);
 
         if (! $allowed) {
             return [

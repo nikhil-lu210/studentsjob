@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Enums\Role;
+use App\Support\Academic\SyncStudentLifecycle;
 use App\Livewire\Settings\DeleteUserForm;
 use App\Livewire\Settings\Profile as SettingsProfile;
 use App\Livewire\Settings\Security as SettingsSecurity;
@@ -21,6 +22,13 @@ class EnsureStudentProfileComplete
      */
     public function handle(Request $request, Closure $next): Response
     {
+        $user = $request->user();
+        $profile = $user?->studentProfile;
+
+        if ($user !== null && $profile !== null && $user->hasRole(Role::Student->value)) {
+            app(SyncStudentLifecycle::class)->promoteIfFinished($profile);
+        }
+
         if (! $this->mustEnforce($request)) {
             return $next($request);
         }

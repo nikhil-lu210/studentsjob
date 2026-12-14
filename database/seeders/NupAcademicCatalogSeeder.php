@@ -67,6 +67,20 @@ class NupAcademicCatalogSeeder extends Seeder
                 ],
             );
         }
+
+        // BSc Accounting & Finance is a 3-semester programme. Semester 3 is thesis: no classes.
+        $bsc = DegreeType::query()
+            ->where('institution_id', $institution->id)
+            ->where('name', 'BSc')
+            ->first();
+
+        if ($bsc !== null) {
+            Program::query()
+                ->where('institution_id', $institution->id)
+                ->where('degree_type_id', $bsc->id)
+                ->where('name', 'Accounting & Finance')
+                ->update(['teaching_semester_count' => 3]);
+        }
     }
 
     public function seedBaselineCatalog(Institution $institution): void

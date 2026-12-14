@@ -52,6 +52,9 @@ class StudentProfile extends Model
         'house_address',
         'passport_document_path',
         'residence_document_path',
+        'cv_path',
+        'certificate_path',
+        'transcript_path',
         'phone',
         'secondary_phone',
         'emergency_contact_name',
@@ -185,6 +188,18 @@ class StudentProfile extends Model
     public function skills(): HasMany
     {
         return $this->hasMany(StudentSkill::class);
+    }
+
+    public function documentPath(string $kind): ?string
+    {
+        return match ($kind) {
+            'passport' => $this->passport_document_path,
+            'residence' => $this->residence_document_path,
+            'cv' => $this->cv_path,
+            'certificate' => $this->certificate_path,
+            'transcript' => $this->transcript_path,
+            default => null,
+        };
     }
 
     public function isComplete(): bool

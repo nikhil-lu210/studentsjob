@@ -274,12 +274,24 @@
                     return;
                 }
 
+                var normalised = value === '' || value == null ? '' : String(value);
+                var field = wrapper.closest('.js-enhanced-select-field');
+                var hidden = field ? field.querySelector('input.js-enhanced-model') : null;
+
+                if (hidden) {
+                    hidden.value = normalised;
+                    hidden.dispatchEvent(new Event('input', { bubbles: true }));
+                    hidden.dispatchEvent(new Event('change', { bubbles: true }));
+
+                    return;
+                }
+
                 var component = livewireComponentFrom(wrapper);
                 if (!component) {
                     return;
                 }
 
-                component.set(model, value === '' || value == null ? null : value);
+                component.set(model, normalised === '' ? null : normalised);
             }
 
             function selectHasEmptyOption(select) {
@@ -531,6 +543,22 @@
                         } else {
                             document.addEventListener('livewire:init', registerMorphHook, { once: true });
                         }
+
+                        document.addEventListener('submit', function (event) {
+                            var form = event.target;
+                            if (!form || !form.querySelectorAll) {
+                                return;
+                            }
+
+                            form.querySelectorAll('.js-enhanced-select').forEach(function (wrapper) {
+                                var select = wrapper.querySelector('select');
+                                if (!select) {
+                                    return;
+                                }
+
+                                syncToLivewire(wrapper, select.value);
+                            });
+                        }, true);
                     });
             }
 

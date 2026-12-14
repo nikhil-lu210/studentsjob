@@ -1,9 +1,12 @@
 @php
     $student = $students->first();
-    $userName = auth()->user()?->name ?? ($student['name'] ?? 'Alex Mercer');
-    $userEmail = auth()->user()?->email ?? 'alex.mercer@polytechnic.edu';
-    $studentId = $student['id'] ?? 'STU-8492';
-    $hoursCap = $student['hours'] ?? '≤20h/wk';
+    $profile?->loadMissing(['institution', 'program', 'degreeType']);
+    $userName = auth()->user()?->name ?? ($student['name'] ?? '');
+    $userEmail = auth()->user()?->email ?? '';
+    $studentId = $profile?->student_id ?: ($student['id'] ?? '—');
+    $institutionName = $profile?->institution?->name ?? __('Your institute');
+    $programmeName = trim(($profile?->degreeType?->name ? $profile->degreeType->name.' · ' : '').($profile?->program?->name ?? ''));
+    $hoursCap = $profile?->max_weekly_hours ? $profile->max_weekly_hours.'h/wk' : ($student['hours'] ?? '—');
     $showCv = in_array($filter, ['all', 'cv'], true);
     $showHours = in_array($filter, ['all', 'hours'], true);
 @endphp
@@ -39,16 +42,16 @@
                     <x-seal.work-right
                         label="Institute Work-Right Seal"
                         status="ACTIVE"
-                        :detail="$hoursCap . ' • Polytechnic Institute'"
+                        :detail="$hoursCap . ' • ' . $institutionName"
                     >
-                        <p class="font-mono text-[10px] text-muted mt-2">CERT: SJW-POLY-2026-8492</p>
+                        <p class="font-mono text-[10px] text-muted mt-2">{{ __('Documents') }}: {{ strtoupper((string) ($profile?->documents_status?->value ?? '—')) }}</p>
                     </x-seal.work-right>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
                         <div class="p-4 bg-subtle border border-hairline rounded-xl space-y-1">
                             <span class="font-mono text-[10px] text-muted uppercase">Issuing Institute</span>
-                            <p class="font-semibold text-ink">Polytechnic Institute</p>
-                            <p class="text-muted">Faculty of Computer Science</p>
+                            <p class="font-semibold text-ink">{{ $institutionName }}</p>
+                            <p class="text-muted">{{ $programmeName !== '' ? $programmeName : '—' }}</p>
                         </div>
                         <div class="p-4 bg-subtle border border-hairline rounded-xl space-y-1">
                             <span class="font-mono text-[10px] text-muted uppercase">Statutory Authorization</span>
@@ -57,7 +60,7 @@
                         </div>
                         <div class="p-4 bg-subtle border border-hairline rounded-xl space-y-1">
                             <span class="font-mono text-[10px] text-muted uppercase">Verification Hash</span>
-                            <p class="font-mono font-semibold text-ink">SJW-POLY-2026-8492</p>
+                            <p class="font-mono font-semibold text-ink">{{ $studentId }}</p>
                             <p class="text-muted">Auto-attached to all applications</p>
                         </div>
                         <div class="p-4 bg-subtle border border-hairline rounded-xl space-y-1">
@@ -79,22 +82,33 @@
             </x-ui.card>
 
             <div class="lg:col-span-5 space-y-6">
-                @if ($showCv)
-                    <x-ui.card class="space-y-4" id="cv">
-                        <div class="flex items-center justify-between">
-                            <span class="font-mono text-xs font-semibold uppercase">Verified CV &amp; Transcript</span>
-                            <x-ui.badge tone="subtle">ACTIVE</x-ui.badge>
+                @if ($showCv && $profile)
+                    <x-ui.card :padding="false" class="overflow-hidden" id="cv">
+                        <div class="border-b border-hairline px-5 py-4">
+                            <span class="font-mono text-xs font-semibold uppercase">CV, certificates &amp; transcripts</span>
+                            <p class="mt-1 text-xs text-muted">{{ __('PDF, JPG, or PNG, up to 5 MB. The career office can open these files.') }}</p>
                         </div>
-                        <div class="p-4 bg-subtle border border-hairline rounded-xl flex items-center justify-between gap-3">
-                            <div class="min-w-0">
-                                <p class="text-xs font-semibold text-ink truncate">{{ str_replace(' ', '_', $userName) }}_CV_2026_Verified.pdf</p>
-                                <p class="font-mono text-[10px] text-muted mt-0.5">Stamped by Career Office • 420 KB</p>
-                            </div>
-                            <span class="font-mono text-[11px] text-ink shrink-0">✓</span>
-                        </div>
-                        <button type="button" class="w-full py-2.5 px-4 bg-paper border border-hairline rounded-xl shadow-soft hover:border-ink text-xs font-mono text-ink transition-colors">
-                            UPLOAD NEW CV REVISION
-                        </button>
+                        <x-student.file-slot
+                            :label="__('CV')"
+                            :hint="__('No CV uploaded yet.')"
+                            :path="$profile->cv_path"
+                            model="cv_upload"
+                            :download-url="$profile->cv_path ? route('student.documents.download', ['studentProfile' => $profile, 'kind' => 'cv']) : null"
+                        />
+                        <x-student.file-slot
+                            :label="__('Certificates')"
+                            :hint="__('Degree or award certificates.')"
+                            :path="$profile->certificate_path"
+                            model="certificate_upload"
+                            :download-url="$profile->certificate_path ? route('student.documents.download', ['studentProfile' => $profile, 'kind' => 'certificate']) : null"
+                        />
+                        <x-student.file-slot
+                            :label="__('Transcripts')"
+                            :hint="__('Official academic transcript.')"
+                            :path="$profile->transcript_path"
+                            model="transcript_upload"
+                            :download-url="$profile->transcript_path ? route('student.documents.download', ['studentProfile' => $profile, 'kind' => 'transcript']) : null"
+                        />
                     </x-ui.card>
                 @endif
 

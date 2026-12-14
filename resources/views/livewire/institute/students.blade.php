@@ -65,6 +65,9 @@
                 <tr class="transition-colors hover:bg-subtle" wire:key="student-{{ $profile->id }}">
                     <x-ui.data-table-td>
                         <p class="truncate font-medium text-ink">{{ $profile->user?->name }}</p>
+                        @if ($profile->user?->hasRole('alumni'))
+                            <p class="mt-0.5 font-mono text-[10px] uppercase tracking-wider text-muted">{{ __('Alumni') }}</p>
+                        @endif
                     </x-ui.data-table-td>
                     <x-ui.data-table-td muted>
                         <span class="truncate">{{ $profile->user?->email }}</span>

@@ -21,6 +21,9 @@ return new class extends Migration
             $table->text('house_address')->nullable();
             $table->string('passport_document_path')->nullable();
             $table->string('residence_document_path')->nullable();
+            $table->string('cv_path')->nullable();
+            $table->string('certificate_path')->nullable();
+            $table->string('transcript_path')->nullable();
             $table->string('phone')->nullable();
             $table->string('secondary_phone')->nullable();
             $table->string('emergency_contact_name')->nullable();
