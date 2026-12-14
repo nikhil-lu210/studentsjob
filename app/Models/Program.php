@@ -44,9 +44,4 @@ class Program extends Model
     {
         return $this->hasMany(Intake::class);
     }
-
-    public function semesterRoutines(): HasMany
-    {
-        return $this->hasMany(ProgramSemesterRoutine::class);
-    }
 }

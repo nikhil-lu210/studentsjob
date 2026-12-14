@@ -6,7 +6,6 @@ use App\Enums\Role;
 use App\Models\Institution;
 use App\Models\User;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\Hash;
 use Spatie\Permission\Models\Role as RoleModel;
 use Spatie\Permission\PermissionRegistrar;
 
@@ -20,7 +19,8 @@ class RoleSeeder extends Seeder
             RoleModel::findOrCreate($role->value);
         }
 
-        $institutionId = Institution::query()->orderBy('id')->value('id');
+        $nupId = Institution::query()->where('slug', 'nup')->value('id');
+        $institutionId = $nupId ?? Institution::query()->orderBy('id')->value('id');
 
         $demos = [
             ['name' => 'Alex Mercer', 'email' => 'student@studentsjob.work', 'role' => Role::Student, 'institution_id' => null],
@@ -28,6 +28,7 @@ class RoleSeeder extends Seeder
             ['name' => 'Northwind Recruiter', 'email' => 'employer@studentsjob.work', 'role' => Role::Employer, 'institution_id' => null],
             ['name' => 'Career Office', 'email' => 'institute@studentsjob.work', 'role' => Role::Institute, 'institution_id' => $institutionId],
             ['name' => 'Platform Root', 'email' => 'admin@studentsjob.work', 'role' => Role::Superadmin, 'institution_id' => null],
+            ['name' => 'NUP Career Office', 'email' => 'career@nup.ac.cy', 'role' => Role::Institute, 'institution_id' => $nupId, 'password' => '12345678'],
         ];
 
         foreach ($demos as $demo) {
@@ -35,7 +36,7 @@ class RoleSeeder extends Seeder
                 ['email' => $demo['email']],
                 [
                     'name' => $demo['name'],
-                    'password' => Hash::make('password'),
+                    'password' => $demo['password'] ?? 'password',
                     'email_verified_at' => now(),
                     'institution_id' => $demo['institution_id'],
                 ],

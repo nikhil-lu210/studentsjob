@@ -19,6 +19,17 @@ class InstitutionSeeder extends Seeder
         }
 
         Institution::query()->updateOrCreate(
+            ['slug' => 'nup'],
+            [
+                'name' => 'Neapolis University Pafos',
+                'domain' => 'nup.ac.cy',
+                'is_active' => true,
+                'support_email' => 'career@nup.ac.cy',
+                'support_label' => 'the NUP Career Office',
+            ],
+        );
+
+        Institution::query()->updateOrCreate(
             ['slug' => 'harbour-university'],
             [
                 'name' => 'Harbour University',

@@ -47,15 +47,22 @@ return new class extends Migration
             $table->foreignId('institution_class_routine_id')
                 ->constrained('institution_class_routines')
                 ->cascadeOnDelete();
+            $table->foreignId('degree_type_id')->nullable()->constrained('degree_types')->nullOnDelete();
+            $table->foreignId('program_id')->nullable()->constrained('programs')->nullOnDelete();
+            $table->unsignedTinyInteger('semester_number')->nullable();
             $table->string('day', 3);
             $table->time('start_time');
             $table->time('end_time');
-            $table->string('course_code')->nullable();
-            $table->string('course_title')->nullable();
+            $table->string('subject_code')->nullable();
+            $table->string('subject')->nullable();
             $table->string('location')->nullable();
             $table->timestamps();
 
             $table->index(['institution_class_routine_id', 'day'], 'institution_routine_slots_day_index');
+            $table->index(
+                ['institution_class_routine_id', 'program_id', 'semester_number'],
+                'institution_routine_slots_program_semester_index'
+            );
         });
 
         Schema::table('student_profiles', function (Blueprint $table) {

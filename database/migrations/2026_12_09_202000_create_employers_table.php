@@ -22,10 +22,21 @@ return new class extends Migration
 
             $table->index('approval_status');
         });
+
+        Schema::table('job_listings', function (Blueprint $table) {
+            $table->foreign('employer_id')
+                ->references('id')
+                ->on('employers')
+                ->nullOnDelete();
+        });
     }
 
     public function down(): void
     {
+        Schema::table('job_listings', function (Blueprint $table) {
+            $table->dropForeign(['employer_id']);
+        });
+
         Schema::dropIfExists('employers');
     }
 };

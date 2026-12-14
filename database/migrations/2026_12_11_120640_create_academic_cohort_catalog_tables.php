@@ -24,6 +24,7 @@ return new class extends Migration
             $table->foreignId('degree_type_id')->constrained('degree_types')->cascadeOnDelete();
             $table->string('name');
             $table->string('department_label')->nullable();
+            $table->unsignedSmallInteger('teaching_semester_count')->default(3);
             $table->boolean('is_active')->default(true);
             $table->timestamps();
 
@@ -54,10 +55,29 @@ return new class extends Migration
             $table->unique(['intake_id', 'label']);
             $table->index(['intake_id', 'starts_on', 'ends_on']);
         });
+
+        Schema::table('student_profiles', function (Blueprint $table) {
+            $table->foreignId('institution_id')->nullable()->after('user_id')->constrained('institutions')->nullOnDelete();
+            $table->foreignId('degree_type_id')->nullable()->after('institution_id')->constrained('degree_types')->nullOnDelete();
+            $table->foreignId('program_id')->nullable()->after('degree_type_id')->constrained('programs')->nullOnDelete();
+            $table->foreignId('intake_id')->nullable()->after('program_id')->constrained('intakes')->nullOnDelete();
+            $table->string('intake_season', 16)->nullable()->after('intake_id');
+            $table->unsignedSmallInteger('start_year')->nullable()->after('intake_season');
+            $table->boolean('is_first_semester')->default(false)->after('student_status');
+            $table->unsignedSmallInteger('max_weekly_hours')->default(20)->after('is_first_semester');
+        });
     }
 
     public function down(): void
     {
+        Schema::table('student_profiles', function (Blueprint $table) {
+            $table->dropConstrainedForeignId('institution_id');
+            $table->dropConstrainedForeignId('degree_type_id');
+            $table->dropConstrainedForeignId('program_id');
+            $table->dropConstrainedForeignId('intake_id');
+            $table->dropColumn(['intake_season', 'start_year', 'is_first_semester', 'max_weekly_hours']);
+        });
+
         Schema::dropIfExists('intake_semesters');
         Schema::dropIfExists('intakes');
         Schema::dropIfExists('programs');
