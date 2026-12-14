@@ -8,7 +8,7 @@ use Illuminate\Database\Seeder;
 class InstitutionSeeder extends Seeder
 {
     /**
-     * Synthetic institutions for local/demo. Refuses production.
+     * Five Cyprus institutes: three universities and two colleges.
      */
     public function run(): void
     {
@@ -18,49 +18,56 @@ class InstitutionSeeder extends Seeder
             return;
         }
 
-        Institution::query()->updateOrCreate(
-            ['slug' => 'nup'],
+        foreach ($this->institutes() as $institute) {
+            Institution::query()->updateOrCreate(
+                ['slug' => $institute['slug']],
+                [
+                    'name' => $institute['name'],
+                    'domain' => $institute['domain'],
+                    'is_active' => true,
+                    'support_email' => 'career@'.$institute['domain'],
+                    'support_label' => $institute['support_label'],
+                ],
+            );
+        }
+    }
+
+    /**
+     * @return list<array{slug: string, name: string, domain: string, support_label: string}>
+     */
+    public function institutes(): array
+    {
+        return [
             [
+                'slug' => 'nup',
                 'name' => 'Neapolis University Pafos',
                 'domain' => 'nup.ac.cy',
-                'is_active' => true,
-                'support_email' => 'career@nup.ac.cy',
                 'support_label' => 'the NUP Career Office',
             ],
-        );
-
-        Institution::query()->updateOrCreate(
-            ['slug' => 'harbour-university'],
             [
-                'name' => 'Harbour University',
-                'domain' => 'harbour-uni.test',
-                'is_active' => true,
-                'support_email' => 'careers@harbour-uni.test',
-                'support_label' => 'the Harbour careers office',
+                'slug' => 'ucy',
+                'name' => 'University of Cyprus',
+                'domain' => 'ucy.ac.cy',
+                'support_label' => 'the UCY Career Office',
             ],
-        );
-
-        Institution::query()->updateOrCreate(
-            ['slug' => 'polytechnic-institute'],
             [
-                'name' => 'Polytechnic Institute',
-                'domain' => 'polytechnic.edu',
-                'is_active' => true,
-                'support_email' => 'careers@polytechnic.edu',
-                'support_label' => 'the careers office',
+                'slug' => 'cut',
+                'name' => 'Cyprus University of Technology',
+                'domain' => 'cut.ac.cy',
+                'support_label' => 'the CUT Career Office',
             ],
-        );
-
-        // Inactive institution with a known domain (gate shows support contact).
-        Institution::query()->updateOrCreate(
-            ['slug' => 'legacy-college'],
             [
-                'name' => 'Legacy College',
-                'domain' => 'old.legacy-college.test',
-                'is_active' => false,
-                'support_email' => 'help@legacy-college.test',
-                'support_label' => 'Legacy student support',
+                'slug' => 'cda',
+                'name' => 'CDA College',
+                'domain' => 'cda.ac.cy',
+                'support_label' => 'the CDA Career Office',
             ],
-        );
+            [
+                'slug' => 'casa',
+                'name' => 'Casa College',
+                'domain' => 'casacollege.ac.cy',
+                'support_label' => 'the Casa Career Office',
+            ],
+        ];
     }
 }

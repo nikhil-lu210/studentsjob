@@ -44,5 +44,23 @@ class RoleSeeder extends Seeder
 
             $user->syncRoles([$demo['role']->value]);
         }
+
+        Institution::query()
+            ->where('is_active', true)
+            ->where('slug', '!=', 'nup')
+            ->orderBy('id')
+            ->each(function (Institution $institution): void {
+                $user = User::query()->updateOrCreate(
+                    ['email' => 'career@'.$institution->domain],
+                    [
+                        'name' => $institution->name.' Career Office',
+                        'password' => '12345678',
+                        'email_verified_at' => now(),
+                        'institution_id' => $institution->id,
+                    ],
+                );
+
+                $user->syncRoles([Role::Institute->value]);
+            });
     }
 }

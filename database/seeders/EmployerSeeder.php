@@ -27,11 +27,7 @@ class EmployerSeeder extends Seeder
         $reviewerId = User::query()->where('email', 'career@nup.ac.cy')->value('id');
 
         foreach ($this->companies() as $index => $company) {
-            $status = match (true) {
-                $index >= 23 => EmployerApprovalStatus::Rejected,
-                $index >= 20 => EmployerApprovalStatus::Pending,
-                default => EmployerApprovalStatus::Approved,
-            };
+            $status = $company['status'];
 
             $user = User::query()->updateOrCreate(
                 ['email' => $company['email']],
@@ -79,39 +75,23 @@ class EmployerSeeder extends Seeder
     }
 
     /**
-     * @return list<array{name: string, email: string, contact: string, phone: string}>
+     * @return list<array{name: string, email: string, contact: string, phone: string, status: EmployerApprovalStatus}>
      */
     public function companies(): array
     {
-        $names = [
-            'Blue Jetty Cafe',
-            'Coral Bay Inn',
-            'Kings Avenue Books',
-            'Aphrodite Beach Resort',
-            'Harbour Mart',
-            'Sunset Wraps',
-            'Limanaki Sports',
-            'Ayia Therma Spa',
-            'Paphos Old Town Bakery',
-            'Kato Paphos Pharmacy',
-            'Chloraka Market',
-            'Geroskipou Hotel',
-            'Tombs of the Kings Tours',
-            'Paphos Aquarium',
-            'Cyprus Tech Labs',
-            'Mediterranean Dental',
-            'Olive Press Restaurant',
-            'Seafront Rentals',
-            'Paphos Language Studio',
-            'Paphos Bike Hire',
-            'Stone House Gallery',
-            'Petra Restaurant',
-            'White River Waterpark',
-            'Columbia Beach Hotel',
-            'Student Print Shop',
+        $rows = [
+            ['Blue Jetty Cafe', EmployerApprovalStatus::Approved],
+            ['Coral Bay Inn', EmployerApprovalStatus::Approved],
+            ['Harbour Mart', EmployerApprovalStatus::Approved],
+            ['Aphrodite Beach Resort', EmployerApprovalStatus::Approved],
+            ['Paphos Language Studio', EmployerApprovalStatus::Approved],
+            ['Cyprus Tech Labs', EmployerApprovalStatus::Approved],
+            ['Student Print Shop', EmployerApprovalStatus::Pending],
+            ['White River Waterpark', EmployerApprovalStatus::Rejected],
         ];
 
-        return array_map(function (string $name, int $index): array {
+        return array_map(function (array $row, int $index): array {
+            [$name, $status] = $row;
             $slug = str($name)->slug();
 
             return [
@@ -119,7 +99,8 @@ class EmployerSeeder extends Seeder
                 'email' => $slug.'@employers.test',
                 'contact' => 'Hiring, '.$name,
                 'phone' => '+357 26 '.str_pad((string) (100000 + $index), 6, '0', STR_PAD_LEFT),
+                'status' => $status,
             ];
-        }, $names, array_keys($names));
+        }, $rows, array_keys($rows));
     }
 }

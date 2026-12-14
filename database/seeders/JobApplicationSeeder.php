@@ -3,14 +3,22 @@
 namespace Database\Seeders;
 
 use App\Enums\ApplicationStatus;
+use App\Enums\ComplianceOutcome;
 use App\Enums\DocumentsStatus;
+use App\Enums\EmploymentType;
 use App\Models\JobApplication;
 use App\Models\JobListing;
 use App\Models\StudentProfile;
+use App\Support\Academic\FindValidProgramRoutine;
+use App\Support\Compliance\ComplianceChecker;
+use App\Support\Student\StudentCanApply;
+use App\Support\Student\StudentWorkAllowance;
 use Illuminate\Database\Seeder;
 
 class JobApplicationSeeder extends Seeder
 {
+    public const PER_VACANCY = 5;
+
     public function run(): void
     {
         if (app()->environment('production')) {
@@ -19,6 +27,8 @@ class JobApplicationSeeder extends Seeder
             return;
         }
 
+        JobApplication::query()->delete();
+
         $students = StudentProfile::query()
             ->with('user')
             ->where('documents_status', DocumentsStatus::Approved)
@@ -26,8 +36,11 @@ class JobApplicationSeeder extends Seeder
             ->get();
 
         $jobs = JobListing::query()
-            ->where('scenario_key', 'like', 'demo-nup-%')
             ->where('is_published', true)
+            ->where('is_student_eligible', true)
+            ->where(function ($query): void {
+                $query->whereNull('ends_on')->orWhereDate('ends_on', '>=', now()->toDateString());
+            })
             ->orderBy('id')
             ->get();
 
@@ -45,12 +58,10 @@ class JobApplicationSeeder extends Seeder
             ApplicationStatus::Rejected,
         ];
 
-        $kurmi = $students->first(fn (StudentProfile $profile) => $profile->user?->email === 'n.kurmi@nup.ac.cy')
-            ?? StudentProfile::query()->whereHas('user', fn ($query) => $query->where('email', 'n.kurmi@nup.ac.cy'))->first();
-
         $created = 0;
+        $skipped = 0;
 
-        foreach ($jobs->take(40) as $jobIndex => $job) {
+        foreach ($jobs as $jobIndex => $job) {
             $pool = $students
                 ->filter(function (StudentProfile $student) use ($job): bool {
                     if ($job->posted_by_institution_id === null) {
@@ -65,24 +76,19 @@ class JobApplicationSeeder extends Seeder
                 continue;
             }
 
-            $applicants = $jobIndex === 0 ? 18 : (3 + ($jobIndex % 5));
+            $made = 0;
+            $start = ($jobIndex * 2) % $pool->count();
 
-            for ($n = 0; $n < $applicants && $created < 280; $n++) {
-                $student = $pool[($jobIndex * 7 + $n) % $pool->count()];
-                $status = $statuses[($jobIndex + $n) % count($statuses)];
+            for ($attempt = 0; $attempt < $pool->count() && $made < self::PER_VACANCY; $attempt++) {
+                $student = $pool[($start + $attempt) % $pool->count()];
+                $status = $statuses[$made % count($statuses)];
 
-                $this->store($student, $job, $status, 'Available on the listed days.');
-                $created++;
-            }
-        }
-
-        if ($kurmi !== null) {
-            $kurmiJobs = $jobs
-                ->filter(fn (JobListing $job) => $job->posted_by_institution_id === null && $job->employer_id !== null)
-                ->take(3);
-
-            foreach ($kurmiJobs as $job) {
-                $this->store($kurmi, $job, ApplicationStatus::Submitted, 'I can start after class on weekdays.');
+                if ($this->storeIfAllowed($student, $job, $status)) {
+                    $made++;
+                    $created++;
+                } else {
+                    $skipped++;
+                }
             }
         }
 
@@ -98,11 +104,58 @@ class JobApplicationSeeder extends Seeder
                 $sample->update(['positions_to_fill' => $hired]);
             }
         }
+
+        $this->command?->info('Seeded '.$created.' applications that pass the timetable and compliance checks. Skipped '.$skipped.' that would be refused.');
     }
 
-    protected function store(StudentProfile $student, JobListing $job, ApplicationStatus $status, string $note): void
+    protected function storeIfAllowed(StudentProfile $student, JobListing $job, ApplicationStatus $status): bool
     {
+        $user = $student->user;
+
+        if ($user === null || ! StudentCanApply::check($user)) {
+            return false;
+        }
+
+        if (app(StudentWorkAllowance::class)->denialReason($user, $job) !== null) {
+            return false;
+        }
+
+        $on = $job->starts_on ?? now();
+        $routines = app(FindValidProgramRoutine::class);
+
+        if ($routines->teachingRequiresPublishedRoutine($student, $on) && $routines->forProfile($student, $on) === null) {
+            return false;
+        }
+
+        $checker = app(ComplianceChecker::class);
+        $apply = $checker->evaluate($student, $job);
+
+        if ($apply->outcome === ComplianceOutcome::Block) {
+            return false;
+        }
+
+        if ($status === ApplicationStatus::Accepted) {
+            $hired = JobApplication::query()
+                ->where('job_listing_id', $job->id)
+                ->where('status', ApplicationStatus::Accepted)
+                ->count();
+
+            if ($hired >= (int) ($job->positions_to_fill ?: 1)) {
+                $status = ApplicationStatus::Shortlisted;
+            }
+        }
+
         $offer = in_array($status, [ApplicationStatus::Offered, ApplicationStatus::Accepted, ApplicationStatus::Declined], true);
+        $hours = min(10, (int) $job->scheduled_hours_per_week);
+
+        if ($offer) {
+            $accept = $checker->evaluate($student, $job, $hours);
+
+            if ($accept->outcome === ComplianceOutcome::Block) {
+                $status = ApplicationStatus::Shortlisted;
+                $offer = false;
+            }
+        }
 
         JobApplication::query()->updateOrCreate(
             [
@@ -111,15 +164,20 @@ class JobApplicationSeeder extends Seeder
             ],
             [
                 'status' => $status,
-                'note' => $note,
-                'rejection_reason' => $status === ApplicationStatus::Rejected ? 'The hours clash with the class timetable.' : null,
-                'offered_hours_per_week' => $offer ? 10 : null,
+                'note' => 'Available on the listed days.',
+                'rejection_reason' => $status === ApplicationStatus::Rejected
+                    ? 'The employer chose another applicant.'
+                    : null,
+                'offered_hours_per_week' => $offer ? $hours : null,
                 'offer_starts_on' => $offer ? now()->addWeek()->toDateString() : null,
-                'internship_awaiting_confirmation' => false,
+                'internship_awaiting_confirmation' => $status === ApplicationStatus::Accepted
+                    && $job->employment_type === EmploymentType::Internship,
                 'viewed_at' => $status === ApplicationStatus::Submitted ? null : now()->subDays(2),
                 'offered_at' => $offer ? now()->subDay() : null,
                 'decided_at' => in_array($status, [ApplicationStatus::Accepted, ApplicationStatus::Declined, ApplicationStatus::Rejected], true) ? now() : null,
             ],
         );
+
+        return true;
     }
 }

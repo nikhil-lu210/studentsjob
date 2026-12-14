@@ -12,12 +12,13 @@ class AcademicCalendarSeeder extends Seeder
 {
     public function run(): void
     {
-        $institution = Institution::query()->orderBy('id')->first();
+        Institution::query()->where('is_active', true)->orderBy('id')->each(function (Institution $institution): void {
+            $this->seedYear($institution);
+        });
+    }
 
-        if ($institution === null) {
-            return;
-        }
-
+    protected function seedYear(Institution $institution): void
+    {
         $term = AcademicTerm::query()->updateOrCreate(
             [
                 'institution_id' => $institution->id,

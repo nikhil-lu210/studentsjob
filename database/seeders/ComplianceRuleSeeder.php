@@ -100,6 +100,18 @@ class ComplianceRuleSeeder extends Seeder
                 // Prototype safeguards so fail-closed checks have a cap for other statuses.
                 ComplianceRule::query()->create([
                     'compliance_rule_set_id' => $set->id,
+                    'check_key' => ComplianceCheckKey::FirstSemester,
+                    'student_status' => $status,
+                    'config' => [
+                        'block_all_work' => false,
+                        'max_hours' => 20,
+                    ],
+                    'is_verified' => false,
+                    'unverified_label' => 'Prototype safeguard — first semester 20h ('.$status->value.')',
+                ]);
+
+                ComplianceRule::query()->create([
+                    'compliance_rule_set_id' => $set->id,
                     'check_key' => ComplianceCheckKey::WeeklyHourCap,
                     'student_status' => $status,
                     'period_kind' => AcademicPeriodKind::Teaching,

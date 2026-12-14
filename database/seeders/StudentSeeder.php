@@ -15,15 +15,15 @@ use App\Models\StudentProfile;
 use App\Models\StudentSkill;
 use App\Models\User;
 use App\Services\Student\StudentDocumentRequirements;
+use App\Support\Academic\ResolveStudentSemester;
+use App\Support\Academic\SyncStudentLifecycle;
 use Illuminate\Database\Seeder;
 
 class StudentSeeder extends Seeder
 {
     public const PASSWORD = '12345678';
 
-    public const COUNT = 160;
-
-    public const OTHER_INSTITUTION_COUNT = 12;
+    public const PER_INSTITUTION = 4;
 
     public function run(): void
     {
@@ -36,9 +36,8 @@ class StudentSeeder extends Seeder
         $skills = Skill::query()->where('active', true)->get();
         $requirements = app(StudentDocumentRequirements::class);
 
-        Institution::query()->orderBy('id')->each(function (Institution $institution) use ($skills, $requirements): void {
-            $count = $institution->slug === 'nup' ? self::COUNT : self::OTHER_INSTITUTION_COUNT;
-            $this->seedInstitution($institution, $count, $skills, $requirements);
+        Institution::query()->where('is_active', true)->orderBy('id')->each(function (Institution $institution) use ($skills, $requirements): void {
+            $this->seedInstitution($institution, self::PER_INSTITUTION, $skills, $requirements);
         });
     }
 
@@ -48,6 +47,7 @@ class StudentSeeder extends Seeder
         $sessions = AcademicSession::query()
             ->where('institution_id', $institution->id)
             ->where('is_teaching', true)
+            ->orderBy('sort_order')
             ->get();
 
         if ($programs->isEmpty() || $sessions->isEmpty() || $institution->domain === null) {
@@ -79,8 +79,8 @@ class StudentSeeder extends Seeder
 
             $documents = match (true) {
                 $isKurmi => DocumentsStatus::Approved,
-                $i % 20 === 0 => DocumentsStatus::Pending,
-                $i % 23 === 0 => DocumentsStatus::Rejected,
+                $institution->slug === 'nup' && $i === 3 => DocumentsStatus::Pending,
+                $institution->slug === 'nup' && $i === 4 => DocumentsStatus::Rejected,
                 default => DocumentsStatus::Approved,
             };
 
@@ -107,7 +107,7 @@ class StudentSeeder extends Seeder
                     'academic_session_id' => $session->id,
                     'start_year' => $isKurmi ? 2025 : [2023, 2024, 2025][$i % 3],
                     'student_status' => $status,
-                    'is_first_semester' => $isKurmi ? false : $i % 11 === 0,
+                    'is_first_semester' => false,
                     'max_weekly_hours' => 20,
                     'student_id' => $isKurmi ? '1251114979' : sprintf('%s%05d', $prefix, 10000 + $i),
                     'house_address' => $isKurmi ? 'Ekalis 5, Geroskipou 8200, Paphos, Cyprus' : fake()->streetAddress().', Paphos',
@@ -171,6 +171,22 @@ class StudentSeeder extends Seeder
                     ],
                 );
             }
+
+            $profile->setRelation('user', $user);
+            $profile->setRelation('program', $program);
+            $profile->setRelation('academicSession', $session);
+            $profile->setRelation('institution', $institution);
+
+            $resolution = app(ResolveStudentSemester::class)->forProfile($profile);
+            $inFirstTeachingSemester = ($resolution['semester_number'] ?? null) === 1
+                && ($resolution['is_teaching'] ?? false) === true;
+
+            if ((bool) $profile->is_first_semester !== $inFirstTeachingSemester) {
+                $profile->is_first_semester = $inFirstTeachingSemester;
+                $profile->save();
+            }
+
+            app(SyncStudentLifecycle::class)->promoteIfFinished($profile);
 
             if ($skills->isNotEmpty()) {
                 $skill = $skills[$i % $skills->count()];

@@ -16,24 +16,34 @@ class InstitutionSeederTest extends TestCase
         $this->seed(InstitutionSeeder::class);
         $this->seed(InstitutionSeeder::class);
 
-        $this->assertSame(3, Institution::query()->count());
+        $this->assertSame(5, Institution::query()->count());
         $this->assertDatabaseHas('institutions', [
-            'slug' => 'harbour-university',
-            'domain' => 'harbour-uni.test',
+            'slug' => 'nup',
+            'domain' => 'nup.ac.cy',
             'is_active' => true,
         ]);
         $this->assertDatabaseHas('institutions', [
-            'slug' => 'polytechnic-institute',
-            'domain' => 'polytechnic.edu',
-            'is_active' => true,
+            'slug' => 'ucy',
+            'name' => 'University of Cyprus',
+            'domain' => 'ucy.ac.cy',
         ]);
         $this->assertDatabaseHas('institutions', [
-            'slug' => 'legacy-college',
-            'domain' => 'old.legacy-college.test',
-            'is_active' => false,
+            'slug' => 'cut',
+            'name' => 'Cyprus University of Technology',
+            'domain' => 'cut.ac.cy',
         ]);
-        $this->assertSame(1, Institution::query()->where('slug', 'harbour-university')->count());
-        $this->assertSame(2, Institution::query()->registrableForSignup()->count());
+        $this->assertDatabaseHas('institutions', [
+            'slug' => 'cda',
+            'name' => 'CDA College',
+            'domain' => 'cda.ac.cy',
+        ]);
+        $this->assertDatabaseHas('institutions', [
+            'slug' => 'casa',
+            'name' => 'Casa College',
+            'domain' => 'casacollege.ac.cy',
+        ]);
+        $this->assertSame(1, Institution::query()->where('slug', 'ucy')->count());
+        $this->assertSame(5, Institution::query()->registrableForSignup()->count());
     }
 
     public function test_institution_seeder_refuses_production(): void
