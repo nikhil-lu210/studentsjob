@@ -114,6 +114,7 @@ class DemoJobListingSeeder extends Seeder
                     'currency' => 'EUR',
                     'pay_period' => $paid ? ($type === EmploymentType::FullTime ? PayPeriod::Monthly : PayPeriod::Hourly) : null,
                     'scheduled_hours_per_week' => $type === EmploymentType::FullTime ? 20 : (8 + ($i % 8)),
+                    'positions_to_fill' => 3 + ($i % 3),
                     'work_days' => $daySets[$i % count($daySets)],
                     'work_starts_at' => '10:00',
                     'work_ends_at' => '18:00',

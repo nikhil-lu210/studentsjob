@@ -10,6 +10,7 @@ use App\Enums\ApplicationStatus;
 use App\Livewire\Concerns\InteractsWithPortal;
 use App\Livewire\Concerns\WithSearchableTable;
 use App\Models\JobApplication;
+use App\Support\Applications\ApplicationDecisionBrief;
 use App\Models\JobListing;
 use App\Support\Jobs\JobIdEncoder;
 use Illuminate\Support\Facades\Auth;
@@ -106,7 +107,7 @@ class Applicants extends Component
 
         $selected = $this->selectedId !== null
             ? JobApplication::query()
-                ->with(['studentProfile.user', 'jobListing'])
+                ->with(['studentProfile.user', 'studentProfile.program', 'studentProfile.experiences', 'jobListing'])
                 ->where('job_listing_id', $listing->id)
                 ->find($this->selectedId)
             : null;
@@ -120,6 +121,7 @@ class Applicants extends Component
                 'listing' => $listing,
                 'applicants' => $applicants,
                 'selected' => $selected,
+                'brief' => $selected ? app(ApplicationDecisionBrief::class)->for($selected, hideRooms: true) : null,
                 'rejectTemplates' => (array) config('student_applications.reject_templates', []),
                 'statuses' => ApplicationStatus::cases(),
             ],

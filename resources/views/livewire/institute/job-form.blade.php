@@ -9,7 +9,7 @@
             <h1 class="text-2xl font-semibold tracking-tight text-ink">{{ $title }}</h1>
             <p class="text-sm text-muted">
                 <span class="font-medium text-ink">{{ $unregistered_company ? $company_name : ($selectedEmployer?->company_name ?? $company_name) }}</span>
-                · {{ $location }} · {{ $scheduled_hours_per_week }} hrs/wk
+                · {{ $location }} · {{ $scheduled_hours_per_week }} hrs/wk · {{ trans_choice(':count place|:count places', $positions_to_fill, ['count' => $positions_to_fill]) }}
             </p>
             <p class="whitespace-pre-wrap text-sm leading-relaxed text-ink/90">{{ $description }}</p>
             <div class="flex flex-wrap gap-2 border-t border-hairline pt-4">
@@ -115,6 +115,12 @@
                         <x-form.label required>{{ __('Weekly hours') }}</x-form.label>
                         <x-form.input type="number" min="1" max="48" wire:model="scheduled_hours_per_week" />
                         <x-form.error name="scheduled_hours_per_week" />
+                    </x-form.field>
+                    <x-form.field>
+                        <x-form.label required>{{ __('People to hire') }}</x-form.label>
+                        <x-form.input type="number" min="1" max="99" wire:model="positions_to_fill" />
+                        <x-form.error name="positions_to_fill" />
+                        <p class="mt-1 text-xs text-muted">{{ __('The post closes for other candidates once this many people are hired.') }}</p>
                     </x-form.field>
                     <x-form.field>
                         <x-form.label required>{{ __('Application deadline') }}</x-form.label>

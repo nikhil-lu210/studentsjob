@@ -149,6 +149,8 @@
                                 <span class="font-mono text-ink"><?php echo e($job->payLabel()); ?></span>
                                 <span>•</span>
                                 <span><?php echo e($job->scheduled_hours_per_week); ?> <?php echo e(__('h / week')); ?></span>
+                                <span>•</span>
+                                <span><?php echo e(trans_choice(':count place left|:count places left', $job->placesRemaining(), ['count' => $job->placesRemaining()])); ?></span>
                             </div>
                         </div>
                         <div class="flex items-center justify-between lg:justify-end gap-3 pt-3 lg:pt-0 border-t lg:border-t-0 border-hairline shrink-0">
@@ -240,6 +242,8 @@ LOCKED <?php echo $__env->renderComponent(); ?>
                                 <span class="font-mono text-ink"><?php echo e($job->payLabel()); ?></span>
                                 <span>•</span>
                                 <span><?php echo e($job->scheduled_hours_per_week); ?> <?php echo e(__('h / week')); ?></span>
+                                <span>•</span>
+                                <span><?php echo e(trans_choice(':count place left|:count places left', $job->placesRemaining(), ['count' => $job->placesRemaining()])); ?></span>
                             </div>
                             <p class="text-[11px] font-mono text-muted">This role isn’t open for student applications right now.</p>
                         </div>

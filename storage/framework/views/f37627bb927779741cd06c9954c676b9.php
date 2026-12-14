@@ -408,6 +408,35 @@
                     <p class="mt-1 text-sm text-ink"><?php echo e(filled($selected->note) ? $selected->note : __('No note added.')); ?></p>
                 </div>
 
+                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($brief): ?>
+                    <?php if (isset($component)) { $__componentOriginal38d64a1935db88ae85f60f12f5ee6325 = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginal38d64a1935db88ae85f60f12f5ee6325 = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.application.decision-brief','data' => ['brief' => $brief]] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component->withName('application.decision-brief'); ?>
+<?php if ($component->shouldRender()): ?>
+<?php $__env->startComponent($component->resolveView(), $component->data()); ?>
+<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
+<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
+<?php endif; ?>
+<?php $component->withAttributes(['brief' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($brief)]); ?>
+<?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::processComponentKey($component); ?>
+
+<?php echo $__env->renderComponent(); ?>
+<?php endif; ?>
+<?php if (isset($__attributesOriginal38d64a1935db88ae85f60f12f5ee6325)): ?>
+<?php $attributes = $__attributesOriginal38d64a1935db88ae85f60f12f5ee6325; ?>
+<?php unset($__attributesOriginal38d64a1935db88ae85f60f12f5ee6325); ?>
+<?php endif; ?>
+<?php if (isset($__componentOriginal38d64a1935db88ae85f60f12f5ee6325)): ?>
+<?php $component = $__componentOriginal38d64a1935db88ae85f60f12f5ee6325; ?>
+<?php unset($__componentOriginal38d64a1935db88ae85f60f12f5ee6325); ?>
+<?php endif; ?>
+                    <a href="<?php echo e(route('institute.students.show', $profile)); ?>" wire:navigate class="inline-flex font-mono text-[11px] text-ink underline underline-offset-4">
+                        <?php echo e(__('Open the full student record')); ?>
+
+                    </a>
+                <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+
                 <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($selected->viewed_at): ?>
                     <p class="text-xs text-muted"><?php echo e(__('Opened :when', ['when' => $selected->viewed_at->timezone(config('app.business_timezone'))->format('d M Y, H:i')])); ?></p>
                 <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>

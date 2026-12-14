@@ -212,6 +212,9 @@
                             <p class="mt-0.5 truncate text-xs text-muted">
                                 <?php echo e($listing->location ?: '—'); ?>
 
+                                <span class="opacity-40">·</span>
+                                <?php echo e(__(':hired of :places hired', ['hired' => $listing->hiredCount(), 'places' => $listing->positions_to_fill])); ?>
+
                                 <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($listing->sector?->name): ?>
                                     <span class="opacity-40">·</span> <?php echo e($listing->sector->name); ?>
 

@@ -34,6 +34,7 @@ return new class extends Migration
             $table->char('currency', 3)->default('EUR');
             $table->string('pay_period')->nullable();
             $table->unsignedSmallInteger('scheduled_hours_per_week');
+            $table->unsignedSmallInteger('positions_to_fill')->default(1);
             $table->json('work_days')->nullable();
             $table->string('work_starts_at', 5)->nullable();
             $table->string('work_ends_at', 5)->nullable();

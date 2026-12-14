@@ -126,4 +126,48 @@ class InstituteNavTest extends TestCase
             ->assertSee('Open kitchen role')
             ->assertDontSee('Placed kitchen role');
     }
+
+    public function test_review_drawer_shows_hours_semester_classes_and_cv(): void
+    {
+        RoleModel::findOrCreate(Role::Institute->value);
+        RoleModel::findOrCreate(Role::Student->value);
+
+        $institution = Institution::factory()->create();
+        $officer = User::factory()->create([
+            'institution_id' => $institution->id,
+            'email_verified_at' => now(),
+        ]);
+        $officer->assignRole(Role::Institute->value);
+
+        $student = User::factory()->create(['institution_id' => $institution->id]);
+        $student->assignRole(Role::Student->value);
+        $profile = StudentProfile::factory()->documentsApproved()->for($student)->create([
+            'institution_id' => $institution->id,
+            'cv_path' => 'student-documents/'.$student->id.'/cv.pdf',
+            'max_weekly_hours' => 20,
+        ]);
+        $application = JobApplication::factory()->create([
+            'student_profile_id' => $profile->id,
+            'job_listing_id' => JobListing::factory()->published()->create([
+                'posted_by_institution_id' => $institution->id,
+                'title' => 'Delivery coordinator',
+                'scheduled_hours_per_week' => 10,
+                'work_days' => ['Thu', 'Fri'],
+                'work_starts_at' => '10:00',
+                'work_ends_at' => '18:00',
+            ])->id,
+        ]);
+
+        Livewire::actingAs($officer)
+            ->test(Applications::class)
+            ->call('openApplication', $application->id)
+            ->assertSee('This semester')
+            ->assertSee('Work permission')
+            ->assertSee('Allowed 20 h / week')
+            ->assertSee('This role: 10 h')
+            ->assertSee('Thu, Fri')
+            ->assertSee('10:00–18:00')
+            ->assertSee('Classes')
+            ->assertSee('CV');
+    }
 }

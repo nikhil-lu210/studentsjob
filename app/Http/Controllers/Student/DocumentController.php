@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Student;
 
+use App\Enums\Role;
 use App\Http\Controllers\Controller;
 use App\Models\StudentProfile;
 use App\Services\Student\DocumentAccessLogger;
@@ -25,6 +26,10 @@ class DocumentController extends Controller
 
     public function staffDownload(Request $request, StudentProfile $studentProfile, string $kind): StreamedResponse
     {
+        if ($request->user()?->hasRole(Role::Employer->value) && in_array($kind, ['passport', 'residence'], true)) {
+            abort(403);
+        }
+
         Gate::authorize('viewStudentDocument', [$studentProfile, $kind]);
 
         return $this->streamDocument($request, $studentProfile, $kind);

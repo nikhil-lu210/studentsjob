@@ -7,6 +7,7 @@ use App\Enums\ApplicationStatus;
 use App\Livewire\Concerns\InteractsWithPortal;
 use App\Livewire\Concerns\WithSearchableTable;
 use App\Models\JobApplication;
+use App\Support\Applications\ApplicationDecisionBrief;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 
@@ -126,7 +127,7 @@ class Applications extends Component
         $selected = $this->selectedId === null
             ? null
             : JobApplication::query()
-                ->with(['studentProfile.user', 'studentProfile.program', 'studentProfile.degreeType', 'jobListing'])
+                ->with(['studentProfile.user', 'studentProfile.program', 'studentProfile.degreeType', 'studentProfile.experiences', 'jobListing'])
                 ->find($this->selectedId);
 
         $active = match ($this->filter) {
@@ -145,6 +146,7 @@ class Applications extends Component
                 'applications' => $applications,
                 'selected' => $selected,
                 'officeCanAct' => $selected !== null && $this->officePosted($selected),
+                'brief' => $selected ? app(ApplicationDecisionBrief::class)->for($selected) : null,
                 'rejectTemplates' => (array) config('student_applications.reject_templates', []),
             ],
             'Career Office',

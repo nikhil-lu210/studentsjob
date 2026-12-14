@@ -120,6 +120,13 @@
                     <p class="mt-1 text-sm text-ink">{{ filled($selected->note) ? $selected->note : __('No note added.') }}</p>
                 </div>
 
+                @if ($brief)
+                    <x-application.decision-brief :brief="$brief" />
+                    <a href="{{ route('institute.students.show', $profile) }}" wire:navigate class="inline-flex font-mono text-[11px] text-ink underline underline-offset-4">
+                        {{ __('Open the full student record') }}
+                    </a>
+                @endif
+
                 @if ($selected->viewed_at)
                     <p class="text-xs text-muted">{{ __('Opened :when', ['when' => $selected->viewed_at->timezone(config('app.business_timezone'))->format('d M Y, H:i')]) }}</p>
                 @endif

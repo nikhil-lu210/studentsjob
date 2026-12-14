@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\ApplicationStatus;
 use App\Enums\EmploymentType;
 use App\Enums\Role;
 use App\Enums\JobListingLifecycleStatus;
@@ -47,6 +48,7 @@ class JobListing extends Model
         'currency',
         'pay_period',
         'scheduled_hours_per_week',
+        'positions_to_fill',
         'work_days',
         'work_starts_at',
         'work_ends_at',
@@ -75,6 +77,7 @@ class JobListing extends Model
             'starts_on' => 'date',
             'ends_on' => 'date',
             'scheduled_hours_per_week' => 'integer',
+            'positions_to_fill' => 'integer',
         ];
     }
 
@@ -160,7 +163,11 @@ class JobListing extends Model
             ->where(function (Builder $inner) use ($today): void {
                 $inner->whereNull('ends_on')
                     ->orWhereDate('ends_on', '>=', $today);
-            });
+            })
+            ->whereRaw(
+                '(select count(*) from job_applications where job_applications.job_listing_id = job_listings.id and job_applications.status = ?) < job_listings.positions_to_fill',
+                [ApplicationStatus::Accepted->value],
+            );
     }
 
     /**
@@ -222,7 +229,7 @@ class JobListing extends Model
 
     public function isOpenToStudents(): bool
     {
-        if (! $this->isCurrentlyPublished()) {
+        if (! $this->isCurrentlyPublished() || $this->isFilled()) {
             return false;
         }
 
@@ -231,6 +238,42 @@ class JobListing extends Model
         }
 
         return $this->ends_on->toDateString() >= BusinessClock::todayDateString();
+    }
+
+    public function hiredCount(): int
+    {
+        if (! $this->exists) {
+            return 0;
+        }
+
+        if (array_key_exists('hired_count', $this->attributes)) {
+            return (int) $this->attributes['hired_count'];
+        }
+
+        return (int) $this->applications()
+            ->where('status', ApplicationStatus::Accepted)
+            ->count();
+    }
+
+    public function placesRemaining(): int
+    {
+        return max(0, (int) $this->positions_to_fill - $this->hiredCount());
+    }
+
+    public function isFilled(): bool
+    {
+        return $this->hiredCount() >= (int) ($this->positions_to_fill ?: 1);
+    }
+
+    /**
+     * @param  Builder<JobListing>  $query
+     * @return Builder<JobListing>
+     */
+    public function scopeWithHiredCount(Builder $query): Builder
+    {
+        return $query->withCount([
+            'applications as hired_count' => fn (Builder $applications) => $applications->where('status', ApplicationStatus::Accepted),
+        ]);
     }
 
     public function payLabel(): string

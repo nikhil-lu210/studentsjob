@@ -105,6 +105,8 @@
                                 <span class="font-mono text-ink">{{ $job->payLabel() }}</span>
                                 <span>•</span>
                                 <span>{{ $job->scheduled_hours_per_week }} {{ __('h / week') }}</span>
+                                <span>•</span>
+                                <span>{{ trans_choice(':count place left|:count places left', $job->placesRemaining(), ['count' => $job->placesRemaining()]) }}</span>
                             </div>
                         </div>
                         <div class="flex items-center justify-between lg:justify-end gap-3 pt-3 lg:pt-0 border-t lg:border-t-0 border-hairline shrink-0">
@@ -136,6 +138,8 @@
                                 <span class="font-mono text-ink">{{ $job->payLabel() }}</span>
                                 <span>•</span>
                                 <span>{{ $job->scheduled_hours_per_week }} {{ __('h / week') }}</span>
+                                <span>•</span>
+                                <span>{{ trans_choice(':count place left|:count places left', $job->placesRemaining(), ['count' => $job->placesRemaining()]) }}</span>
                             </div>
                             <p class="text-[11px] font-mono text-muted">This role isn’t open for student applications right now.</p>
                         </div>

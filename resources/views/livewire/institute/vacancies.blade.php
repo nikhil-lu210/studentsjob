@@ -71,6 +71,8 @@
                             <p class="truncate font-medium text-ink">{{ $listing->title }}</p>
                             <p class="mt-0.5 truncate text-xs text-muted">
                                 {{ $listing->location ?: '—' }}
+                                <span class="opacity-40">·</span>
+                                {{ __(':hired of :places hired', ['hired' => $listing->hiredCount(), 'places' => $listing->positions_to_fill]) }}
                                 @if ($listing->sector?->name)
                                     <span class="opacity-40">·</span> {{ $listing->sector->name }}
                                 @endif

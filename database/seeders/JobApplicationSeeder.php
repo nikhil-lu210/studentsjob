@@ -85,6 +85,19 @@ class JobApplicationSeeder extends Seeder
                 $this->store($kurmi, $job, ApplicationStatus::Submitted, 'I can start after class on weekdays.');
             }
         }
+
+        $sample = $jobs->first();
+
+        if ($sample !== null) {
+            $hired = JobApplication::query()
+                ->where('job_listing_id', $sample->id)
+                ->where('status', ApplicationStatus::Accepted)
+                ->count();
+
+            if ($hired > 0) {
+                $sample->update(['positions_to_fill' => $hired]);
+            }
+        }
     }
 
     protected function store(StudentProfile $student, JobListing $job, ApplicationStatus $status, string $note): void

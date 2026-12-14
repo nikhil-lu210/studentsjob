@@ -89,7 +89,10 @@
                     <p class="font-mono text-[10px] uppercase text-muted">{{ __('Note') }}</p>
                     <p class="mt-1 text-sm text-ink">{{ filled($selected->note) ? $selected->note : __('No note added.') }}</p>
                 </div>
-                <p class="text-[11px] text-muted">{{ __('Identity documents and ID numbers are not shown to employers.') }}</p>
+                @if ($brief)
+                    <x-application.decision-brief :brief="$brief" />
+                @endif
+                <p class="text-[11px] text-muted">{{ __('Identity documents and ID numbers are not shown to employers. Class rooms stay with the career office.') }}</p>
 
                 @unless ($selected->status->isTerminal() || $selected->status === \App\Enums\ApplicationStatus::Offered)
                     <button

@@ -57,6 +57,7 @@ class Jobs extends Component
         $encoder = app(JobIdEncoder::class);
 
         $listings = JobListing::query()
+            ->withHiredCount()
             ->when($employer === null, fn ($q) => $q->whereRaw('1 = 0'))
             ->when($employer !== null, fn ($q) => $q->where('employer_id', $employer->id))
             ->when($this->filter !== 'all', function ($q): void {

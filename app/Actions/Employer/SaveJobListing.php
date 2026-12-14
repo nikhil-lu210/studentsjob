@@ -78,6 +78,8 @@ class SaveJobListing
             }
         }
 
+        $this->assertPlacesCoverHires($listing, (int) $payload['positions_to_fill']);
+
         $listing->fill($payload);
         $listing->save();
 
@@ -90,6 +92,7 @@ class SaveJobListing
      */
     public function validate(array $input): array
     {
+        $input['positions_to_fill'] = (int) ($input['positions_to_fill'] ?? 1);
         $input['title'] = $this->sanitizer->clean((string) ($input['title'] ?? ''));
         $input['location'] = $this->sanitizer->clean((string) ($input['location'] ?? ''));
         $input['description'] = $this->sanitizer->clean((string) ($input['description'] ?? ''));
@@ -109,6 +112,7 @@ class SaveJobListing
             'pay_max' => ['nullable', 'numeric', 'gt:0'],
             'pay_period' => ['nullable', Rule::enum(PayPeriod::class)],
             'scheduled_hours_per_week' => ['required', 'integer', 'min:1', 'max:48'],
+            'positions_to_fill' => ['required', 'integer', 'min:1', 'max:99'],
             'work_days' => ['required', 'array', 'min:1'],
             'work_days.*' => ['string', Rule::in(self::WORK_DAYS)],
             'work_starts_at' => ['required', 'date_format:H:i'],
@@ -190,6 +194,17 @@ class SaveJobListing
      * @param  array<string, mixed>  $validated
      * @return array<string, mixed>
      */
+    protected function assertPlacesCoverHires(JobListing $listing, int $places): void
+    {
+        $hired = $listing->hiredCount();
+
+        if ($places < $hired) {
+            throw ValidationException::withMessages([
+                'positions_to_fill' => __('People already hired: :count. The number of places cannot be lower than that.', ['count' => $hired]),
+            ]);
+        }
+    }
+
     protected function minutesBetween(string $start, string $end): int
     {
         [$sh, $sm] = array_map('intval', explode(':', $start));
@@ -219,6 +234,7 @@ class SaveJobListing
             'pay_period' => $unpaid ? null : $validated['pay_period'],
             'currency' => 'EUR',
             'scheduled_hours_per_week' => (int) $validated['scheduled_hours_per_week'],
+            'positions_to_fill' => (int) $validated['positions_to_fill'],
             'work_days' => array_values(array_unique($validated['work_days'])),
             'work_starts_at' => $validated['work_starts_at'],
             'work_ends_at' => $validated['work_ends_at'],

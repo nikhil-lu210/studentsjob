@@ -56,6 +56,8 @@ class JobForm extends Component
 
     public int $scheduled_hours_per_week = 15;
 
+    public int $positions_to_fill = 1;
+
     /** @var list<string> */
     public array $work_days = [];
 
@@ -234,6 +236,7 @@ class JobForm extends Component
             'pay_max' => $this->pay_max !== null && $this->pay_max !== '' ? $this->pay_max : null,
             'pay_period' => $this->is_unpaid ? null : $this->pay_period,
             'scheduled_hours_per_week' => $this->scheduled_hours_per_week,
+            'positions_to_fill' => $this->positions_to_fill,
             'work_days' => $this->work_days,
             'work_starts_at' => $this->work_starts_at,
             'work_ends_at' => $this->work_ends_at,
@@ -300,6 +303,7 @@ class JobForm extends Component
         $this->pay_max = $listing->pay_max !== null ? (string) $listing->pay_max : null;
         $this->pay_period = $listing->pay_period?->value;
         $this->scheduled_hours_per_week = (int) $listing->scheduled_hours_per_week;
+        $this->positions_to_fill = (int) ($listing->positions_to_fill ?: 1);
         $this->work_days = array_values($listing->work_days ?? []);
         $this->work_starts_at = (string) ($listing->work_starts_at ?? '09:00');
         $this->work_ends_at = (string) ($listing->work_ends_at ?? '17:00');

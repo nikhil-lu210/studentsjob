@@ -309,6 +309,8 @@ class JobListingSeeder extends Seeder
         ];
 
         foreach ($listings as $listing) {
+            $listing['positions_to_fill'] ??= 2;
+
             JobListing::query()->updateOrCreate(
                 ['scenario_key' => $listing['scenario_key']],
                 $listing,

@@ -55,6 +55,7 @@ class Vacancies extends Component
 
         $listings = JobListing::query()
             ->with(['employer', 'sector', 'creator'])
+            ->withHiredCount()
             ->when($institutionId === null, fn ($q) => $q->whereRaw('1 = 0'))
             ->when($institutionId !== null, function ($q) use ($institutionId): void {
                 $q->where(function ($inner) use ($institutionId): void {

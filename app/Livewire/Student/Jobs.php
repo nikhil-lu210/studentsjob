@@ -96,6 +96,7 @@ class Jobs extends Component
 
         $query = $this->applyFilters(clone $base)
             ->with('sector')
+            ->withHiredCount()
             ->orderByDesc('published_at');
 
         $jobs = $query->paginate(10)->through(function (JobListing $job) use ($encoder) {

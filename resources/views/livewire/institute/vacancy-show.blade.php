@@ -45,6 +45,8 @@
             <span class="opacity-40">·</span>
             {{ __(':hours hrs/wk', ['hours' => $listing->scheduled_hours_per_week ?? '—']) }}
             <span class="opacity-40">·</span>
+            {{ __(':hired of :places hired', ['hired' => $listing->hiredCount(), 'places' => $listing->positions_to_fill]) }}
+            <span class="opacity-40">·</span>
             {{ $listing->work_starts_at ? \Illuminate\Support\Str::substr((string) $listing->work_starts_at, 0, 5) : '—' }}
             –
             {{ $listing->work_ends_at ? \Illuminate\Support\Str::substr((string) $listing->work_ends_at, 0, 5) : '—' }}

@@ -95,6 +95,8 @@ class SaveInstituteJobListing extends SaveJobListing
             }
         }
 
+        $this->assertPlacesCoverHires($listing, (int) $payload['positions_to_fill']);
+
         $listing->fill($payload);
         $listing->save();
 

@@ -42,6 +42,18 @@ class AcceptOffer
 
         return DB::transaction(function () use ($user, $profile, $application, $listing, $hours): JobApplication {
             StudentProfile::query()->whereKey($profile->id)->lockForUpdate()->first();
+            $lockedListing = $listing->newQuery()->whereKey($listing->id)->lockForUpdate()->first();
+            $hired = JobApplication::query()
+                ->where('job_listing_id', $listing->id)
+                ->where('status', ApplicationStatus::Accepted)
+                ->lockForUpdate()
+                ->count();
+
+            if ($lockedListing !== null && $hired >= (int) $lockedListing->positions_to_fill) {
+                throw ValidationException::withMessages([
+                    'application' => __('This role has already hired the number of people it asked for.'),
+                ]);
+            }
 
             $compliance = $this->evaluateCompliance->handle(
                 $user,

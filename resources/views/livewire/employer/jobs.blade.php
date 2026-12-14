@@ -79,6 +79,8 @@
                                 {{ __(':hours hrs/wk', ['hours' => $listing->scheduled_hours_per_week]) }}
                                 <span class="opacity-40">·</span>
                             @endif
+                            {{ __(':hired of :places hired', ['hired' => $listing->hiredCount(), 'places' => $listing->positions_to_fill]) }}
+                            <span class="opacity-40">·</span>
                             {{ $listing->ends_on?->format('d M Y') ?? '—' }}
                         </span>
                     </x-ui.data-table-td>

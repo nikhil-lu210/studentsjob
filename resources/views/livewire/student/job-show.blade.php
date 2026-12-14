@@ -40,10 +40,14 @@
             </p>
         </div>
 
-        <div class="grid gap-3 sm:grid-cols-3">
+        <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <div class="rounded-xl border border-hairline bg-subtle/70 px-4 py-3">
                 <p class="font-mono text-[10px] uppercase tracking-wider text-muted">Hours a week</p>
                 <p class="mt-1 text-sm font-medium text-ink">{{ $job->scheduled_hours_per_week }}</p>
+            </div>
+            <div class="rounded-xl border border-hairline bg-subtle/70 px-4 py-3">
+                <p class="font-mono text-[10px] uppercase tracking-wider text-muted">{{ __('Places left') }}</p>
+                <p class="mt-1 text-sm font-medium text-ink">{{ $job->placesRemaining() }}</p>
             </div>
             <div class="rounded-xl border border-hairline bg-subtle/70 px-4 py-3">
                 <p class="font-mono text-[10px] uppercase tracking-wider text-muted">Sector</p>

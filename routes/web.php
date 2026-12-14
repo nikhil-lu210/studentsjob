@@ -129,7 +129,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         })->name('jobs');
     });
 
-    Route::middleware(['role:institute|superadmin'])
+    Route::middleware(['role:institute|superadmin|employer'])
         ->get('/staff/student-documents/{studentProfile}/{kind}', [DocumentController::class, 'staffDownload'])
         ->name('staff.documents.download');
 
