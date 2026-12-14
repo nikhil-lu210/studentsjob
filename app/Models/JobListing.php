@@ -281,6 +281,11 @@ class JobListing extends Model
         return app(JobPayFormatter::class)->format($this);
     }
 
+    public function roleKindLabel(): string
+    {
+        return $this->employment_type?->kindLabel((bool) $this->is_unpaid) ?? __('Role');
+    }
+
     public function assertPayRules(): void
     {
         if ($this->is_unpaid) {

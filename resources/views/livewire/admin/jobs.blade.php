@@ -42,6 +42,8 @@
                         <div class="min-w-0 pr-2">
                             <p class="truncate font-medium text-ink">{{ $listing->title }}</p>
                             <p class="mt-0.5 truncate text-xs text-muted">
+                                <x-job.facts :listing="$listing" />
+                                <span class="opacity-40">·</span>
                                 {{ $listing->location ?: '—' }}
                                 @if ($listing->sector?->name)
                                     <span class="opacity-40">·</span> {{ $listing->sector->name }}

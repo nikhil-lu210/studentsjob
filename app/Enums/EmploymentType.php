@@ -16,4 +16,13 @@ enum EmploymentType: string
             self::Internship => 'Internship',
         };
     }
+
+    public function kindLabel(bool $unpaid = false): string
+    {
+        if ($this === self::Internship) {
+            return $unpaid ? __('Internship (Unpaid)') : __('Internship (Paid)');
+        }
+
+        return $this->label();
+    }
 }

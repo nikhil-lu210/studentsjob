@@ -56,7 +56,7 @@
             @else
                 {{ $listing?->company_name }}
             @endif
-            · {{ $listing?->scheduled_hours_per_week }} {{ __('h / week') }}
+            · <x-job.facts :listing="$listing" class="text-xs text-muted" />
         </p>
     </div>
 

@@ -27,6 +27,7 @@
                             <p class="font-semibold text-ink">—</p>
                         @endif
                         <p class="mt-1 text-xs text-muted">{{ $application->jobListing?->company_name }} · {{ $application->jobListing?->location }}</p>
+                        <p class="mt-1 text-xs text-muted"><x-job.facts :listing="$application->jobListing" /></p>
                         <p class="mt-1 text-xs text-muted">{{ __('Applied :when', ['when' => $application->created_at?->timezone(config('app.timezone'))->format('j M Y')]) }}</p>
                     </div>
                     <x-ui.badge tone="subtle">{{ $application->status->label() }}</x-ui.badge>

@@ -49,7 +49,7 @@
         <x-slot:head>
             <x-ui.data-table-th width="34%">{{ __('Job') }}</x-ui.data-table-th>
             <x-ui.data-table-th width="14%">{{ __('Status') }}</x-ui.data-table-th>
-            <x-ui.data-table-th width="22%">{{ __('Hours / deadline') }}</x-ui.data-table-th>
+            <x-ui.data-table-th width="22%">{{ __('Places / deadline') }}</x-ui.data-table-th>
             <x-ui.data-table-th align="right" width="30%">{{ __('Actions') }}</x-ui.data-table-th>
         </x-slot:head>
 
@@ -62,7 +62,8 @@
                             <x-ui.entity-link :href="route('employer.jobs.applicants', $hash)" class="block truncate font-medium">{{ $listing->title }}</x-ui.entity-link>
                             <p class="mt-0.5 truncate text-xs text-muted">
                                 {{ $listing->location ?: '—' }}
-                                <span class="opacity-40">·</span> {{ $listing->employment_type->label() }}
+                                <span class="opacity-40">·</span>
+                                <x-job.facts :listing="$listing" />
                             </p>
                         </div>
                     </x-ui.data-table-td>
@@ -75,10 +76,6 @@
                     </x-ui.data-table-td>
                     <x-ui.data-table-td muted>
                         <span class="font-mono text-xs">
-                            @if ($listing->scheduled_hours_per_week)
-                                {{ __(':hours hrs/wk', ['hours' => $listing->scheduled_hours_per_week]) }}
-                                <span class="opacity-40">·</span>
-                            @endif
                             {{ __(':hired of :places hired', ['hired' => $listing->hiredCount(), 'places' => $listing->positions_to_fill]) }}
                             <span class="opacity-40">·</span>
                             {{ $listing->ends_on?->format('d M Y') ?? '—' }}

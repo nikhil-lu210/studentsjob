@@ -77,6 +77,7 @@
                         @else
                             <p class="truncate font-medium text-ink">—</p>
                         @endif
+                        <x-job.facts :listing="$listing" class="mt-0.5 block truncate text-xs text-muted" />
                     </x-ui.data-table-td>
                     <x-ui.data-table-td muted>
                         @if ($listing?->employer)

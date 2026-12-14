@@ -83,6 +83,8 @@
                         <div class="min-w-0 pr-2">
                             <x-ui.entity-link :href="route('institute.vacancies.show', $hash)" class="block truncate font-medium">{{ $listing->title }}</x-ui.entity-link>
                             <p class="mt-0.5 truncate text-xs text-muted">
+                                <x-job.facts :listing="$listing" />
+                                <span class="opacity-40">·</span>
                                 {{ $listing->location ?: '—' }}
                                 <span class="opacity-40">·</span>
                                 {{ __(':hired of :places hired', ['hired' => $listing->hiredCount(), 'places' => $listing->positions_to_fill]) }}

@@ -97,7 +97,13 @@
                     <x-ui.card class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div>
                             <p class="font-semibold text-ink">{{ $listing->title }}</p>
-                            <p class="text-xs text-muted">{{ $listing->lifecycle_status->label() }} · {{ $listing->location }}</p>
+                            <p class="text-xs text-muted">
+                                {{ $listing->lifecycle_status->label() }}
+                                <span class="opacity-40">·</span>
+                                <x-job.facts :listing="$listing" />
+                                <span class="opacity-40">·</span>
+                                {{ $listing->location }}
+                            </p>
                         </div>
                         <a
                             href="{{ route('employer.jobs.edit', app(\App\Support\Jobs\JobIdEncoder::class)->encode($listing->id)) }}"

@@ -4,7 +4,7 @@
             <span class="font-mono text-xs uppercase tracking-wider text-muted">{{ __('Your listing') }}</span>
             <h1 class="mt-1 text-2xl font-semibold tracking-tight text-ink">{{ $listing->title }}</h1>
             <p class="mt-1.5 text-sm text-muted">
-                {{ __('Applicants') }} · {{ $listing->scheduled_hours_per_week }}{{ __('h / week') }}
+                {{ __('Applicants') }} · <x-job.facts :listing="$listing" />
             </p>
         </div>
         <a href="{{ route('employer.jobs') }}" wire:navigate class="font-mono text-xs underline underline-offset-4">

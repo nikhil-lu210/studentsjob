@@ -21,7 +21,7 @@
     <x-ui.card class="space-y-6">
         <div class="space-y-3">
             <div class="flex flex-wrap items-center gap-2">
-                <x-ui.badge :tone="$job->sponsorship_offered ? 'ink' : 'subtle'">{{ strtoupper($job->employment_type->label()) }}</x-ui.badge>
+                <x-ui.badge :tone="$job->sponsorship_offered ? 'ink' : 'subtle'">{{ strtoupper($job->roleKindLabel()) }}</x-ui.badge>
                 @if (! $eligible)
                     <x-ui.badge tone="subtle">🔒 LOCKED</x-ui.badge>
                 @endif

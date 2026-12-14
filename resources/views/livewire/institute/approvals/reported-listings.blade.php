@@ -41,6 +41,7 @@
                 <tr class="transition-colors hover:bg-subtle" wire:key="reported-listing-{{ $listing->id }}">
                     <x-ui.data-table-td>
                         <x-ui.entity-link :href="route('institute.vacancies.show', $hash)" class="block truncate font-medium">{{ $listing->title }}</x-ui.entity-link>
+                        <x-job.facts :listing="$listing" class="mt-0.5 block truncate text-xs text-muted" />
                     </x-ui.data-table-td>
                     <x-ui.data-table-td>
                         @if ($listing->employer)

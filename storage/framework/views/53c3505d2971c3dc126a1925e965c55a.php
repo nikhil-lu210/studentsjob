@@ -125,7 +125,7 @@
 <?php endif; ?>
 <?php $component->withAttributes(['tone' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($job->sponsorship_offered ? 'ink' : 'subtle')]); ?>
 <?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::processComponentKey($component); ?>
-<?php echo e(strtoupper($job->employment_type->label())); ?> <?php echo $__env->renderComponent(); ?>
+<?php echo e(strtoupper($job->roleKindLabel())); ?> <?php echo $__env->renderComponent(); ?>
 <?php endif; ?>
 <?php if (isset($__attributesOriginalab7baa01105b3dfe1e0cf1dfc58879b4)): ?>
 <?php $attributes = $__attributesOriginalab7baa01105b3dfe1e0cf1dfc58879b4; ?>
@@ -197,7 +197,7 @@ VIEW → <?php echo $__env->renderComponent(); ?>
 <?php endif; ?>
 <?php $component->withAttributes(['tone' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($job->sponsorship_offered ? 'ink' : 'subtle')]); ?>
 <?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::processComponentKey($component); ?>
-<?php echo e(strtoupper($job->employment_type->label())); ?> <?php echo $__env->renderComponent(); ?>
+<?php echo e(strtoupper($job->roleKindLabel())); ?> <?php echo $__env->renderComponent(); ?>
 <?php endif; ?>
 <?php if (isset($__attributesOriginalab7baa01105b3dfe1e0cf1dfc58879b4)): ?>
 <?php $attributes = $__attributesOriginalab7baa01105b3dfe1e0cf1dfc58879b4; ?>

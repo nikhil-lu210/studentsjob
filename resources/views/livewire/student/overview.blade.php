@@ -113,8 +113,8 @@
                         >
                             <div class="space-y-1.5 min-w-0">
                                 <div class="flex flex-wrap items-center gap-2">
-                                    <x-ui.badge :tone="$job->sponsorship_offered ? 'ink' : 'subtle'">{{ strtoupper($job->employment_type->label()) }}</x-ui.badge>
-                                    <span class="font-mono text-[11px] text-muted">{{ $job->scheduled_hours_per_week }}h / week</span>
+                                    <x-ui.badge :tone="$job->sponsorship_offered ? 'ink' : 'subtle'">{{ strtoupper($job->roleKindLabel()) }}</x-ui.badge>
+                                    <span class="font-mono text-[11px] text-muted">{{ __(':hours hrs/wk', ['hours' => $job->scheduled_hours_per_week]) }}</span>
                                 </div>
                                 <h3 class="text-base font-semibold text-ink">{{ $job->title }}</h3>
                                 <p class="text-xs text-muted">{{ $job->company_name }} • {{ $job->location }}</p>

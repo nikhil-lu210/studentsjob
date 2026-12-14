@@ -94,6 +94,7 @@
                     <dd class="text-right text-ink">
                         @if ($application?->jobListing)
                             <x-ui.entity-link :href="route('employer.jobs.applicants', app(\App\Support\Jobs\JobIdEncoder::class)->encode($application->jobListing->id))">{{ $application->jobListing->title }}</x-ui.entity-link>
+                            <span class="mt-0.5 block text-xs text-muted"><x-job.facts :listing="$application->jobListing" /></span>
                         @else
                             —
                         @endif

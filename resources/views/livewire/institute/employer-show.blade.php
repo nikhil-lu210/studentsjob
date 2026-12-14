@@ -40,7 +40,11 @@
                 >
                     <span class="min-w-0">
                         <span class="block truncate text-sm font-medium text-ink">{{ $listing->title }}</span>
-                        <span class="mt-0.5 block text-xs text-muted">{{ $listing->location ?: '—' }}</span>
+                        <span class="mt-0.5 block text-xs text-muted">
+                            <x-job.facts :listing="$listing" />
+                            <span class="opacity-40">·</span>
+                            {{ $listing->location ?: '—' }}
+                        </span>
                     </span>
                     <span class="shrink-0 font-mono text-[11px] text-muted">{{ __(':hired of :places hired', ['hired' => $listing->hiredCount(), 'places' => $listing->positions_to_fill]) }}</span>
                 </a>

@@ -90,7 +90,7 @@
                     <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                         <div class="space-y-2 max-w-2xl">
                             <div class="flex flex-wrap items-center gap-2">
-                                <x-ui.badge :tone="$job->sponsorship_offered ? 'ink' : 'subtle'">{{ strtoupper($job->employment_type->label()) }}</x-ui.badge>
+                                <x-ui.badge :tone="$job->sponsorship_offered ? 'ink' : 'subtle'">{{ strtoupper($job->roleKindLabel()) }}</x-ui.badge>
                                 <span class="font-mono text-[11px] text-muted">{{ $job->sector?->name }}</span>
                             </div>
                             <h3 class="text-lg font-semibold text-ink">{{ $job->title }}</h3>
@@ -122,7 +122,7 @@
                     <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                         <div class="space-y-2 max-w-2xl">
                             <div class="flex flex-wrap items-center gap-2">
-                                <x-ui.badge :tone="$job->sponsorship_offered ? 'ink' : 'subtle'">{{ strtoupper($job->employment_type->label()) }}</x-ui.badge>
+                                <x-ui.badge :tone="$job->sponsorship_offered ? 'ink' : 'subtle'">{{ strtoupper($job->roleKindLabel()) }}</x-ui.badge>
                                 <x-ui.badge tone="subtle">LOCKED</x-ui.badge>
                                 <span class="font-mono text-[11px] text-muted">{{ $job->sector?->name }}</span>
                             </div>

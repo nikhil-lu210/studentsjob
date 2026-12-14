@@ -55,6 +55,7 @@
                             @else
                                 <p class="mt-0.5 truncate text-xs text-muted">{{ $application->jobListing?->company_name ?? '—' }}</p>
                             @endif
+                            <x-job.facts :listing="$application->jobListing" class="mt-0.5 block truncate text-xs text-muted" />
                         </div>
                     </x-ui.data-table-td>
                     <x-ui.data-table-td muted>
@@ -88,6 +89,8 @@
                         @else
                             {{ $selected->jobListing?->company_name }}
                         @endif
+                        <span class="opacity-40">·</span>
+                        <x-job.facts :listing="$selected->jobListing" class="text-sm text-muted" />
                     </p>
                 </div>
 

@@ -43,11 +43,9 @@
 
     <section class="rounded-2xl border border-hairline bg-paper px-5 py-4 text-sm text-muted">
         <p>
-            {{ $listing->employment_type?->label() ?? '—' }}
+            <x-job.facts :listing="$listing" />
             <span class="opacity-40">·</span>
             {{ $listing->sector?->name ?? __('No sector') }}
-            <span class="opacity-40">·</span>
-            {{ __(':hours hrs/wk', ['hours' => $listing->scheduled_hours_per_week ?? '—']) }}
             <span class="opacity-40">·</span>
             {{ __(':hired of :places hired', ['hired' => $listing->hiredCount(), 'places' => $listing->positions_to_fill]) }}
             <span class="opacity-40">·</span>

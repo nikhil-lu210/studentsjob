@@ -10,11 +10,8 @@
             <p class="text-sm text-muted">
                 <span class="font-medium text-ink">{{ $employer?->company_name }}</span>
                 · {{ $location }}
-                · {{ collect($employmentTypes)->first(fn ($type) => $type->value === $employment_type)?->label() }}
-                @if ($employment_type === \App\Enums\EmploymentType::Internship->value)
-                    · {{ $is_unpaid ? __('Unpaid') : __('Paid') }}
-                @endif
-                · {{ $scheduled_hours_per_week }} hrs/wk · {{ trans_choice(':count place|:count places', $positions_to_fill, ['count' => $positions_to_fill]) }}
+                · {{ \App\Enums\EmploymentType::tryFrom($employment_type)?->kindLabel($is_unpaid) }}
+                · {{ __(':hours hrs/wk', ['hours' => $scheduled_hours_per_week]) }} · {{ trans_choice(':count place|:count places', $positions_to_fill, ['count' => $positions_to_fill]) }}
             </p>
             <p class="whitespace-pre-wrap text-sm leading-relaxed text-ink/90">{{ $description }}</p>
             <p class="text-xs text-muted">

@@ -60,6 +60,28 @@
                             <p class="font-semibold text-ink">—</p>
                         <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                         <p class="mt-1 text-xs text-muted"><?php echo e($application->jobListing?->company_name); ?> · <?php echo e($application->jobListing?->location); ?></p>
+                        <p class="mt-1 text-xs text-muted"><?php if (isset($component)) { $__componentOriginal37c09844b1b1544516d2964e12b2dac2 = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginal37c09844b1b1544516d2964e12b2dac2 = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.job.facts','data' => ['listing' => $application->jobListing]] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component->withName('job.facts'); ?>
+<?php if ($component->shouldRender()): ?>
+<?php $__env->startComponent($component->resolveView(), $component->data()); ?>
+<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
+<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
+<?php endif; ?>
+<?php $component->withAttributes(['listing' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($application->jobListing)]); ?>
+<?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::processComponentKey($component); ?>
+
+<?php echo $__env->renderComponent(); ?>
+<?php endif; ?>
+<?php if (isset($__attributesOriginal37c09844b1b1544516d2964e12b2dac2)): ?>
+<?php $attributes = $__attributesOriginal37c09844b1b1544516d2964e12b2dac2; ?>
+<?php unset($__attributesOriginal37c09844b1b1544516d2964e12b2dac2); ?>
+<?php endif; ?>
+<?php if (isset($__componentOriginal37c09844b1b1544516d2964e12b2dac2)): ?>
+<?php $component = $__componentOriginal37c09844b1b1544516d2964e12b2dac2; ?>
+<?php unset($__componentOriginal37c09844b1b1544516d2964e12b2dac2); ?>
+<?php endif; ?></p>
                         <p class="mt-1 text-xs text-muted"><?php echo e(__('Applied :when', ['when' => $application->created_at?->timezone(config('app.timezone'))->format('j M Y')])); ?></p>
                     </div>
                     <?php if (isset($component)) { $__componentOriginalab7baa01105b3dfe1e0cf1dfc58879b4 = $component; } ?>

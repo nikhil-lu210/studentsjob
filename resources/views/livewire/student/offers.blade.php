@@ -15,6 +15,7 @@
                         <p class="font-semibold text-ink">—</p>
                     @endif
                     <p class="text-xs text-muted mt-1">{{ $offer->jobListing?->company_name }}</p>
+                    <p class="mt-1 text-xs text-muted"><x-job.facts :listing="$offer->jobListing" /></p>
                 </div>
                 <dl class="grid grid-cols-2 gap-3 text-sm">
                     <div>
