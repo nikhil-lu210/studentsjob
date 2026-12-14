@@ -28,11 +28,8 @@ class InstituteActionCounts
         }
 
         $students = StudentProfile::query()
+            ->forInstitution($institutionId)
             ->where('documents_status', DocumentsStatus::Pending)
-            ->where(function ($query) use ($institutionId): void {
-                $query->where('institution_id', $institutionId)
-                    ->orWhereHas('user', fn ($user) => $user->where('institution_id', $institutionId));
-            })
             ->count();
 
         $employers = EmployerInstitution::query()

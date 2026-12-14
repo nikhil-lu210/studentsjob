@@ -3,6 +3,7 @@
 namespace App\Livewire\Settings;
 
 use App\Concerns\PasswordValidationRules;
+use App\Enums\Role;
 use App\Livewire\Actions\Logout;
 use App\Services\Student\StudentAccountPurger;
 use Illuminate\Support\Facades\Auth;
@@ -26,6 +27,12 @@ class DeleteUserForm extends Component
         ]);
 
         $user = Auth::user();
+
+        if ($user->hasAnyRole([Role::Student->value, Role::Alumni->value])) {
+            $this->addError('password', __('Students cannot delete their account. Contact your institute.'));
+
+            return;
+        }
 
         $purger->purge($user);
 

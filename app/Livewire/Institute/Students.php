@@ -28,13 +28,7 @@ class Students extends Component
 
         $profiles = StudentProfile::query()
             ->with('user')
-            ->when($institutionId === null, fn ($q) => $q->whereRaw('1 = 0'))
-            ->when($institutionId !== null, function ($query) use ($institutionId): void {
-                $query->where(function ($inner) use ($institutionId): void {
-                    $inner->where('institution_id', $institutionId)
-                        ->orWhereHas('user', fn ($user) => $user->where('institution_id', $institutionId));
-                });
-            })
+            ->forInstitution($institutionId)
             ->when($this->filter !== 'all', function ($query): void {
                 $status = DocumentsStatus::tryFrom($this->filter);
                 if ($status !== null) {

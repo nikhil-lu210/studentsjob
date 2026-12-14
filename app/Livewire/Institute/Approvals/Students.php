@@ -22,14 +22,8 @@ class Students extends Component
 
         $profiles = StudentProfile::query()
             ->with(['user', 'degreeType', 'program', 'academicSession'])
-            ->when($institutionId === null, fn ($q) => $q->whereRaw('1 = 0'))
-            ->when($institutionId !== null, function ($q) use ($institutionId): void {
-                $q->where('documents_status', DocumentsStatus::Pending)
-                    ->where(function ($query) use ($institutionId): void {
-                        $query->where('institution_id', $institutionId)
-                            ->orWhereHas('user', fn ($user) => $user->where('institution_id', $institutionId));
-                    });
-            })
+            ->forInstitution($institutionId)
+            ->where('documents_status', DocumentsStatus::Pending)
             ->when(trim($this->search) !== '', function ($q): void {
                 $like = '%'.trim($this->search).'%';
                 $q->where(function ($inner) use ($like): void {

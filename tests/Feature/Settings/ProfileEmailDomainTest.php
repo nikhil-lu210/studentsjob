@@ -6,7 +6,6 @@ use App\Enums\Role;
 use App\Livewire\Settings\Profile;
 use App\Models\Institution;
 use App\Models\User;
-use App\Support\Auth\UniversityEmailGate;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Spatie\Permission\Models\Role as RoleModel;
@@ -40,18 +39,16 @@ class ProfileEmailDomainTest extends TestCase
 
         $this->actingAs($user);
 
-        $message = app(UniversityEmailGate::class)->defaultRejectionMessage();
-
         Livewire::test(Profile::class)
             ->set('name', $user->name)
             ->set('email', 'alex@gmail.com')
             ->call('updateProfileInformation')
-            ->assertHasErrors(['email' => $message]);
+            ->assertHasErrors(['email' => 'Students cannot change their email. Contact your institute.']);
 
         $this->assertSame('alex@polytechnic.edu', $user->fresh()->email);
     }
 
-    public function test_student_can_change_email_within_approved_domain(): void
+    public function test_student_cannot_change_email_even_on_the_same_domain(): void
     {
         Institution::factory()->create([
             'domain' => 'polytechnic.edu',
@@ -67,13 +64,12 @@ class ProfileEmailDomainTest extends TestCase
             ->set('name', 'Alex Mercer')
             ->set('email', 'Alex.Mercer+new@Polytechnic.EDU')
             ->call('updateProfileInformation')
-            ->assertHasNoErrors();
+            ->assertHasErrors(['email']);
 
         $user->refresh();
 
-        $this->assertSame('Alex Mercer', $user->name);
-        $this->assertSame('alex.mercer+new@polytechnic.edu', $user->email);
-        $this->assertNull($user->email_verified_at);
+        $this->assertSame('alex@polytechnic.edu', $user->email);
+        $this->assertNotNull($user->email_verified_at);
     }
 
     public function test_student_taken_email_uses_same_generic_message_as_registration(): void
@@ -88,14 +84,12 @@ class ProfileEmailDomainTest extends TestCase
         $user = User::factory()->create(['email' => 'alex@polytechnic.edu']);
         $user->assignRole(Role::Student->value);
 
-        $message = app(UniversityEmailGate::class)->defaultRejectionMessage();
-
         $this->actingAs($user);
 
         Livewire::test(Profile::class)
             ->set('name', $user->name)
             ->set('email', 'taken@polytechnic.edu')
             ->call('updateProfileInformation')
-            ->assertHasErrors(['email' => $message]);
+            ->assertHasErrors(['email' => 'Students cannot change their email. Contact your institute.']);
     }
 }

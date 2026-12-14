@@ -86,6 +86,9 @@
                         <p class="text-sm font-semibold text-ink">{{ $userName }}</p>
                         <p class="font-mono text-[11px] text-muted truncate">{{ $userEmail }}</p>
                     </div>
+                    @if (auth()->user()?->hasAnyRole(['student', 'alumni']))
+                        <a href="{{ route('settings.student-profile') }}" wire:navigate class="block px-4 py-3 text-sm hover:bg-subtle">{{ __('My profile') }}</a>
+                    @endif
                     <a href="{{ route('profile.edit') }}" wire:navigate class="block px-4 py-3 text-sm hover:bg-subtle">Account settings</a>
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf

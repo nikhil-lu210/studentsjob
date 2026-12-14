@@ -2,6 +2,7 @@
 
 namespace App\Support\Navigation;
 
+use App\Enums\DocumentsStatus;
 use App\Enums\Role;
 use App\Models\User;
 use App\Support\Institute\InstituteActionCounts;
@@ -17,25 +18,41 @@ class PortalNav
             $user->hasRole(Role::Superadmin->value) => self::superadmin(),
             $user->hasRole(Role::Institute->value) => self::institute($user),
             $user->hasRole(Role::Employer->value) => self::employer(),
-            $user->hasRole([Role::Student->value, Role::Alumni->value]) => self::student(),
-            default => self::student(),
+            $user->hasRole([Role::Student->value, Role::Alumni->value]) => self::student($user),
+            default => self::student($user),
         };
     }
 
     /**
      * @return array{portalLabel: string, breadcrumbPrefix: string, contextTitle: string, contextMeta: string, contextVariant: string, pill: string, items: list<array<string, mixed>>}
      */
-    public static function student(): array
+    public static function student(User $user): array
     {
+        $user->loadMissing(['studentProfile.institution', 'studentProfile.program', 'institution']);
+        $profile = $user->studentProfile;
+        $institutionName = $profile?->institution?->name ?? $user->institution?->name ?? __('Student');
+        $meta = collect([
+            $profile?->student_id ? __('ID: :id', ['id' => $profile->student_id]) : null,
+            $profile?->program?->name,
+        ])->filter()->implode(' · ');
+
+        $pill = match ($profile?->documents_status) {
+            DocumentsStatus::Approved => __('Documents approved'),
+            DocumentsStatus::Pending => __('Documents in review'),
+            DocumentsStatus::Rejected => __('Documents rejected'),
+            default => __('Student'),
+        };
+
         return [
             'portalLabel' => 'Student Portal',
             'breadcrumbPrefix' => 'PORTAL',
-            'contextTitle' => 'Polytechnic Institute',
-            'contextMeta' => 'ID: STU-2026-8492 • MSc CS',
+            'contextTitle' => $institutionName,
+            'contextMeta' => $meta !== '' ? $meta : __('Complete your profile'),
             'contextVariant' => 'default',
-            'pill' => 'Work-Right Active',
+            'pill' => $pill,
             'items' => [
                 ['key' => 'overview', 'label' => 'Overview', 'route' => 'student.overview'],
+                ['key' => 'student-profile', 'label' => 'My profile', 'route' => 'settings.student-profile'],
                 [
                     'key' => 'jobs',
                     'label' => 'Verified Jobs',

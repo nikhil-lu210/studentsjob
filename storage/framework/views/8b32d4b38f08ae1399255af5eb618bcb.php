@@ -6,6 +6,7 @@ $__propNames = \Illuminate\View\ComponentAttributeBag::extractPropNames(([
     'heading' => null,
     'subheading' => null,
     'active' => null,
+    'wide' => false,
 ]));
 
 foreach ($attributes->all() as $__key => $__value) {
@@ -25,6 +26,7 @@ foreach (array_filter(([
     'heading' => null,
     'subheading' => null,
     'active' => null,
+    'wide' => false,
 ]), 'is_string', ARRAY_FILTER_USE_KEY) as $__key => $__value) {
     $$__key = $$__key ?? $__value;
 }
@@ -44,10 +46,19 @@ unset($__defined_vars, $__key, $__value); ?>
         ['route' => 'appearance.edit', 'label' => __('Appearance'), 'key' => 'appearance'],
     ];
 
+    if (auth()->user()?->hasAnyRole(['student', 'alumni'])) {
+        array_splice($items, 1, 0, [[
+            'route' => 'settings.student-profile',
+            'label' => __('Student profile'),
+            'key' => 'student-profile',
+        ]]);
+    }
+
     $activeKey = $active;
     if ($activeKey === null) {
         $activeKey = match (true) {
             request()->routeIs('profile.edit') => 'profile',
+            request()->routeIs('settings.student-profile') => 'student-profile',
             request()->routeIs('security.edit') => 'security',
             request()->routeIs('appearance.edit') => 'appearance',
             default => null,
@@ -101,7 +112,7 @@ unset($__defined_vars, $__key, $__value); ?>
         <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
 
         <div class="px-5 py-5 sm:px-6 sm:py-6">
-            <div class="mx-auto w-full max-w-lg">
+            <div class="<?php echo \Illuminate\Support\Arr::toCssClasses(['mx-auto w-full', 'max-w-lg' => ! $wide, 'max-w-3xl' => $wide]); ?>">
                 <?php echo e($slot); ?>
 
             </div>

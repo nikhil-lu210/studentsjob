@@ -138,7 +138,7 @@ class OnboardingGateTest extends TestCase
             ->assertOk();
     }
 
-    public function test_incomplete_student_can_delete_account_via_settings_livewire(): void
+    public function test_incomplete_student_cannot_delete_account_via_settings_livewire(): void
     {
         $user = $this->incompleteStudent();
 
@@ -146,7 +146,9 @@ class OnboardingGateTest extends TestCase
             ->test('settings.delete-user-form')
             ->set('password', 'password')
             ->call('deleteUser')
-            ->assertRedirect('/');
+            ->assertHasErrors(['password']);
+
+        $this->assertNotNull($user->fresh());
     }
 
     public function test_incomplete_student_can_logout(): void

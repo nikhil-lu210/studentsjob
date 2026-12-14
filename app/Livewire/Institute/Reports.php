@@ -36,10 +36,7 @@ class Reports extends Component
 
         $profiles = StudentProfile::query()
             ->with('user')
-            ->where(function ($query) use ($institutionId): void {
-                $query->where('institution_id', $institutionId)
-                    ->orWhereHas('user', fn ($user) => $user->where('institution_id', $institutionId));
-            })
+            ->forInstitution($institutionId)
             ->orderBy('id')
             ->get();
 

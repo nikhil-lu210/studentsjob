@@ -5,8 +5,6 @@ namespace App\Livewire\Settings;
 use App\Concerns\ProfileValidationRules;
 use App\Enums\Role;
 use App\Livewire\Concerns\InteractsWithPortal;
-use App\Models\User;
-use App\Support\Auth\UniversityEmailGate;
 use Flux\Flux;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Support\Facades\Auth;
@@ -49,7 +47,7 @@ class Profile extends Component
     /**
      * Update the profile information for the currently authenticated user.
      */
-    public function updateProfileInformation(UniversityEmailGate $universityEmailGate): void
+    public function updateProfileInformation(): void
     {
         $user = Auth::user();
 
@@ -57,31 +55,17 @@ class Profile extends Component
             $this->email = Str::lower($this->email);
         }
 
-        if ($user->hasRole(Role::Student->value)) {
-            $evaluation = $universityEmailGate->evaluate($this->email);
-
-            if (! $evaluation->approved || $evaluation->normalizedEmail === null) {
-                $this->addError('email', $evaluation->message);
-
-                return;
-            }
-
-            $this->email = $evaluation->normalizedEmail;
-
-            if (
-                User::query()
-                    ->where('email', $this->email)
-                    ->whereKeyNot($user->id)
-                    ->exists()
-            ) {
-                $this->addError('email', $universityEmailGate->defaultRejectionMessage());
+        if ($user->hasAnyRole([Role::Student->value, Role::Alumni->value])) {
+            if (Str::lower(trim($this->email)) !== Str::lower($user->email)) {
+                $this->email = $user->email;
+                $this->addError('email', __('Students cannot change their email. Contact your institute.'));
 
                 return;
             }
 
+            $this->email = $user->email;
             $validated = $this->validate([
                 'name' => $this->nameRules(),
-                'email' => ['required', 'string', 'email', 'max:255'],
             ]);
         } else {
             $validated = $this->validate($this->profileRules($user->id));
@@ -129,6 +113,16 @@ class Profile extends Component
     {
         $user = Auth::user();
 
+        if ($user->hasAnyRole([Role::Student->value, Role::Alumni->value])) {
+            return false;
+        }
+
         return ! $user instanceof MustVerifyEmail || $user->hasVerifiedEmail();
+    }
+
+    #[Computed]
+    public function locksInstitutionAccount(): bool
+    {
+        return Auth::user()->hasAnyRole([Role::Student->value, Role::Alumni->value]);
     }
 }

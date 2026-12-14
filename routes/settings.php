@@ -3,12 +3,14 @@
 use App\Livewire\Settings\Appearance;
 use App\Livewire\Settings\Profile;
 use App\Livewire\Settings\Security;
+use App\Livewire\Settings\EditStudentProfile;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth'])->group(function () {
     Route::redirect('settings', 'settings/profile');
 
     Route::livewire('settings/profile', Profile::class)->name('profile.edit');
+    Route::livewire('settings/student-profile', EditStudentProfile::class)->name('settings.student-profile');
 });
 
 Route::middleware(['auth', 'verified'])->group(function () {

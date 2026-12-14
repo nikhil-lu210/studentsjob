@@ -51,10 +51,24 @@ class JobApplicationSeeder extends Seeder
         $created = 0;
 
         foreach ($jobs->take(40) as $jobIndex => $job) {
+            $pool = $students
+                ->filter(function (StudentProfile $student) use ($job): bool {
+                    if ($job->posted_by_institution_id === null) {
+                        return true;
+                    }
+
+                    return (int) $student->institution_id === (int) $job->posted_by_institution_id;
+                })
+                ->values();
+
+            if ($pool->isEmpty()) {
+                continue;
+            }
+
             $applicants = $jobIndex === 0 ? 18 : (3 + ($jobIndex % 5));
 
             for ($n = 0; $n < $applicants && $created < 280; $n++) {
-                $student = $students[($jobIndex * 7 + $n) % $students->count()];
+                $student = $pool[($jobIndex * 7 + $n) % $pool->count()];
                 $status = $statuses[($jobIndex + $n) % count($statuses)];
 
                 $this->store($student, $job, $status, 'Available on the listed days.');
@@ -63,7 +77,11 @@ class JobApplicationSeeder extends Seeder
         }
 
         if ($kurmi !== null) {
-            foreach ($jobs->slice(2, 5) as $job) {
+            $kurmiJobs = $jobs
+                ->filter(fn (JobListing $job) => $job->posted_by_institution_id === null && $job->employer_id !== null)
+                ->take(3);
+
+            foreach ($kurmiJobs as $job) {
                 $this->store($kurmi, $job, ApplicationStatus::Submitted, 'I can start after class on weekdays.');
             }
         }

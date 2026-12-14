@@ -125,6 +125,9 @@ unset($__defined_vars, $__key, $__value); ?>
                         <p class="text-sm font-semibold text-ink"><?php echo e($userName); ?></p>
                         <p class="font-mono text-[11px] text-muted truncate"><?php echo e($userEmail); ?></p>
                     </div>
+                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(auth()->user()?->hasAnyRole(['student', 'alumni'])): ?>
+                        <a href="<?php echo e(route('settings.student-profile')); ?>" wire:navigate class="block px-4 py-3 text-sm hover:bg-subtle"><?php echo e(__('My profile')); ?></a>
+                    <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                     <a href="<?php echo e(route('profile.edit')); ?>" wire:navigate class="block px-4 py-3 text-sm hover:bg-subtle">Account settings</a>
                     <form method="POST" action="<?php echo e(route('logout')); ?>">
                         <?php echo csrf_field(); ?>

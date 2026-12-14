@@ -3,6 +3,8 @@
 namespace Tests\Feature\Student;
 
 use App\Enums\Role;
+use App\Livewire\Institute\StudentShow;
+use App\Models\Institution;
 use App\Models\StudentProfile;
 use App\Models\User;
 use App\Services\Student\DocumentAccessLogger;
@@ -36,7 +38,11 @@ class AccountDeletionTest extends TestCase
 
     public function test_deleting_account_purges_profile_graph_and_private_files(): void
     {
-        $user = User::factory()->create();
+        $institution = Institution::factory()->create(['is_active' => true, 'domain' => 'nup.ac.cy']);
+        $user = User::factory()->create([
+            'institution_id' => $institution->id,
+            'email' => 'student@nup.ac.cy',
+        ]);
         $user->assignRole(Role::Student->value);
 
         $passportPath = 'student-documents/'.$user->id.'/passport.pdf';
@@ -45,6 +51,7 @@ class AccountDeletionTest extends TestCase
         Storage::disk('private')->put($replacedPath, '%PDF old');
 
         $profile = StudentProfile::factory()->for($user)->completed()->create([
+            'institution_id' => $institution->id,
             'passport_document_path' => $passportPath,
             'passport_no' => 'DEL-PASS-001',
         ]);
@@ -56,7 +63,10 @@ class AccountDeletionTest extends TestCase
 
         $profile->skills()->create(['name' => 'PHP']);
 
-        $staff = User::factory()->create();
+        $staff = User::factory()->create([
+            'institution_id' => $institution->id,
+            'email' => 'career@nup.ac.cy',
+        ]);
         $staff->assignRole(Role::Institute->value);
 
         app(DocumentAccessLogger::class)->logDownload(
@@ -71,7 +81,15 @@ class AccountDeletionTest extends TestCase
         Livewire::test('settings.delete-user-form')
             ->set('password', 'password')
             ->call('deleteUser')
-            ->assertRedirect('/');
+            ->assertHasErrors(['password']);
+
+        $this->assertNotNull($user->fresh());
+
+        $this->actingAs($staff);
+
+        Livewire::test(StudentShow::class, ['profile' => $profile->id])
+            ->call('deleteStudent')
+            ->assertRedirect(route('institute.students'));
 
         $this->assertNull($user->fresh());
         $this->assertDatabaseMissing('student_profiles', ['id' => $profile->id]);

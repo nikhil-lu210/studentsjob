@@ -2,10 +2,11 @@
 
 namespace App\Livewire\Employer;
 
+use App\Enums\ApplicationStatus;
 use App\Livewire\Concerns\InteractsWithPortal;
 use App\Livewire\Concerns\WithSearchableTable;
-use App\Support\Demo\DemoCatalog;
-use Illuminate\Support\Collection;
+use App\Models\StudentProfile;
+use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 
 class Candidates extends Component
@@ -15,74 +16,122 @@ class Candidates extends Component
 
     public string $filter = 'all';
 
-    public bool $drawerOpen = false;
-
-    public bool $modalOpen = false;
-
-    public ?string $selectedId = null;
-
     public function mount(): void
     {
-        $this->filter = (string) request()->query('filter', request()->query('section', request()->query('action', 'all')));
+        $filter = request()->query('filter');
+        $mapped = [
+            'new' => 'submitted',
+            'submitted' => 'submitted',
+            'shortlisted' => 'shortlisted',
+            'interview' => 'offered',
+            'offered' => 'offered',
+        ];
 
-        if (in_array($this->filter, ['create', 'onboard'], true)) {
-            $this->modalOpen = true;
+        if (is_string($filter) && isset($mapped[$filter])) {
+            $this->filter = $mapped[$filter];
         }
     }
+
+    public bool $drawerOpen = false;
+
+    public ?int $selectedId = null;
 
     public function updatedFilter(): void
     {
         $this->resetPage();
     }
 
-    public function openDrawer(?string $id = null): void
+    public function openDrawer(int $id): void
     {
-        $this->selectedId = $id;
-        $this->drawerOpen = true;
-    }
+        $profile = $this->visibleStudents()->whereKey($id)->first();
 
-    public function openModal(): void
-    {
-        $this->modalOpen = true;
+        if ($profile === null) {
+            return;
+        }
+
+        $this->selectedId = $profile->id;
+        $this->drawerOpen = true;
     }
 
     public function render()
     {
-        $all = collect(DemoCatalog::candidates());
+        $employerId = Auth::user()?->employer?->id;
         $term = trim($this->search);
 
-        $filtered = $all
-            ->when($this->filter !== 'all', fn (Collection $items) => $items->where('stage', $this->filter))
-            ->when($term !== '', function (Collection $items) use ($term): Collection {
-                $needle = mb_strtolower($term);
+        $students = $this->visibleStudents()
+            ->with([
+                'user',
+                'program.degreeType',
+                'institution',
+                'jobApplications' => fn ($application) => $application
+                    ->whereHas('jobListing', fn ($listing) => $listing->where('employer_id', $employerId))
+                    ->with('jobListing')
+                    ->latest('id'),
+            ])
+            ->when($this->filter !== 'all', function ($query) use ($employerId): void {
+                $status = ApplicationStatus::tryFrom($this->filter);
+                if ($status === null) {
+                    return;
+                }
 
-                return $items->filter(function (array $candidate) use ($needle): bool {
-                    return str_contains(mb_strtolower($candidate['name'] ?? ''), $needle)
-                        || str_contains(mb_strtolower($candidate['program'] ?? ''), $needle)
-                        || str_contains(mb_strtolower($candidate['seal'] ?? ''), $needle)
-                        || str_contains(mb_strtolower($candidate['id'] ?? ''), $needle);
+                $query->whereHas('jobApplications', function ($application) use ($employerId, $status): void {
+                    $application->where('status', $status)
+                        ->whereHas('jobListing', fn ($listing) => $listing->where('employer_id', $employerId));
                 });
-            });
+            })
+            ->when($term !== '', function ($query) use ($term): void {
+                $like = '%'.$term.'%';
+                $query->where(function ($inner) use ($like): void {
+                    $inner->where('student_id', 'like', $like)
+                        ->orWhereHas('user', fn ($user) => $user->where('name', 'like', $like)->orWhere('email', 'like', $like))
+                        ->orWhereHas('program', fn ($program) => $program->where('name', 'like', $like));
+                });
+            })
+            ->latest('id')
+            ->paginate($this->perPage);
 
-        $candidates = $this->paginateCollection($filtered);
-        $selected = $this->selectedId ? $all->firstWhere('id', $this->selectedId) : null;
+        $selected = $this->selectedId
+            ? $this->visibleStudents()->with([
+                'user',
+                'program',
+                'institution',
+                'jobApplications' => fn ($application) => $application
+                    ->whereHas('jobListing', fn ($listing) => $listing->where('employer_id', $employerId))
+                    ->with('jobListing')
+                    ->latest('id'),
+            ])->whereKey($this->selectedId)->first()
+            : null;
+
+        $counts = [
+            'all' => $this->visibleStudents()->count(),
+            'submitted' => $this->countStatus(ApplicationStatus::Submitted, $employerId),
+            'shortlisted' => $this->countStatus(ApplicationStatus::Shortlisted, $employerId),
+            'offered' => $this->countStatus(ApplicationStatus::Offered, $employerId),
+        ];
 
         return $this->portalView(
             'livewire.employer.candidates',
             'candidates',
             'Candidates',
-            'Candidates Workspace',
-            [
-                'candidates' => $candidates,
-                'selected' => $selected,
-                'counts' => [
-                    'all' => $all->count(),
-                    'new' => $all->where('stage', 'new')->count(),
-                    'shortlisted' => $all->where('stage', 'shortlisted')->count(),
-                    'interview' => $all->where('stage', 'interview')->count(),
-                ],
-            ],
+            'Applicants',
+            compact('students', 'selected', 'counts'),
             'Employer Portal',
         );
     }
+
+    protected function visibleStudents()
+    {
+        return StudentProfile::query()->appliedToEmployer(Auth::user()?->employer?->id);
+    }
+
+    protected function countStatus(ApplicationStatus $status, ?int $employerId): int
+    {
+        return $this->visibleStudents()
+            ->whereHas('jobApplications', function ($application) use ($employerId, $status): void {
+                $application->where('status', $status)
+                    ->whereHas('jobListing', fn ($listing) => $listing->where('employer_id', $employerId));
+            })
+            ->count();
+    }
+
 }

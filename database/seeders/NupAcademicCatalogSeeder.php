@@ -20,6 +20,10 @@ class NupAcademicCatalogSeeder extends Seeder
 
         $institution = Institution::query()->where('slug', 'nup')->first();
 
+        Institution::query()
+            ->where('slug', '!=', 'nup')
+            ->each(fn (Institution $other) => $this->seedBaselineCatalog($other));
+
         if ($institution === null) {
             return;
         }
@@ -59,6 +63,39 @@ class NupAcademicCatalogSeeder extends Seeder
                     'institution_id' => $institution->id,
                     'department_label' => $pair['degree'],
                     'teaching_semester_count' => max(6, $semesterCounts[$key] ?? 6),
+                    'is_active' => true,
+                ],
+            );
+        }
+    }
+
+    public function seedBaselineCatalog(Institution $institution): void
+    {
+        $sessions = [
+            ['name' => 'Winter', 'start_month' => 10, 'end_month' => 1, 'break_start_month' => 6, 'break_end_month' => 9, 'is_teaching' => true, 'sort_order' => 0],
+            ['name' => 'Spring', 'start_month' => 2, 'end_month' => 5, 'break_start_month' => 6, 'break_end_month' => 9, 'is_teaching' => true, 'sort_order' => 1],
+            ['name' => 'Summer', 'start_month' => 6, 'end_month' => 9, 'break_start_month' => null, 'break_end_month' => null, 'is_teaching' => false, 'sort_order' => 2],
+        ];
+
+        foreach ($sessions as $session) {
+            AcademicSession::query()->updateOrCreate(
+                ['institution_id' => $institution->id, 'name' => $session['name']],
+                $session,
+            );
+        }
+
+        foreach ([['BSc', 'Computer Science'], ['BBA', 'Business Administration']] as [$degreeName, $programName]) {
+            $degree = DegreeType::query()->updateOrCreate(
+                ['institution_id' => $institution->id, 'name' => $degreeName],
+                ['sort_order' => 0],
+            );
+
+            Program::query()->updateOrCreate(
+                ['degree_type_id' => $degree->id, 'name' => $programName],
+                [
+                    'institution_id' => $institution->id,
+                    'department_label' => $degreeName,
+                    'teaching_semester_count' => 8,
                     'is_active' => true,
                 ],
             );

@@ -10,9 +10,11 @@ use App\Models\Institution;
 use App\Models\Program;
 use App\Models\Skill;
 use App\Models\StudentEducation;
+use App\Models\StudentExperience;
 use App\Models\StudentProfile;
 use App\Models\StudentSkill;
 use App\Models\User;
+use App\Services\Student\StudentDocumentRequirements;
 use Illuminate\Database\Seeder;
 
 class StudentSeeder extends Seeder
@@ -20,6 +22,8 @@ class StudentSeeder extends Seeder
     public const PASSWORD = '12345678';
 
     public const COUNT = 160;
+
+    public const OTHER_INSTITUTION_COUNT = 12;
 
     public function run(): void
     {
@@ -29,30 +33,49 @@ class StudentSeeder extends Seeder
             return;
         }
 
-        $institution = Institution::query()->where('slug', 'nup')->first();
+        $skills = Skill::query()->where('active', true)->get();
+        $requirements = app(StudentDocumentRequirements::class);
 
-        if ($institution === null) {
-            return;
-        }
+        Institution::query()->orderBy('id')->each(function (Institution $institution) use ($skills, $requirements): void {
+            $count = $institution->slug === 'nup' ? self::COUNT : self::OTHER_INSTITUTION_COUNT;
+            $this->seedInstitution($institution, $count, $skills, $requirements);
+        });
+    }
 
+    protected function seedInstitution(Institution $institution, int $count, $skills, StudentDocumentRequirements $requirements): void
+    {
         $programs = Program::query()->where('institution_id', $institution->id)->with('degreeType')->get();
         $sessions = AcademicSession::query()
             ->where('institution_id', $institution->id)
             ->where('is_teaching', true)
             ->get();
-        $skills = Skill::query()->where('active', true)->get();
-        $reviewerId = User::query()->where('email', 'career@nup.ac.cy')->value('id');
 
-        if ($programs->isEmpty() || $sessions->isEmpty()) {
+        if ($programs->isEmpty() || $sessions->isEmpty() || $institution->domain === null) {
             return;
         }
 
-        for ($i = 1; $i <= self::COUNT; $i++) {
-            $isKurmi = $i === 1;
-            $email = $isKurmi ? 'n.kurmi@nup.ac.cy' : sprintf('student%03d@nup.ac.cy', $i);
-            $name = $isKurmi ? 'N. Kurmi' : fake()->name();
-            $program = $programs[($i - 1) % $programs->count()];
-            $session = $sessions[($i - 1) % $sessions->count()];
+        $reviewerId = User::query()
+            ->where('institution_id', $institution->id)
+            ->whereHas('roles', fn ($query) => $query->where('name', Role::Institute->value))
+            ->value('id');
+
+        $prefix = strtoupper(substr(preg_replace('/[^a-z0-9]/i', '', $institution->slug) ?: 'STU', 0, 3));
+
+        for ($i = 1; $i <= $count; $i++) {
+            $isKurmi = $institution->slug === 'nup' && $i === 1;
+            $email = $isKurmi
+                ? 'n.kurmi@nup.ac.cy'
+                : sprintf('student%03d@%s', $i, $institution->domain);
+            $name = $isKurmi ? 'NIKHIL KURMI' : fake()->name();
+            $program = $isKurmi
+                ? ($programs->first(fn (Program $program) => $program->name === 'Accounting & Finance' && $program->degreeType?->name === 'BSc') ?? $programs->first())
+                : $programs[($i - 1) % $programs->count()];
+            $session = $isKurmi
+                ? ($sessions->firstWhere('name', 'Winter') ?? $sessions->first())
+                : $sessions[($i - 1) % $sessions->count()];
+            $status = $isKurmi
+                ? StudentStatus::ThirdCountry
+                : [StudentStatus::Cypriot, StudentStatus::Eu, StudentStatus::ThirdCountry][$i % 3];
 
             $documents = match (true) {
                 $isKurmi => DocumentsStatus::Approved,
@@ -60,6 +83,9 @@ class StudentSeeder extends Seeder
                 $i % 23 === 0 => DocumentsStatus::Rejected,
                 default => DocumentsStatus::Approved,
             };
+
+            $needsResidence = $requirements->requiresResidenceDocument($status);
+            $serial = ($institution->id * 1000) + $i;
 
             $user = User::query()->updateOrCreate(
                 ['email' => $email],
@@ -79,27 +105,40 @@ class StudentSeeder extends Seeder
                     'degree_type_id' => $program->degree_type_id,
                     'program_id' => $program->id,
                     'academic_session_id' => $session->id,
-                    'start_year' => [2023, 2024, 2025][$i % 3],
-                    'student_status' => [StudentStatus::Cypriot, StudentStatus::Eu, StudentStatus::ThirdCountry][$i % 3],
-                    'is_first_semester' => $i % 11 === 0,
+                    'start_year' => $isKurmi ? 2025 : [2023, 2024, 2025][$i % 3],
+                    'student_status' => $status,
+                    'is_first_semester' => $isKurmi ? false : $i % 11 === 0,
                     'max_weekly_hours' => 20,
-                    'student_id' => sprintf('NUP%05d', 10000 + $i),
-                    'house_address' => fake()->streetAddress().', Paphos',
-                    'phone' => '+357 99 '.str_pad((string) $i, 6, '0', STR_PAD_LEFT),
-                    'emergency_contact_name' => fake()->name(),
-                    'emergency_contact_phone' => '+357 96 '.str_pad((string) (200000 + $i), 6, '0', STR_PAD_LEFT),
-                    'preferred_contact_method' => 'email',
-                    'has_no_job_experience' => $i % 7 === 0,
+                    'student_id' => $isKurmi ? '1251114979' : sprintf('%s%05d', $prefix, 10000 + $i),
+                    'house_address' => $isKurmi ? 'Ekalis 5, Geroskipou 8200, Paphos, Cyprus' : fake()->streetAddress().', Paphos',
+                    'phone' => $isKurmi ? '+357 99 000001' : '+357 99 '.str_pad((string) $serial, 6, '0', STR_PAD_LEFT),
+                    'secondary_phone' => $isKurmi ? '+357 99 000002' : '+357 98 '.str_pad((string) $serial, 6, '0', STR_PAD_LEFT),
+                    'emergency_contact_name' => $isKurmi ? 'Trevion Ortiz' : fake()->name(),
+                    'emergency_contact_phone' => $isKurmi ? '+357 96 200001' : '+357 96 '.str_pad((string) $serial, 6, '0', STR_PAD_LEFT),
+                    'preferred_contact_method' => $isKurmi ? 'whatsapp' : ['email', 'phone', 'whatsapp'][$i % 3],
+                    'passport_no' => 'P'.str_pad((string) $serial, 8, '0', STR_PAD_LEFT),
+                    'residence_doc_no' => $needsResidence ? 'R'.str_pad((string) $serial, 8, '0', STR_PAD_LEFT) : null,
+                    'residence_doc_type' => $needsResidence ? $requirements->residenceDocumentType($status) : null,
+                    'has_no_job_experience' => $isKurmi ? false : $i % 7 === 0,
                     'onboarding_step' => 6,
                     'profile_completed_at' => now()->subDays($i % 40),
-                    'documents_status' => $documents,
-                    'documents_reviewed_at' => $documents === DocumentsStatus::Pending ? null : now()->subDays(2),
-                    'documents_reviewed_by' => $documents === DocumentsStatus::Pending ? null : $reviewerId,
-                    'documents_rejection_reason' => $documents === DocumentsStatus::Rejected
-                        ? 'The residence document photo was unreadable.'
-                        : null,
+                    'documents_status' => DocumentsStatus::Pending,
+                    'documents_reviewed_at' => null,
+                    'documents_reviewed_by' => null,
+                    'documents_rejection_reason' => null,
                 ],
             );
+
+            // A new passport number reopens review. Apply the seeded decision after the numbers are stored.
+            if ($profile->documents_status !== $documents) {
+                $profile->documents_status = $documents;
+                $profile->documents_reviewed_at = $documents === DocumentsStatus::Pending ? null : now()->subDays(2);
+                $profile->documents_reviewed_by = $documents === DocumentsStatus::Pending ? null : $reviewerId;
+                $profile->documents_rejection_reason = $documents === DocumentsStatus::Rejected
+                    ? 'The residence document photo was unreadable.'
+                    : null;
+                $profile->save();
+            }
 
             StudentEducation::query()->updateOrCreate(
                 [
@@ -117,7 +156,23 @@ class StudentSeeder extends Seeder
                 ],
             );
 
-            if ($skills->isNotEmpty() && $i <= 40) {
+            if (! $profile->has_no_job_experience) {
+                StudentExperience::query()->updateOrCreate(
+                    [
+                        'student_profile_id' => $profile->id,
+                        'employer_name' => 'Paphos Cafe',
+                    ],
+                    [
+                        'title' => 'Weekend server',
+                        'start_date' => '2024-06-01',
+                        'end_date' => '2024-09-01',
+                        'is_current' => false,
+                        'description' => 'Weekend shifts during the summer break.',
+                    ],
+                );
+            }
+
+            if ($skills->isNotEmpty()) {
                 $skill = $skills[$i % $skills->count()];
                 StudentSkill::query()->updateOrCreate(
                     [

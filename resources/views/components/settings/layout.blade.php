@@ -2,6 +2,7 @@
     'heading' => null,
     'subheading' => null,
     'active' => null,
+    'wide' => false,
 ])
 
 @php
@@ -11,10 +12,19 @@
         ['route' => 'appearance.edit', 'label' => __('Appearance'), 'key' => 'appearance'],
     ];
 
+    if (auth()->user()?->hasAnyRole(['student', 'alumni'])) {
+        array_splice($items, 1, 0, [[
+            'route' => 'settings.student-profile',
+            'label' => __('Student profile'),
+            'key' => 'student-profile',
+        ]]);
+    }
+
     $activeKey = $active;
     if ($activeKey === null) {
         $activeKey = match (true) {
             request()->routeIs('profile.edit') => 'profile',
+            request()->routeIs('settings.student-profile') => 'student-profile',
             request()->routeIs('security.edit') => 'security',
             request()->routeIs('appearance.edit') => 'appearance',
             default => null,
@@ -66,7 +76,7 @@
         @endif
 
         <div class="px-5 py-5 sm:px-6 sm:py-6">
-            <div class="mx-auto w-full max-w-lg">
+            <div @class(['mx-auto w-full', 'max-w-lg' => ! $wide, 'max-w-3xl' => $wide])>
                 {{ $slot }}
             </div>
         </div>

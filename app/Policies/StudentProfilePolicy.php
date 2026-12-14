@@ -26,17 +26,53 @@ class StudentProfilePolicy
             return false;
         }
 
-        return $user->hasAnyRole([
-            Role::Institute->value,
-            Role::Superadmin->value,
-        ]);
+        if ($user->hasRole(Role::Superadmin->value)) {
+            return true;
+        }
+
+        if ($user->hasRole(Role::Institute->value)) {
+            return $this->belongsToUserInstitution($user, $studentProfile);
+        }
+
+        if ($user->hasRole(Role::Employer->value)) {
+            return $this->appliedToEmployer($user, $studentProfile);
+        }
+
+        return false;
     }
 
     public function reviewDocuments(User $user, StudentProfile $studentProfile): bool
     {
-        return $user->hasAnyRole([
-            Role::Institute->value,
-            Role::Superadmin->value,
-        ]);
+        if ($user->hasRole(Role::Superadmin->value)) {
+            return true;
+        }
+
+        return $user->hasRole(Role::Institute->value)
+            && $this->belongsToUserInstitution($user, $studentProfile);
+    }
+
+    protected function belongsToUserInstitution(User $user, StudentProfile $studentProfile): bool
+    {
+        $institutionId = $user->institution_id;
+
+        if ($institutionId === null) {
+            return false;
+        }
+
+        return (int) $studentProfile->institution_id === (int) $institutionId
+            || (int) $studentProfile->user?->institution_id === (int) $institutionId;
+    }
+
+    protected function appliedToEmployer(User $user, StudentProfile $studentProfile): bool
+    {
+        $employerId = $user->employer?->id;
+
+        if ($employerId === null) {
+            return false;
+        }
+
+        return $studentProfile->jobApplications()
+            ->whereHas('jobListing', fn ($listing) => $listing->where('employer_id', $employerId))
+            ->exists();
     }
 }

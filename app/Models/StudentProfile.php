@@ -10,6 +10,7 @@ use App\Services\Student\StudentDocumentRequirements;
 use Database\Factories\StudentProfileFactory;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -133,6 +134,37 @@ class StudentProfile extends Model
     public function jobApplications(): HasMany
     {
         return $this->hasMany(JobApplication::class);
+    }
+
+    /**
+     * @param  Builder<StudentProfile>  $query
+     * @return Builder<StudentProfile>
+     */
+    public function scopeForInstitution(Builder $query, ?int $institutionId): Builder
+    {
+        if ($institutionId === null) {
+            return $query->whereRaw('1 = 0');
+        }
+
+        return $query->where(function (Builder $inner) use ($institutionId): void {
+            $inner->where('institution_id', $institutionId)
+                ->orWhereHas('user', fn (Builder $user) => $user->where('institution_id', $institutionId));
+        });
+    }
+
+    /**
+     * Students an employer may see: anyone who applied to one of that employer's jobs.
+     *
+     * @param  Builder<StudentProfile>  $query
+     * @return Builder<StudentProfile>
+     */
+    public function scopeAppliedToEmployer(Builder $query, ?int $employerId): Builder
+    {
+        if ($employerId === null) {
+            return $query->whereRaw('1 = 0');
+        }
+
+        return $query->whereHas('jobApplications.jobListing', fn (Builder $listing) => $listing->where('employer_id', $employerId));
     }
 
     public function documentsReviewedBy(): BelongsTo
