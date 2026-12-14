@@ -5,6 +5,7 @@
     $eligibleCount = JobListing::query()
         ->openToStudents()
         ->visibleToStudentInstitution(auth()->user()?->institution_id)
+        ->withinWorkAllowance(auth()->user())
         ->where('is_student_eligible', true)
         ->count();
     $recommended = $jobs;

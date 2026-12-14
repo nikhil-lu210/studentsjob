@@ -153,6 +153,25 @@ class JobShowTest extends TestCase
         ]);
     }
 
+    public function test_apply_succeeds_without_a_note(): void
+    {
+        $user = $this->complianceReadyStudent();
+        $listing = $this->complianceReadyListing();
+        $hash = app(JobIdEncoder::class)->encode($listing->id);
+
+        Livewire::actingAs($user)
+            ->test(JobShow::class, ['hash' => $hash])
+            ->set('note', '')
+            ->call('apply')
+            ->assertHasNoErrors();
+
+        $this->assertDatabaseHas('job_applications', [
+            'student_profile_id' => $user->studentProfile->id,
+            'job_listing_id' => $listing->id,
+            'note' => null,
+        ]);
+    }
+
     public function test_published_ineligible_opens_with_locked_text_and_no_button(): void
     {
         $user = $this->studentWithProfile(fn ($factory) => $factory->documentsApproved()->create());

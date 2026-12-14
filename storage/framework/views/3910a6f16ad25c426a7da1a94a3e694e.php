@@ -103,7 +103,7 @@
 <?php $component->withAttributes(['class' => 'text-center py-10']); ?>
 <?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::processComponentKey($component); ?>
 
-                <p class="text-sm text-muted"><?php echo e(__('No applications yet. Apply from a job detail page with a short note.')); ?></p>
+                <p class="text-sm text-muted"><?php echo e(__('No applications yet. Apply from a job detail page.')); ?></p>
              <?php echo $__env->renderComponent(); ?>
 <?php endif; ?>
 <?php if (isset($__attributesOriginaldae4cd48acb67888a4631e1ba48f2f93)): ?>

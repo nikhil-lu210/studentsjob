@@ -15,7 +15,7 @@ class StudentCanApply
      */
     public static function check(?User $user): bool
     {
-        if ($user === null || ! $user->hasRole(Role::Student->value)) {
+        if ($user === null || ! $user->hasAnyRole([Role::Student->value, Role::Alumni->value])) {
             return false;
         }
 

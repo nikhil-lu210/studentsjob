@@ -49,7 +49,7 @@
             </x-ui.card>
         @empty
             <x-ui.card class="text-center py-10">
-                <p class="text-sm text-muted">{{ __('No applications yet. Apply from a job detail page with a short note.') }}</p>
+                <p class="text-sm text-muted">{{ __('No applications yet. Apply from a job detail page.') }}</p>
             </x-ui.card>
         @endforelse
     </div>

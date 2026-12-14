@@ -8,6 +8,7 @@ use App\Models\JobApplication;
 use App\Models\JobListing;
 use App\Models\User;
 use App\Support\Academic\FindValidProgramRoutine;
+use App\Support\Student\StudentWorkAllowance;
 use App\Support\Text\PlainTextSanitizer;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -22,6 +23,7 @@ class ApplyToJob
         protected EvaluateListingCompliance $evaluateCompliance,
         protected PlainTextSanitizer $sanitizer,
         protected FindValidProgramRoutine $validProgramRoutine,
+        protected StudentWorkAllowance $workAllowance,
     ) {}
 
     public function apply(User $user, JobListing $listing, string $note = ''): JobApplication
@@ -34,6 +36,12 @@ class ApplyToJob
             throw new AuthorizationException(__('This role isn’t open for student applications right now.'));
         }
 
+        $allowanceDenial = $this->workAllowance->denialReason($user, $listing);
+
+        if ($allowanceDenial !== null) {
+            throw new AuthorizationException($allowanceDenial);
+        }
+
         Gate::forUser($user)->authorize('student-can-apply');
 
         $profile = $user->studentProfile;
@@ -44,11 +52,6 @@ class ApplyToJob
         }
 
         $cleanNote = $this->sanitizer->clean($note);
-        if (mb_strlen($cleanNote) < 10) {
-            throw ValidationException::withMessages([
-                'note' => __('Add a short note (at least 10 characters) about why you are applying.'),
-            ]);
-        }
         if (mb_strlen($cleanNote) > 1000) {
             throw ValidationException::withMessages([
                 'note' => __('Keep your note under 1000 characters.'),
@@ -89,7 +92,7 @@ class ApplyToJob
                     'student_profile_id' => $profile->id,
                     'job_listing_id' => $listing->id,
                     'status' => ApplicationStatus::Submitted,
-                    'note' => $cleanNote,
+                    'note' => $cleanNote !== '' ? $cleanNote : null,
                 ]);
 
                 activity()

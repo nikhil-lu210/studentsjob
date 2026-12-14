@@ -87,7 +87,7 @@
                 </div>
                 <div>
                     <p class="font-mono text-[10px] uppercase text-muted">{{ __('Note') }}</p>
-                    <p class="mt-1 text-sm text-ink">{{ $selected->note }}</p>
+                    <p class="mt-1 text-sm text-ink">{{ filled($selected->note) ? $selected->note : __('No note added.') }}</p>
                 </div>
                 <p class="text-[11px] text-muted">{{ __('Identity documents and ID numbers are not shown to employers.') }}</p>
 

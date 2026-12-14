@@ -248,8 +248,8 @@ SPONSORSHIP <?php echo $__env->renderComponent(); ?>
                     </p>
                 <?php else: ?>
                     <div class="w-full max-w-md space-y-2">
-                        <label class="block font-mono text-[11px] uppercase tracking-wider text-muted"><?php echo e(__('Short note to the employer')); ?></label>
-                        <textarea wire:model="note" rows="3" class="w-full px-3.5 py-2.5 text-sm border border-hairline rounded-lg" data-test="apply-note"></textarea>
+                        <label class="block font-mono text-[11px] uppercase tracking-wider text-muted"><?php echo e(__('Note to the employer')); ?> <span class="normal-case tracking-normal"><?php echo e(__('(optional)')); ?></span></label>
+                        <textarea wire:model="note" rows="3" class="w-full px-3.5 py-2.5 text-sm border border-hairline rounded-lg" data-test="apply-note" placeholder="<?php echo e(__('Add a note if you want. Your verified profile is sent either way.')); ?>"></textarea>
                         <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php $__errorArgs = ['note'];
 $__bag = $errors->getBag($__errorArgs[1] ?? 'default');
 if ($__bag->has($__errorArgs[0])) :

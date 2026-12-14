@@ -19,6 +19,7 @@ class Overview extends Component
         $jobs = JobListing::query()
             ->openToStudents()
             ->visibleToStudentInstitution(Auth::user()?->institution_id)
+            ->withinWorkAllowance(Auth::user())
             ->with('sector')
             ->where('is_recommended', true)
             ->where('is_student_eligible', true)

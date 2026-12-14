@@ -44,6 +44,7 @@ class JobIdEncoder
         return JobListing::query()
             ->openToStudents()
             ->visibleToStudentInstitution(Auth::user()?->institution_id)
+            ->withinWorkAllowance(Auth::user())
             ->with('sector')
             ->find($id);
     }

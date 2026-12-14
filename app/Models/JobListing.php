@@ -3,10 +3,12 @@
 namespace App\Models;
 
 use App\Enums\EmploymentType;
+use App\Enums\Role;
 use App\Enums\JobListingLifecycleStatus;
 use App\Enums\PayPeriod;
 use App\Support\BusinessClock;
 use App\Support\Jobs\JobPayFormatter;
+use App\Support\Student\StudentWorkAllowance;
 use Database\Factories\JobListingFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -159,6 +161,38 @@ class JobListing extends Model
                 $inner->whereNull('ends_on')
                     ->orWhereDate('ends_on', '>=', $today);
             });
+    }
+
+    /**
+     * Hide roles that ask for more hours, or an employment type, than this person may work.
+     * Alumni and thesis students are not filtered.
+     *
+     * @param  Builder<JobListing>  $query
+     * @return Builder<JobListing>
+     */
+    public function scopeWithinWorkAllowance(Builder $query, ?User $user): Builder
+    {
+        if ($user === null || ! $user->hasAnyRole([Role::Student->value, Role::Alumni->value])) {
+            return $query;
+        }
+
+        $allowance = app(StudentWorkAllowance::class)->resolve($user);
+
+        if ($allowance['unlimited']) {
+            return $query;
+        }
+
+        if ($allowance['max_hours'] <= 0) {
+            return $query->whereRaw('1 = 0');
+        }
+
+        $query->where('scheduled_hours_per_week', '<=', $allowance['max_hours']);
+
+        if ($allowance['blocked_employment_types'] !== []) {
+            $query->whereNotIn('employment_type', $allowance['blocked_employment_types']);
+        }
+
+        return $query;
     }
 
     /**
