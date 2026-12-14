@@ -19,25 +19,74 @@
     </div>
 
     <x-ui.card class="space-y-6">
-        <div class="space-y-3">
-            <div class="flex flex-wrap items-center gap-2">
-                <x-ui.badge :tone="$job->sponsorship_offered ? 'ink' : 'subtle'">{{ strtoupper($job->roleKindLabel()) }}</x-ui.badge>
-                @if (! $eligible)
-                    <x-ui.badge tone="subtle">🔒 LOCKED</x-ui.badge>
-                @endif
-                @if ($job->sponsorship_offered)
-                    <x-ui.badge tone="subtle">SPONSORSHIP</x-ui.badge>
-                @endif
+        <div class="flex flex-col gap-4 border-b border-hairline pb-5 lg:flex-row lg:items-start lg:justify-between">
+            <div class="min-w-0 flex-1 space-y-3">
+                <div class="flex flex-wrap items-center gap-2">
+                    <x-ui.badge :tone="$job->sponsorship_offered ? 'ink' : 'subtle'">{{ strtoupper($job->roleKindLabel()) }}</x-ui.badge>
+                    @if (! $eligible)
+                        <x-ui.badge tone="subtle">🔒 LOCKED</x-ui.badge>
+                    @endif
+                    @if ($job->sponsorship_offered)
+                        <x-ui.badge tone="subtle">SPONSORSHIP</x-ui.badge>
+                    @endif
+                </div>
+
+                <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight text-ink">{{ $job->title }}</h1>
+                <p class="text-sm text-muted">
+                    <span class="font-medium text-ink">{{ $job->company_name }}</span>
+                    <span class="mx-1.5">•</span>
+                    {{ $job->location }}
+                    <span class="mx-1.5">•</span>
+                    <span class="font-mono text-ink">{{ $job->payLabel() }}</span>
+                </p>
             </div>
 
-            <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight text-ink">{{ $job->title }}</h1>
-            <p class="text-sm text-muted">
-                <span class="font-medium text-ink">{{ $job->company_name }}</span>
-                <span class="mx-1.5">•</span>
-                {{ $job->location }}
-                <span class="mx-1.5">•</span>
-                <span class="font-mono text-ink">{{ $job->payLabel() }}</span>
-            </p>
+            <div class="w-full min-w-0 max-w-sm shrink-0">
+                @if ($existingApplication)
+                    @php $pipeline = $existingApplication->pipeline(); @endphp
+                    <div class="space-y-2 rounded-xl border border-hairline bg-subtle px-4 py-3 text-sm">
+                        <p class="font-medium text-ink">{{ $pipeline['now'] }}</p>
+                        <p class="text-xs leading-relaxed text-muted">{{ $pipeline['next'] }}</p>
+                        @if ($existingApplication->status === \App\Enums\ApplicationStatus::Offered)
+                            <div class="flex flex-wrap gap-2 pt-1">
+                                <button type="button" wire:click="accept({{ $existingApplication->id }})" class="px-4 py-2.5 text-xs font-mono bg-ink text-paper rounded-xl">{{ __('Accept offer') }}</button>
+                                <button type="button" wire:click="decline({{ $existingApplication->id }})" class="px-4 py-2.5 text-xs font-mono border border-hairline bg-paper rounded-xl">{{ __('Decline offer') }}</button>
+                            </div>
+                            @error('application')
+                                <p class="text-xs text-red-600">{{ $message }}</p>
+                            @enderror
+                        @endif
+                        <button type="button" wire:click="$set('progressOpen', true)" class="inline-flex font-mono text-[11px] text-ink underline underline-offset-4">{{ __('View the full progress') }}</button>
+                    </div>
+                @elseif (! $eligible)
+                    <p class="rounded-lg border border-hairline bg-subtle px-4 py-2.5 text-xs text-ink leading-relaxed">
+                        {{ __('This role isn’t open for student applications right now.') }}
+                    </p>
+                @elseif ($compliance instanceof \App\Support\Compliance\ComplianceResult && ! $compliance->allowsApply())
+                    <p class="rounded-lg border border-red-200 bg-red-50/70 px-4 py-2.5 text-xs text-ink leading-relaxed">
+                        {{ $compliance->primaryReason() }}
+                    </p>
+                @elseif (! $canApply)
+                    <p class="rounded-lg border border-hairline bg-subtle px-4 py-2.5 text-xs text-ink leading-relaxed">
+                        {{ \App\Support\Student\StudentCanApply::APPLY_BLOCKED_MESSAGE }}
+                    </p>
+                @else
+                    <div class="space-y-2">
+                        <label class="block font-mono text-[11px] uppercase tracking-wider text-muted">{{ __('Note to the employer') }} <span class="normal-case tracking-normal">{{ __('(optional)') }}</span></label>
+                        <textarea wire:model="note" rows="3" class="w-full px-3.5 py-2.5 text-sm border border-hairline rounded-lg" data-test="apply-note" placeholder="{{ __('Add a note if you want. Your verified profile is sent either way.') }}"></textarea>
+                        @error('note') <p class="text-xs text-red-600">{{ $message }}</p> @enderror
+                        @error('application') <p class="text-xs text-red-600">{{ $message }}</p> @enderror
+                        <button
+                            type="button"
+                            wire:click="apply"
+                            data-test="apply-job"
+                            class="px-4 py-2.5 text-xs font-mono bg-ink text-paper rounded-xl"
+                        >
+                            {{ __('Apply') }}
+                        </button>
+                    </div>
+                @endif
+            </div>
         </div>
 
         <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -119,63 +168,6 @@
                 </ul>
             </div>
         @endif
-
-        <div class="flex flex-col-reverse gap-3 border-t border-hairline pt-5 sm:flex-row sm:items-center sm:justify-between">
-            <a
-                href="{{ route('student.jobs') }}"
-                wire:navigate
-                class="inline-flex items-center justify-center rounded-lg border border-hairline bg-paper px-4 py-2.5 text-xs font-mono text-ink shadow-soft hover:border-ink transition-all"
-            >
-                {{ __('Back to list') }}
-            </a>
-
-            <div class="flex flex-col gap-3 sm:items-end w-full sm:w-auto">
-                @if ($existingApplication)
-                    @php $pipeline = $existingApplication->pipeline(); @endphp
-                    <div class="w-full max-w-md space-y-2 rounded-xl border border-hairline bg-subtle px-4 py-3 text-sm">
-                        <p class="font-medium text-ink">{{ $pipeline['now'] }}</p>
-                        <p class="text-xs leading-relaxed text-muted">{{ $pipeline['next'] }}</p>
-                        @if ($existingApplication->status === \App\Enums\ApplicationStatus::Offered)
-                            <div class="flex flex-wrap gap-2 pt-1">
-                                <button type="button" wire:click="accept({{ $existingApplication->id }})" class="px-4 py-2.5 text-xs font-mono bg-ink text-paper rounded-xl">{{ __('Accept offer') }}</button>
-                                <button type="button" wire:click="decline({{ $existingApplication->id }})" class="px-4 py-2.5 text-xs font-mono border border-hairline bg-paper rounded-xl">{{ __('Decline offer') }}</button>
-                            </div>
-                            @error('application')
-                                <p class="text-xs text-red-600">{{ $message }}</p>
-                            @enderror
-                        @endif
-                        <button type="button" wire:click="$set('progressOpen', true)" class="inline-flex font-mono text-[11px] text-ink underline underline-offset-4">{{ __('View the full progress') }}</button>
-                    </div>
-                @elseif (! $eligible)
-                    <p class="max-w-md rounded-lg border border-hairline bg-subtle px-4 py-2.5 text-xs text-ink leading-relaxed">
-                        {{ __('This role isn’t open for student applications right now.') }}
-                    </p>
-                @elseif ($compliance instanceof \App\Support\Compliance\ComplianceResult && ! $compliance->allowsApply())
-                    <p class="max-w-md rounded-lg border border-red-200 bg-red-50/70 px-4 py-2.5 text-xs text-ink leading-relaxed">
-                        {{ $compliance->primaryReason() }}
-                    </p>
-                @elseif (! $canApply)
-                    <p class="max-w-md rounded-lg border border-hairline bg-subtle px-4 py-2.5 text-xs text-ink leading-relaxed">
-                        {{ \App\Support\Student\StudentCanApply::APPLY_BLOCKED_MESSAGE }}
-                    </p>
-                @else
-                    <div class="w-full max-w-md space-y-2">
-                        <label class="block font-mono text-[11px] uppercase tracking-wider text-muted">{{ __('Note to the employer') }} <span class="normal-case tracking-normal">{{ __('(optional)') }}</span></label>
-                        <textarea wire:model="note" rows="3" class="w-full px-3.5 py-2.5 text-sm border border-hairline rounded-lg" data-test="apply-note" placeholder="{{ __('Add a note if you want. Your verified profile is sent either way.') }}"></textarea>
-                        @error('note') <p class="text-xs text-red-600">{{ $message }}</p> @enderror
-                        @error('application') <p class="text-xs text-red-600">{{ $message }}</p> @enderror
-                        <button
-                            type="button"
-                            wire:click="apply"
-                            data-test="apply-job"
-                            class="px-4 py-2.5 text-xs font-mono bg-ink text-paper rounded-xl"
-                        >
-                            {{ __('Apply') }}
-                        </button>
-                    </div>
-                @endif
-            </div>
-        </div>
 
         <div class="border-t border-hairline pt-5 space-y-3">
             @if ($alreadyReported)

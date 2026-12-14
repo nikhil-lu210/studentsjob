@@ -32,7 +32,7 @@
 <?php $component->withAttributes(['class' => 'space-y-4']); ?>
 <?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::processComponentKey($component); ?>
 
-                <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                <div class="flex flex-col gap-3 border-b border-hairline pb-4 sm:flex-row sm:items-start sm:justify-between">
                     <div>
                         <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($application->jobListing): ?>
                             <?php if (isset($component)) { $__componentOriginal53c8ea1bcac87d7ec7770e05eb436303 = $component; } ?>
@@ -84,7 +84,8 @@
 <?php endif; ?></p>
                         <p class="mt-1 text-xs text-muted"><?php echo e(__('Applied :when', ['when' => $application->created_at?->timezone(config('app.timezone'))->format('j M Y')])); ?></p>
                     </div>
-                    <?php if (isset($component)) { $__componentOriginalab7baa01105b3dfe1e0cf1dfc58879b4 = $component; } ?>
+                    <div class="flex shrink-0 flex-col items-start gap-2 sm:items-end">
+                        <?php if (isset($component)) { $__componentOriginalab7baa01105b3dfe1e0cf1dfc58879b4 = $component; } ?>
 <?php if (isset($attributes)) { $__attributesOriginalab7baa01105b3dfe1e0cf1dfc58879b4 = $attributes; } ?>
 <?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.ui.badge','data' => ['tone' => 'subtle']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
 <?php $component->withName('ui.badge'); ?>
@@ -105,6 +106,33 @@
 <?php $component = $__componentOriginalab7baa01105b3dfe1e0cf1dfc58879b4; ?>
 <?php unset($__componentOriginalab7baa01105b3dfe1e0cf1dfc58879b4); ?>
 <?php endif; ?>
+                        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($application->status === \App\Enums\ApplicationStatus::Offered): ?>
+                            <p class="text-xs text-muted">
+                                <?php echo e(__(':hours hrs/wk', ['hours' => $application->offered_hours_per_week ?? $application->jobListing?->scheduled_hours_per_week])); ?>
+
+                                <span class="opacity-40">·</span>
+                                <?php echo e(__('Starts :date', ['date' => optional($application->offer_starts_on)->format('d M Y') ?: '—'])); ?>
+
+                            </p>
+                            <div class="flex flex-wrap gap-2">
+                                <button type="button" wire:click="accept(<?php echo e($application->id); ?>)" class="px-4 py-2.5 text-xs font-mono bg-ink text-paper rounded-xl"><?php echo e(__('Accept offer')); ?></button>
+                                <button type="button" wire:click="decline(<?php echo e($application->id); ?>)" class="px-4 py-2.5 text-xs font-mono border border-hairline rounded-xl"><?php echo e(__('Decline offer')); ?></button>
+                            </div>
+                            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php $__errorArgs = ['application'];
+$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
+if ($__bag->has($__errorArgs[0])) :
+if (isset($message)) { $__messageOriginal = $message; }
+$message = $__bag->first($__errorArgs[0]); ?>
+                                <p class="text-xs text-red-600"><?php echo e($message); ?></p>
+                            <?php unset($message);
+if (isset($__messageOriginal)) { $message = $__messageOriginal; }
+endif;
+unset($__errorArgs, $__bag); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+                        <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+                        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($application->status->allowsWithdraw()): ?>
+                            <button type="button" wire:click="withdraw(<?php echo e($application->id); ?>)" class="text-xs font-mono underline underline-offset-4"><?php echo e(__('Withdraw')); ?></button>
+                        <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+                    </div>
                 </div>
 
                 <?php if (isset($component)) { $__componentOriginal2848afca4d7148e3276c84d698f0410e = $component; } ?>
@@ -130,43 +158,12 @@
 <?php unset($__componentOriginal2848afca4d7148e3276c84d698f0410e); ?>
 <?php endif; ?>
 
-                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($application->status === \App\Enums\ApplicationStatus::Offered): ?>
-                    <dl class="grid grid-cols-2 gap-3 text-sm">
-                        <div>
-                            <dt class="font-mono text-[10px] uppercase text-muted"><?php echo e(__('Weekly hours')); ?></dt>
-                            <dd class="font-medium text-ink"><?php echo e($application->offered_hours_per_week ?? $application->jobListing?->scheduled_hours_per_week); ?></dd>
-                        </div>
-                        <div>
-                            <dt class="font-mono text-[10px] uppercase text-muted"><?php echo e(__('Start date')); ?></dt>
-                            <dd class="font-medium text-ink"><?php echo e(optional($application->offer_starts_on)->format('d M Y') ?: '—'); ?></dd>
-                        </div>
-                    </dl>
-                    <div class="flex flex-wrap gap-2">
-                        <button type="button" wire:click="accept(<?php echo e($application->id); ?>)" class="px-4 py-2.5 text-xs font-mono bg-ink text-paper rounded-xl"><?php echo e(__('Accept offer')); ?></button>
-                        <button type="button" wire:click="decline(<?php echo e($application->id); ?>)" class="px-4 py-2.5 text-xs font-mono border border-hairline rounded-xl"><?php echo e(__('Decline offer')); ?></button>
-                    </div>
-                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php $__errorArgs = ['application'];
-$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
-if ($__bag->has($__errorArgs[0])) :
-if (isset($message)) { $__messageOriginal = $message; }
-$message = $__bag->first($__errorArgs[0]); ?>
-                        <p class="text-xs text-red-600"><?php echo e($message); ?></p>
-                    <?php unset($message);
-if (isset($__messageOriginal)) { $message = $__messageOriginal; }
-endif;
-unset($__errorArgs, $__bag); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
-                <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
-
                 <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($application->internship_awaiting_confirmation): ?>
                     <p class="text-xs text-amber-950 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2"><?php echo e(__('Accepted — awaiting Career Office confirmation before hours count.')); ?></p>
                 <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
 
                 <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($application->rejection_reason): ?>
                     <p class="text-xs text-ink/90"><?php echo e($application->rejection_reason); ?></p>
-                <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
-
-                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($application->status->allowsWithdraw()): ?>
-                    <button type="button" wire:click="withdraw(<?php echo e($application->id); ?>)" class="text-xs font-mono underline underline-offset-4"><?php echo e(__('Withdraw')); ?></button>
                 <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
              <?php echo $__env->renderComponent(); ?>
 <?php endif; ?>

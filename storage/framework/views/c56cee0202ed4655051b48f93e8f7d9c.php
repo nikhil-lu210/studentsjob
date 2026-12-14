@@ -53,9 +53,10 @@
 <?php $component->withAttributes(['class' => 'space-y-6']); ?>
 <?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::processComponentKey($component); ?>
 
-        <div class="space-y-3">
-            <div class="flex flex-wrap items-center gap-2">
-                <?php if (isset($component)) { $__componentOriginalab7baa01105b3dfe1e0cf1dfc58879b4 = $component; } ?>
+        <div class="flex flex-col gap-4 border-b border-hairline pb-5 lg:flex-row lg:items-start lg:justify-between">
+            <div class="min-w-0 flex-1 space-y-3">
+                <div class="flex flex-wrap items-center gap-2">
+                    <?php if (isset($component)) { $__componentOriginalab7baa01105b3dfe1e0cf1dfc58879b4 = $component; } ?>
 <?php if (isset($attributes)) { $__attributesOriginalab7baa01105b3dfe1e0cf1dfc58879b4 = $attributes; } ?>
 <?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.ui.badge','data' => ['tone' => $job->sponsorship_offered ? 'ink' : 'subtle']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
 <?php $component->withName('ui.badge'); ?>
@@ -76,8 +77,8 @@
 <?php $component = $__componentOriginalab7baa01105b3dfe1e0cf1dfc58879b4; ?>
 <?php unset($__componentOriginalab7baa01105b3dfe1e0cf1dfc58879b4); ?>
 <?php endif; ?>
-                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(! $eligible): ?>
-                    <?php if (isset($component)) { $__componentOriginalab7baa01105b3dfe1e0cf1dfc58879b4 = $component; } ?>
+                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(! $eligible): ?>
+                        <?php if (isset($component)) { $__componentOriginalab7baa01105b3dfe1e0cf1dfc58879b4 = $component; } ?>
 <?php if (isset($attributes)) { $__attributesOriginalab7baa01105b3dfe1e0cf1dfc58879b4 = $attributes; } ?>
 <?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.ui.badge','data' => ['tone' => 'subtle']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
 <?php $component->withName('ui.badge'); ?>
@@ -98,9 +99,9 @@
 <?php $component = $__componentOriginalab7baa01105b3dfe1e0cf1dfc58879b4; ?>
 <?php unset($__componentOriginalab7baa01105b3dfe1e0cf1dfc58879b4); ?>
 <?php endif; ?>
-                <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
-                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($job->sponsorship_offered): ?>
-                    <?php if (isset($component)) { $__componentOriginalab7baa01105b3dfe1e0cf1dfc58879b4 = $component; } ?>
+                    <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($job->sponsorship_offered): ?>
+                        <?php if (isset($component)) { $__componentOriginalab7baa01105b3dfe1e0cf1dfc58879b4 = $component; } ?>
 <?php if (isset($attributes)) { $__attributesOriginalab7baa01105b3dfe1e0cf1dfc58879b4 = $attributes; } ?>
 <?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.ui.badge','data' => ['tone' => 'subtle']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
 <?php $component->withName('ui.badge'); ?>
@@ -121,18 +122,91 @@ SPONSORSHIP <?php echo $__env->renderComponent(); ?>
 <?php $component = $__componentOriginalab7baa01105b3dfe1e0cf1dfc58879b4; ?>
 <?php unset($__componentOriginalab7baa01105b3dfe1e0cf1dfc58879b4); ?>
 <?php endif; ?>
-                <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+                    <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+                </div>
+
+                <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight text-ink"><?php echo e($job->title); ?></h1>
+                <p class="text-sm text-muted">
+                    <span class="font-medium text-ink"><?php echo e($job->company_name); ?></span>
+                    <span class="mx-1.5">•</span>
+                    <?php echo e($job->location); ?>
+
+                    <span class="mx-1.5">•</span>
+                    <span class="font-mono text-ink"><?php echo e($job->payLabel()); ?></span>
+                </p>
             </div>
 
-            <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight text-ink"><?php echo e($job->title); ?></h1>
-            <p class="text-sm text-muted">
-                <span class="font-medium text-ink"><?php echo e($job->company_name); ?></span>
-                <span class="mx-1.5">•</span>
-                <?php echo e($job->location); ?>
+            <div class="w-full min-w-0 max-w-sm shrink-0">
+                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($existingApplication): ?>
+                    <?php $pipeline = $existingApplication->pipeline(); ?>
+                    <div class="space-y-2 rounded-xl border border-hairline bg-subtle px-4 py-3 text-sm">
+                        <p class="font-medium text-ink"><?php echo e($pipeline['now']); ?></p>
+                        <p class="text-xs leading-relaxed text-muted"><?php echo e($pipeline['next']); ?></p>
+                        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($existingApplication->status === \App\Enums\ApplicationStatus::Offered): ?>
+                            <div class="flex flex-wrap gap-2 pt-1">
+                                <button type="button" wire:click="accept(<?php echo e($existingApplication->id); ?>)" class="px-4 py-2.5 text-xs font-mono bg-ink text-paper rounded-xl"><?php echo e(__('Accept offer')); ?></button>
+                                <button type="button" wire:click="decline(<?php echo e($existingApplication->id); ?>)" class="px-4 py-2.5 text-xs font-mono border border-hairline bg-paper rounded-xl"><?php echo e(__('Decline offer')); ?></button>
+                            </div>
+                            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php $__errorArgs = ['application'];
+$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
+if ($__bag->has($__errorArgs[0])) :
+if (isset($message)) { $__messageOriginal = $message; }
+$message = $__bag->first($__errorArgs[0]); ?>
+                                <p class="text-xs text-red-600"><?php echo e($message); ?></p>
+                            <?php unset($message);
+if (isset($__messageOriginal)) { $message = $__messageOriginal; }
+endif;
+unset($__errorArgs, $__bag); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+                        <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+                        <button type="button" wire:click="$set('progressOpen', true)" class="inline-flex font-mono text-[11px] text-ink underline underline-offset-4"><?php echo e(__('View the full progress')); ?></button>
+                    </div>
+                <?php elseif(! $eligible): ?>
+                    <p class="rounded-lg border border-hairline bg-subtle px-4 py-2.5 text-xs text-ink leading-relaxed">
+                        <?php echo e(__('This role isn’t open for student applications right now.')); ?>
 
-                <span class="mx-1.5">•</span>
-                <span class="font-mono text-ink"><?php echo e($job->payLabel()); ?></span>
-            </p>
+                    </p>
+                <?php elseif($compliance instanceof \App\Support\Compliance\ComplianceResult && ! $compliance->allowsApply()): ?>
+                    <p class="rounded-lg border border-red-200 bg-red-50/70 px-4 py-2.5 text-xs text-ink leading-relaxed">
+                        <?php echo e($compliance->primaryReason()); ?>
+
+                    </p>
+                <?php elseif(! $canApply): ?>
+                    <p class="rounded-lg border border-hairline bg-subtle px-4 py-2.5 text-xs text-ink leading-relaxed">
+                        <?php echo e(\App\Support\Student\StudentCanApply::APPLY_BLOCKED_MESSAGE); ?>
+
+                    </p>
+                <?php else: ?>
+                    <div class="space-y-2">
+                        <label class="block font-mono text-[11px] uppercase tracking-wider text-muted"><?php echo e(__('Note to the employer')); ?> <span class="normal-case tracking-normal"><?php echo e(__('(optional)')); ?></span></label>
+                        <textarea wire:model="note" rows="3" class="w-full px-3.5 py-2.5 text-sm border border-hairline rounded-lg" data-test="apply-note" placeholder="<?php echo e(__('Add a note if you want. Your verified profile is sent either way.')); ?>"></textarea>
+                        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php $__errorArgs = ['note'];
+$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
+if ($__bag->has($__errorArgs[0])) :
+if (isset($message)) { $__messageOriginal = $message; }
+$message = $__bag->first($__errorArgs[0]); ?> <p class="text-xs text-red-600"><?php echo e($message); ?></p> <?php unset($message);
+if (isset($__messageOriginal)) { $message = $__messageOriginal; }
+endif;
+unset($__errorArgs, $__bag); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+                        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php $__errorArgs = ['application'];
+$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
+if ($__bag->has($__errorArgs[0])) :
+if (isset($message)) { $__messageOriginal = $message; }
+$message = $__bag->first($__errorArgs[0]); ?> <p class="text-xs text-red-600"><?php echo e($message); ?></p> <?php unset($message);
+if (isset($__messageOriginal)) { $message = $__messageOriginal; }
+endif;
+unset($__errorArgs, $__bag); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+                        <button
+                            type="button"
+                            wire:click="apply"
+                            data-test="apply-job"
+                            class="px-4 py-2.5 text-xs font-mono bg-ink text-paper rounded-xl"
+                        >
+                            <?php echo e(__('Apply')); ?>
+
+                        </button>
+                    </div>
+                <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+            </div>
         </div>
 
         <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -217,89 +291,6 @@ SPONSORSHIP <?php echo $__env->renderComponent(); ?>
                 </ul>
             </div>
         <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
-
-        <div class="flex flex-col-reverse gap-3 border-t border-hairline pt-5 sm:flex-row sm:items-center sm:justify-between">
-            <a
-                href="<?php echo e(route('student.jobs')); ?>"
-                wire:navigate
-                class="inline-flex items-center justify-center rounded-lg border border-hairline bg-paper px-4 py-2.5 text-xs font-mono text-ink shadow-soft hover:border-ink transition-all"
-            >
-                <?php echo e(__('Back to list')); ?>
-
-            </a>
-
-            <div class="flex flex-col gap-3 sm:items-end w-full sm:w-auto">
-                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($existingApplication): ?>
-                    <?php $pipeline = $existingApplication->pipeline(); ?>
-                    <div class="w-full max-w-md space-y-2 rounded-xl border border-hairline bg-subtle px-4 py-3 text-sm">
-                        <p class="font-medium text-ink"><?php echo e($pipeline['now']); ?></p>
-                        <p class="text-xs leading-relaxed text-muted"><?php echo e($pipeline['next']); ?></p>
-                        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($existingApplication->status === \App\Enums\ApplicationStatus::Offered): ?>
-                            <div class="flex flex-wrap gap-2 pt-1">
-                                <button type="button" wire:click="accept(<?php echo e($existingApplication->id); ?>)" class="px-4 py-2.5 text-xs font-mono bg-ink text-paper rounded-xl"><?php echo e(__('Accept offer')); ?></button>
-                                <button type="button" wire:click="decline(<?php echo e($existingApplication->id); ?>)" class="px-4 py-2.5 text-xs font-mono border border-hairline bg-paper rounded-xl"><?php echo e(__('Decline offer')); ?></button>
-                            </div>
-                            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php $__errorArgs = ['application'];
-$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
-if ($__bag->has($__errorArgs[0])) :
-if (isset($message)) { $__messageOriginal = $message; }
-$message = $__bag->first($__errorArgs[0]); ?>
-                                <p class="text-xs text-red-600"><?php echo e($message); ?></p>
-                            <?php unset($message);
-if (isset($__messageOriginal)) { $message = $__messageOriginal; }
-endif;
-unset($__errorArgs, $__bag); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
-                        <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
-                        <button type="button" wire:click="$set('progressOpen', true)" class="inline-flex font-mono text-[11px] text-ink underline underline-offset-4"><?php echo e(__('View the full progress')); ?></button>
-                    </div>
-                <?php elseif(! $eligible): ?>
-                    <p class="max-w-md rounded-lg border border-hairline bg-subtle px-4 py-2.5 text-xs text-ink leading-relaxed">
-                        <?php echo e(__('This role isn’t open for student applications right now.')); ?>
-
-                    </p>
-                <?php elseif($compliance instanceof \App\Support\Compliance\ComplianceResult && ! $compliance->allowsApply()): ?>
-                    <p class="max-w-md rounded-lg border border-red-200 bg-red-50/70 px-4 py-2.5 text-xs text-ink leading-relaxed">
-                        <?php echo e($compliance->primaryReason()); ?>
-
-                    </p>
-                <?php elseif(! $canApply): ?>
-                    <p class="max-w-md rounded-lg border border-hairline bg-subtle px-4 py-2.5 text-xs text-ink leading-relaxed">
-                        <?php echo e(\App\Support\Student\StudentCanApply::APPLY_BLOCKED_MESSAGE); ?>
-
-                    </p>
-                <?php else: ?>
-                    <div class="w-full max-w-md space-y-2">
-                        <label class="block font-mono text-[11px] uppercase tracking-wider text-muted"><?php echo e(__('Note to the employer')); ?> <span class="normal-case tracking-normal"><?php echo e(__('(optional)')); ?></span></label>
-                        <textarea wire:model="note" rows="3" class="w-full px-3.5 py-2.5 text-sm border border-hairline rounded-lg" data-test="apply-note" placeholder="<?php echo e(__('Add a note if you want. Your verified profile is sent either way.')); ?>"></textarea>
-                        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php $__errorArgs = ['note'];
-$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
-if ($__bag->has($__errorArgs[0])) :
-if (isset($message)) { $__messageOriginal = $message; }
-$message = $__bag->first($__errorArgs[0]); ?> <p class="text-xs text-red-600"><?php echo e($message); ?></p> <?php unset($message);
-if (isset($__messageOriginal)) { $message = $__messageOriginal; }
-endif;
-unset($__errorArgs, $__bag); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
-                        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php $__errorArgs = ['application'];
-$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
-if ($__bag->has($__errorArgs[0])) :
-if (isset($message)) { $__messageOriginal = $message; }
-$message = $__bag->first($__errorArgs[0]); ?> <p class="text-xs text-red-600"><?php echo e($message); ?></p> <?php unset($message);
-if (isset($__messageOriginal)) { $message = $__messageOriginal; }
-endif;
-unset($__errorArgs, $__bag); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
-                        <button
-                            type="button"
-                            wire:click="apply"
-                            data-test="apply-job"
-                            class="px-4 py-2.5 text-xs font-mono bg-ink text-paper rounded-xl"
-                        >
-                            <?php echo e(__('Apply')); ?>
-
-                        </button>
-                    </div>
-                <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
-            </div>
-        </div>
 
         <div class="border-t border-hairline pt-5 space-y-3">
             <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($alreadyReported): ?>

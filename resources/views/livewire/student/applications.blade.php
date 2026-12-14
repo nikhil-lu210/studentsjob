@@ -19,7 +19,7 @@
     <div class="space-y-3">
         @forelse ($applications as $application)
             <x-ui.card class="space-y-4">
-                <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                <div class="flex flex-col gap-3 border-b border-hairline pb-4 sm:flex-row sm:items-start sm:justify-between">
                     <div>
                         @if ($application->jobListing)
                             <x-ui.entity-link :href="route('student.jobs.show', $encoder->encode($application->jobListing->id))" class="font-semibold">{{ $application->jobListing->title }}</x-ui.entity-link>
@@ -30,30 +30,29 @@
                         <p class="mt-1 text-xs text-muted"><x-job.facts :listing="$application->jobListing" /></p>
                         <p class="mt-1 text-xs text-muted">{{ __('Applied :when', ['when' => $application->created_at?->timezone(config('app.timezone'))->format('j M Y')]) }}</p>
                     </div>
-                    <x-ui.badge tone="subtle">{{ $application->status->label() }}</x-ui.badge>
+                    <div class="flex shrink-0 flex-col items-start gap-2 sm:items-end">
+                        <x-ui.badge tone="subtle">{{ $application->status->label() }}</x-ui.badge>
+                        @if ($application->status === \App\Enums\ApplicationStatus::Offered)
+                            <p class="text-xs text-muted">
+                                {{ __(':hours hrs/wk', ['hours' => $application->offered_hours_per_week ?? $application->jobListing?->scheduled_hours_per_week]) }}
+                                <span class="opacity-40">·</span>
+                                {{ __('Starts :date', ['date' => optional($application->offer_starts_on)->format('d M Y') ?: '—']) }}
+                            </p>
+                            <div class="flex flex-wrap gap-2">
+                                <button type="button" wire:click="accept({{ $application->id }})" class="px-4 py-2.5 text-xs font-mono bg-ink text-paper rounded-xl">{{ __('Accept offer') }}</button>
+                                <button type="button" wire:click="decline({{ $application->id }})" class="px-4 py-2.5 text-xs font-mono border border-hairline rounded-xl">{{ __('Decline offer') }}</button>
+                            </div>
+                            @error('application')
+                                <p class="text-xs text-red-600">{{ $message }}</p>
+                            @enderror
+                        @endif
+                        @if ($application->status->allowsWithdraw())
+                            <button type="button" wire:click="withdraw({{ $application->id }})" class="text-xs font-mono underline underline-offset-4">{{ __('Withdraw') }}</button>
+                        @endif
+                    </div>
                 </div>
 
                 <x-student.application-pipeline :application="$application" />
-
-                @if ($application->status === \App\Enums\ApplicationStatus::Offered)
-                    <dl class="grid grid-cols-2 gap-3 text-sm">
-                        <div>
-                            <dt class="font-mono text-[10px] uppercase text-muted">{{ __('Weekly hours') }}</dt>
-                            <dd class="font-medium text-ink">{{ $application->offered_hours_per_week ?? $application->jobListing?->scheduled_hours_per_week }}</dd>
-                        </div>
-                        <div>
-                            <dt class="font-mono text-[10px] uppercase text-muted">{{ __('Start date') }}</dt>
-                            <dd class="font-medium text-ink">{{ optional($application->offer_starts_on)->format('d M Y') ?: '—' }}</dd>
-                        </div>
-                    </dl>
-                    <div class="flex flex-wrap gap-2">
-                        <button type="button" wire:click="accept({{ $application->id }})" class="px-4 py-2.5 text-xs font-mono bg-ink text-paper rounded-xl">{{ __('Accept offer') }}</button>
-                        <button type="button" wire:click="decline({{ $application->id }})" class="px-4 py-2.5 text-xs font-mono border border-hairline rounded-xl">{{ __('Decline offer') }}</button>
-                    </div>
-                    @error('application')
-                        <p class="text-xs text-red-600">{{ $message }}</p>
-                    @enderror
-                @endif
 
                 @if ($application->internship_awaiting_confirmation)
                     <p class="text-xs text-amber-950 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">{{ __('Accepted — awaiting Career Office confirmation before hours count.') }}</p>
@@ -61,10 +60,6 @@
 
                 @if ($application->rejection_reason)
                     <p class="text-xs text-ink/90">{{ $application->rejection_reason }}</p>
-                @endif
-
-                @if ($application->status->allowsWithdraw())
-                    <button type="button" wire:click="withdraw({{ $application->id }})" class="text-xs font-mono underline underline-offset-4">{{ __('Withdraw') }}</button>
                 @endif
             </x-ui.card>
         @empty

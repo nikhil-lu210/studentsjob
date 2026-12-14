@@ -235,6 +235,28 @@
                         <?php else: ?>
                             <p class="truncate font-medium text-ink">—</p>
                         <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+                        <?php if (isset($component)) { $__componentOriginal37c09844b1b1544516d2964e12b2dac2 = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginal37c09844b1b1544516d2964e12b2dac2 = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.job.facts','data' => ['listing' => $listing,'class' => 'mt-0.5 block truncate text-xs text-muted']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component->withName('job.facts'); ?>
+<?php if ($component->shouldRender()): ?>
+<?php $__env->startComponent($component->resolveView(), $component->data()); ?>
+<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
+<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
+<?php endif; ?>
+<?php $component->withAttributes(['listing' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($listing),'class' => 'mt-0.5 block truncate text-xs text-muted']); ?>
+<?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::processComponentKey($component); ?>
+
+<?php echo $__env->renderComponent(); ?>
+<?php endif; ?>
+<?php if (isset($__attributesOriginal37c09844b1b1544516d2964e12b2dac2)): ?>
+<?php $attributes = $__attributesOriginal37c09844b1b1544516d2964e12b2dac2; ?>
+<?php unset($__attributesOriginal37c09844b1b1544516d2964e12b2dac2); ?>
+<?php endif; ?>
+<?php if (isset($__componentOriginal37c09844b1b1544516d2964e12b2dac2)): ?>
+<?php $component = $__componentOriginal37c09844b1b1544516d2964e12b2dac2; ?>
+<?php unset($__componentOriginal37c09844b1b1544516d2964e12b2dac2); ?>
+<?php endif; ?>
                      <?php echo $__env->renderComponent(); ?>
 <?php endif; ?>
 <?php if (isset($__attributesOriginal948170e4c4bdebcc566c30e721786f29)): ?>
