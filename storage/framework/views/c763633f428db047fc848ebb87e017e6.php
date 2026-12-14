@@ -15,7 +15,6 @@
         class="space-y-5"
         x-data="{
             recovery: false,
-            ssoOpen: false,
             showPassword: false,
             roleBadge: null,
             email: <?php echo \Illuminate\Support\Js::from(old('email', request('email', '')))->toHtml() ?>,
@@ -32,7 +31,7 @@
                 if (local === 'admin') {
                     return 'PLATFORM SUPERADMIN';
                 }
-                if (local === 'institute' || local.startsWith('careers') || local === 'registrar') {
+                if (local === 'institute' || local === 'career' || local.startsWith('careers') || local === 'registrar') {
                     return 'INSTITUTE CAREER ADMIN';
                 }
                 if (local === 'employer') {
@@ -57,9 +56,9 @@
             fillDemo(role) {
                 this.recovery = false;
                 const demos = {
-                    student: { email: 'student@studentsjob.work', password: 'password' },
+                    student: { email: 'n.kurmi@nup.ac.cy', password: '12345678' },
                     employer: { email: 'employer@studentsjob.work', password: 'password' },
-                    institute: { email: 'institute@studentsjob.work', password: 'password' },
+                    institute: { email: 'career@nup.ac.cy', password: '12345678' },
                     admin: { email: 'admin@studentsjob.work', password: 'password' },
                 };
                 const demo = demos[role] || demos.student;
@@ -279,50 +278,6 @@ unset($__errorArgs, $__bag); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendB
                     </button>
                 </form>
 
-                <div class="relative flex items-center py-1">
-                    <div class="grow border-t border-hairline"></div>
-                    <span class="shrink mx-3 font-mono text-[10px] uppercase tracking-widest text-muted"><?php echo e(__('OR')); ?></span>
-                    <div class="grow border-t border-hairline"></div>
-                </div>
-
-                <div class="space-y-3">
-                    <button
-                        type="button"
-                        x-on:click="ssoOpen = !ssoOpen"
-                        class="w-full py-2.5 px-4 bg-paper text-ink text-sm font-medium border border-hairline rounded-lg shadow-soft hover:border-ink transition-all flex items-center justify-center gap-2.5"
-                    >
-                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3L2 8l10 5 10-5-10-5Z" />
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 10.5v5.5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5.5" />
-                        </svg>
-                        <span><?php echo e(__('Continue with Institute SSO')); ?></span>
-                    </button>
-
-                    <div
-                        x-show="ssoOpen"
-                        x-cloak
-                        class="p-4 bg-subtle border border-hairline rounded-xl space-y-3"
-                    >
-                        <label for="institute_sso" class="block font-mono text-[11px] uppercase text-muted">
-                            <?php echo e(__('Select Accredited Institute')); ?>
-
-                        </label>
-                        <select
-                            id="institute_sso"
-                            class="w-full px-3 py-2 text-xs font-medium bg-paper border border-hairline rounded-lg shadow-soft focus:border-ink focus:outline-none"
-                        >
-                            <option value="polytechnic.edu"><?php echo e(__('Polytechnic Institute (Student / Staff SSO)')); ?></option>
-                            <option value="economics.edu"><?php echo e(__('School of Economics (Academic SSO)')); ?></option>
-                            <option value="engineering.ac"><?php echo e(__('Faculty of Engineering (Campus ID)')); ?></option>
-                            <option value="gradhub.edu"><?php echo e(__('Graduate Research Hub (Alumni & PhD SSO)')); ?></option>
-                        </select>
-                        <p class="text-[11px] font-mono text-muted leading-relaxed">
-                            <?php echo e(__('Campus SSO integration is coming soon. Use email sign-in for verified access today.')); ?>
-
-                        </p>
-                    </div>
-                </div>
-
                 <div class="pt-4 border-t border-hairline flex items-center justify-between text-xs">
                     <span class="text-muted"><?php echo e(__('Don\'t have a verified account?')); ?></span>
                     <a href="<?php echo e(route('register')); ?>" wire:navigate class="font-mono font-medium text-ink underline underline-offset-4 hover:opacity-75 transition-opacity">
@@ -338,7 +293,7 @@ unset($__errorArgs, $__bag); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendB
                     <span class="font-mono text-[11px] text-muted uppercase"><?php echo e(__('Account Recovery')); ?></span>
                     <h2 class="text-xl font-semibold tracking-tight text-ink"><?php echo e(__('Reset your password')); ?></h2>
                     <p class="text-xs text-muted leading-relaxed">
-                        <?php echo e(__('Enter your registered email address. If you use Campus SSO, password resets are managed directly by your institute IT desk.')); ?>
+                        <?php echo e(__('Enter your registered email address and we will send a reset link.')); ?>
 
                     </p>
                 </div>
@@ -444,7 +399,9 @@ unset($__errorArgs, $__bag); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendB
                 </button>
             </div>
             <p class="font-mono text-[10px] text-muted text-center">
-                <?php echo e(__('Password for all demo accounts:')); ?> <span class="text-ink">password</span>
+                <?php echo e(__('Student and Institute:')); ?> <span class="text-ink">12345678</span>
+                <span class="mx-1">·</span>
+                <?php echo e(__('Employer and Admin:')); ?> <span class="text-ink">password</span>
             </p>
         </div>
     </div>
