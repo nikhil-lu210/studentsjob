@@ -119,7 +119,27 @@
                 <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__currentLoopData = $pendingEmployers; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $employer): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoopIteration(); ?><?php endif; ?>
                     <li class="flex items-center justify-between gap-3 py-3" <?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::$currentLoop['key'] = 'pending-employer-'.e($employer->id).''; ?>wire:key="pending-employer-<?php echo e($employer->id); ?>">
                         <div class="min-w-0">
-                            <p class="truncate text-sm font-medium text-ink"><?php echo e($employer->company_name); ?></p>
+                            <?php if (isset($component)) { $__componentOriginal53c8ea1bcac87d7ec7770e05eb436303 = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginal53c8ea1bcac87d7ec7770e05eb436303 = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.ui.entity-link','data' => ['href' => route('admin.employers.show', $employer),'class' => 'truncate text-sm font-medium']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component->withName('ui.entity-link'); ?>
+<?php if ($component->shouldRender()): ?>
+<?php $__env->startComponent($component->resolveView(), $component->data()); ?>
+<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
+<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
+<?php endif; ?>
+<?php $component->withAttributes(['href' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute(route('admin.employers.show', $employer)),'class' => 'truncate text-sm font-medium']); ?>
+<?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::processComponentKey($component); ?>
+<?php echo e($employer->company_name); ?> <?php echo $__env->renderComponent(); ?>
+<?php endif; ?>
+<?php if (isset($__attributesOriginal53c8ea1bcac87d7ec7770e05eb436303)): ?>
+<?php $attributes = $__attributesOriginal53c8ea1bcac87d7ec7770e05eb436303; ?>
+<?php unset($__attributesOriginal53c8ea1bcac87d7ec7770e05eb436303); ?>
+<?php endif; ?>
+<?php if (isset($__componentOriginal53c8ea1bcac87d7ec7770e05eb436303)): ?>
+<?php $component = $__componentOriginal53c8ea1bcac87d7ec7770e05eb436303; ?>
+<?php unset($__componentOriginal53c8ea1bcac87d7ec7770e05eb436303); ?>
+<?php endif; ?>
                             <p class="mt-0.5 truncate text-xs text-muted"><?php echo e($employer->user?->email); ?></p>
                         </div>
                         <a href="<?php echo e(route('admin.employers', ['filter' => 'pending'])); ?>" wire:navigate class="shrink-0 font-mono text-[11px] text-ink underline decoration-hairline underline-offset-2"><?php echo e(__('Review')); ?></a>

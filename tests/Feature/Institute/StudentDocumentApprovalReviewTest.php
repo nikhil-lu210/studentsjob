@@ -116,7 +116,7 @@ class StudentDocumentApprovalReviewTest extends TestCase
         [$officer, $profile] = $this->officerWithPendingStudent();
 
         $this->actingAs($officer)
-            ->get(route('institute.students.show', $profile))
+            ->get(route('institute.students.show', $profile).'?tab=academic')
             ->assertOk()
             ->assertSeeText('Nikhil Kurmi')
             ->assertSeeText('Accounting & Finance')
@@ -155,7 +155,7 @@ class StudentDocumentApprovalReviewTest extends TestCase
         ]);
 
         $this->actingAs($officer)
-            ->get(route('institute.students.show', $profile))
+            ->get(route('institute.students.show', $profile).'?tab=academic')
             ->assertOk()
             ->assertSeeText('Class routine')
             ->assertSeeText('Auditing')

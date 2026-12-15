@@ -16,13 +16,13 @@ use App\Services\Student\StudentAccountPurger;
 use App\Services\Student\StudentDocumentRequirements;
 use App\Services\Student\StudentDocumentStorage;
 use App\Services\Student\StudentDocumentReviewer;
-use App\Support\Academic\FindValidProgramRoutine;
-use App\Support\Academic\ResolveStudentSemester;
 use App\Support\Auth\UniversityEmailGate;
+use App\Support\Student\StudentAcademicSnapshot;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
+use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Livewire\WithFileUploads;
@@ -34,6 +34,9 @@ class StudentShow extends Component
     use WithFileUploads;
 
     public int $profileId;
+
+    #[Url(except: 'personal')]
+    public string $tab = 'personal';
 
     public string $rejectionReason = '';
 
@@ -105,6 +108,15 @@ class StudentShow extends Component
             : (int) $profile;
 
         $this->scopedProfile();
+    }
+
+    public function showTab(string $tab): void
+    {
+        if (! in_array($tab, ['personal', 'academic', 'applications', 'documents'], true)) {
+            return;
+        }
+
+        $this->tab = $tab;
     }
 
     public function setRoutineDay(string $day): void
@@ -436,11 +448,8 @@ class StudentShow extends Component
         return (int) $value;
     }
 
-    public function render(
-        StudentDocumentRequirements $requirements,
-        ResolveStudentSemester $semesterResolver,
-        FindValidProgramRoutine $routineFinder,
-    ) {
+    public function render(StudentDocumentRequirements $requirements, StudentAcademicSnapshot $snapshot)
+    {
         $profile = $this->scopedProfile();
         $status = $profile->student_status;
         $needsResidence = $status !== null && $requirements->requiresResidenceDocument($status);
@@ -448,31 +457,9 @@ class StudentShow extends Component
 
         app(SyncStudentLifecycle::class)->promoteIfFinished($profile);
         $profile->unsetRelation('user');
-        $profile->load('user');
+        $profile->load(['user', 'documentsReviewedBy']);
 
-        $today = Carbon::now()->startOfDay();
-        $resolution = $semesterResolver->forProfile($profile, $today);
-        $routine = $routineFinder->forProfile($profile, $today);
-        $slots = $routine?->slots ?? collect();
-
-        $days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-        $slotsByDay = collect($days)->mapWithKeys(fn (string $day) => [$day => collect()]);
-        foreach ($slots as $slot) {
-            if (! $slotsByDay->has($slot->day)) {
-                continue;
-            }
-            $slotsByDay[$slot->day] = $slotsByDay[$slot->day]->push($slot);
-        }
-        $slotsByDay = $slotsByDay->map(
-            fn ($daySlots) => $daySlots->sortBy(fn ($s) => (string) $s->start_time)->values()
-        );
-        $routineCounts = $slotsByDay->map->count();
-        $visibleRoutineDays = $this->routineDay === 'all' ? $days : [$this->routineDay];
-
-        $routineSession = $routine?->academicSession;
-        if ($routineSession === null && $resolution['academic_session_id']) {
-            $routineSession = AcademicSession::query()->find($resolution['academic_session_id']);
-        }
+        $academic = $snapshot->forProfile($profile, Carbon::now()->startOfDay());
 
         return $this->portalView(
             'livewire.institute.student-show',
@@ -488,14 +475,11 @@ class StudentShow extends Component
                 'canApprove' => $docs !== DocumentsStatus::Approved,
                 'canReject' => $docs !== DocumentsStatus::Rejected,
                 'isPending' => $docs === DocumentsStatus::Pending,
-                'resolution' => $resolution,
-                'routine' => $routine,
-                'slotsByDay' => $slotsByDay,
-                'routineCounts' => $routineCounts,
-                'routineDays' => $days,
-                'visibleRoutineDays' => $visibleRoutineDays,
-                'routineSession' => $routineSession,
-                'totalRoutineSlots' => $slots->count(),
+                'applications' => $profile->jobApplications()
+                    ->with(['jobListing.employer'])
+                    ->latest('id')
+                    ->get(),
+                ...$academic,
                 'degreeTypes' => DegreeType::query()->where('institution_id', $profile->institution_id ?? $this->institutionId())->orderBy('name')->get(),
                 'programs' => Program::query()->with('degreeType')->where('institution_id', $profile->institution_id ?? $this->institutionId())->orderBy('name')->get(),
                 'sessions' => AcademicSession::query()->where('institution_id', $profile->institution_id ?? $this->institutionId())->orderBy('sort_order')->get(),
@@ -517,7 +501,8 @@ class StudentShow extends Component
                 'institution',
                 'educations',
                 'experiences',
-                'skills',
+                'skills.skill',
+                'documentsReviewedBy',
             ])
             ->forInstitution($institutionId)
             ->whereKey($this->profileId)

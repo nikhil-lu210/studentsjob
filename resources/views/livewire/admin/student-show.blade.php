@@ -1,87 +1,147 @@
-<div class="mx-auto w-full max-w-7xl space-y-5">
-    <div class="flex flex-wrap items-start justify-between gap-4">
-        <div class="min-w-0">
-            <a href="{{ route('admin.students') }}" wire:navigate class="font-mono text-[11px] text-muted hover:text-ink">{{ __('← All students') }}</a>
-            <div class="mt-2 flex flex-wrap items-center gap-3">
-                <h1 class="text-2xl font-semibold tracking-tight text-ink">{{ $profile->user?->name ?: '—' }}</h1>
-                @if ($profile->user?->banned_at)
-                    <x-ui.badge tone="subtle">{{ __('Banned') }}</x-ui.badge>
-                @endif
-            </div>
-            <p class="mt-1.5 text-sm text-muted">{{ $profile->user?->email ?: '—' }}</p>
-        </div>
-        @if ($profile->user)
-            @if ($profile->user->banned_at)
+<div>
+    <x-student.record
+        :profile="$profile"
+        portal="admin"
+        :tab="$tab"
+        :back-url="route('admin.students')"
+        :back-label="__('← All students')"
+        :needs-residence="$needsResidence"
+        :residence-label="$residenceLabel"
+        :resolution="$resolution"
+        :routine="$routine"
+        :slots-by-day="$slotsByDay"
+        :routine-counts="$routineCounts"
+        :routine-days="$routineDays"
+        :routine-day="$routineDay"
+        :total-routine-slots="$totalRoutineSlots"
+        :applications="$applications"
+    >
+        <x-slot:actions>
+            <button type="button" wire:click="openEdit" class="inline-flex items-center rounded-lg border border-hairline bg-paper px-3 py-2 font-mono text-[11px] text-ink hover:border-ink">{{ __('Edit') }}</button>
+            @if ($profile->user?->banned_at)
                 <button type="button" wire:click="unbanStudent" class="inline-flex items-center rounded-lg border border-hairline bg-paper px-3 py-2 font-mono text-[11px] text-ink hover:border-ink">{{ __('Unban') }}</button>
             @else
                 <button type="button" wire:click="openBan" class="inline-flex items-center rounded-lg border px-3 py-2 font-mono text-[11px] text-white hover:opacity-90" style="background-color:#b91c1c;border-color:#b91c1c;color:#ffffff;">{{ __('Ban') }}</button>
             @endif
-        @endif
-    </div>
+        </x-slot:actions>
+    </x-student.record>
 
-    <div class="grid gap-4 lg:grid-cols-2">
-        <x-ui.card>
-            <h2 class="text-sm font-semibold text-ink">{{ __('Study') }}</h2>
-            <dl class="mt-4 grid gap-4 sm:grid-cols-2">
-                <div>
-                    <dt class="font-mono text-[10px] uppercase tracking-wider text-muted">{{ __('Institute') }}</dt>
-                    <dd class="mt-1 text-sm text-ink">
-                        @if ($profile->institution)
-                            <x-ui.entity-link :href="route('admin.institutes.show', $profile->institution)">{{ $profile->institution->name }}</x-ui.entity-link>
-                        @else
-                            —
-                        @endif
-                    </dd>
-                </div>
-                <div>
-                    <dt class="font-mono text-[10px] uppercase tracking-wider text-muted">{{ __('Student ID') }}</dt>
-                    <dd class="mt-1 font-mono text-sm text-ink">{{ $profile->student_id ?: '—' }}</dd>
-                </div>
-                <div>
-                    <dt class="font-mono text-[10px] uppercase tracking-wider text-muted">{{ __('Programme') }}</dt>
-                    <dd class="mt-1 text-sm text-ink">{{ $study['programme'] }}</dd>
-                </div>
-                <div>
-                    <dt class="font-mono text-[10px] uppercase tracking-wider text-muted">{{ __('Semester') }}</dt>
-                    <dd class="mt-1 text-sm text-ink">{{ $study['semester'] }}</dd>
-                </div>
-                <div>
-                    <dt class="font-mono text-[10px] uppercase tracking-wider text-muted">{{ __('Hours') }}</dt>
-                    <dd class="mt-1 text-sm text-ink">{{ $study['hours'] }}</dd>
-                </div>
-                <div>
-                    <dt class="font-mono text-[10px] uppercase tracking-wider text-muted">{{ __('Documents') }}</dt>
-                    <dd class="mt-1 text-sm text-ink">{{ ucfirst((string) ($profile->documents_status?->value ?? 'pending')) }}</dd>
-                </div>
-            </dl>
-        </x-ui.card>
-        <x-ui.card>
-            <h2 class="text-sm font-semibold text-ink">{{ __('Applications') }}</h2>
-            @if ($applications->isEmpty())
-                <p class="mt-3 text-sm text-muted">{{ __('No applications yet.') }}</p>
-            @else
-                <ul class="mt-3 divide-y divide-hairline">
-                    @foreach ($applications as $application)
-                        <li class="flex items-center justify-between gap-3 py-2">
-                            <div class="min-w-0">
-                                @if ($application->jobListing)
-                                    <x-ui.entity-link :href="route('admin.jobs.show', app(\App\Support\Jobs\JobIdEncoder::class)->encode($application->jobListing->id))" class="truncate text-sm font-medium">{{ $application->jobListing->title }}</x-ui.entity-link>
-                                @else
-                                    <p class="truncate text-sm font-medium text-ink">—</p>
-                                @endif
-                                @if ($application->jobListing?->employer)
-                                    <x-ui.entity-link :href="route('admin.employers.show', $application->jobListing->employer)" class="text-xs">{{ $application->jobListing->company_name ?: $application->jobListing->employer->company_name }}</x-ui.entity-link>
-                                @else
-                                    <p class="truncate text-xs text-muted">{{ $application->jobListing?->company_name ?: '—' }}</p>
-                                @endif
-                            </div>
-                            <x-ui.badge tone="subtle">{{ $application->status?->label() }}</x-ui.badge>
-                        </li>
+    <x-portal.modal wire:model="editOpen" :title="__('Edit student')" maxWidth="max-w-2xl">
+        <form wire:submit="saveStudent" class="grid gap-4 sm:grid-cols-2">
+            <div>
+                <x-form.label for="edit-name">{{ __('Name') }}</x-form.label>
+                <x-form.input id="edit-name" wire:model="editName" class="mt-1" />
+                @error('editName') <p class="mt-1 text-xs text-ink">{{ $message }}</p> @enderror
+            </div>
+            <div>
+                <x-form.label for="edit-email">{{ __('Email') }}</x-form.label>
+                <x-form.input id="edit-email" wire:model="editEmail" class="mt-1" />
+                @error('editEmail') <p class="mt-1 text-xs text-ink">{{ $message }}</p> @enderror
+            </div>
+            <div>
+                <x-form.label for="edit-student-id">{{ __('Student ID') }}</x-form.label>
+                <x-form.input id="edit-student-id" wire:model="editStudentId" class="mt-1" />
+                @error('editStudentId') <p class="mt-1 text-xs text-ink">{{ $message }}</p> @enderror
+            </div>
+            <div>
+                <x-form.label for="edit-status">{{ __('Status') }}</x-form.label>
+                <select id="edit-status" wire:model="editStatus" class="mt-1 w-full rounded-lg border border-hairline bg-paper px-3 py-2 text-sm text-ink">
+                    <option value="cypriot">{{ __('Cypriot') }}</option>
+                    <option value="eu">{{ __('EU / EEA') }}</option>
+                    <option value="third_country">{{ __('Third country') }}</option>
+                </select>
+            </div>
+            <div>
+                <x-form.label for="edit-phone">{{ __('Phone') }}</x-form.label>
+                <x-form.input id="edit-phone" wire:model="editPhone" class="mt-1" />
+            </div>
+            <div>
+                <x-form.label for="edit-secondary-phone">{{ __('Secondary phone') }}</x-form.label>
+                <x-form.input id="edit-secondary-phone" wire:model="editSecondaryPhone" class="mt-1" />
+            </div>
+            <div>
+                <x-form.label for="edit-preferred">{{ __('Preferred contact') }}</x-form.label>
+                <select id="edit-preferred" wire:model="editPreferred" class="mt-1 w-full rounded-lg border border-hairline bg-paper px-3 py-2 text-sm text-ink">
+                    <option value="email">{{ __('Email') }}</option>
+                    <option value="phone">{{ __('Phone') }}</option>
+                    <option value="whatsapp">{{ __('WhatsApp') }}</option>
+                </select>
+            </div>
+            <div>
+                <x-form.label for="edit-emergency-name">{{ __('Emergency contact') }}</x-form.label>
+                <x-form.input id="edit-emergency-name" wire:model="editEmergencyName" class="mt-1" />
+            </div>
+            <div class="sm:col-span-2">
+                <x-form.label for="edit-address">{{ __('Address') }}</x-form.label>
+                <x-form.input id="edit-address" wire:model="editAddress" class="mt-1" />
+            </div>
+            <div>
+                <x-form.label for="edit-emergency-phone">{{ __('Emergency phone') }}</x-form.label>
+                <x-form.input id="edit-emergency-phone" wire:model="editEmergencyPhone" class="mt-1" />
+            </div>
+            <div>
+                <x-form.label for="edit-institution">{{ __('Institute') }}</x-form.label>
+                <select id="edit-institution" wire:model.live="editInstitutionId" class="mt-1 w-full rounded-lg border border-hairline bg-paper px-3 py-2 text-sm text-ink">
+                    <option value="">{{ __('Choose') }}</option>
+                    @foreach ($institutions as $institution)
+                        <option value="{{ $institution->id }}">{{ $institution->name }}</option>
                     @endforeach
-                </ul>
-            @endif
-        </x-ui.card>
-    </div>
+                </select>
+                @error('editInstitutionId') <p class="mt-1 text-xs text-ink">{{ $message }}</p> @enderror
+            </div>
+            <div>
+                <x-form.label for="edit-program">{{ __('Programme') }}</x-form.label>
+                <select id="edit-program" wire:model="editProgramId" class="mt-1 w-full rounded-lg border border-hairline bg-paper px-3 py-2 text-sm text-ink">
+                    <option value="">{{ __('Not set') }}</option>
+                    @foreach ($programs as $program)
+                        <option value="{{ $program->id }}">{{ $program->name }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div>
+                <x-form.label for="edit-session">{{ __('Academic session') }}</x-form.label>
+                <select id="edit-session" wire:model="editSessionId" class="mt-1 w-full rounded-lg border border-hairline bg-paper px-3 py-2 text-sm text-ink">
+                    <option value="">{{ __('Not set') }}</option>
+                    @foreach ($sessions as $session)
+                        <option value="{{ $session->id }}">{{ $session->name }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div>
+                <x-form.label for="edit-intake">{{ __('Intake') }}</x-form.label>
+                <select id="edit-intake" wire:model="editIntake" class="mt-1 w-full rounded-lg border border-hairline bg-paper px-3 py-2 text-sm text-ink">
+                    <option value="">{{ __('Not set') }}</option>
+                    <option value="winter">{{ __('Winter') }}</option>
+                    <option value="spring">{{ __('Spring') }}</option>
+                </select>
+            </div>
+            <div>
+                <x-form.label for="edit-year">{{ __('Start year') }}</x-form.label>
+                <x-form.input id="edit-year" type="number" wire:model="editStartYear" class="mt-1" />
+                @error('editStartYear') <p class="mt-1 text-xs text-ink">{{ $message }}</p> @enderror
+            </div>
+            <div>
+                <x-form.label for="edit-hours">{{ __('Weekly hours') }}</x-form.label>
+                <x-form.input id="edit-hours" type="number" wire:model="editHours" class="mt-1" />
+                @error('editHours') <p class="mt-1 text-xs text-ink">{{ $message }}</p> @enderror
+            </div>
+            <div>
+                <x-form.label for="edit-documents">{{ __('Documents') }}</x-form.label>
+                <select id="edit-documents" wire:model="editDocuments" class="mt-1 w-full rounded-lg border border-hairline bg-paper px-3 py-2 text-sm text-ink">
+                    <option value="pending">{{ __('Pending') }}</option>
+                    <option value="approved">{{ __('Approved') }}</option>
+                    <option value="rejected">{{ __('Rejected') }}</option>
+                </select>
+            </div>
+            <label class="flex items-center gap-2 text-sm text-ink sm:col-span-2">
+                <input type="checkbox" wire:model="editFirstSemester" class="rounded border-hairline">
+                {{ __('First semester') }}
+            </label>
+            <div class="sm:col-span-2">
+                <button type="submit" class="inline-flex items-center rounded-lg border border-ink bg-ink px-3 py-2 font-mono text-[11px] text-paper">{{ __('Save') }}</button>
+            </div>
+        </form>
+    </x-portal.modal>
 
     <x-portal.modal wire:model="banOpen" :title="__('Ban student')" maxWidth="max-w-lg">
         <form wire:submit="banStudent" class="space-y-4">

@@ -259,6 +259,7 @@ class InstituteStudentRecordTest extends TestCase
 
         Livewire::actingAs($officer)
             ->test(StudentShow::class, ['profile' => $profile->id])
+            ->call('showTab', 'documents')
             ->assertSee('CV')
             ->assertSee('Certificates')
             ->assertSee('Transcripts')

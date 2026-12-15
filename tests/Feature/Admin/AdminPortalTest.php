@@ -9,6 +9,7 @@ use App\Enums\Role;
 use App\Livewire\Admin\Employers;
 use App\Livewire\Admin\EmployerShow;
 use App\Livewire\Admin\JobShow;
+use App\Livewire\Admin\Students;
 use App\Livewire\Admin\InstituteShow;
 use App\Livewire\Admin\StudentShow;
 use App\Livewire\Admin\Institutes;
@@ -401,5 +402,54 @@ class AdminPortalTest extends TestCase
             ->call('openApplications')
             ->assertSee('Applied')
             ->assertSee('Pending');
+    }
+
+    public function test_all_students_lists_study_and_opens_the_record(): void
+    {
+        RoleModel::findOrCreate(Role::Superadmin->value);
+        RoleModel::findOrCreate(Role::Student->value);
+        RoleModel::findOrCreate(Role::Alumni->value);
+
+        $admin = User::factory()->create();
+        $admin->assignRole(Role::Superadmin->value);
+        $institution = Institution::factory()->create(['name' => 'Casa College']);
+        $student = User::factory()->create(['name' => 'Ada Student', 'institution_id' => $institution->id]);
+        $student->assignRole(Role::Student->value);
+        $profile = StudentProfile::factory()->documentsApproved()->for($student)->create([
+            'institution_id' => $institution->id,
+        ]);
+        $listing = JobListing::factory()->published()->create(['title' => 'Library desk']);
+        JobApplication::factory()->create([
+            'student_profile_id' => $profile->id,
+            'job_listing_id' => $listing->id,
+            'status' => ApplicationStatus::Submitted,
+        ]);
+
+        Livewire::actingAs($admin)
+            ->test(Students::class)
+            ->assertSee('Ada Student')
+            ->assertSee('Casa College')
+            ->assertSee('Semester not set')
+            ->assertSee('View')
+            ->assertSee('Edit')
+            ->call('openStudentApplications', $profile->id)
+            ->assertSee('Applied')
+            ->call('openApplicationList', 'pending')
+            ->assertSee('Library desk');
+
+        Livewire::actingAs($admin)
+            ->test(StudentShow::class, ['profile' => $profile])
+            ->assertSee('Personal information')
+            ->assertSee('Academic information')
+            ->assertSee('Applications')
+            ->assertSee('Documents')
+            ->assertSee('Ban')
+            ->assertSee('Edit')
+            ->call('showTab', 'applications')
+            ->assertSee('Library desk')
+            ->call('showTab', 'academic')
+            ->assertSee('Class routine')
+            ->call('openEdit')
+            ->assertSet('editOpen', true);
     }
 }
