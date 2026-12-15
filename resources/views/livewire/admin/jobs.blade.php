@@ -73,7 +73,7 @@
                     <x-ui.data-table-td align="right">
                         @if ($listing->is_published)
                             <x-ui.data-table-action
-                                tone="primary"
+                                tone="danger"
                                 wire:click="unpublish('{{ $hash }}')"
                             >{{ __('Unpublish') }}</x-ui.data-table-action>
                         @else

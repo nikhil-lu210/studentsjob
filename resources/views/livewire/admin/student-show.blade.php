@@ -14,7 +14,7 @@
             @if ($profile->user->banned_at)
                 <button type="button" wire:click="unbanStudent" class="inline-flex items-center rounded-lg border border-hairline bg-paper px-3 py-2 font-mono text-[11px] text-ink hover:border-ink">{{ __('Unban') }}</button>
             @else
-                <button type="button" wire:click="openBan" class="inline-flex items-center rounded-lg border border-hairline bg-paper px-3 py-2 font-mono text-[11px] text-ink hover:border-ink">{{ __('Ban') }}</button>
+                <button type="button" wire:click="openBan" class="inline-flex items-center rounded-lg border px-3 py-2 font-mono text-[11px] text-white hover:opacity-90" style="background-color:#b91c1c;border-color:#b91c1c;color:#ffffff;">{{ __('Ban') }}</button>
             @endif
         @endif
     </div>
@@ -87,7 +87,7 @@
                 <x-form.textarea id="student-ban-reason" wire:model="banReason" rows="4" class="mt-1" />
                 @error('banReason') <p class="mt-1 text-xs text-ink">{{ $message }}</p> @enderror
             </div>
-            <button type="submit" class="inline-flex items-center rounded-lg border border-ink bg-ink px-3 py-2 font-mono text-[11px] text-paper">{{ __('Ban student') }}</button>
+            <button type="submit" class="inline-flex items-center rounded-lg border px-3 py-2 font-mono text-[11px] text-white hover:opacity-90" style="background-color:#b91c1c;border-color:#b91c1c;color:#ffffff;">{{ __('Ban student') }}</button>
         </form>
     </x-portal.modal>
 </div>

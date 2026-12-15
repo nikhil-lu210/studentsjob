@@ -98,7 +98,8 @@
                         <button
                             type="button"
                             wire:click="reject({{ $selected->id }})"
-                            class="mt-2 w-full rounded-xl border border-hairline px-4 py-2.5 font-mono text-xs"
+                            class="mt-2 w-full rounded-xl border px-4 py-2.5 font-mono text-xs text-white hover:opacity-90"
+                            style="background-color:#b91c1c;border-color:#b91c1c;color:#ffffff;"
                         >
                             {{ __('Reject with reason') }}
                         </button>
@@ -107,7 +108,8 @@
                         <button
                             type="button"
                             wire:click="suspend({{ $selected->id }})"
-                            class="mt-2 w-full rounded-xl border border-hairline px-4 py-2.5 font-mono text-xs"
+                            class="mt-2 w-full rounded-xl border px-4 py-2.5 font-mono text-xs text-white hover:opacity-90"
+                            style="background-color:#b91c1c;border-color:#b91c1c;color:#ffffff;"
                         >
                             {{ __('Suspend and unpublish listings') }}
                         </button>

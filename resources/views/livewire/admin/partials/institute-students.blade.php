@@ -66,7 +66,7 @@
                         @if ($student['banned'])
                             <button type="button" wire:click="unbanStudent({{ $student['id'] }})" class="inline-flex items-center rounded-md border border-hairline px-2.5 py-1.5 font-mono text-[11px] text-ink hover:border-ink">{{ __('Unban') }}</button>
                         @else
-                            <button type="button" wire:click="openBan({{ $student['id'] }})" class="inline-flex items-center rounded-md border border-hairline px-2.5 py-1.5 font-mono text-[11px] text-ink hover:border-ink">{{ __('Ban') }}</button>
+                            <button type="button" wire:click="openBan({{ $student['id'] }})" class="inline-flex items-center rounded-md border px-2.5 py-1.5 font-mono text-[11px] text-white hover:opacity-90" style="background-color:#b91c1c;border-color:#b91c1c;color:#ffffff;">{{ __('Ban') }}</button>
                         @endif
                     </x-ui.data-table-td>
                 </tr>

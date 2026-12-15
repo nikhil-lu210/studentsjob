@@ -67,7 +67,7 @@
                         <div class="inline-flex flex-nowrap items-center justify-end gap-1">
                             @if ($manage && $listing->is_published)
                                 <x-ui.data-table-action
-                                    tone="primary"
+                                    tone="danger"
                                     wire:click="unpublish('{{ $hash }}')"
                                 >{{ __('Unpublish') }}</x-ui.data-table-action>
                             @elseif (! $manage)

@@ -252,6 +252,7 @@
                                     wire:navigate
                                 >{{ __('View') }}</x-ui.data-table-action>
                                 <x-ui.data-table-action
+                                    tone="danger"
                                     wire:click="deleteRoutine({{ $row->id }})"
                                 >{{ __('Delete') }}</x-ui.data-table-action>
                             </div>

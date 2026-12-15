@@ -54,7 +54,7 @@
                     </x-ui.data-table-td>
                     <x-ui.data-table-td align="right">
                         @if ($row->status?->value === 'accepted')
-                            <button type="button" wire:click="openEndCollaboration({{ $row->id }})" class="inline-flex items-center rounded-md border border-hairline px-2.5 py-1.5 font-mono text-[11px] text-ink hover:border-ink">{{ __('Remove') }}</button>
+                            <button type="button" wire:click="openEndCollaboration({{ $row->id }})" class="inline-flex items-center rounded-md border px-2.5 py-1.5 font-mono text-[11px] text-white hover:opacity-90" style="background-color:#b91c1c;border-color:#b91c1c;color:#ffffff;">{{ __('Remove') }}</button>
                         @endif
                     </x-ui.data-table-td>
                 </tr>

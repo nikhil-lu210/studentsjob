@@ -18,16 +18,16 @@
                 <button type="button" wire:click="approve" class="inline-flex items-center rounded-lg border border-ink bg-ink px-3 py-2 font-mono text-[11px] text-paper">{{ __('Approve') }}</button>
             @endunless
             @unless ($employer->isRejected())
-                <button type="button" wire:click="openDecision('reject')" class="inline-flex items-center rounded-lg border border-hairline bg-paper px-3 py-2 font-mono text-[11px] text-ink hover:border-ink">{{ __('Reject') }}</button>
+                <button type="button" wire:click="openDecision('reject')" class="inline-flex items-center rounded-lg border px-3 py-2 font-mono text-[11px] text-white hover:opacity-90" style="background-color:#b91c1c;border-color:#b91c1c;color:#ffffff;">{{ __('Reject') }}</button>
             @endunless
             @if ($employer->isApproved())
-                <button type="button" wire:click="openDecision('suspend')" class="inline-flex items-center rounded-lg border border-hairline bg-paper px-3 py-2 font-mono text-[11px] text-ink hover:border-ink">{{ __('Suspend') }}</button>
+                <button type="button" wire:click="openDecision('suspend')" class="inline-flex items-center rounded-lg border px-3 py-2 font-mono text-[11px] text-white hover:opacity-90" style="background-color:#b91c1c;border-color:#b91c1c;color:#ffffff;">{{ __('Suspend') }}</button>
             @endif
             @if ($employer->user)
                 @if ($employer->user->banned_at)
                     <button type="button" wire:click="unbanAccount" class="inline-flex items-center rounded-lg border border-hairline bg-paper px-3 py-2 font-mono text-[11px] text-ink hover:border-ink">{{ __('Unban') }}</button>
                 @else
-                    <button type="button" wire:click="openBan" class="inline-flex items-center rounded-lg border border-hairline bg-paper px-3 py-2 font-mono text-[11px] text-ink hover:border-ink">{{ __('Ban') }}</button>
+                    <button type="button" wire:click="openBan" class="inline-flex items-center rounded-lg border px-3 py-2 font-mono text-[11px] text-white hover:opacity-90" style="background-color:#b91c1c;border-color:#b91c1c;color:#ffffff;">{{ __('Ban') }}</button>
                 @endif
             @endif
         </div>
@@ -110,7 +110,7 @@
                 <x-form.textarea id="end-campus-reason" wire:model="endReason" rows="4" class="mt-1" />
                 @error('endReason') <p class="mt-1 text-xs text-ink">{{ $message }}</p> @enderror
             </div>
-            <button type="submit" class="inline-flex items-center rounded-lg border border-ink bg-ink px-3 py-2 font-mono text-[11px] text-paper">{{ __('End collaboration') }}</button>
+            <button type="submit" class="inline-flex items-center rounded-lg border px-3 py-2 font-mono text-[11px] text-white hover:opacity-90" style="background-color:#b91c1c;border-color:#b91c1c;color:#ffffff;">{{ __('End collaboration') }}</button>
         </form>
     </x-portal.modal>
 
@@ -130,7 +130,7 @@
                 <x-form.textarea id="decision-reason" wire:model="decisionReason" rows="4" class="mt-1" />
                 @error('decisionReason') <p class="mt-1 text-xs text-ink">{{ $message }}</p> @enderror
             </div>
-            <button type="submit" class="inline-flex items-center rounded-lg border border-ink bg-ink px-3 py-2 font-mono text-[11px] text-paper">
+            <button type="submit" class="inline-flex items-center rounded-lg border px-3 py-2 font-mono text-[11px] text-white hover:opacity-90" style="background-color:#b91c1c;border-color:#b91c1c;color:#ffffff;">
                 {{ $decision === 'ban' ? __('Ban account') : ($decision === 'reject' ? __('Reject') : __('Suspend')) }}
             </button>
         </form>

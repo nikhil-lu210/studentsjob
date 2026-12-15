@@ -59,6 +59,7 @@
                     <x-ui.data-table-td align="right">
                         @if ($member->id !== auth()->id())
                             <x-ui.data-table-action
+                                tone="danger"
                                 wire:click="removeStaff({{ $member->id }})"
                             >{{ __('Remove') }}</x-ui.data-table-action>
                         @else

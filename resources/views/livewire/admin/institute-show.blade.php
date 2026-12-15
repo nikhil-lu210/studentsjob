@@ -18,7 +18,8 @@
             <button
                 type="button"
                 wire:click="toggleActive"
-                class="inline-flex items-center rounded-lg border border-hairline bg-paper px-3 py-2 font-mono text-[11px] text-ink hover:border-ink"
+                class="inline-flex items-center rounded-lg border px-3 py-2 font-mono text-[11px] {{ $institution->is_active ? 'text-white hover:opacity-90' : 'border-hairline bg-paper text-ink hover:border-ink' }}"
+                @if ($institution->is_active) style="background-color:#b91c1c;border-color:#b91c1c;color:#ffffff;" @endif
             >{{ $institution->is_active ? __('Deactivate') : __('Activate') }}</button>
         </div>
     </div>
@@ -89,7 +90,7 @@
                 <x-form.textarea id="ban-reason" wire:model="banReason" rows="4" class="mt-1" />
                 @error('banReason') <p class="mt-1 text-xs text-ink">{{ $message }}</p> @enderror
             </div>
-            <button type="submit" class="inline-flex items-center rounded-lg border border-ink bg-ink px-3 py-2 font-mono text-[11px] text-paper">{{ __('Ban student') }}</button>
+            <button type="submit" class="inline-flex items-center rounded-lg border px-3 py-2 font-mono text-[11px] text-white hover:opacity-90" style="background-color:#b91c1c;border-color:#b91c1c;color:#ffffff;">{{ __('Ban student') }}</button>
         </form>
     </x-portal.modal>
 
@@ -123,7 +124,7 @@
                 <x-form.textarea id="end-reason" wire:model="endReason" rows="4" class="mt-1" />
                 @error('endReason') <p class="mt-1 text-xs text-ink">{{ $message }}</p> @enderror
             </div>
-            <button type="submit" class="inline-flex items-center rounded-lg border border-ink bg-ink px-3 py-2 font-mono text-[11px] text-paper">{{ __('End collaboration') }}</button>
+            <button type="submit" class="inline-flex items-center rounded-lg border px-3 py-2 font-mono text-[11px] text-white hover:opacity-90" style="background-color:#b91c1c;border-color:#b91c1c;color:#ffffff;">{{ __('End collaboration') }}</button>
         </form>
     </x-portal.modal>
 </div>

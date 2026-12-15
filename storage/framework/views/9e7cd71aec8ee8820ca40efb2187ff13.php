@@ -364,7 +364,7 @@
                         <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($student['banned']): ?>
                             <button type="button" wire:click="unbanStudent(<?php echo e($student['id']); ?>)" class="inline-flex items-center rounded-md border border-hairline px-2.5 py-1.5 font-mono text-[11px] text-ink hover:border-ink"><?php echo e(__('Unban')); ?></button>
                         <?php else: ?>
-                            <button type="button" wire:click="openBan(<?php echo e($student['id']); ?>)" class="inline-flex items-center rounded-md border border-hairline px-2.5 py-1.5 font-mono text-[11px] text-ink hover:border-ink"><?php echo e(__('Ban')); ?></button>
+                            <button type="button" wire:click="openBan(<?php echo e($student['id']); ?>)" class="inline-flex items-center rounded-md border px-2.5 py-1.5 font-mono text-[11px] text-white hover:opacity-90" style="background-color:#b91c1c;border-color:#b91c1c;color:#ffffff;"><?php echo e(__('Ban')); ?></button>
                         <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                      <?php echo $__env->renderComponent(); ?>
 <?php endif; ?>

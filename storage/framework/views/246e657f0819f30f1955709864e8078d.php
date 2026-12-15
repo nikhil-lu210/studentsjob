@@ -59,7 +59,8 @@
             <button
                 type="button"
                 wire:click="toggleActive"
-                class="inline-flex items-center rounded-lg border border-hairline bg-paper px-3 py-2 font-mono text-[11px] text-ink hover:border-ink"
+                class="inline-flex items-center rounded-lg border px-3 py-2 font-mono text-[11px] <?php echo e($institution->is_active ? 'text-white hover:opacity-90' : 'border-hairline bg-paper text-ink hover:border-ink'); ?>"
+                <?php if($institution->is_active): ?> style="background-color:#b91c1c;border-color:#b91c1c;color:#ffffff;" <?php endif; ?>
             ><?php echo e($institution->is_active ? __('Deactivate') : __('Activate')); ?></button>
         </div>
     </div>
@@ -401,7 +402,7 @@ if (isset($__messageOriginal)) { $message = $__messageOriginal; }
 endif;
 unset($__errorArgs, $__bag); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
             </div>
-            <button type="submit" class="inline-flex items-center rounded-lg border border-ink bg-ink px-3 py-2 font-mono text-[11px] text-paper"><?php echo e(__('Ban student')); ?></button>
+            <button type="submit" class="inline-flex items-center rounded-lg border px-3 py-2 font-mono text-[11px] text-white hover:opacity-90" style="background-color:#b91c1c;border-color:#b91c1c;color:#ffffff;"><?php echo e(__('Ban student')); ?></button>
         </form>
      <?php echo $__env->renderComponent(); ?>
 <?php endif; ?>
@@ -544,7 +545,7 @@ if (isset($__messageOriginal)) { $message = $__messageOriginal; }
 endif;
 unset($__errorArgs, $__bag); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
             </div>
-            <button type="submit" class="inline-flex items-center rounded-lg border border-ink bg-ink px-3 py-2 font-mono text-[11px] text-paper"><?php echo e(__('End collaboration')); ?></button>
+            <button type="submit" class="inline-flex items-center rounded-lg border px-3 py-2 font-mono text-[11px] text-white hover:opacity-90" style="background-color:#b91c1c;border-color:#b91c1c;color:#ffffff;"><?php echo e(__('End collaboration')); ?></button>
         </form>
      <?php echo $__env->renderComponent(); ?>
 <?php endif; ?>

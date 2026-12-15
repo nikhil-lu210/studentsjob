@@ -104,7 +104,7 @@
                                 <x-ui.data-table-action wire:click="pause('{{ $hash }}')">{{ __('Pause') }}</x-ui.data-table-action>
                             @endif
                             @if ($listing->lifecycle_status !== \App\Enums\JobListingLifecycleStatus::Closed)
-                                <x-ui.data-table-action wire:click="close('{{ $hash }}')">{{ __('Close') }}</x-ui.data-table-action>
+                                <x-ui.data-table-action tone="danger" wire:click="close('{{ $hash }}')">{{ __('Close') }}</x-ui.data-table-action>
                             @endif
                         </div>
                     </x-ui.data-table-td>
