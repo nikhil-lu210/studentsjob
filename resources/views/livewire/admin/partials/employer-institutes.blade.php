@@ -7,9 +7,10 @@
         :empty-description="__('Add an institute to start a partnership.')"
     >
         <x-slot:head>
-            <x-ui.data-table-th width="40%">{{ __('Institute') }}</x-ui.data-table-th>
-            <x-ui.data-table-th width="30%">{{ __('Domain') }}</x-ui.data-table-th>
-            <x-ui.data-table-th width="16%">{{ __('Collaboration') }}</x-ui.data-table-th>
+            <x-ui.data-table-th width="34%">{{ __('Institute') }}</x-ui.data-table-th>
+            <x-ui.data-table-th width="24%">{{ __('Domain') }}</x-ui.data-table-th>
+            <x-ui.data-table-th width="18%">{{ __('Collaboration') }}</x-ui.data-table-th>
+            <x-ui.data-table-th align="right" width="14%">{{ __('Applications') }}</x-ui.data-table-th>
             <x-ui.data-table-th align="right" width="14%">{{ __('Actions') }}</x-ui.data-table-th>
         </x-slot:head>
         <x-slot:body>
@@ -27,6 +28,18 @@
                     </x-ui.data-table-td>
                     <x-ui.data-table-td>
                         <x-ui.badge :tone="$row->status?->value === 'accepted' ? 'ink' : 'subtle'">{{ ucfirst((string) $row->status?->value) }}</x-ui.badge>
+                    </x-ui.data-table-td>
+                    <x-ui.data-table-td align="right">
+                        @if ($row->institution)
+                            <button
+                                type="button"
+                                wire:click="openCampusApplications({{ $row->institution->id }})"
+                                class="inline-flex min-w-8 items-center justify-center whitespace-nowrap rounded-md border border-hairline bg-paper px-2 py-0.5 font-mono text-xs text-ink transition-colors hover:border-ink"
+                                aria-label="{{ __('Applications from this institute and all institutes for :name', ['name' => $row->institution->name]) }}"
+                            >{{ (int) $row->campus_applications_count }}/{{ (int) $row->applications_count }}</button>
+                        @else
+                            <span class="font-mono text-xs text-muted">0</span>
+                        @endif
                     </x-ui.data-table-td>
                     <x-ui.data-table-td align="right">
                         @if ($row->status?->value === 'accepted')

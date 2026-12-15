@@ -304,6 +304,33 @@ class AdminPortalTest extends TestCase
             ->call('openApplicationList', 'applied')
             ->assertSee('Ada Student');
 
+        EmployerInstitution::factory()->create([
+            'employer_id' => $employer->id,
+            'institution_id' => $institution->id,
+            'status' => EmployerInstitutionStatus::Accepted,
+        ]);
+
+        Livewire::actingAs($admin)
+            ->test(InstituteShow::class, ['institution' => $institution])
+            ->set('tab', 'employers')
+            ->assertSee('Applications')
+            ->assertSee('1/1')
+            ->call('openEmployerApplications', $employer->id)
+            ->assertSee($employer->company_name)
+            ->assertSee('Applied')
+            ->call('openApplicationList', 'pending')
+            ->assertSee('Library desk')
+            ->assertSee('Ada Student');
+
+        Livewire::actingAs($admin)
+            ->test(EmployerShow::class, ['employer' => $employer])
+            ->set('tab', 'institutes')
+            ->assertSee('Applications')
+            ->call('openCampusApplications', $institution->id)
+            ->assertSee($institution->name)
+            ->call('openApplicationList', 'applied')
+            ->assertSee('Ada Student');
+
         Livewire::actingAs($admin)
             ->test(EmployerShow::class, ['employer' => $employer])
             ->call('openListingApplications', $listing->id, true)

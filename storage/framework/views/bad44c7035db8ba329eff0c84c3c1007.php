@@ -40,20 +40,21 @@ unset($__defined_vars, $__key, $__value); ?>
 <?php
     $classes = match ($tone) {
         'primary' => 'bg-ink text-paper border-ink hover:opacity-90',
-        'danger' => 'border-hairline text-ink hover:border-ink',
+        'danger' => 'border-transparent text-white hover:opacity-90',
         default => 'border-hairline text-ink hover:border-ink hover:bg-subtle',
     };
 
     $base = 'inline-flex items-center justify-center gap-1 rounded-md border px-2.5 py-1.5 font-mono text-[11px] leading-none transition-colors whitespace-nowrap';
+    $dangerStyle = $tone === 'danger' ? 'background-color:#b91c1c;border-color:#b91c1c;color:#ffffff;' : null;
 ?>
 
 <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($as === 'a' || $href): ?>
-    <a href="<?php echo e($href); ?>" <?php echo e($attributes->class([$base, $classes])); ?>>
+    <a href="<?php echo e($href); ?>" <?php if($dangerStyle): ?> style="<?php echo e($dangerStyle); ?>" <?php endif; ?> <?php echo e($attributes->class([$base, $classes])); ?>>
         <?php echo e($slot); ?>
 
     </a>
 <?php else: ?>
-    <button type="button" <?php echo e($attributes->class([$base, $classes])); ?>>
+    <button type="button" <?php if($dangerStyle): ?> style="<?php echo e($dangerStyle); ?>" <?php endif; ?> <?php echo e($attributes->class([$base, $classes])); ?>>
         <?php echo e($slot); ?>
 
     </button>

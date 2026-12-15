@@ -23,6 +23,7 @@ use App\Notifications\PortalNotice;
 use App\Support\Admin\ApplicationBreakdown;
 use App\Support\Notifications\PortalNotifier;
 use App\Support\Text\PlainTextSanitizer;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -43,6 +44,8 @@ class EmployerShow extends Component
     public bool $statsOpen = false;
 
     public ?int $statsListingId = null;
+
+    public ?int $statsInstitutionId = null;
 
     public bool $listOpen = false;
 
@@ -92,6 +95,7 @@ class EmployerShow extends Component
     {
         if (! $open) {
             $this->statsListingId = null;
+            $this->statsInstitutionId = null;
             $this->listOpen = false;
             $this->listFilter = null;
         }
@@ -108,6 +112,17 @@ class EmployerShow extends Component
     {
         $this->employerListing($listingId);
         $this->statsListingId = $listingId;
+        $this->statsInstitutionId = null;
+        $this->listFilter = $hired ? 'accepted' : null;
+        $this->listOpen = $hired;
+        $this->statsOpen = true;
+    }
+
+    public function openCampusApplications(int $institutionId, bool $hired = false): void
+    {
+        $institution = $this->partnerCampus($institutionId);
+        $this->statsInstitutionId = $institution->id;
+        $this->statsListingId = null;
         $this->listFilter = $hired ? 'accepted' : null;
         $this->listOpen = $hired;
         $this->statsOpen = true;
@@ -115,7 +130,7 @@ class EmployerShow extends Component
 
     public function openApplicationList(string $filter): void
     {
-        if ($this->statsListingId === null || ! array_key_exists($filter, app(ApplicationBreakdown::class)->filters())) {
+        if (($this->statsListingId === null && $this->statsInstitutionId === null) || ! array_key_exists($filter, app(ApplicationBreakdown::class)->filters())) {
             abort(404);
         }
 
@@ -440,7 +455,7 @@ class EmployerShow extends Component
     {
         $term = trim($this->search);
 
-        return EmployerInstitution::query()
+        $rows = EmployerInstitution::query()
             ->where('employer_id', $this->employer->id)
             ->with('institution')
             ->when($term !== '', function ($query) use ($term): void {
@@ -450,6 +465,62 @@ class EmployerShow extends Component
             ->orderBy('status')
             ->latest('id')
             ->paginate($this->perPage);
+
+        $ids = $rows->getCollection()->pluck('institution_id')->filter()->unique()->values()->all();
+        $tallies = $this->campusApplicationTallies($ids);
+        $total = JobApplication::query()
+            ->whereHas('jobListing', fn ($listing) => $listing->where('employer_id', $this->employer->id))
+            ->count();
+
+        $rows->getCollection()->each(function (EmployerInstitution $row) use ($tallies, $total): void {
+            $row->setAttribute('campus_applications_count', $tallies[(int) $row->institution_id] ?? 0);
+            $row->setAttribute('applications_count', $total);
+        });
+
+        return $rows;
+    }
+
+    /**
+     * @param  list<int>  $institutionIds
+     * @return array<int, int>
+     */
+    protected function campusApplicationTallies(array $institutionIds): array
+    {
+        $institutionIds = array_map('intval', $institutionIds);
+
+        if ($institutionIds === []) {
+            return [];
+        }
+
+        $tallies = [];
+        $applications = JobApplication::query()
+            ->with('studentProfile.user')
+            ->whereHas('jobListing', fn ($listing) => $listing->where('employer_id', $this->employer->id))
+            ->whereHas('studentProfile', function ($profile) use ($institutionIds): void {
+                $profile->whereIn('institution_id', $institutionIds)
+                    ->orWhereHas('user', fn ($user) => $user->whereIn('institution_id', $institutionIds));
+            })
+            ->get(['id', 'status', 'student_profile_id']);
+
+        foreach ($applications as $application) {
+            $profile = $application->studentProfile;
+            $matched = array_unique(array_filter([
+                $profile?->institution_id,
+                $profile?->user?->institution_id,
+            ]));
+
+            foreach ($matched as $campusId) {
+                $campusId = (int) $campusId;
+
+                if (! in_array($campusId, $institutionIds, true)) {
+                    continue;
+                }
+
+                $tallies[$campusId] = ($tallies[$campusId] ?? 0) + 1;
+            }
+        }
+
+        return $tallies;
     }
 
     protected function instituteChoices(): Collection
@@ -506,17 +577,31 @@ class EmployerShow extends Component
      */
     protected function applicationStats(): ?array
     {
-        if (! $this->statsOpen || $this->statsListingId === null) {
+        if (! $this->statsOpen) {
             return null;
         }
 
-        $listing = $this->employerListing($this->statsListingId);
+        if ($this->statsListingId !== null) {
+            $listing = $this->employerListing($this->statsListingId);
 
-        return app(ApplicationBreakdown::class)->stats(
-            JobApplication::query()->where('job_listing_id', $listing->id),
-            $listing->title,
-            false,
-        );
+            return app(ApplicationBreakdown::class)->stats(
+                JobApplication::query()->where('job_listing_id', $listing->id),
+                $listing->title,
+                false,
+            );
+        }
+
+        if ($this->statsInstitutionId !== null) {
+            $institution = $this->partnerCampus($this->statsInstitutionId);
+
+            return app(ApplicationBreakdown::class)->stats(
+                $this->campusApplications($institution->id),
+                $institution->name,
+                false,
+            );
+        }
+
+        return null;
     }
 
     /**
@@ -524,16 +609,50 @@ class EmployerShow extends Component
      */
     protected function applicationList(): ?array
     {
-        if (! $this->listOpen || $this->listFilter === null || $this->statsListingId === null) {
+        if (! $this->listOpen || $this->listFilter === null) {
             return null;
         }
 
-        $listing = $this->employerListing($this->statsListingId);
+        if ($this->statsListingId !== null) {
+            $listing = $this->employerListing($this->statsListingId);
 
-        return app(ApplicationBreakdown::class)->list(
-            JobApplication::query()->where('job_listing_id', $listing->id),
-            $this->listFilter,
-        );
+            return app(ApplicationBreakdown::class)->list(
+                JobApplication::query()->where('job_listing_id', $listing->id),
+                $this->listFilter,
+            );
+        }
+
+        if ($this->statsInstitutionId !== null) {
+            $institution = $this->partnerCampus($this->statsInstitutionId);
+
+            return app(ApplicationBreakdown::class)->list(
+                $this->campusApplications($institution->id),
+                $this->listFilter,
+            );
+        }
+
+        return null;
+    }
+
+    protected function partnerCampus(int $institutionId): Institution
+    {
+        $linked = EmployerInstitution::query()
+            ->where('employer_id', $this->employer->id)
+            ->where('institution_id', $institutionId)
+            ->exists();
+
+        if (! $linked) {
+            abort(404);
+        }
+
+        return Institution::query()->whereKey($institutionId)->firstOrFail();
+    }
+
+    protected function campusApplications(int $institutionId): Builder
+    {
+        return JobApplication::query()
+            ->whereHas('jobListing', fn ($listing) => $listing->where('employer_id', $this->employer->id))
+            ->whereHas('studentProfile', fn ($profile) => $profile->forInstitution($institutionId));
     }
 
     protected function collaboration(int $id): EmployerInstitution

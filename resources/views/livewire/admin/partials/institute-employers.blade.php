@@ -27,11 +27,12 @@
         :empty-description="__('Collaboration requests and partnerships will show up here.')"
     >
         <x-slot:head>
-            <x-ui.data-table-th width="34%">{{ __('Employer') }}</x-ui.data-table-th>
-            <x-ui.data-table-th width="28%">{{ __('Contact') }}</x-ui.data-table-th>
-            <x-ui.data-table-th width="18%">{{ __('Company') }}</x-ui.data-table-th>
+            <x-ui.data-table-th width="28%">{{ __('Employer') }}</x-ui.data-table-th>
+            <x-ui.data-table-th width="24%">{{ __('Contact') }}</x-ui.data-table-th>
+            <x-ui.data-table-th width="16%">{{ __('Company') }}</x-ui.data-table-th>
             <x-ui.data-table-th width="16%">{{ __('Collaboration') }}</x-ui.data-table-th>
-            <x-ui.data-table-th align="right" width="14%">{{ __('Actions') }}</x-ui.data-table-th>
+            <x-ui.data-table-th align="right" width="12%">{{ __('Applications') }}</x-ui.data-table-th>
+            <x-ui.data-table-th align="right" width="12%">{{ __('Actions') }}</x-ui.data-table-th>
         </x-slot:head>
         <x-slot:body>
             @foreach ($employerRows as $row)
@@ -51,6 +52,18 @@
                     </x-ui.data-table-td>
                     <x-ui.data-table-td>
                         <x-ui.badge :tone="$row->status?->value === 'accepted' ? 'ink' : 'subtle'">{{ ucfirst((string) $row->status?->value) }}</x-ui.badge>
+                    </x-ui.data-table-td>
+                    <x-ui.data-table-td align="right">
+                        @if ($row->employer)
+                            <button
+                                type="button"
+                                wire:click="openEmployerApplications({{ $row->employer->id }})"
+                                class="inline-flex min-w-8 items-center justify-center whitespace-nowrap rounded-md border border-hairline bg-paper px-2 py-0.5 font-mono text-xs text-ink transition-colors hover:border-ink"
+                                aria-label="{{ __('Applications from this institute and all institutes for :name', ['name' => $row->employer->company_name]) }}"
+                            >{{ (int) $row->employer->campus_applications_count }}/{{ (int) $row->employer->applications_count }}</button>
+                        @else
+                            <span class="font-mono text-xs text-muted">0</span>
+                        @endif
                     </x-ui.data-table-td>
                     <x-ui.data-table-td align="right">
                         @if ($row->status?->value === 'accepted')
