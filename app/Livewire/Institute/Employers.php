@@ -312,6 +312,7 @@ class Employers extends Component
 
         return [
             'name' => $employer->company_name,
+            'intro' => __('Applications from your students to this employer, and who is working there now.'),
             'counts' => $counts,
             'current' => $placements->where('upcoming', false)->map($present)->values()->all(),
             'upcoming' => $placements->where('upcoming', true)->map($present)->values()->all(),

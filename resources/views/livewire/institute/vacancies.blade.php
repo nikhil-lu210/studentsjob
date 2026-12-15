@@ -62,12 +62,12 @@
         </x-slot:empty-action>
 
         <x-slot:head>
-            <x-ui.data-table-th width="26%">{{ __('Job') }}</x-ui.data-table-th>
-            <x-ui.data-table-th width="22%">{{ __('Company') }}</x-ui.data-table-th>
-            <x-ui.data-table-th width="18%">{{ __('Created by') }}</x-ui.data-table-th>
-            <x-ui.data-table-th width="10%">{{ __('Status') }}</x-ui.data-table-th>
-            <x-ui.data-table-th width="10%">{{ __('Deadline') }}</x-ui.data-table-th>
-            <x-ui.data-table-th align="right" width="14%">{{ __('Actions') }}</x-ui.data-table-th>
+            <x-ui.data-table-th width="28%">{{ __('Job') }}</x-ui.data-table-th>
+            <x-ui.data-table-th width="24%">{{ __('Company') }}</x-ui.data-table-th>
+            <x-ui.data-table-th width="12%">{{ __('Applications') }}</x-ui.data-table-th>
+            <x-ui.data-table-th width="12%">{{ __('Status') }}</x-ui.data-table-th>
+            <x-ui.data-table-th width="12%">{{ __('Deadline') }}</x-ui.data-table-th>
+            <x-ui.data-table-th align="right" width="12%">{{ __('Actions') }}</x-ui.data-table-th>
         </x-slot:head>
 
         <x-slot:body>
@@ -100,6 +100,9 @@
                         @else
                             <p class="truncate text-sm text-ink">{{ $listing->company_name }}</p>
                         @endif
+                        @if ($listing->creator?->name)
+                            <p class="mt-0.5 truncate text-xs text-muted">{{ $listing->creator->name }}</p>
+                        @endif
                         @if ($unregistered)
                             <p class="mt-1 font-mono text-[10px] uppercase tracking-wider text-muted">{{ __('Not registered in portal') }}</p>
                         @elseif ($listing->posted_by_institution_id)
@@ -107,7 +110,12 @@
                         @endif
                     </x-ui.data-table-td>
                     <x-ui.data-table-td>
-                        <p class="truncate text-sm text-ink">{{ $listing->creator?->name ?? '—' }}</p>
+                        <button
+                            type="button"
+                            wire:click="openApplicationStats({{ $listing->id }})"
+                            class="inline-flex items-center justify-center rounded-md border border-hairline bg-paper px-2 py-0.5 font-mono text-xs text-ink transition-colors hover:border-ink"
+                            aria-label="{{ __('Application stats for :name', ['name' => $listing->title]) }}"
+                        >{{ (int) ($listing->institution_applications_count ?? 0) }}/{{ (int) ($listing->applications_count ?? 0) }}</button>
                     </x-ui.data-table-td>
                     <x-ui.data-table-td>
                         <x-ui.badge
@@ -147,4 +155,6 @@
             @endforeach
         </x-slot:body>
     </x-ui.data-table>
+
+    @include('livewire.institute.partials.application-stats-modals')
 </div>

@@ -105,7 +105,7 @@
         <x-portal.modal wire:model="statsOpen" :title="$applicationStats['name']" maxWidth="max-w-xl">
             <p class="text-sm text-muted">{{ __('Applications submitted through the platform, and where this student is placed now.') }}</p>
 
-            <div class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <div class="mt-4 grid gap-3" style="grid-template-columns: repeat(4, minmax(0, 1fr))">
                 @foreach ($applicationStats['counts'] as $item)
                     <div class="rounded-xl border border-hairline px-3 py-3" wire:key="stat-{{ $item['label'] }}">
                         <p class="font-mono text-[10px] uppercase tracking-wider text-muted">{{ $item['label'] }}</p>
