@@ -13,6 +13,11 @@
             <p class="mt-1.5 max-w-2xl text-sm text-muted">{{ $institution->support_label ?: __('Career office') }} · {{ $institution->domain ?: __('No domain') }}</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
+            @foreach ($officers as $officer)
+                @if ($officer->banned_at === null && ! $officer->hasRole(\App\Enums\Role::Superadmin->value))
+                    <button type="button" wire:click="openImpersonate({{ $officer->id }})" class="inline-flex h-9 items-center justify-center rounded-lg border border-hairline bg-paper px-3.5 text-sm font-medium text-ink hover:border-ink">{{ __('Login as :name', ['name' => $officer->name]) }}</button>
+                @endif
+            @endforeach
             <button type="button" wire:click="openEdit" class="inline-flex items-center rounded-lg border border-hairline bg-paper px-3 py-2 font-mono text-[11px] text-ink hover:border-ink">{{ __('Edit') }}</button>
             <button type="button" wire:click="openAddEmployer" class="inline-flex items-center rounded-lg border border-hairline bg-paper px-3 py-2 font-mono text-[11px] text-ink hover:border-ink">{{ __('Add employer') }}</button>
             <button

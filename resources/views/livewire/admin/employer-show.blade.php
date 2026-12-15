@@ -13,7 +13,7 @@
         </div>
         <div class="flex flex-wrap items-center gap-2">
             @if ($employer->user && $employer->user->banned_at === null && ! $employer->user->hasRole(\App\Enums\Role::Superadmin->value))
-                <button type="button" wire:click="$set('impersonateOpen', true)" class="inline-flex items-center rounded-lg border border-hairline bg-paper px-3 py-2 font-mono text-[11px] text-ink hover:border-ink">{{ __('Login as :name', ['name' => $employer->user->name]) }}</button>
+                <button type="button" wire:click="$set('impersonateOpen', true)" class="inline-flex h-9 items-center justify-center rounded-lg border border-hairline bg-paper px-3.5 text-sm font-medium text-ink hover:border-ink">{{ __('Login as :name', ['name' => $employer->user->name]) }}</button>
             @endif
             <button type="button" wire:click="openEdit" class="inline-flex items-center rounded-lg border border-hairline bg-paper px-3 py-2 font-mono text-[11px] text-ink hover:border-ink">{{ __('Edit') }}</button>
             <button type="button" wire:click="openAddInstitute" class="inline-flex items-center rounded-lg border border-hairline bg-paper px-3 py-2 font-mono text-[11px] text-ink hover:border-ink">{{ __('Add institute') }}</button>

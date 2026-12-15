@@ -392,7 +392,7 @@ class InstituteShow extends Component
             [
                 'institution' => $this->institution,
                 'tab' => $tab,
-                'officers' => $tab === 'overview' ? $this->officers() : collect(),
+                'officers' => $this->officers(),
                 'cohort' => $tab === 'overview' ? app(InstitutionCohortStats::class)->forInstitution($this->institution) : null,
                 'partnerCount' => EmployerInstitution::query()
                     ->where('institution_id', $this->institution->id)
@@ -426,7 +426,7 @@ class InstituteShow extends Component
             ->role(Role::Institute->value)
             ->where('institution_id', $this->institution->id)
             ->orderBy('name')
-            ->get(['id', 'name', 'email']);
+            ->get(['id', 'name', 'email', 'banned_at']);
     }
 
     protected function studentRows()

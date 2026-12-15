@@ -3,7 +3,11 @@
 namespace Tests\Feature\Admin;
 
 use App\Enums\Role;
+use App\Livewire\Admin\EmployerShow;
+use App\Livewire\Admin\InstituteShow;
 use App\Livewire\Admin\StudentShow;
+use App\Models\Employer;
+use App\Models\Institution;
 use App\Models\StudentProfile;
 use App\Models\User;
 use App\Support\Auth\Impersonation;
@@ -52,6 +56,55 @@ class ImpersonationTest extends TestCase
 
         $this->assertAuthenticatedAs($admin);
         $this->assertFalse(session()->has(Impersonation::SESSION_KEY));
+    }
+
+    public function test_superadmin_can_confirm_login_as_an_employer_and_an_institute_officer(): void
+    {
+        RoleModel::findOrCreate(Role::Superadmin->value);
+        RoleModel::findOrCreate(Role::Employer->value);
+        RoleModel::findOrCreate(Role::Institute->value);
+
+        $admin = User::factory()->create();
+        $admin->assignRole(Role::Superadmin->value);
+
+        $employer = Employer::factory()->approved()->create();
+        $employer->user->update(['name' => 'Harbour Contact']);
+
+        $institution = Institution::factory()->create();
+        $officer = User::factory()->create([
+            'name' => 'Career Desk',
+            'institution_id' => $institution->id,
+        ]);
+        $officer->assignRole(Role::Institute->value);
+
+        Livewire::actingAs($admin)
+            ->test(EmployerShow::class, ['employer' => $employer])
+            ->assertSee('Login as Harbour Contact')
+            ->set('impersonateOpen', true)
+            ->assertSee('Are you sure you want to log in as Harbour Contact?');
+
+        Livewire::actingAs($admin)
+            ->test(InstituteShow::class, ['institution' => $institution])
+            ->assertSee('Login as Career Desk')
+            ->call('openImpersonate', $officer->id)
+            ->assertSet('impersonateOpen', true)
+            ->assertSee('Are you sure you want to log in as Career Desk?');
+
+        $this->actingAs($admin)
+            ->post(route('admin.impersonate', $employer->user))
+            ->assertRedirect(route('employer.overview'));
+
+        $this->assertAuthenticatedAs($employer->user);
+
+        auth()->logout();
+        session()->forget(Impersonation::SESSION_KEY);
+
+        $this->actingAs($admin)
+            ->post(route('admin.impersonate', $officer))
+            ->assertRedirect(route('institute.overview'));
+
+        $this->assertAuthenticatedAs($officer);
+        $this->assertSame($admin->id, session(Impersonation::SESSION_KEY));
     }
 
     public function test_a_student_cannot_impersonate_and_a_superadmin_cannot_open_another_superadmin(): void

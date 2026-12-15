@@ -53,6 +53,9 @@
             <p class="mt-1.5 max-w-2xl text-sm text-muted"><?php echo e($employer->user?->email ?: __('No login')); ?></p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
+            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($employer->user && $employer->user->banned_at === null && ! $employer->user->hasRole(\App\Enums\Role::Superadmin->value)): ?>
+                <button type="button" wire:click="$set('impersonateOpen', true)" class="inline-flex h-9 items-center justify-center rounded-lg border border-hairline bg-paper px-3.5 text-sm font-medium text-ink hover:border-ink"><?php echo e(__('Login as :name', ['name' => $employer->user->name])); ?></button>
+            <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
             <button type="button" wire:click="openEdit" class="inline-flex items-center rounded-lg border border-hairline bg-paper px-3 py-2 font-mono text-[11px] text-ink hover:border-ink"><?php echo e(__('Edit')); ?></button>
             <button type="button" wire:click="openAddInstitute" class="inline-flex items-center rounded-lg border border-hairline bg-paper px-3 py-2 font-mono text-[11px] text-ink hover:border-ink"><?php echo e(__('Add institute')); ?></button>
             <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if (! ($employer->isApproved())): ?>
@@ -104,6 +107,31 @@
     <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
 
     <?php echo $__env->make('livewire.admin.partials.application-stats-modals', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
+
+    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($employer->user): ?>
+        <?php if (isset($component)) { $__componentOriginal319bcb1403703e90ade3e97a190645a4 = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginal319bcb1403703e90ade3e97a190645a4 = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.admin.impersonate-modal','data' => ['user' => $employer->user]] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component->withName('admin.impersonate-modal'); ?>
+<?php if ($component->shouldRender()): ?>
+<?php $__env->startComponent($component->resolveView(), $component->data()); ?>
+<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
+<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
+<?php endif; ?>
+<?php $component->withAttributes(['user' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($employer->user)]); ?>
+<?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::processComponentKey($component); ?>
+
+<?php echo $__env->renderComponent(); ?>
+<?php endif; ?>
+<?php if (isset($__attributesOriginal319bcb1403703e90ade3e97a190645a4)): ?>
+<?php $attributes = $__attributesOriginal319bcb1403703e90ade3e97a190645a4; ?>
+<?php unset($__attributesOriginal319bcb1403703e90ade3e97a190645a4); ?>
+<?php endif; ?>
+<?php if (isset($__componentOriginal319bcb1403703e90ade3e97a190645a4)): ?>
+<?php $component = $__componentOriginal319bcb1403703e90ade3e97a190645a4; ?>
+<?php unset($__componentOriginal319bcb1403703e90ade3e97a190645a4); ?>
+<?php endif; ?>
+    <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
 
     <?php if (isset($component)) { $__componentOriginald2dd5680f95acb63f2bf356a716472a8 = $component; } ?>
 <?php if (isset($attributes)) { $__attributesOriginald2dd5680f95acb63f2bf356a716472a8 = $attributes; } ?>
