@@ -4,8 +4,7 @@ namespace App\Livewire\Admin;
 
 use App\Livewire\Concerns\InteractsWithPortal;
 use App\Livewire\Concerns\WithSearchableTable;
-use App\Support\Demo\DemoCatalog;
-use Illuminate\Support\Collection;
+use App\Models\Institution;
 use Livewire\Component;
 
 class Institutes extends Component
@@ -15,67 +14,47 @@ class Institutes extends Component
 
     public string $filter = 'all';
 
-    public bool $drawerOpen = false;
-
-    public bool $modalOpen = false;
-
-    public ?string $selectedId = null;
-
     public function mount(): void
     {
-        $this->filter = (string) request()->query('filter', request()->query('section', request()->query('action', 'all')));
-
-        if (in_array($this->filter, ['create', 'onboard'], true)) {
-            $this->modalOpen = true;
-        }
-    }
-
-    public function updatedFilter(): void
-    {
-        $this->resetPage();
-    }
-
-    public function openDrawer(?string $id = null): void
-    {
-        $this->selectedId = $id;
-        $this->drawerOpen = true;
-    }
-
-    public function openModal(): void
-    {
-        $this->modalOpen = true;
+        $filter = (string) request()->query('filter', 'all');
+        $this->filter = in_array($filter, ['all', 'active', 'inactive'], true) ? $filter : 'all';
     }
 
     public function render()
     {
-        $all = collect(DemoCatalog::institutes());
         $term = trim($this->search);
 
-        $filtered = $all
-            ->when($this->filter === 'pending', fn (Collection $items) => $items->where('status', 'pending'))
-            ->when($this->filter === 'active', fn (Collection $items) => $items->where('status', 'active'))
-            ->when($term !== '', function (Collection $items) use ($term): Collection {
-                $needle = mb_strtolower($term);
-
-                return $items->filter(function (array $institute) use ($needle): bool {
-                    return str_contains(mb_strtolower($institute['name'] ?? ''), $needle)
-                        || str_contains(mb_strtolower($institute['id'] ?? ''), $needle);
+        $institutions = Institution::query()
+            ->withCount('students')
+            ->when($this->filter === 'active', fn ($query) => $query->where('is_active', true))
+            ->when($this->filter === 'inactive', fn ($query) => $query->where('is_active', false))
+            ->when($term !== '', function ($query) use ($term): void {
+                $like = '%'.$term.'%';
+                $query->where(function ($inner) use ($like): void {
+                    $inner->where('name', 'like', $like)
+                        ->orWhere('domain', 'like', $like)
+                        ->orWhere('support_email', 'like', $like);
                 });
-            });
-
-        $institutes = $this->paginateCollection($filtered);
-        $selected = $this->selectedId ? $all->firstWhere('id', $this->selectedId) : null;
+            })
+            ->orderBy('name')
+            ->paginate($this->perPage);
 
         return $this->portalView(
             'livewire.admin.institutes',
-            'institutes',
+            $this->navKey(),
             'Institutes',
-            'Institutes Workspace',
-            [
-                'institutes' => $institutes,
-                'selected' => $selected,
-            ],
-            'Platform Root',
+            'All Institutes',
+            ['institutions' => $institutions],
+            'Super Admin',
         );
+    }
+
+    protected function navKey(): string
+    {
+        return match ($this->filter) {
+            'active' => 'institutes-active',
+            'inactive' => 'institutes-inactive',
+            default => 'institutes',
+        };
     }
 }

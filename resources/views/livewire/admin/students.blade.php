@@ -1,27 +1,19 @@
 <div class="mx-auto w-full max-w-7xl space-y-5">
-    <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div class="min-w-0">
-            <span class="font-mono text-xs uppercase tracking-wider text-muted">{{ __('Cross-Institute Identity Graph') }}</span>
-            <h1 class="mt-1 text-2xl font-semibold tracking-tight text-ink">{{ __('Students & Alumni Directory') }}</h1>
-        </div>
-    </div>
-
-    <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <x-ui.stat :label="__('Term-Time Enrolled')" :value="(string) $allStudents->where('filter', 'term-time')->count()" :hint="__('≤20h/wk guardrail active')" />
-        <x-ui.stat :label="__('Alumni / PSW')" :value="(string) $allStudents->where('filter', 'alumni')->count()" :hint="__('Unrestricted work-right cohort')" />
-        <x-ui.stat :label="__('Total Network Users')" :value="(string) $allStudents->count()" :hint="__('SIS-attested identities')" />
+    <div class="min-w-0">
+        <h1 class="text-2xl font-semibold tracking-tight text-ink">{{ __('All students') }}</h1>
+        <p class="mt-1.5 max-w-2xl text-sm text-muted">{{ __('Students and alumni registered with a career office. Identity numbers stay hidden.') }}</p>
     </div>
 
     <x-ui.data-table
         class="w-full"
         :paginator="$students"
-        :search-placeholder="__('Search user, cohort, or node ID…')"
+        :search-placeholder="__('Search name, email, student ID, or institution')"
         :empty-title="__('No students found')"
-        :empty-description="__('Try another cohort filter or clear search.')"
+        :empty-description="__('Try another filter or clear the search.')"
     >
         <x-slot:filters>
-            <div class="inline-flex rounded-lg border border-hairline bg-paper p-0.5">
-                @foreach (['all' => __('All verified'), 'term-time' => __('Term-time'), 'alumni' => __('Alumni / PSW')] as $key => $label)
+            <div class="inline-flex flex-wrap rounded-lg border border-hairline bg-paper p-0.5">
+                @foreach (['all' => __('All'), 'pending' => __('Pending documents'), 'alumni' => __('Alumni')] as $key => $label)
                     <button
                         type="button"
                         wire:click="$set('filter', '{{ $key }}')"
@@ -34,31 +26,34 @@
                 @endforeach
             </div>
         </x-slot:filters>
-
         <x-slot:head>
-            <x-ui.data-table-th width="30%">{{ __('User') }}</x-ui.data-table-th>
-            <x-ui.data-table-th width="28%">{{ __('Cohort') }}</x-ui.data-table-th>
-            <x-ui.data-table-th width="24%">{{ __('Work authorization') }}</x-ui.data-table-th>
-            <x-ui.data-table-th align="right" width="18%">{{ __('Seal') }}</x-ui.data-table-th>
+            <x-ui.data-table-th width="28%">{{ __('Student') }}</x-ui.data-table-th>
+            <x-ui.data-table-th width="24%">{{ __('Institution') }}</x-ui.data-table-th>
+            <x-ui.data-table-th width="24%">{{ __('Programme') }}</x-ui.data-table-th>
+            <x-ui.data-table-th width="24%">{{ __('Documents') }}</x-ui.data-table-th>
         </x-slot:head>
-
         <x-slot:body>
             @foreach ($students as $student)
-                <tr class="transition-colors hover:bg-subtle" wire:key="admin-student-{{ $student['id'] }}">
+                <tr class="transition-colors hover:bg-subtle" wire:key="admin-student-{{ $student->id }}">
                     <x-ui.data-table-td>
-                        <div class="min-w-0">
-                            <p class="truncate font-medium text-ink">{{ $student['name'] }}</p>
-                            <p class="mt-0.5 font-mono text-[11px] text-muted">{{ $student['id'] }}</p>
+                        <p class="text-sm font-medium text-ink">{{ $student->user?->name ?? '—' }}</p>
+                        <p class="mt-0.5 font-mono text-[11px] text-muted">{{ $student->student_id ?: '—' }}</p>
+                    </x-ui.data-table-td>
+                    <x-ui.data-table-td>
+                        <span class="text-sm text-ink">{{ $student->institution?->name ?? '—' }}</span>
+                    </x-ui.data-table-td>
+                    <x-ui.data-table-td>
+                        <span class="text-sm text-ink">{{ $student->program?->name ?? __('Programme not set') }}</span>
+                    </x-ui.data-table-td>
+                    <x-ui.data-table-td>
+                        <div class="flex flex-wrap gap-1.5">
+                            <x-ui.badge :tone="$student->documents_status?->value === 'approved' ? 'ink' : 'subtle'">
+                                {{ ucfirst((string) ($student->documents_status?->value ?? 'pending')) }}
+                            </x-ui.badge>
+                            @if ($student->user?->hasRole('alumni'))
+                                <x-ui.badge tone="subtle">{{ __('Alumni') }}</x-ui.badge>
+                            @endif
                         </div>
-                    </x-ui.data-table-td>
-                    <x-ui.data-table-td muted>
-                        <span class="text-xs">{{ $student['cohort'] }}</span>
-                    </x-ui.data-table-td>
-                    <x-ui.data-table-td>
-                        <span class="font-mono text-xs">{{ $student['hours'] }}</span>
-                    </x-ui.data-table-td>
-                    <x-ui.data-table-td align="right">
-                        <x-ui.badge tone="ink">{{ __('Verified') }}</x-ui.badge>
                     </x-ui.data-table-td>
                 </tr>
             @endforeach

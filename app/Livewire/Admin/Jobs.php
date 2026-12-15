@@ -20,7 +20,9 @@ class Jobs extends Component
 
     public function mount(): void
     {
-        $this->filter = (string) request()->query('filter', 'published');
+        $filter = (string) request()->query('filter', 'published');
+        $allowed = ['all', 'published', 'paused', 'closed', 'draft', 'reported'];
+        $this->filter = in_array($filter, $allowed, true) ? $filter : 'published';
     }
 
     public function updatedFilter(): void
@@ -69,14 +71,24 @@ class Jobs extends Component
 
         return $this->portalView(
             'livewire.admin.jobs',
-            'jobs',
+            $this->navKey(),
             'Jobs',
-            'Jobs Workspace',
+            'Jobs',
             [
                 'listings' => $listings,
                 'encoder' => $encoder,
             ],
-            'Platform Root',
+            'Super Admin',
         );
+    }
+
+    protected function navKey(): string
+    {
+        return match ($this->filter) {
+            'published' => 'jobs-published',
+            'paused' => 'jobs-paused',
+            'reported' => 'jobs-reported',
+            default => 'jobs',
+        };
     }
 }

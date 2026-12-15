@@ -22,7 +22,7 @@ $demos = [
         '/dashboard', '/institute', '/institute/employers', '/institute/jobs', '/institute/registry', '/institute/audit',
     ],
     'admin@studentsjob.work' => [
-        '/dashboard', '/admin', '/admin/institutes', '/admin/employers', '/admin/students', '/admin/jobs', '/admin/governance',
+        '/dashboard', '/admin', '/admin/institutes', '/admin/employers', '/admin/students', '/admin/jobs',
     ],
 ];
 

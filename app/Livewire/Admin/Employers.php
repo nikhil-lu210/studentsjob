@@ -99,14 +99,25 @@ class Employers extends Component
 
         return $this->portalView(
             'livewire.admin.employers',
-            'employers',
+            $this->navKey(),
             'Employers',
-            'Employers Workspace',
+            'Employers',
             [
                 'employers' => $employers,
                 'selected' => $selected,
             ],
-            'Platform Root',
+            'Super Admin',
         );
+    }
+
+    protected function navKey(): string
+    {
+        return match ($this->filter) {
+            'pending' => 'employers-pending',
+            'approved' => 'employers-approved',
+            'rejected' => 'employers-rejected',
+            'suspended' => 'employers-suspended',
+            default => 'employers',
+        };
     }
 }

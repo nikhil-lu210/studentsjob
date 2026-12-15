@@ -13,7 +13,7 @@
     >
         <x-slot:filters>
             <div class="inline-flex flex-wrap rounded-lg border border-hairline bg-paper p-0.5">
-                @foreach (['published' => __('Live'), 'reported' => __('Reported'), 'paused' => __('Paused'), 'all' => __('All')] as $key => $label)
+                @foreach (['published' => __('Active'), 'reported' => __('Reported'), 'paused' => __('Paused'), 'all' => __('All')] as $key => $label)
                     <button
                         type="button"
                         wire:click="$set('filter', '{{ $key }}')"
