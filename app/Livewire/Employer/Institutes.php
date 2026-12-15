@@ -86,7 +86,17 @@ class Institutes extends Component
                 $collaboration->when($employerId === null, fn ($query) => $query->whereRaw('1 = 0'))
                     ->when($employerId !== null, fn ($query) => $query->where('employer_id', $employerId));
             }])
-            ->withCount(['students as applicant_count' => fn ($students) => $students->appliedToEmployer($employerId)])
+            ->select('institutions.*')
+            ->selectSub(
+                JobApplication::query()
+                    ->selectRaw('count(*)')
+                    ->whereHas('jobListing', fn ($listing) => $listing->where('employer_id', $employerId ?? 0))
+                    ->whereHas('studentProfile', function ($profile): void {
+                        $profile->whereColumn('student_profiles.institution_id', 'institutions.id')
+                            ->orWhereHas('user', fn ($user) => $user->whereColumn('users.institution_id', 'institutions.id'));
+                    }),
+                'applicant_count',
+            )
             ->when($term !== '', function ($query) use ($term): void {
                 $like = '%'.$term.'%';
                 $query->where(function ($inner) use ($like): void {

@@ -100,6 +100,14 @@ class EmployerCollaborationJobVisibilityTest extends TestCase
             'student_profile_id' => $casaStudent->studentProfile->id,
             'job_listing_id' => $listing->id,
         ]);
+        $second = JobListing::factory()->published()->create([
+            'employer_id' => $employer->id,
+            'title' => 'Cafe attendant',
+        ]);
+        JobApplication::factory()->create([
+            'student_profile_id' => $casaStudent->studentProfile->id,
+            'job_listing_id' => $second->id,
+        ]);
         JobApplication::factory()->create([
             'student_profile_id' => $ucyStudent->studentProfile->id,
             'job_listing_id' => $listing->id,
@@ -107,6 +115,11 @@ class EmployerCollaborationJobVisibilityTest extends TestCase
 
         Livewire::actingAs($employerUser)
             ->test(Institutes::class)
+            ->assertViewHas('institutions', function ($page) use ($campus) {
+                $row = collect($page->items())->firstWhere('id', $campus->id);
+
+                return $row !== null && (int) $row->applicant_count === 2;
+            })
             ->call('openApplicationStats', $campus->id)
             ->assertSee('Casa College')
             ->assertSee('Applications from this institution to your jobs.')
