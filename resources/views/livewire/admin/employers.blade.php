@@ -39,7 +39,7 @@
                 <tr class="transition-colors hover:bg-subtle" wire:key="admin-employer-{{ $employer->id }}">
                     <x-ui.data-table-td>
                         <div class="min-w-0">
-                            <p class="truncate font-medium text-ink">{{ $employer->company_name }}</p>
+                            <x-ui.entity-link :href="route('admin.employers.show', $employer)" class="truncate font-medium">{{ $employer->company_name }}</x-ui.entity-link>
                             <p class="mt-0.5 font-mono text-[11px] text-muted">{{ $employer->registration_id }}</p>
                         </div>
                     </x-ui.data-table-td>
@@ -52,10 +52,13 @@
                         </x-ui.badge>
                     </x-ui.data-table-td>
                     <x-ui.data-table-td align="right">
-                        <x-ui.data-table-action
-                            type="button"
-                            wire:click="openDrawer({{ $employer->id }})"
-                        >{{ __('Review') }}</x-ui.data-table-action>
+                        <div class="inline-flex items-center justify-end gap-2">
+                            <x-ui.data-table-action as="a" wire:navigate :href="route('admin.employers.show', $employer)">{{ __('View') }}</x-ui.data-table-action>
+                            <x-ui.data-table-action
+                                type="button"
+                                wire:click="openDrawer({{ $employer->id }})"
+                            >{{ __('Review') }}</x-ui.data-table-action>
+                        </div>
                     </x-ui.data-table-td>
                 </tr>
             @endforeach

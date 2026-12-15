@@ -1,0 +1,40 @@
+<div class="space-y-3">
+    <p class="text-sm text-muted">{{ __('Campuses connected to this company. Remove ends an accepted partnership.') }}</p>
+    <x-ui.data-table
+        :paginator="$collaborations"
+        :search-placeholder="__('Search campus or domain')"
+        :empty-title="__('No campuses yet')"
+        :empty-description="__('Add an institute to start a partnership.')"
+    >
+        <x-slot:head>
+            <x-ui.data-table-th width="40%">{{ __('Institute') }}</x-ui.data-table-th>
+            <x-ui.data-table-th width="30%">{{ __('Domain') }}</x-ui.data-table-th>
+            <x-ui.data-table-th width="16%">{{ __('Collaboration') }}</x-ui.data-table-th>
+            <x-ui.data-table-th align="right" width="14%">{{ __('Actions') }}</x-ui.data-table-th>
+        </x-slot:head>
+        <x-slot:body>
+            @foreach ($collaborations as $row)
+                <tr class="transition-colors hover:bg-subtle" wire:key="admin-employer-campus-{{ $row->id }}">
+                    <x-ui.data-table-td>
+                        @if ($row->institution)
+                            <x-ui.entity-link :href="route('admin.institutes.show', $row->institution)" class="text-sm font-medium">{{ $row->institution->name }}</x-ui.entity-link>
+                        @else
+                            <p class="text-sm font-medium text-ink">—</p>
+                        @endif
+                    </x-ui.data-table-td>
+                    <x-ui.data-table-td>
+                        <span class="text-sm text-ink">{{ $row->institution?->domain ?: '—' }}</span>
+                    </x-ui.data-table-td>
+                    <x-ui.data-table-td>
+                        <x-ui.badge :tone="$row->status?->value === 'accepted' ? 'ink' : 'subtle'">{{ ucfirst((string) $row->status?->value) }}</x-ui.badge>
+                    </x-ui.data-table-td>
+                    <x-ui.data-table-td align="right">
+                        @if ($row->status?->value === 'accepted')
+                            <button type="button" wire:click="openEndCollaboration({{ $row->id }})" class="inline-flex items-center rounded-md border border-hairline px-2.5 py-1.5 font-mono text-[11px] text-ink hover:border-ink">{{ __('Remove') }}</button>
+                        @endif
+                    </x-ui.data-table-td>
+                </tr>
+            @endforeach
+        </x-slot:body>
+    </x-ui.data-table>
+</div>

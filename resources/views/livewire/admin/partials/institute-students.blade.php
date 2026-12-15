@@ -40,7 +40,7 @@
             @foreach ($students as $student)
                 <tr class="transition-colors hover:bg-subtle" wire:key="admin-campus-student-{{ $student['id'] }}">
                     <x-ui.data-table-td>
-                        <p class="text-sm font-medium text-ink">{{ $student['name'] }}</p>
+                        <x-ui.entity-link :href="route('admin.students.show', $student['id'])" class="text-sm font-medium">{{ $student['name'] }}</x-ui.entity-link>
                         <p class="mt-0.5 text-xs text-muted">{{ $student['email'] }}</p>
                         <p class="mt-0.5 font-mono text-[11px] text-muted">{{ $student['student_id'] }}</p>
                     </x-ui.data-table-td>

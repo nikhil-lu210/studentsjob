@@ -23,7 +23,7 @@
                 @foreach ($pendingEmployers as $employer)
                     <li class="flex items-center justify-between gap-3 py-3" wire:key="pending-employer-{{ $employer->id }}">
                         <div class="min-w-0">
-                            <p class="truncate text-sm font-medium text-ink">{{ $employer->company_name }}</p>
+                            <x-ui.entity-link :href="route('admin.employers.show', $employer)" class="truncate text-sm font-medium">{{ $employer->company_name }}</x-ui.entity-link>
                             <p class="mt-0.5 truncate text-xs text-muted">{{ $employer->user?->email }}</p>
                         </div>
                         <a href="{{ route('admin.employers', ['filter' => 'pending']) }}" wire:navigate class="shrink-0 font-mono text-[11px] text-ink underline decoration-hairline underline-offset-2">{{ __('Review') }}</a>

@@ -37,7 +37,11 @@
             @foreach ($employerRows as $row)
                 <tr class="transition-colors hover:bg-subtle" wire:key="admin-campus-employer-{{ $row->id }}">
                     <x-ui.data-table-td>
-                        <p class="text-sm font-medium text-ink">{{ $row->employer?->company_name ?: '—' }}</p>
+                        @if ($row->employer)
+                            <x-ui.entity-link :href="route('admin.employers.show', $row->employer)" class="text-sm font-medium">{{ $row->employer->company_name }}</x-ui.entity-link>
+                        @else
+                            <p class="text-sm font-medium text-ink">—</p>
+                        @endif
                     </x-ui.data-table-td>
                     <x-ui.data-table-td>
                         <span class="text-sm text-ink">{{ $row->employer?->user?->email ?: '—' }}</span>

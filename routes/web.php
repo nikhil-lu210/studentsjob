@@ -2,11 +2,13 @@
 
 use App\Http\Controllers\DashboardRedirectController;
 use App\Http\Controllers\Student\DocumentController;
+use App\Livewire\Admin\EmployerShow as AdminEmployerShow;
 use App\Livewire\Admin\Employers as AdminEmployers;
 use App\Livewire\Admin\InstituteShow as AdminInstituteShow;
 use App\Livewire\Admin\Institutes as AdminInstitutes;
 use App\Livewire\Admin\Jobs as AdminJobs;
 use App\Livewire\Admin\Overview as AdminOverview;
+use App\Livewire\Admin\StudentShow as AdminStudentShow;
 use App\Livewire\Admin\Students as AdminStudents;
 use App\Livewire\Employer\Applicants as EmployerApplicants;
 use App\Livewire\Employer\Applications as EmployerApplications;
@@ -147,7 +149,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::livewire('/institutes', AdminInstitutes::class)->name('institutes');
         Route::livewire('/institutes/{institution}', AdminInstituteShow::class)->name('institutes.show');
         Route::livewire('/employers', AdminEmployers::class)->name('employers');
+        Route::livewire('/employers/{employer}', AdminEmployerShow::class)->name('employers.show');
         Route::livewire('/students', AdminStudents::class)->name('students');
+        Route::livewire('/students/{profile}', AdminStudentShow::class)->name('students.show');
         Route::livewire('/jobs', AdminJobs::class)->name('jobs');
     });
 });

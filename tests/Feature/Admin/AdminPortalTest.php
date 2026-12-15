@@ -5,7 +5,9 @@ namespace Tests\Feature\Admin;
 use App\Enums\ApplicationStatus;
 use App\Enums\EmployerInstitutionStatus;
 use App\Enums\Role;
+use App\Livewire\Admin\EmployerShow;
 use App\Livewire\Admin\InstituteShow;
+use App\Livewire\Admin\StudentShow;
 use App\Livewire\Admin\Institutes;
 use App\Livewire\Admin\Overview;
 use App\Models\Employer;
@@ -123,7 +125,13 @@ class AdminPortalTest extends TestCase
             ->assertSee('Inactive')
             ->set('tab', 'students')
             ->assertSee($student->name)
-            ->assertSee('Ban');
+            ->assertSee('Ban')
+            ->assertSee(route('admin.students.show', $profile), false);
+
+        Livewire::actingAs($admin)
+            ->test(StudentShow::class, ['profile' => $profile])
+            ->assertSee($student->name)
+            ->assertSee('Casa College');
     }
 
     public function test_superadmin_can_edit_an_institute_ban_a_student_and_manage_partners(): void
@@ -195,5 +203,66 @@ class AdminPortalTest extends TestCase
             ->call('unbanStudent', $profile->id);
 
         $this->assertNull($student->fresh()->banned_at);
+    }
+
+    public function test_superadmin_can_edit_an_employer_and_manage_its_campuses(): void
+    {
+        Notification::fake();
+        RoleModel::findOrCreate(Role::Superadmin->value);
+        RoleModel::findOrCreate(Role::Student->value);
+
+        $admin = User::factory()->create();
+        $admin->assignRole(Role::Superadmin->value);
+        $employer = Employer::factory()->approved()->create(['company_name' => 'Harbour View Cafe']);
+        $institution = Institution::factory()->create(['name' => 'Casa College', 'is_active' => true]);
+
+        Livewire::actingAs($admin)
+            ->test(EmployerShow::class, ['employer' => $employer])
+            ->assertSee('Edit')
+            ->assertSee('Add institute')
+            ->assertSee('Ban')
+            ->call('openEdit')
+            ->set('editName', 'Harbour Bakery')
+            ->call('saveEmployer')
+            ->assertSee('Harbour Bakery');
+
+        $this->assertSame('Harbour Bakery', $employer->fresh()->company_name);
+
+        Livewire::actingAs($admin)
+            ->test(EmployerShow::class, ['employer' => $employer->fresh()])
+            ->call('openAddInstitute')
+            ->call('startCollaboration', $institution->id);
+
+        $collaboration = EmployerInstitution::query()
+            ->where('employer_id', $employer->id)
+            ->where('institution_id', $institution->id)
+            ->first();
+        $this->assertSame(EmployerInstitutionStatus::Accepted, $collaboration->status);
+
+        Livewire::actingAs($admin)
+            ->test(EmployerShow::class, ['employer' => $employer->fresh()])
+            ->set('tab', 'institutes')
+            ->call('openEndCollaboration', $collaboration->id)
+            ->set('endReason', 'Partnership ended by the platform.')
+            ->call('endCollaboration');
+
+        $this->assertSame(EmployerInstitutionStatus::Ended, $collaboration->fresh()->status);
+
+        $login = $employer->user;
+
+        Livewire::actingAs($admin)
+            ->test(EmployerShow::class, ['employer' => $employer->fresh()])
+            ->call('openBan')
+            ->set('decisionReason', 'Repeated misuse of the platform.')
+            ->call('banAccount');
+
+        $this->assertNotNull($login->fresh()->banned_at);
+
+        auth()->logout();
+
+        $this->post(route('login'), [
+            'email' => $login->email,
+            'password' => 'password',
+        ])->assertSessionHasErrors('email');
     }
 }

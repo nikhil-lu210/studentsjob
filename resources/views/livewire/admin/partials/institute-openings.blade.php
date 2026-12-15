@@ -40,7 +40,11 @@
                         <p class="text-sm font-medium text-ink">{{ $opening->title }}</p>
                     </x-ui.data-table-td>
                     <x-ui.data-table-td>
-                        <span class="text-sm text-ink">{{ $opening->company_name ?: ($opening->employer?->company_name ?: '—') }}</span>
+                        @if ($opening->employer)
+                            <x-ui.entity-link :href="route('admin.employers.show', $opening->employer)" class="text-sm">{{ $opening->company_name ?: $opening->employer->company_name }}</x-ui.entity-link>
+                        @else
+                            <span class="text-sm text-ink">{{ $opening->company_name ?: '—' }}</span>
+                        @endif
                     </x-ui.data-table-td>
                     <x-ui.data-table-td>
                         <x-ui.badge :tone="$opening->lifecycle_status?->value === 'published' ? 'ink' : 'subtle'">{{ $opening->lifecycle_status?->label() }}</x-ui.badge>

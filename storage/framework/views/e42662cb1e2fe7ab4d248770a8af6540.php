@@ -230,7 +230,29 @@
 <?php $component->withAttributes(['align' => 'right']); ?>
 <?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::processComponentKey($component); ?>
 
-                        <?php if (isset($component)) { $__componentOriginalad8900b65d3b5b6fd7d8578b1465735c = $component; } ?>
+                        <div class="inline-flex items-center justify-end gap-2">
+                            <?php if (isset($component)) { $__componentOriginalad8900b65d3b5b6fd7d8578b1465735c = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginalad8900b65d3b5b6fd7d8578b1465735c = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.ui.data-table-action','data' => ['as' => 'a','wire:navigate' => true,'href' => route('admin.employers.show', $employer)]] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component->withName('ui.data-table-action'); ?>
+<?php if ($component->shouldRender()): ?>
+<?php $__env->startComponent($component->resolveView(), $component->data()); ?>
+<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
+<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
+<?php endif; ?>
+<?php $component->withAttributes(['as' => 'a','wire:navigate' => true,'href' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute(route('admin.employers.show', $employer))]); ?>
+<?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::processComponentKey($component); ?>
+<?php echo e(__('View')); ?> <?php echo $__env->renderComponent(); ?>
+<?php endif; ?>
+<?php if (isset($__attributesOriginalad8900b65d3b5b6fd7d8578b1465735c)): ?>
+<?php $attributes = $__attributesOriginalad8900b65d3b5b6fd7d8578b1465735c; ?>
+<?php unset($__attributesOriginalad8900b65d3b5b6fd7d8578b1465735c); ?>
+<?php endif; ?>
+<?php if (isset($__componentOriginalad8900b65d3b5b6fd7d8578b1465735c)): ?>
+<?php $component = $__componentOriginalad8900b65d3b5b6fd7d8578b1465735c; ?>
+<?php unset($__componentOriginalad8900b65d3b5b6fd7d8578b1465735c); ?>
+<?php endif; ?>
+                            <?php if (isset($component)) { $__componentOriginalad8900b65d3b5b6fd7d8578b1465735c = $component; } ?>
 <?php if (isset($attributes)) { $__attributesOriginalad8900b65d3b5b6fd7d8578b1465735c = $attributes; } ?>
 <?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.ui.data-table-action','data' => ['type' => 'button','wire:click' => 'openDrawer('.e($employer->id).')']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
 <?php $component->withName('ui.data-table-action'); ?>
@@ -251,6 +273,7 @@
 <?php $component = $__componentOriginalad8900b65d3b5b6fd7d8578b1465735c; ?>
 <?php unset($__componentOriginalad8900b65d3b5b6fd7d8578b1465735c); ?>
 <?php endif; ?>
+                        </div>
                      <?php echo $__env->renderComponent(); ?>
 <?php endif; ?>
 <?php if (isset($__attributesOriginal948170e4c4bdebcc566c30e721786f29)): ?>

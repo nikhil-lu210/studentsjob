@@ -37,7 +37,7 @@
             @foreach ($institutions as $institution)
                 <tr class="transition-colors hover:bg-subtle" wire:key="admin-institution-{{ $institution->id }}">
                     <x-ui.data-table-td>
-                        <p class="text-sm font-medium text-ink">{{ $institution->name }}</p>
+                        <x-ui.entity-link :href="route('admin.institutes.show', $institution)" class="text-sm font-medium">{{ $institution->name }}</x-ui.entity-link>
                         <p class="mt-0.5 text-xs text-muted">{{ $institution->domain ?: '—' }}</p>
                     </x-ui.data-table-td>
                     <x-ui.data-table-td>

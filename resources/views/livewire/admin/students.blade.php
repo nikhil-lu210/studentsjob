@@ -36,11 +36,15 @@
             @foreach ($students as $student)
                 <tr class="transition-colors hover:bg-subtle" wire:key="admin-student-{{ $student->id }}">
                     <x-ui.data-table-td>
-                        <p class="text-sm font-medium text-ink">{{ $student->user?->name ?? '—' }}</p>
+                        <x-ui.entity-link :href="route('admin.students.show', $student)" class="text-sm font-medium">{{ $student->user?->name ?? '—' }}</x-ui.entity-link>
                         <p class="mt-0.5 font-mono text-[11px] text-muted">{{ $student->student_id ?: '—' }}</p>
                     </x-ui.data-table-td>
                     <x-ui.data-table-td>
-                        <span class="text-sm text-ink">{{ $student->institution?->name ?? '—' }}</span>
+                        @if ($student->institution)
+                            <x-ui.entity-link :href="route('admin.institutes.show', $student->institution)" class="text-sm">{{ $student->institution->name }}</x-ui.entity-link>
+                        @else
+                            <span class="text-sm text-ink">—</span>
+                        @endif
                     </x-ui.data-table-td>
                     <x-ui.data-table-td>
                         <span class="text-sm text-ink">{{ $student->program?->name ?? __('Programme not set') }}</span>

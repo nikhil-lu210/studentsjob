@@ -57,7 +57,11 @@
                         </div>
                     </x-ui.data-table-td>
                     <x-ui.data-table-td>
-                        <p class="truncate text-sm text-ink">{{ $listing->company_name }}</p>
+                        @if ($listing->employer)
+                            <x-ui.entity-link :href="route('admin.employers.show', $listing->employer)" class="truncate text-sm">{{ $listing->company_name }}</x-ui.entity-link>
+                        @else
+                            <p class="truncate text-sm text-ink">{{ $listing->company_name }}</p>
+                        @endif
                     </x-ui.data-table-td>
                     <x-ui.data-table-td>
                         <x-ui.badge
