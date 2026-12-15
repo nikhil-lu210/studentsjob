@@ -56,6 +56,8 @@
         @include('livewire.admin.partials.institute-academics')
     @endif
 
+    @include('livewire.admin.partials.application-stats-modals')
+
     <x-portal.modal wire:model="editOpen" :title="__('Edit institute')" maxWidth="max-w-lg">
         <form wire:submit="saveInstitution" class="space-y-4">
             <div>

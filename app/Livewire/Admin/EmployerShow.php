@@ -20,6 +20,7 @@ use App\Models\Institution;
 use App\Models\JobApplication;
 use App\Models\JobListing;
 use App\Notifications\PortalNotice;
+use App\Support\Admin\ApplicationBreakdown;
 use App\Support\Notifications\PortalNotifier;
 use App\Support\Text\PlainTextSanitizer;
 use Illuminate\Support\Collection;
@@ -38,6 +39,14 @@ class EmployerShow extends Component
 
     #[Url(except: 'overview')]
     public string $tab = 'overview';
+
+    public bool $statsOpen = false;
+
+    public ?int $statsListingId = null;
+
+    public bool $listOpen = false;
+
+    public ?string $listFilter = null;
 
     public bool $editOpen = false;
 
@@ -77,6 +86,41 @@ class EmployerShow extends Component
         $this->search = '';
         $this->addInstituteOpen = false;
         $this->resetPage();
+    }
+
+    public function updatedStatsOpen(bool $open): void
+    {
+        if (! $open) {
+            $this->statsListingId = null;
+            $this->listOpen = false;
+            $this->listFilter = null;
+        }
+    }
+
+    public function updatedListOpen(bool $open): void
+    {
+        if (! $open) {
+            $this->listFilter = null;
+        }
+    }
+
+    public function openListingApplications(int $listingId, bool $hired = false): void
+    {
+        $this->employerListing($listingId);
+        $this->statsListingId = $listingId;
+        $this->listFilter = $hired ? 'accepted' : null;
+        $this->listOpen = $hired;
+        $this->statsOpen = true;
+    }
+
+    public function openApplicationList(string $filter): void
+    {
+        if ($this->statsListingId === null || ! array_key_exists($filter, app(ApplicationBreakdown::class)->filters())) {
+            abort(404);
+        }
+
+        $this->listFilter = $filter;
+        $this->listOpen = true;
     }
 
     public function openEdit(): void
@@ -324,6 +368,8 @@ class EmployerShow extends Component
                 'collaborations' => $tab === 'institutes' ? $this->collaborations() : null,
                 'instituteChoices' => $this->addInstituteOpen ? $this->instituteChoices() : collect(),
                 'openings' => $tab === 'openings' ? $this->openings() : null,
+                'applicationStats' => $this->applicationStats(),
+                'applicationList' => $this->applicationList(),
             ],
             'Super Admin',
         );
@@ -445,6 +491,49 @@ class EmployerShow extends Component
             })
             ->latest('id')
             ->paginate($this->perPage);
+    }
+
+    protected function employerListing(int $listingId): JobListing
+    {
+        return JobListing::query()
+            ->where('employer_id', $this->employer->id)
+            ->whereKey($listingId)
+            ->firstOrFail();
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    protected function applicationStats(): ?array
+    {
+        if (! $this->statsOpen || $this->statsListingId === null) {
+            return null;
+        }
+
+        $listing = $this->employerListing($this->statsListingId);
+
+        return app(ApplicationBreakdown::class)->stats(
+            JobApplication::query()->where('job_listing_id', $listing->id),
+            $listing->title,
+            false,
+        );
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    protected function applicationList(): ?array
+    {
+        if (! $this->listOpen || $this->listFilter === null || $this->statsListingId === null) {
+            return null;
+        }
+
+        $listing = $this->employerListing($this->statsListingId);
+
+        return app(ApplicationBreakdown::class)->list(
+            JobApplication::query()->where('job_listing_id', $listing->id),
+            $this->listFilter,
+        );
     }
 
     protected function collaboration(int $id): EmployerInstitution

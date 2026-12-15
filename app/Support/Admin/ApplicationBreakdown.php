@@ -1,0 +1,160 @@
+<?php
+
+namespace App\Support\Admin;
+
+use App\Enums\ApplicationStatus;
+use App\Models\JobApplication;
+use App\Models\JobListing;
+use App\Models\StudentProfile;
+use App\Support\BusinessClock;
+use Illuminate\Database\Eloquent\Builder;
+
+class ApplicationBreakdown
+{
+    /**
+     * @param  Builder<JobApplication>  $applications
+     * @return array{name: string, counts: list<array{key: string, label: string, value: int}>, current: list<array<string, mixed>>, upcoming: list<array<string, mixed>>}
+     */
+    public function stats(Builder $applications, string $name, bool $nameIsStudent): array
+    {
+        $raw = (clone $applications)
+            ->selectRaw('status, COUNT(*) as aggregate')
+            ->groupBy('status')
+            ->pluck('aggregate', 'status');
+
+        $count = fn (ApplicationStatus $status): int => (int) ($raw[$status->value] ?? 0);
+
+        return [
+            'name' => $name,
+            'counts' => [
+                ['key' => 'applied', 'label' => __('Applied'), 'value' => (int) $raw->sum()],
+                ['key' => 'pending', 'label' => __('Pending'), 'value' => $count(ApplicationStatus::Submitted) + $count(ApplicationStatus::Viewed)],
+                ['key' => 'shortlisted', 'label' => __('Shortlisted'), 'value' => $count(ApplicationStatus::Shortlisted)],
+                ['key' => 'offered', 'label' => __('Offered'), 'value' => $count(ApplicationStatus::Offered)],
+                ['key' => 'accepted', 'label' => __('Accepted'), 'value' => $count(ApplicationStatus::Accepted)],
+                ['key' => 'rejected', 'label' => __('Rejected'), 'value' => $count(ApplicationStatus::Rejected)],
+                ['key' => 'declined', 'label' => __('Declined'), 'value' => $count(ApplicationStatus::Declined)],
+                ['key' => 'withdrawn', 'label' => __('Withdrawn'), 'value' => $count(ApplicationStatus::Withdrawn)],
+            ],
+            'current' => $this->placements(clone $applications, false, $nameIsStudent),
+            'upcoming' => $this->placements(clone $applications, true, $nameIsStudent),
+        ];
+    }
+
+    /**
+     * @param  Builder<JobApplication>  $applications
+     * @return array{title: string, rows: list<array<string, mixed>>}
+     */
+    public function list(Builder $applications, string $filter): array
+    {
+        $statuses = $this->filters()[$filter] ?? null;
+
+        $rows = (clone $applications)
+            ->with(['jobListing.employer', 'studentProfile.user'])
+            ->when($statuses !== null, fn ($query) => $query->whereIn('status', $statuses))
+            ->orderBy('created_at')
+            ->orderBy('id')
+            ->get()
+            ->map(function (JobApplication $application): array {
+                $listing = $application->jobListing;
+                $student = $application->studentProfile;
+                $when = $application->created_at?->timezone(config('app.business_timezone'));
+
+                return [
+                    'title' => $listing?->title ?? __('Job post'),
+                    'company' => $listing?->company_name ?: ($listing?->employer?->company_name ?: '—'),
+                    'employerUrl' => $listing?->employer ? route('admin.employers.show', $listing->employer) : null,
+                    'who' => $student?->user?->name,
+                    'whoUrl' => $student ? route('admin.students.show', $student) : null,
+                    'appliedAt' => $when?->format('j M Y, H:i') ?? '—',
+                ];
+            })
+            ->all();
+
+        return [
+            'title' => match ($filter) {
+                'applied' => __('Applied'),
+                'pending' => __('Pending'),
+                'shortlisted' => __('Shortlisted'),
+                'offered' => __('Offered'),
+                'accepted' => __('Accepted'),
+                'rejected' => __('Rejected'),
+                'declined' => __('Declined'),
+                'withdrawn' => __('Withdrawn'),
+                default => __('Applications'),
+            },
+            'rows' => $rows,
+        ];
+    }
+
+    /**
+     * @return array<string, list<ApplicationStatus>|null>
+     */
+    public function filters(): array
+    {
+        return [
+            'applied' => null,
+            'pending' => [ApplicationStatus::Submitted, ApplicationStatus::Viewed],
+            'shortlisted' => [ApplicationStatus::Shortlisted],
+            'offered' => [ApplicationStatus::Offered],
+            'accepted' => [ApplicationStatus::Accepted],
+            'rejected' => [ApplicationStatus::Rejected],
+            'declined' => [ApplicationStatus::Declined],
+            'withdrawn' => [ApplicationStatus::Withdrawn],
+        ];
+    }
+
+    /**
+     * @param  Builder<JobApplication>  $applications
+     * @return list<array<string, mixed>>
+     */
+    protected function placements(Builder $applications, bool $upcomingOnly, bool $nameIsStudent): array
+    {
+        $today = BusinessClock::todayDateString();
+
+        return $applications
+            ->with(['jobListing.employer', 'studentProfile.user'])
+            ->where('status', ApplicationStatus::Accepted)
+            ->whereHas('jobListing', function ($query) use ($today): void {
+                $query->where(function ($inner) use ($today): void {
+                    $inner->whereNull('ends_on')->orWhereDate('ends_on', '>=', $today);
+                });
+            })
+            ->orderBy('offer_starts_on')
+            ->get()
+            ->map(function (JobApplication $application) use ($today, $upcomingOnly, $nameIsStudent): ?array {
+                $startsOn = $application->offer_starts_on?->toDateString();
+                $upcoming = $startsOn !== null && $startsOn > $today;
+                if ($upcoming !== $upcomingOnly) {
+                    return null;
+                }
+
+                $listing = $application->jobListing;
+                $student = $application->studentProfile;
+                $note = null;
+
+                if ($application->internship_awaiting_confirmation) {
+                    $note = __('Accepted — awaiting Career Office confirmation');
+                } elseif ($upcoming) {
+                    $note = __('Starts :date', ['date' => $application->offer_starts_on->format('j M Y')]);
+                } elseif ($startsOn !== null) {
+                    $note = __('Since :date', ['date' => $application->offer_starts_on->format('j M Y')]);
+                }
+
+                return [
+                    'title' => $nameIsStudent ? ($listing?->title ?? __('Placement')) : ($student?->user?->name ?? __('Student')),
+                    'url' => $nameIsStudent ? null : ($student ? route('admin.students.show', $student) : null),
+                    'company' => $listing?->company_name ?: ($listing?->employer?->company_name ?: '—'),
+                    'detail' => trim(implode(' · ', array_filter([
+                        $listing?->roleKindLabel(),
+                        __(':hours hrs/wk', ['hours' => $application->hoursTowardCap()]),
+                        $listing?->location,
+                    ]))),
+                    'note' => $note,
+                ];
+            })
+            ->filter()
+            ->values()
+            ->all();
+    }
+}

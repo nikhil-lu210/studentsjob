@@ -16,11 +16,13 @@ use App\Models\AcademicSession;
 use App\Models\Employer;
 use App\Models\EmployerInstitution;
 use App\Models\Institution;
+use App\Models\JobApplication;
 use App\Models\JobListing;
 use App\Models\Program;
 use App\Models\StudentProfile;
 use App\Models\User;
 use App\Notifications\PortalNotice;
+use App\Support\Admin\ApplicationBreakdown;
 use App\Support\Admin\InstitutionCohortStats;
 use App\Support\Notifications\PortalNotifier;
 use App\Support\Student\StudentStudySummary;
@@ -46,6 +48,16 @@ class InstituteShow extends Component
     public string $tab = 'overview';
 
     public string $studentFilter = 'all';
+
+    public bool $statsOpen = false;
+
+    public ?int $statsProfileId = null;
+
+    public ?int $statsListingId = null;
+
+    public bool $listOpen = false;
+
+    public ?string $listFilter = null;
 
     public bool $editOpen = false;
 
@@ -280,6 +292,57 @@ class InstituteShow extends Component
         $this->resetPage();
     }
 
+    public function updatedStatsOpen(bool $open): void
+    {
+        if (! $open) {
+            $this->statsProfileId = null;
+            $this->statsListingId = null;
+            $this->listOpen = false;
+            $this->listFilter = null;
+        }
+    }
+
+    public function updatedListOpen(bool $open): void
+    {
+        if (! $open) {
+            $this->listFilter = null;
+        }
+    }
+
+    public function openStudentApplications(int $profileId): void
+    {
+        $this->campusProfile($profileId);
+        $this->statsProfileId = $profileId;
+        $this->statsListingId = null;
+        $this->listOpen = false;
+        $this->listFilter = null;
+        $this->statsOpen = true;
+    }
+
+    public function openListingApplications(int $listingId, bool $hired = false): void
+    {
+        $this->campusListing($listingId);
+        $this->statsListingId = $listingId;
+        $this->statsProfileId = null;
+        $this->listFilter = $hired ? 'accepted' : null;
+        $this->listOpen = $hired;
+        $this->statsOpen = true;
+    }
+
+    public function openApplicationList(string $filter): void
+    {
+        if (! array_key_exists($filter, app(ApplicationBreakdown::class)->filters())) {
+            abort(404);
+        }
+
+        if ($this->statsProfileId === null && $this->statsListingId === null) {
+            abort(404);
+        }
+
+        $this->listFilter = $filter;
+        $this->listOpen = true;
+    }
+
     public function toggleActive(): void
     {
         $this->institution->is_active = ! $this->institution->is_active;
@@ -319,6 +382,8 @@ class InstituteShow extends Component
                 'openingBars' => $tab === 'openings' ? $this->openingBars() : [],
                 'programs' => $tab === 'academics' ? $this->programs() : collect(),
                 'sessions' => $tab === 'academics' ? $this->sessions() : collect(),
+                'applicationStats' => $this->applicationStats(),
+                'applicationList' => $this->applicationList(),
             ],
             'Super Admin',
         );
@@ -515,6 +580,84 @@ class InstituteShow extends Component
             ->with('user')
             ->whereKey($profileId)
             ->firstOrFail();
+    }
+
+    protected function campusListing(int $listingId): JobListing
+    {
+        return JobListing::query()
+            ->where('posted_by_institution_id', $this->institution->id)
+            ->whereKey($listingId)
+            ->firstOrFail();
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    protected function applicationStats(): ?array
+    {
+        if (! $this->statsOpen) {
+            return null;
+        }
+
+        $breakdown = app(ApplicationBreakdown::class);
+
+        if ($this->statsProfileId !== null) {
+            $profile = $this->campusProfile($this->statsProfileId);
+
+            return $breakdown->stats(
+                JobApplication::query()->where('student_profile_id', $profile->id),
+                $profile->user?->name ?: __('Student'),
+                true,
+            );
+        }
+
+        if ($this->statsListingId !== null) {
+            $listing = $this->campusListing($this->statsListingId);
+
+            return $breakdown->stats(
+                JobApplication::query()->where('job_listing_id', $listing->id),
+                $listing->title,
+                false,
+            );
+        }
+
+        return null;
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    protected function applicationList(): ?array
+    {
+        if (! $this->listOpen || $this->listFilter === null) {
+            return null;
+        }
+
+        if (! array_key_exists($this->listFilter, app(ApplicationBreakdown::class)->filters())) {
+            return null;
+        }
+
+        $breakdown = app(ApplicationBreakdown::class);
+
+        if ($this->statsProfileId !== null) {
+            $profile = $this->campusProfile($this->statsProfileId);
+
+            return $breakdown->list(
+                JobApplication::query()->where('student_profile_id', $profile->id),
+                $this->listFilter,
+            );
+        }
+
+        if ($this->statsListingId !== null) {
+            $listing = $this->campusListing($this->statsListingId);
+
+            return $breakdown->list(
+                JobApplication::query()->where('job_listing_id', $listing->id),
+                $this->listFilter,
+            );
+        }
+
+        return null;
     }
 
     protected function campusCollaboration(int $collaborationId): EmployerInstitution

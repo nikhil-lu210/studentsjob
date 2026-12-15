@@ -338,7 +338,12 @@
 <?php $component->withAttributes(['align' => 'right']); ?>
 <?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::processComponentKey($component); ?>
 
-                        <span class="font-mono text-xs text-ink"><?php echo e($student['applications']); ?></span>
+                        <button
+                            type="button"
+                            wire:click="openStudentApplications(<?php echo e($student['id']); ?>)"
+                            class="inline-flex min-w-8 items-center justify-center rounded-md border border-hairline bg-paper px-2 py-0.5 font-mono text-xs text-ink transition-colors hover:border-ink"
+                            aria-label="<?php echo e(__('Application stats for :name', ['name' => $student['name']])); ?>"
+                        ><?php echo e($student['applications']); ?></button>
                      <?php echo $__env->renderComponent(); ?>
 <?php endif; ?>
 <?php if (isset($__attributesOriginal948170e4c4bdebcc566c30e721786f29)): ?>

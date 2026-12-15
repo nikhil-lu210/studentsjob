@@ -59,6 +59,8 @@
         @include('livewire.admin.partials.employer-openings')
     @endif
 
+    @include('livewire.admin.partials.application-stats-modals')
+
     <x-portal.modal wire:model="editOpen" :title="__('Edit employer')" maxWidth="max-w-lg">
         <form wire:submit="saveEmployer" class="space-y-4">
             <div>

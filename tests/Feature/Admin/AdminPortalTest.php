@@ -265,4 +265,49 @@ class AdminPortalTest extends TestCase
             'password' => 'password',
         ])->assertSessionHasErrors('email');
     }
+
+    public function test_application_counts_open_the_stats_and_list_modals(): void
+    {
+        RoleModel::findOrCreate(Role::Superadmin->value);
+        RoleModel::findOrCreate(Role::Student->value);
+
+        $admin = User::factory()->create();
+        $admin->assignRole(Role::Superadmin->value);
+        $institution = Institution::factory()->create();
+        $student = User::factory()->create(['name' => 'Ada Student', 'institution_id' => $institution->id]);
+        $student->assignRole(Role::Student->value);
+        $profile = StudentProfile::factory()->documentsApproved()->for($student)->create([
+            'institution_id' => $institution->id,
+        ]);
+        $employer = Employer::factory()->approved()->create();
+        $listing = JobListing::factory()->published()->create([
+            'title' => 'Library desk',
+            'posted_by_institution_id' => $institution->id,
+            'employer_id' => $employer->id,
+        ]);
+        JobApplication::factory()->create([
+            'student_profile_id' => $profile->id,
+            'job_listing_id' => $listing->id,
+            'status' => ApplicationStatus::Submitted,
+        ]);
+
+        Livewire::actingAs($admin)
+            ->test(InstituteShow::class, ['institution' => $institution])
+            ->set('tab', 'students')
+            ->call('openStudentApplications', $profile->id)
+            ->assertSee('Ada Student')
+            ->assertSee('Applied')
+            ->assertSee('Pending')
+            ->call('openApplicationList', 'pending')
+            ->assertSee('Library desk')
+            ->call('openListingApplications', $listing->id)
+            ->call('openApplicationList', 'applied')
+            ->assertSee('Ada Student');
+
+        Livewire::actingAs($admin)
+            ->test(EmployerShow::class, ['employer' => $employer])
+            ->call('openListingApplications', $listing->id, true)
+            ->assertSee('Accepted')
+            ->assertSee('No applications in this group.');
+    }
 }

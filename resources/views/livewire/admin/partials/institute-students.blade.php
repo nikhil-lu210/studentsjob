@@ -60,7 +60,12 @@
                         </div>
                     </x-ui.data-table-td>
                     <x-ui.data-table-td align="right">
-                        <span class="font-mono text-xs text-ink">{{ $student['applications'] }}</span>
+                        <button
+                            type="button"
+                            wire:click="openStudentApplications({{ $student['id'] }})"
+                            class="inline-flex min-w-8 items-center justify-center rounded-md border border-hairline bg-paper px-2 py-0.5 font-mono text-xs text-ink transition-colors hover:border-ink"
+                            aria-label="{{ __('Application stats for :name', ['name' => $student['name']]) }}"
+                        >{{ $student['applications'] }}</button>
                     </x-ui.data-table-td>
                     <x-ui.data-table-td align="right">
                         @if ($student['banned'])

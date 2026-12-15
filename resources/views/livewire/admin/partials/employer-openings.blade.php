@@ -22,10 +22,20 @@
                         <x-ui.badge :tone="$opening->lifecycle_status?->value === 'published' ? 'ink' : 'subtle'">{{ $opening->lifecycle_status?->label() }}</x-ui.badge>
                     </x-ui.data-table-td>
                     <x-ui.data-table-td align="right">
-                        <span class="font-mono text-xs text-ink">{{ (int) $opening->applications_count }}</span>
+                        <button
+                            type="button"
+                            wire:click="openListingApplications({{ $opening->id }})"
+                            class="inline-flex min-w-8 items-center justify-center rounded-md border border-hairline bg-paper px-2 py-0.5 font-mono text-xs text-ink transition-colors hover:border-ink"
+                            aria-label="{{ __('Application stats for :name', ['name' => $opening->title]) }}"
+                        >{{ (int) $opening->applications_count }}</button>
                     </x-ui.data-table-td>
                     <x-ui.data-table-td align="right">
-                        <span class="font-mono text-xs text-ink">{{ (int) $opening->hired_count }}</span>
+                        <button
+                            type="button"
+                            wire:click="openListingApplications({{ $opening->id }}, true)"
+                            class="inline-flex min-w-8 items-center justify-center rounded-md border border-hairline bg-paper px-2 py-0.5 font-mono text-xs text-ink transition-colors hover:border-ink"
+                            aria-label="{{ __('Hired applicants for :name', ['name' => $opening->title]) }}"
+                        >{{ (int) $opening->hired_count }}</button>
                     </x-ui.data-table-td>
                 </tr>
             @endforeach
