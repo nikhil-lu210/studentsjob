@@ -2,9 +2,11 @@
 
 namespace App\Support\Notifications;
 
+use App\Models\MailSetting;
 use App\Models\User;
 use Illuminate\Notifications\Notification as BaseNotification;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Notification;
 use Throwable;
 
@@ -24,9 +26,25 @@ class PortalNotifier
             return;
         }
 
+        $settings = MailSetting::current();
+        $actor = Auth::user();
+
+        if ($settings !== null && ! $settings->allowsSend($actor)) {
+            return;
+        }
+
+        $mailRecipients = $settings === null
+            ? $recipients
+            : $recipients->filter(fn (User $user): bool => $settings->allowsReceive($user))->values();
+
+        if ($mailRecipients->isEmpty()) {
+            return;
+        }
+
         try {
+            $settings?->applyToConfig();
             config(['mail.mailers.smtp.timeout' => 3]);
-            Notification::sendNow($recipients, $notification, ['mail']);
+            Notification::sendNow($mailRecipients, $notification, ['mail']);
         } catch (Throwable $exception) {
             report($exception);
         }

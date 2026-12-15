@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\ImpersonateController;
 use App\Http\Controllers\DashboardRedirectController;
 use App\Http\Controllers\Student\DocumentController;
+use App\Livewire\Admin\EmailSettings as AdminEmailSettings;
 use App\Livewire\Admin\EmployerCreate as AdminEmployerCreate;
 use App\Livewire\Admin\EmployerShow as AdminEmployerShow;
 use App\Livewire\Admin\Employers as AdminEmployers;
@@ -165,6 +166,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::livewire('/jobs', AdminJobs::class)->name('jobs');
         Route::livewire('/jobs/create', AdminJobCreate::class)->name('jobs.create');
         Route::livewire('/jobs/{hash}', AdminJobShow::class)->name('jobs.show');
+        Route::livewire('/settings/email', AdminEmailSettings::class)->name('settings.email');
     });
 });
 

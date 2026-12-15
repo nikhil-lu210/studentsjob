@@ -302,6 +302,14 @@ class PortalNav
                         ['key' => 'jobs-create', 'label' => 'Create Vacancy', 'route' => 'admin.jobs.create'],
                     ],
                 ],
+                [
+                    'key' => 'settings',
+                    'label' => 'Settings',
+                    'route' => 'admin.settings.email',
+                    'children' => [
+                        ['key' => 'settings-email', 'label' => 'Email', 'route' => 'admin.settings.email'],
+                    ],
+                ],
             ],
         ];
     }

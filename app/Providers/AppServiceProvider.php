@@ -4,9 +4,13 @@ namespace App\Providers;
 
 use App\Http\Responses\LogoutResponse;
 use App\Listeners\SendEmployerCollaborationRequests;
+use App\Models\MailSetting;
 use App\Models\User;
 use App\Support\Auth\Impersonation;
 use Illuminate\Auth\Events\Logout;
+use Illuminate\Auth\Notifications\ResetPassword;
+use Illuminate\Auth\Notifications\VerifyEmail;
+use Illuminate\Notifications\Events\NotificationSending;
 use App\Support\Student\StudentCanApply;
 use Carbon\CarbonImmutable;
 use Illuminate\Auth\Events\Verified;
@@ -75,6 +79,32 @@ class AppServiceProvider extends ServiceProvider
             if (app()->bound(Impersonation::RESTORE)) {
                 app()->forgetInstance(Impersonation::RESTORE);
             }
+        });
+
+        Event::listen(function (NotificationSending $event) {
+            if ($event->channel !== 'mail') {
+                return null;
+            }
+
+            if ($event->notification instanceof ResetPassword || $event->notification instanceof VerifyEmail) {
+                return null;
+            }
+
+            $settings = MailSetting::current();
+
+            if ($settings === null) {
+                return null;
+            }
+
+            $actor = auth()->user();
+
+            if (! $settings->allowsSend($actor instanceof User ? $actor : null) || ! $settings->allowsReceive($event->notifiable)) {
+                return false;
+            }
+
+            $settings->applyToConfig();
+
+            return null;
         });
     }
 
