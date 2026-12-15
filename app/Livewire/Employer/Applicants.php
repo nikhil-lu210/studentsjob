@@ -115,10 +115,11 @@ class Applicants extends Component
         return $this->portalView(
             'livewire.employer.applicants',
             'jobs',
-            'Applicants',
+            'Vacancies',
             (string) $listing->title,
             [
-                'listing' => $listing,
+                'listing' => $listing->loadMissing(['sector']),
+                'stats' => $this->stats($listing),
                 'applicants' => $applicants,
                 'selected' => $selected,
                 'brief' => $selected ? app(ApplicationDecisionBrief::class)->for($selected, hideRooms: true) : null,
@@ -127,6 +128,26 @@ class Applicants extends Component
             ],
             'Employer Portal',
         );
+    }
+
+    /**
+     * @return array{applications: int, shortlisted: int, offered: int, accepted: int}
+     */
+    protected function stats(JobListing $listing): array
+    {
+        $raw = JobApplication::query()
+            ->where('job_listing_id', $listing->id)
+            ->selectRaw('status, COUNT(*) as aggregate')
+            ->groupBy('status')
+            ->pluck('aggregate', 'status');
+        $count = fn (ApplicationStatus $status): int => (int) ($raw[$status->value] ?? 0);
+
+        return [
+            'applications' => (int) $raw->sum(),
+            'shortlisted' => $count(ApplicationStatus::Shortlisted),
+            'offered' => $count(ApplicationStatus::Offered),
+            'accepted' => $count(ApplicationStatus::Accepted),
+        ];
     }
 
     protected function assertOwnedListing(JobIdEncoder $encoder, string $hash): JobListing

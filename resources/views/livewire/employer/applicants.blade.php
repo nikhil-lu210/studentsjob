@@ -1,16 +1,49 @@
-<div class="mx-auto w-full max-w-5xl space-y-5">
-    <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div class="min-w-0">
-            <span class="font-mono text-xs uppercase tracking-wider text-muted">{{ __('Your listing') }}</span>
-            <h1 class="mt-1 text-2xl font-semibold tracking-tight text-ink">{{ $listing->title }}</h1>
-            <p class="mt-1.5 text-sm text-muted">
-                {{ __('Applicants') }} · <x-job.facts :listing="$listing" />
+<div class="mx-auto w-full max-w-6xl space-y-6">
+    <header class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+        <div class="min-w-0 space-y-1">
+            <a href="{{ route('employer.jobs') }}" wire:navigate class="font-mono text-[11px] text-muted hover:text-ink">← {{ __('Vacancies') }}</a>
+            <div class="flex flex-wrap items-center gap-2">
+                <h1 class="text-2xl font-semibold tracking-tight text-ink">{{ $listing->title }}</h1>
+                <x-ui.badge :tone="$listing->lifecycle_status === \App\Enums\JobListingLifecycleStatus::Published ? 'ink' : 'subtle'">
+                    {{ strtoupper($listing->lifecycle_status->label()) }}
+                </x-ui.badge>
+            </div>
+            <p class="text-sm text-muted">
+                {{ $listing->company_name }}
+                @if ($listing->location)
+                    <span class="opacity-40">·</span> {{ $listing->location }}
+                @endif
+                @if ($listing->ends_on)
+                    <span class="opacity-40">·</span>
+                    {{ __('Closes :date', ['date' => $listing->ends_on->format('d M Y')]) }}
+                @endif
             </p>
         </div>
-        <a href="{{ route('employer.jobs') }}" wire:navigate class="font-mono text-xs underline underline-offset-4">
-            {{ __('Back to jobs') }}
-        </a>
+        <a href="{{ route('employer.jobs.edit', $hash) }}" wire:navigate class="inline-flex shrink-0 rounded-lg bg-ink px-3.5 py-2.5 font-mono text-xs text-paper">{{ __('Edit') }}</a>
+    </header>
+
+    <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <x-ui.stat :label="__('Applications')" :value="$stats['applications']" />
+        <x-ui.stat :label="__('Shortlisted')" :value="$stats['shortlisted']" />
+        <x-ui.stat :label="__('Offers')" :value="$stats['offered']" />
+        <x-ui.stat :label="__('Accepted')" :value="$stats['accepted']" />
     </div>
+
+    <section class="rounded-2xl border border-hairline bg-paper px-5 py-4 text-sm text-muted shadow-card">
+        <p>
+            <x-job.facts :listing="$listing" />
+            <span class="opacity-40">·</span>
+            {{ $listing->sector?->name ?? __('No sector') }}
+            <span class="opacity-40">·</span>
+            {{ __(':hired of :places hired', ['hired' => $listing->hiredCount(), 'places' => $listing->positions_to_fill]) }}
+        </p>
+        @if ($listing->description)
+            <p class="mt-3 whitespace-pre-wrap leading-relaxed text-ink">{{ $listing->description }}</p>
+        @endif
+    </section>
+
+    <section class="space-y-3">
+        <h2 class="text-sm font-semibold text-ink">{{ __('Applications') }}</h2>
 
     <x-ui.data-table
         class="w-full"
@@ -55,7 +88,11 @@
             @foreach ($applicants as $applicant)
                 <tr class="transition-colors hover:bg-subtle" wire:key="applicant-{{ $applicant->id }}">
                     <x-ui.data-table-td>
-                        <button type="button" wire:click="openSummary({{ $applicant->id }})" class="truncate font-medium text-ink underline decoration-transparent underline-offset-4 hover:decoration-ink">{{ $applicant->studentProfile?->user?->name }}</button>
+                        @if ($applicant->studentProfile)
+                            <x-ui.entity-link :href="route('employer.candidates.show', $applicant->studentProfile)" class="font-medium">{{ $applicant->studentProfile->user?->name ?? '—' }}</x-ui.entity-link>
+                        @else
+                            <p class="font-medium text-ink">—</p>
+                        @endif
                     </x-ui.data-table-td>
                     <x-ui.data-table-td muted>
                         <span class="text-xs">{{ $applicant->studentProfile?->student_status?->value ?? '—' }}</span>
@@ -67,12 +104,13 @@
                         <x-ui.data-table-action
                             type="button"
                             wire:click="openSummary({{ $applicant->id }})"
-                        >{{ __('Summary') }}</x-ui.data-table-action>
+                        >{{ __('Review') }}</x-ui.data-table-action>
                     </x-ui.data-table-td>
                 </tr>
             @endforeach
         </x-slot:body>
     </x-ui.data-table>
+    </section>
 
     <x-portal.drawer wire:model="drawerOpen" title="{{ __('Applicant summary') }}">
         @if ($selected)

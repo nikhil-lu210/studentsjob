@@ -72,7 +72,7 @@ class CandidateShow extends Component
                 return [
                     'title' => $listing?->title ?? '—',
                     'url' => $listing
-                        ? route('employer.jobs.applicants', app(JobIdEncoder::class)->encode($listing->id))
+                        ? route('employer.jobs.show', app(JobIdEncoder::class)->encode($listing->id))
                         : null,
                     'status' => strtoupper($application->status?->label() ?? '—'),
                     'facts' => implode(' · ', $facts),
@@ -145,7 +145,7 @@ class CandidateShow extends Component
         return [
             'title' => $application->jobListing?->title ?? '—',
             'url' => $application->jobListing
-                ? route('employer.jobs.applicants', app(JobIdEncoder::class)->encode($application->jobListing->id))
+                ? route('employer.jobs.show', app(JobIdEncoder::class)->encode($application->jobListing->id))
                 : null,
             'when' => $application->offer_starts_on?->format('j M Y'),
             'started' => $start === null || $start <= $today,

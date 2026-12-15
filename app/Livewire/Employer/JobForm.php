@@ -147,8 +147,8 @@ class JobForm extends Component
     {
         return $this->portalView(
             'livewire.employer.job-form',
-            'jobs',
-            'Jobs',
+            $this->hash ? 'jobs' : 'jobs-create',
+            'Vacancies',
             $this->hash ? 'Edit listing' : 'Post a job',
             [
                 'sectors' => Sector::query()->where('is_active', true)->orderBy('sort_order')->orderBy('name')->get(),

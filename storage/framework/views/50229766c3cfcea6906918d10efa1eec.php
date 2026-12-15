@@ -1,11 +1,146 @@
 <?php # [BlazeVersion]:{v3} ?>
-<div class="mx-auto w-full max-w-5xl space-y-5">
-    <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div class="min-w-0">
-            <span class="font-mono text-xs uppercase tracking-wider text-muted"><?php echo e(__('Your listing')); ?></span>
-            <h1 class="mt-1 text-2xl font-semibold tracking-tight text-ink"><?php echo e($listing->title); ?></h1>
-            <p class="mt-1.5 text-sm text-muted">
-                <?php echo e(__('Applicants')); ?> · <?php if (isset($component)) { $__componentOriginal37c09844b1b1544516d2964e12b2dac2 = $component; } ?>
+<div class="mx-auto w-full max-w-6xl space-y-6">
+    <header class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+        <div class="min-w-0 space-y-1">
+            <a href="<?php echo e(route('employer.jobs')); ?>" wire:navigate class="font-mono text-[11px] text-muted hover:text-ink">← <?php echo e(__('Vacancies')); ?></a>
+            <div class="flex flex-wrap items-center gap-2">
+                <h1 class="text-2xl font-semibold tracking-tight text-ink"><?php echo e($listing->title); ?></h1>
+                <?php if (isset($component)) { $__componentOriginalab7baa01105b3dfe1e0cf1dfc58879b4 = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginalab7baa01105b3dfe1e0cf1dfc58879b4 = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.ui.badge','data' => ['tone' => $listing->lifecycle_status === \App\Enums\JobListingLifecycleStatus::Published ? 'ink' : 'subtle']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component->withName('ui.badge'); ?>
+<?php if ($component->shouldRender()): ?>
+<?php $__env->startComponent($component->resolveView(), $component->data()); ?>
+<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
+<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
+<?php endif; ?>
+<?php $component->withAttributes(['tone' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($listing->lifecycle_status === \App\Enums\JobListingLifecycleStatus::Published ? 'ink' : 'subtle')]); ?>
+<?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::processComponentKey($component); ?>
+
+                    <?php echo e(strtoupper($listing->lifecycle_status->label())); ?>
+
+                 <?php echo $__env->renderComponent(); ?>
+<?php endif; ?>
+<?php if (isset($__attributesOriginalab7baa01105b3dfe1e0cf1dfc58879b4)): ?>
+<?php $attributes = $__attributesOriginalab7baa01105b3dfe1e0cf1dfc58879b4; ?>
+<?php unset($__attributesOriginalab7baa01105b3dfe1e0cf1dfc58879b4); ?>
+<?php endif; ?>
+<?php if (isset($__componentOriginalab7baa01105b3dfe1e0cf1dfc58879b4)): ?>
+<?php $component = $__componentOriginalab7baa01105b3dfe1e0cf1dfc58879b4; ?>
+<?php unset($__componentOriginalab7baa01105b3dfe1e0cf1dfc58879b4); ?>
+<?php endif; ?>
+            </div>
+            <p class="text-sm text-muted">
+                <?php echo e($listing->company_name); ?>
+
+                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($listing->location): ?>
+                    <span class="opacity-40">·</span> <?php echo e($listing->location); ?>
+
+                <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($listing->ends_on): ?>
+                    <span class="opacity-40">·</span>
+                    <?php echo e(__('Closes :date', ['date' => $listing->ends_on->format('d M Y')])); ?>
+
+                <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+            </p>
+        </div>
+        <a href="<?php echo e(route('employer.jobs.edit', $hash)); ?>" wire:navigate class="inline-flex shrink-0 rounded-lg bg-ink px-3.5 py-2.5 font-mono text-xs text-paper"><?php echo e(__('Edit')); ?></a>
+    </header>
+
+    <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <?php if (isset($component)) { $__componentOriginal01e87901d1d4257641ca1465090a996e = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginal01e87901d1d4257641ca1465090a996e = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.ui.stat','data' => ['label' => __('Applications'),'value' => $stats['applications']]] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component->withName('ui.stat'); ?>
+<?php if ($component->shouldRender()): ?>
+<?php $__env->startComponent($component->resolveView(), $component->data()); ?>
+<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
+<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
+<?php endif; ?>
+<?php $component->withAttributes(['label' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute(__('Applications')),'value' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($stats['applications'])]); ?>
+<?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::processComponentKey($component); ?>
+
+<?php echo $__env->renderComponent(); ?>
+<?php endif; ?>
+<?php if (isset($__attributesOriginal01e87901d1d4257641ca1465090a996e)): ?>
+<?php $attributes = $__attributesOriginal01e87901d1d4257641ca1465090a996e; ?>
+<?php unset($__attributesOriginal01e87901d1d4257641ca1465090a996e); ?>
+<?php endif; ?>
+<?php if (isset($__componentOriginal01e87901d1d4257641ca1465090a996e)): ?>
+<?php $component = $__componentOriginal01e87901d1d4257641ca1465090a996e; ?>
+<?php unset($__componentOriginal01e87901d1d4257641ca1465090a996e); ?>
+<?php endif; ?>
+        <?php if (isset($component)) { $__componentOriginal01e87901d1d4257641ca1465090a996e = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginal01e87901d1d4257641ca1465090a996e = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.ui.stat','data' => ['label' => __('Shortlisted'),'value' => $stats['shortlisted']]] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component->withName('ui.stat'); ?>
+<?php if ($component->shouldRender()): ?>
+<?php $__env->startComponent($component->resolveView(), $component->data()); ?>
+<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
+<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
+<?php endif; ?>
+<?php $component->withAttributes(['label' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute(__('Shortlisted')),'value' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($stats['shortlisted'])]); ?>
+<?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::processComponentKey($component); ?>
+
+<?php echo $__env->renderComponent(); ?>
+<?php endif; ?>
+<?php if (isset($__attributesOriginal01e87901d1d4257641ca1465090a996e)): ?>
+<?php $attributes = $__attributesOriginal01e87901d1d4257641ca1465090a996e; ?>
+<?php unset($__attributesOriginal01e87901d1d4257641ca1465090a996e); ?>
+<?php endif; ?>
+<?php if (isset($__componentOriginal01e87901d1d4257641ca1465090a996e)): ?>
+<?php $component = $__componentOriginal01e87901d1d4257641ca1465090a996e; ?>
+<?php unset($__componentOriginal01e87901d1d4257641ca1465090a996e); ?>
+<?php endif; ?>
+        <?php if (isset($component)) { $__componentOriginal01e87901d1d4257641ca1465090a996e = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginal01e87901d1d4257641ca1465090a996e = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.ui.stat','data' => ['label' => __('Offers'),'value' => $stats['offered']]] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component->withName('ui.stat'); ?>
+<?php if ($component->shouldRender()): ?>
+<?php $__env->startComponent($component->resolveView(), $component->data()); ?>
+<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
+<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
+<?php endif; ?>
+<?php $component->withAttributes(['label' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute(__('Offers')),'value' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($stats['offered'])]); ?>
+<?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::processComponentKey($component); ?>
+
+<?php echo $__env->renderComponent(); ?>
+<?php endif; ?>
+<?php if (isset($__attributesOriginal01e87901d1d4257641ca1465090a996e)): ?>
+<?php $attributes = $__attributesOriginal01e87901d1d4257641ca1465090a996e; ?>
+<?php unset($__attributesOriginal01e87901d1d4257641ca1465090a996e); ?>
+<?php endif; ?>
+<?php if (isset($__componentOriginal01e87901d1d4257641ca1465090a996e)): ?>
+<?php $component = $__componentOriginal01e87901d1d4257641ca1465090a996e; ?>
+<?php unset($__componentOriginal01e87901d1d4257641ca1465090a996e); ?>
+<?php endif; ?>
+        <?php if (isset($component)) { $__componentOriginal01e87901d1d4257641ca1465090a996e = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginal01e87901d1d4257641ca1465090a996e = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.ui.stat','data' => ['label' => __('Accepted'),'value' => $stats['accepted']]] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component->withName('ui.stat'); ?>
+<?php if ($component->shouldRender()): ?>
+<?php $__env->startComponent($component->resolveView(), $component->data()); ?>
+<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
+<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
+<?php endif; ?>
+<?php $component->withAttributes(['label' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute(__('Accepted')),'value' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($stats['accepted'])]); ?>
+<?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::processComponentKey($component); ?>
+
+<?php echo $__env->renderComponent(); ?>
+<?php endif; ?>
+<?php if (isset($__attributesOriginal01e87901d1d4257641ca1465090a996e)): ?>
+<?php $attributes = $__attributesOriginal01e87901d1d4257641ca1465090a996e; ?>
+<?php unset($__attributesOriginal01e87901d1d4257641ca1465090a996e); ?>
+<?php endif; ?>
+<?php if (isset($__componentOriginal01e87901d1d4257641ca1465090a996e)): ?>
+<?php $component = $__componentOriginal01e87901d1d4257641ca1465090a996e; ?>
+<?php unset($__componentOriginal01e87901d1d4257641ca1465090a996e); ?>
+<?php endif; ?>
+    </div>
+
+    <section class="rounded-2xl border border-hairline bg-paper px-5 py-4 text-sm text-muted shadow-card">
+        <p>
+            <?php if (isset($component)) { $__componentOriginal37c09844b1b1544516d2964e12b2dac2 = $component; } ?>
 <?php if (isset($attributes)) { $__attributesOriginal37c09844b1b1544516d2964e12b2dac2 = $attributes; } ?>
 <?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.job.facts','data' => ['listing' => $listing]] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
 <?php $component->withName('job.facts'); ?>
@@ -27,13 +162,20 @@
 <?php $component = $__componentOriginal37c09844b1b1544516d2964e12b2dac2; ?>
 <?php unset($__componentOriginal37c09844b1b1544516d2964e12b2dac2); ?>
 <?php endif; ?>
-            </p>
-        </div>
-        <a href="<?php echo e(route('employer.jobs')); ?>" wire:navigate class="font-mono text-xs underline underline-offset-4">
-            <?php echo e(__('Back to jobs')); ?>
+            <span class="opacity-40">·</span>
+            <?php echo e($listing->sector?->name ?? __('No sector')); ?>
 
-        </a>
-    </div>
+            <span class="opacity-40">·</span>
+            <?php echo e(__(':hired of :places hired', ['hired' => $listing->hiredCount(), 'places' => $listing->positions_to_fill])); ?>
+
+        </p>
+        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($listing->description): ?>
+            <p class="mt-3 whitespace-pre-wrap leading-relaxed text-ink"><?php echo e($listing->description); ?></p>
+        <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+    </section>
+
+    <section class="space-y-3">
+        <h2 class="text-sm font-semibold text-ink"><?php echo e(__('Applications')); ?></h2>
 
     <?php if (isset($component)) { $__componentOriginal411237e6c56bc20b5d281130292e3852 = $component; } ?>
 <?php if (isset($attributes)) { $__attributesOriginal411237e6c56bc20b5d281130292e3852 = $attributes; } ?>
@@ -174,7 +316,31 @@
 <?php $component->withAttributes([]); ?>
 <?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::processComponentKey($component); ?>
 
-                        <button type="button" wire:click="openSummary(<?php echo e($applicant->id); ?>)" class="truncate font-medium text-ink underline decoration-transparent underline-offset-4 hover:decoration-ink"><?php echo e($applicant->studentProfile?->user?->name); ?></button>
+                        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($applicant->studentProfile): ?>
+                            <?php if (isset($component)) { $__componentOriginal53c8ea1bcac87d7ec7770e05eb436303 = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginal53c8ea1bcac87d7ec7770e05eb436303 = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.ui.entity-link','data' => ['href' => route('employer.candidates.show', $applicant->studentProfile),'class' => 'font-medium']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component->withName('ui.entity-link'); ?>
+<?php if ($component->shouldRender()): ?>
+<?php $__env->startComponent($component->resolveView(), $component->data()); ?>
+<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
+<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
+<?php endif; ?>
+<?php $component->withAttributes(['href' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute(route('employer.candidates.show', $applicant->studentProfile)),'class' => 'font-medium']); ?>
+<?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::processComponentKey($component); ?>
+<?php echo e($applicant->studentProfile->user?->name ?? '—'); ?> <?php echo $__env->renderComponent(); ?>
+<?php endif; ?>
+<?php if (isset($__attributesOriginal53c8ea1bcac87d7ec7770e05eb436303)): ?>
+<?php $attributes = $__attributesOriginal53c8ea1bcac87d7ec7770e05eb436303; ?>
+<?php unset($__attributesOriginal53c8ea1bcac87d7ec7770e05eb436303); ?>
+<?php endif; ?>
+<?php if (isset($__componentOriginal53c8ea1bcac87d7ec7770e05eb436303)): ?>
+<?php $component = $__componentOriginal53c8ea1bcac87d7ec7770e05eb436303; ?>
+<?php unset($__componentOriginal53c8ea1bcac87d7ec7770e05eb436303); ?>
+<?php endif; ?>
+                        <?php else: ?>
+                            <p class="font-medium text-ink">—</p>
+                        <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                      <?php echo $__env->renderComponent(); ?>
 <?php endif; ?>
 <?php if (isset($__attributesOriginal948170e4c4bdebcc566c30e721786f29)): ?>
@@ -274,7 +440,7 @@
 <?php endif; ?>
 <?php $component->withAttributes(['type' => 'button','wire:click' => 'openSummary('.e($applicant->id).')']); ?>
 <?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::processComponentKey($component); ?>
-<?php echo e(__('Summary')); ?> <?php echo $__env->renderComponent(); ?>
+<?php echo e(__('Review')); ?> <?php echo $__env->renderComponent(); ?>
 <?php endif; ?>
 <?php if (isset($__attributesOriginalad8900b65d3b5b6fd7d8578b1465735c)): ?>
 <?php $attributes = $__attributesOriginalad8900b65d3b5b6fd7d8578b1465735c; ?>
@@ -307,6 +473,7 @@
 <?php $component = $__componentOriginal411237e6c56bc20b5d281130292e3852; ?>
 <?php unset($__componentOriginal411237e6c56bc20b5d281130292e3852); ?>
 <?php endif; ?>
+    </section>
 
     <?php if (isset($component)) { $__componentOriginalfb374896f155a1b6a452d964f82f103f = $component; } ?>
 <?php if (isset($attributes)) { $__attributesOriginalfb374896f155a1b6a452d964f82f103f = $attributes; } ?>

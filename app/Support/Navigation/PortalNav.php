@@ -117,13 +117,22 @@ class PortalNav
                 ],
                 [
                     'key' => 'jobs',
-                    'label' => 'Job Postings',
+                    'label' => 'Vacancies',
                     'route' => 'employer.jobs',
                     'children' => [
-                        ['key' => 'jobs', 'label' => 'All Posted Roles', 'route' => 'employer.jobs'],
-                        ['key' => 'jobs-live', 'label' => 'Live & Verified', 'route' => 'employer.jobs', 'query' => ['filter' => 'live']],
-                        ['key' => 'jobs-pending', 'label' => 'Pending Review', 'route' => 'employer.jobs', 'query' => ['filter' => 'pending']],
-                        ['key' => 'jobs-new', 'label' => '+ Post New Role', 'route' => 'employer.jobs', 'query' => ['action' => 'create']],
+                        ['key' => 'jobs', 'label' => 'All Openings', 'route' => 'employer.jobs'],
+                        ['key' => 'jobs-create', 'label' => 'New Job', 'route' => 'employer.jobs.create'],
+                    ],
+                ],
+                [
+                    'key' => 'applications',
+                    'label' => 'Applications',
+                    'route' => 'employer.applications',
+                    'children' => [
+                        ['key' => 'applications', 'label' => 'All Applications', 'route' => 'employer.applications'],
+                        ['key' => 'applications-pending', 'label' => 'Pending', 'route' => 'employer.applications', 'query' => ['filter' => 'pending']],
+                        ['key' => 'applications-offers', 'label' => 'Offers', 'route' => 'employer.applications', 'query' => ['filter' => 'offered']],
+                        ['key' => 'applications-placements', 'label' => 'Placements', 'route' => 'employer.applications', 'query' => ['filter' => 'accepted']],
                     ],
                 ],
                 [
