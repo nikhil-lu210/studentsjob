@@ -598,6 +598,7 @@ class EmployerShow extends Component
                 $this->campusApplications($institution->id),
                 $institution->name,
                 false,
+                false,
             );
         }
 
@@ -628,6 +629,7 @@ class EmployerShow extends Component
             return app(ApplicationBreakdown::class)->list(
                 $this->campusApplications($institution->id),
                 $this->listFilter,
+                false,
             );
         }
 

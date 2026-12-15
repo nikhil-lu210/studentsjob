@@ -16,7 +16,7 @@ class ApplicationBreakdown
      * @param  Builder<JobApplication>  $applications
      * @return array{name: string, counts: list<array{key: string, label: string, value: int}>, current: list<array<string, mixed>>, upcoming: list<array<string, mixed>>}
      */
-    public function stats(Builder $applications, string $name, bool $nameIsStudent): array
+    public function stats(Builder $applications, string $name, bool $nameIsStudent, bool $includeInstitute = true): array
     {
         $raw = (clone $applications)
             ->selectRaw('status, COUNT(*) as aggregate')
@@ -37,8 +37,8 @@ class ApplicationBreakdown
                 ['key' => 'declined', 'label' => __('Declined'), 'value' => $count(ApplicationStatus::Declined)],
                 ['key' => 'withdrawn', 'label' => __('Withdrawn'), 'value' => $count(ApplicationStatus::Withdrawn)],
             ],
-            'current' => $this->placements(clone $applications, false, $nameIsStudent),
-            'upcoming' => $this->placements(clone $applications, true, $nameIsStudent),
+            'current' => $this->placements(clone $applications, false, $nameIsStudent, $includeInstitute),
+            'upcoming' => $this->placements(clone $applications, true, $nameIsStudent, $includeInstitute),
         ];
     }
 
@@ -46,7 +46,7 @@ class ApplicationBreakdown
      * @param  Builder<JobApplication>  $applications
      * @return array{title: string, rows: list<array<string, mixed>>}
      */
-    public function list(Builder $applications, string $filter): array
+    public function list(Builder $applications, string $filter, bool $includeInstitute = true): array
     {
         $statuses = $this->filters()[$filter] ?? null;
 
@@ -56,10 +56,10 @@ class ApplicationBreakdown
             ->orderBy('created_at')
             ->orderBy('id')
             ->get()
-            ->map(function (JobApplication $application): array {
+            ->map(function (JobApplication $application) use ($includeInstitute): array {
                 $listing = $application->jobListing;
                 $student = $application->studentProfile;
-                $institution = $student?->institution ?? $student?->user?->institution;
+                $institution = $includeInstitute ? ($student?->institution ?? $student?->user?->institution) : null;
                 $when = $application->created_at?->timezone(config('app.business_timezone'));
 
                 return [
@@ -113,7 +113,7 @@ class ApplicationBreakdown
      * @param  Builder<JobApplication>  $applications
      * @return list<array<string, mixed>>
      */
-    protected function placements(Builder $applications, bool $upcomingOnly, bool $nameIsStudent): array
+    protected function placements(Builder $applications, bool $upcomingOnly, bool $nameIsStudent, bool $includeInstitute = true): array
     {
         $today = BusinessClock::todayDateString();
 
@@ -127,7 +127,7 @@ class ApplicationBreakdown
             })
             ->orderBy('offer_starts_on')
             ->get()
-            ->map(function (JobApplication $application) use ($today, $upcomingOnly, $nameIsStudent): ?array {
+            ->map(function (JobApplication $application) use ($today, $upcomingOnly, $nameIsStudent, $includeInstitute): ?array {
                 $startsOn = $application->offer_starts_on?->toDateString();
                 $upcoming = $startsOn !== null && $startsOn > $today;
                 if ($upcoming !== $upcomingOnly) {
@@ -136,7 +136,7 @@ class ApplicationBreakdown
 
                 $listing = $application->jobListing;
                 $student = $application->studentProfile;
-                $institution = $nameIsStudent ? null : ($student?->institution ?? $student?->user?->institution);
+                $institution = ($nameIsStudent || ! $includeInstitute) ? null : ($student?->institution ?? $student?->user?->institution);
                 $note = null;
 
                 if ($application->internship_awaiting_confirmation) {

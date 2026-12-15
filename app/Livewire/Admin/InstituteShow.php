@@ -657,6 +657,7 @@ class InstituteShow extends Component
                 $this->campusEmployerApplications($employer->id),
                 $employer->company_name,
                 false,
+                false,
             );
         }
 
@@ -702,6 +703,7 @@ class InstituteShow extends Component
             return $breakdown->list(
                 $this->campusEmployerApplications($employer->id),
                 $this->listFilter,
+                false,
             );
         }
 
