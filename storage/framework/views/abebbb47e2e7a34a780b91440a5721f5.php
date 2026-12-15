@@ -102,10 +102,12 @@
                                         <p class="mt-0.5 truncate text-sm text-ink"><?php echo e($row['institute']); ?></p>
                                     <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                                 <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
-                                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(! empty($row['jobUrl'])): ?>
-                                    <a href="<?php echo e($row['jobUrl']); ?>" wire:navigate class="mt-0.5 block truncate text-sm text-muted underline decoration-transparent underline-offset-4 hover:decoration-ink"><?php echo e($row['title']); ?></a>
-                                <?php else: ?>
-                                    <p class="mt-0.5 truncate text-sm text-muted"><?php echo e($row['title']); ?></p>
+                                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($row['showJob'] ?? true): ?>
+                                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(! empty($row['jobUrl'])): ?>
+                                        <a href="<?php echo e($row['jobUrl']); ?>" wire:navigate class="mt-0.5 block truncate text-sm text-muted underline decoration-transparent underline-offset-4 hover:decoration-ink"><?php echo e($row['title']); ?></a>
+                                    <?php else: ?>
+                                        <p class="mt-0.5 truncate text-sm text-muted"><?php echo e($row['title']); ?></p>
+                                    <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                                 <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                             <?php else: ?>
                                 <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(! empty($row['jobUrl'])): ?>

@@ -70,10 +70,12 @@
                                         <p class="mt-0.5 truncate text-sm text-ink">{{ $row['institute'] }}</p>
                                     @endif
                                 @endif
-                                @if (! empty($row['jobUrl']))
-                                    <a href="{{ $row['jobUrl'] }}" wire:navigate class="mt-0.5 block truncate text-sm text-muted underline decoration-transparent underline-offset-4 hover:decoration-ink">{{ $row['title'] }}</a>
-                                @else
-                                    <p class="mt-0.5 truncate text-sm text-muted">{{ $row['title'] }}</p>
+                                @if ($row['showJob'] ?? true)
+                                    @if (! empty($row['jobUrl']))
+                                        <a href="{{ $row['jobUrl'] }}" wire:navigate class="mt-0.5 block truncate text-sm text-muted underline decoration-transparent underline-offset-4 hover:decoration-ink">{{ $row['title'] }}</a>
+                                    @else
+                                        <p class="mt-0.5 truncate text-sm text-muted">{{ $row['title'] }}</p>
+                                    @endif
                                 @endif
                             @else
                                 @if (! empty($row['jobUrl']))

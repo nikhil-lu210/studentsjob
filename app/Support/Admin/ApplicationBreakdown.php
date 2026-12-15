@@ -16,7 +16,7 @@ class ApplicationBreakdown
      * @param  Builder<JobApplication>  $applications
      * @return array{name: string, counts: list<array{key: string, label: string, value: int}>, current: list<array<string, mixed>>, upcoming: list<array<string, mixed>>}
      */
-    public function stats(Builder $applications, string $name, bool $nameIsStudent, bool $includeInstitute = true): array
+    public function stats(Builder $applications, string $name, bool $nameIsStudent, bool $includeInstitute = true, bool $includeJob = true): array
     {
         $raw = (clone $applications)
             ->selectRaw('status, COUNT(*) as aggregate')
@@ -37,8 +37,8 @@ class ApplicationBreakdown
                 ['key' => 'declined', 'label' => __('Declined'), 'value' => $count(ApplicationStatus::Declined)],
                 ['key' => 'withdrawn', 'label' => __('Withdrawn'), 'value' => $count(ApplicationStatus::Withdrawn)],
             ],
-            'current' => $this->placements(clone $applications, false, $nameIsStudent, $includeInstitute),
-            'upcoming' => $this->placements(clone $applications, true, $nameIsStudent, $includeInstitute),
+            'current' => $this->placements(clone $applications, false, $nameIsStudent, $includeInstitute, $includeJob),
+            'upcoming' => $this->placements(clone $applications, true, $nameIsStudent, $includeInstitute, $includeJob),
         ];
     }
 
@@ -46,7 +46,7 @@ class ApplicationBreakdown
      * @param  Builder<JobApplication>  $applications
      * @return array{title: string, rows: list<array<string, mixed>>}
      */
-    public function list(Builder $applications, string $filter, bool $includeInstitute = true): array
+    public function list(Builder $applications, string $filter, bool $includeInstitute = true, bool $includeJob = true): array
     {
         $statuses = $this->filters()[$filter] ?? null;
 
@@ -56,7 +56,7 @@ class ApplicationBreakdown
             ->orderBy('created_at')
             ->orderBy('id')
             ->get()
-            ->map(function (JobApplication $application) use ($includeInstitute): array {
+            ->map(function (JobApplication $application) use ($includeInstitute, $includeJob): array {
                 $listing = $application->jobListing;
                 $student = $application->studentProfile;
                 $institution = $includeInstitute ? ($student?->institution ?? $student?->user?->institution) : null;
@@ -71,6 +71,7 @@ class ApplicationBreakdown
                     'whoUrl' => $student ? route('admin.students.show', $student) : null,
                     'institute' => $institution?->name,
                     'instituteUrl' => $institution ? route('admin.institutes.show', $institution) : null,
+                    'showJob' => $includeJob,
                     'appliedAt' => $when?->format('j M Y, H:i') ?? '—',
                 ];
             })
@@ -113,7 +114,7 @@ class ApplicationBreakdown
      * @param  Builder<JobApplication>  $applications
      * @return list<array<string, mixed>>
      */
-    protected function placements(Builder $applications, bool $upcomingOnly, bool $nameIsStudent, bool $includeInstitute = true): array
+    protected function placements(Builder $applications, bool $upcomingOnly, bool $nameIsStudent, bool $includeInstitute = true, bool $includeJob = true): array
     {
         $today = BusinessClock::todayDateString();
 
@@ -127,7 +128,7 @@ class ApplicationBreakdown
             })
             ->orderBy('offer_starts_on')
             ->get()
-            ->map(function (JobApplication $application) use ($today, $upcomingOnly, $nameIsStudent, $includeInstitute): ?array {
+            ->map(function (JobApplication $application) use ($today, $upcomingOnly, $nameIsStudent, $includeInstitute, $includeJob): ?array {
                 $startsOn = $application->offer_starts_on?->toDateString();
                 $upcoming = $startsOn !== null && $startsOn > $today;
                 if ($upcoming !== $upcomingOnly) {
@@ -152,8 +153,8 @@ class ApplicationBreakdown
                     'url' => $nameIsStudent ? $this->jobUrl($listing) : ($student ? route('admin.students.show', $student) : null),
                     'institute' => $institution?->name,
                     'instituteUrl' => $institution ? route('admin.institutes.show', $institution) : null,
-                    'jobTitle' => $nameIsStudent ? null : $listing?->title,
-                    'jobUrl' => $nameIsStudent ? null : $this->jobUrl($listing),
+                    'jobTitle' => ($nameIsStudent || ! $includeJob) ? null : $listing?->title,
+                    'jobUrl' => ($nameIsStudent || ! $includeJob) ? null : $this->jobUrl($listing),
                     'company' => $listing?->company_name ?: ($listing?->employer?->company_name ?: '—'),
                     'detail' => trim(implode(' · ', array_filter([
                         $listing?->roleKindLabel(),

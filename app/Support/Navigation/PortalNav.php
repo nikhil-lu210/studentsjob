@@ -293,6 +293,8 @@ class PortalNav
                         ['key' => 'jobs', 'label' => 'All Jobs', 'route' => 'admin.jobs', 'query' => ['filter' => 'all']],
                         ['key' => 'jobs-published', 'label' => 'Active', 'route' => 'admin.jobs', 'query' => ['filter' => 'published']],
                         ['key' => 'jobs-paused', 'label' => 'Paused', 'route' => 'admin.jobs', 'query' => ['filter' => 'paused']],
+                        ['key' => 'jobs-closed', 'label' => 'Closed', 'route' => 'admin.jobs', 'query' => ['filter' => 'closed']],
+                        ['key' => 'jobs-draft', 'label' => 'Draft', 'route' => 'admin.jobs', 'query' => ['filter' => 'draft']],
                         ['key' => 'jobs-reported', 'label' => 'Reported', 'route' => 'admin.jobs', 'query' => ['filter' => 'reported']],
                     ],
                 ],

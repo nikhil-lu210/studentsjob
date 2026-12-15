@@ -11,6 +11,7 @@ use App\Models\JobListing;
 use App\Support\Admin\ApplicationBreakdown;
 use App\Support\Jobs\JobIdEncoder;
 use Illuminate\Support\Facades\Auth;
+use Livewire\Attributes\Url;
 use Livewire\Component;
 
 class JobShow extends Component
@@ -18,6 +19,9 @@ class JobShow extends Component
     use InteractsWithPortal;
 
     public JobListing $listing;
+
+    #[Url(except: 'listing')]
+    public string $tab = 'listing';
 
     public bool $statsOpen = false;
 
@@ -33,7 +37,16 @@ class JobShow extends Component
             abort(404);
         }
 
-        $this->listing = $listing->load(['employer', 'postedByInstitution', 'sector']);
+        $this->listing = $listing->load(['employer', 'postedByInstitution', 'sector', 'creator', 'reports.user']);
+    }
+
+    public function showTab(string $tab): void
+    {
+        if (! in_array($tab, ['listing', 'applications'], true)) {
+            return;
+        }
+
+        $this->tab = $tab;
     }
 
     public function updatedStatsOpen(bool $open): void
@@ -89,11 +102,15 @@ class JobShow extends Component
                 'applicationCount' => (clone $applications)->count(),
                 'hiredCount' => (clone $applications)->where('status', ApplicationStatus::Accepted->value)->count(),
                 'applicationStats' => $this->statsOpen
-                    ? app(ApplicationBreakdown::class)->stats(clone $applications, $this->listing->title, false)
+                    ? app(ApplicationBreakdown::class)->stats(clone $applications, $this->listing->title, false, true, false)
                     : null,
                 'applicationList' => $this->listOpen && $this->listFilter !== null
-                    ? app(ApplicationBreakdown::class)->list(clone $applications, $this->listFilter)
+                    ? app(ApplicationBreakdown::class)->list(clone $applications, $this->listFilter, true, false)
                     : null,
+                'applications' => $this->listing->applications()
+                    ->with(['studentProfile.user', 'studentProfile.institution', 'studentProfile.program'])
+                    ->latest('id')
+                    ->get(),
             ],
             'Super Admin',
         );

@@ -8,6 +8,7 @@ use App\Enums\JobListingLifecycleStatus;
 use App\Enums\Role;
 use App\Livewire\Admin\Employers;
 use App\Livewire\Admin\EmployerShow;
+use App\Livewire\Admin\Jobs;
 use App\Livewire\Admin\JobShow;
 use App\Livewire\Admin\Students;
 use App\Livewire\Admin\InstituteShow;
@@ -401,7 +402,21 @@ class AdminPortalTest extends TestCase
             ->assertSee('Harbour View Cafe')
             ->call('openApplications')
             ->assertSee('Applied')
-            ->assertSee('Pending');
+            ->assertSee('Pending')
+            ->call('showTab', 'applications')
+            ->assertSee($student->name);
+
+        Livewire::actingAs($admin)
+            ->test(Jobs::class)
+            ->assertSee('Front desk')
+            ->assertSee('Applications')
+            ->assertSee('Deadline')
+            ->assertSee('View')
+            ->assertSee('Unpublish')
+            ->call('openListingApplications', $active->id)
+            ->assertSee('Applied')
+            ->call('openApplicationList', 'pending')
+            ->assertSee($student->name);
     }
 
     public function test_all_students_lists_study_and_opens_the_record(): void
