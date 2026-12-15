@@ -22,7 +22,7 @@
                         type="submit"
                         class="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-mono text-ink bg-paper border border-hairline rounded-lg shadow-soft hover:border-ink transition-all"
                     >
-                        {{ __('Log out') }}
+                        {{ \App\Support\Auth\Impersonation::logoutLabel(__('Log out')) }}
                     </button>
                 </form>
             </div>

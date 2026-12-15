@@ -21,6 +21,9 @@
             @php
                 $docs = $profile->documents_status;
             @endphp
+            @if ($profile->user && $profile->user->banned_at === null && ! $profile->user->hasRole(\App\Enums\Role::Superadmin->value))
+                <button type="button" wire:click="$set('impersonateOpen', true)" class="inline-flex h-9 items-center justify-center rounded-lg border border-hairline bg-paper px-3.5 text-sm font-medium text-ink hover:border-ink">{{ __('Login as :name', ['name' => $profile->user->name]) }}</button>
+            @endif
             <button type="button" wire:click="openEdit" class="inline-flex h-9 items-center justify-center rounded-lg bg-ink px-3.5 text-sm font-medium text-paper hover:opacity-90">{{ __('Edit student') }}</button>
             <button type="button" wire:click="openDeleteModal" class="inline-flex h-9 items-center justify-center rounded-lg border px-3.5 text-sm font-medium text-white hover:opacity-90" style="background-color:#b91c1c;border-color:#b91c1c;color:#ffffff;">{{ __('Delete student') }}</button>
             @if ($docs !== \App\Enums\DocumentsStatus::Approved)
@@ -163,6 +166,10 @@
             </div>
         </form>
     </x-portal.modal>
+
+    @if ($profile->user)
+        <x-admin.impersonate-modal :user="$profile->user" />
+    @endif
 
     <x-portal.modal wire:model="banOpen" :title="__('Ban student')" maxWidth="max-w-lg">
         <form wire:submit="banStudent" class="space-y-4">

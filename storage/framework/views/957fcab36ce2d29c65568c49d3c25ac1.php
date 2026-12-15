@@ -133,7 +133,7 @@ unset($__split);
                     <a href="<?php echo e(route('profile.edit')); ?>" wire:navigate class="block px-4 py-3 text-sm hover:bg-subtle">Account settings</a>
                     <form method="POST" action="<?php echo e(route('logout')); ?>">
                         <?php echo csrf_field(); ?>
-                        <button type="submit" class="w-full text-left px-4 py-3 text-sm hover:bg-subtle border-t border-hairline">Sign out</button>
+                        <button type="submit" class="w-full text-left px-4 py-3 text-sm hover:bg-subtle border-t border-hairline"><?php echo e(\App\Support\Auth\Impersonation::logoutLabel()); ?></button>
                     </form>
                 </div>
             </div>

@@ -2,13 +2,17 @@
 
 namespace App\Providers;
 
+use App\Http\Responses\LogoutResponse;
 use App\Listeners\SendEmployerCollaborationRequests;
 use App\Models\User;
+use App\Support\Auth\Impersonation;
+use Illuminate\Auth\Events\Logout;
 use App\Support\Student\StudentCanApply;
 use Carbon\CarbonImmutable;
 use Illuminate\Auth\Events\Verified;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\Event;
+use Laravel\Fortify\Contracts\LogoutResponse as LogoutResponseContract;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Log;
@@ -24,6 +28,7 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->loadHelpers();
+        $this->app->singleton(LogoutResponseContract::class, LogoutResponse::class);
     }
 
     /**
@@ -60,6 +65,17 @@ class AppServiceProvider extends ServiceProvider
         $this->warnIfRegistrationSupportEmailIsPlaceholder();
 
         Event::listen(Verified::class, SendEmployerCollaborationRequests::class);
+        Event::listen(function (Logout $event): void {
+            if (session()->has(Impersonation::SESSION_KEY)) {
+                app()->instance(Impersonation::RESTORE, (int) session(Impersonation::SESSION_KEY));
+
+                return;
+            }
+
+            if (app()->bound(Impersonation::RESTORE)) {
+                app()->forgetInstance(Impersonation::RESTORE);
+            }
+        });
     }
 
     protected function warnIfRegistrationSupportEmailIsPlaceholder(): void

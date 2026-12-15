@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\ImpersonateController;
 use App\Http\Controllers\DashboardRedirectController;
 use App\Http\Controllers\Student\DocumentController;
 use App\Livewire\Admin\EmployerCreate as AdminEmployerCreate;
@@ -151,6 +152,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::middleware(['role:superadmin'])->prefix('admin')->name('admin.')->group(function () {
         Route::livewire('/', AdminOverview::class)->name('overview');
+        Route::post('/impersonate/{user}', ImpersonateController::class)->name('impersonate');
         Route::livewire('/institutes', AdminInstitutes::class)->name('institutes');
         Route::livewire('/institutes/create', AdminInstituteCreate::class)->name('institutes.create');
         Route::livewire('/institutes/{institution}', AdminInstituteShow::class)->name('institutes.show');

@@ -45,6 +45,8 @@ class StudentShow extends Component
 
     public bool $banOpen = false;
 
+    public bool $impersonateOpen = false;
+
     public string $banReason = '';
 
     public bool $editOpen = false;

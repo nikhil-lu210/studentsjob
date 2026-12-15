@@ -88,7 +88,7 @@
         <form method="POST" action="{{ route('logout') }}">
             @csrf
             <button type="submit" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-ink border border-hairline hover:border-ink transition-all">
-                <span>Sign out</span>
+                <span>{{ \App\Support\Auth\Impersonation::logoutLabel() }}</span>
                 <span class="font-mono text-[10px] text-muted">ESC</span>
             </button>
         </form>

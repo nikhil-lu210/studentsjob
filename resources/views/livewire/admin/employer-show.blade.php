@@ -12,6 +12,9 @@
             <p class="mt-1.5 max-w-2xl text-sm text-muted">{{ $employer->user?->email ?: __('No login') }}</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
+            @if ($employer->user && $employer->user->banned_at === null && ! $employer->user->hasRole(\App\Enums\Role::Superadmin->value))
+                <button type="button" wire:click="$set('impersonateOpen', true)" class="inline-flex items-center rounded-lg border border-hairline bg-paper px-3 py-2 font-mono text-[11px] text-ink hover:border-ink">{{ __('Login as :name', ['name' => $employer->user->name]) }}</button>
+            @endif
             <button type="button" wire:click="openEdit" class="inline-flex items-center rounded-lg border border-hairline bg-paper px-3 py-2 font-mono text-[11px] text-ink hover:border-ink">{{ __('Edit') }}</button>
             <button type="button" wire:click="openAddInstitute" class="inline-flex items-center rounded-lg border border-hairline bg-paper px-3 py-2 font-mono text-[11px] text-ink hover:border-ink">{{ __('Add institute') }}</button>
             @unless ($employer->isApproved())
@@ -63,6 +66,10 @@
     @endif
 
     @include('livewire.admin.partials.application-stats-modals')
+
+    @if ($employer->user)
+        <x-admin.impersonate-modal :user="$employer->user" />
+    @endif
 
     <x-portal.modal wire:model="editOpen" :title="__('Edit employer')" maxWidth="max-w-lg">
         <form wire:submit="saveEmployer" class="space-y-4">

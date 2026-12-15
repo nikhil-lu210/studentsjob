@@ -48,6 +48,8 @@ class EmployerShow extends Component
 
     public bool $applicationOpen = false;
 
+    public bool $impersonateOpen = false;
+
     public ?int $applicationId = null;
 
     public bool $statsOpen = false;

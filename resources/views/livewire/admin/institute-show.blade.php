@@ -118,6 +118,13 @@
         </div>
     </x-portal.modal>
 
+    @php
+        $impersonateUser = $officers->firstWhere('id', $impersonateUserId);
+    @endphp
+    @if ($impersonateUser)
+        <x-admin.impersonate-modal :user="$impersonateUser" />
+    @endif
+
     <x-portal.modal wire:model="endOpen" :title="__('Remove employer')" maxWidth="max-w-lg">
         <form wire:submit="endCollaboration" class="space-y-4">
             <p class="text-sm text-muted">{{ __('The partnership ends. Their jobs are hidden from this campus, and the employer is told.') }}</p>

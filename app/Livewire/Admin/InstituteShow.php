@@ -64,6 +64,10 @@ class InstituteShow extends Component
 
     public bool $editOpen = false;
 
+    public bool $impersonateOpen = false;
+
+    public ?int $impersonateUserId = null;
+
     public string $editName = '';
 
     public string $editDomain = '';
@@ -213,6 +217,12 @@ class InstituteShow extends Component
         ));
 
         $this->toast(__('Student restored.'));
+    }
+
+    public function openImpersonate(int $userId): void
+    {
+        $this->impersonateUserId = $userId;
+        $this->impersonateOpen = true;
     }
 
     public function openAddEmployer(): void
