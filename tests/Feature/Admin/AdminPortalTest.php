@@ -2,11 +2,17 @@
 
 namespace Tests\Feature\Admin;
 
+use App\Enums\ApplicationStatus;
 use App\Enums\Role;
+use App\Livewire\Admin\InstituteShow;
 use App\Livewire\Admin\Institutes;
 use App\Livewire\Admin\Overview;
 use App\Models\Institution;
+use App\Models\JobApplication;
+use App\Models\JobListing;
+use App\Models\StudentProfile;
 use App\Models\User;
+use App\Support\Admin\InstitutionCohortStats;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Spatie\Permission\Models\Role as RoleModel;
@@ -40,5 +46,73 @@ class AdminPortalTest extends TestCase
             ->assertOk()
             ->assertSee('Dashboard')
             ->assertDontSee('Platform Governance');
+    }
+
+    public function test_institute_view_and_student_stats_modal(): void
+    {
+        RoleModel::findOrCreate(Role::Superadmin->value);
+        RoleModel::findOrCreate(Role::Student->value);
+
+        $admin = User::factory()->create();
+        $admin->assignRole(Role::Superadmin->value);
+        $institution = Institution::factory()->create(['name' => 'Casa College', 'is_active' => true]);
+        $student = User::factory()->create(['institution_id' => $institution->id]);
+        $student->assignRole(Role::Student->value);
+        $profile = StudentProfile::factory()->documentsApproved()->for($student)->create([
+            'institution_id' => $institution->id,
+        ]);
+        $listing = JobListing::factory()->published()->create();
+        JobApplication::factory()->create([
+            'student_profile_id' => $profile->id,
+            'job_listing_id' => $listing->id,
+            'status' => ApplicationStatus::Submitted,
+            'created_at' => '2026-03-01 10:00:00',
+        ]);
+        JobApplication::factory()->accepted()->create([
+            'student_profile_id' => $profile->id,
+            'job_listing_id' => JobListing::factory()->published()->create()->id,
+            'created_at' => '2026-04-01 10:00:00',
+        ]);
+        JobApplication::factory()->create([
+            'student_profile_id' => $profile->id,
+            'job_listing_id' => JobListing::factory()->published()->create()->id,
+            'status' => ApplicationStatus::Rejected,
+            'created_at' => '2025-11-01 10:00:00',
+        ]);
+
+        $stats = app(InstitutionCohortStats::class)->forInstitution($institution);
+        $this->assertSame(3, $stats['applied']);
+        $this->assertSame(3, collect($stats['outcomes'])->sum('value'));
+        $this->assertSame(1, collect($stats['outcomes'])->firstWhere('key', 'accepted')['value']);
+        $this->assertSame(1, collect($stats['outcomes'])->firstWhere('key', 'rejected')['value']);
+        $this->assertSame(1, collect($stats['outcomes'])->firstWhere('key', 'submitted')['value']);
+        $this->assertCount(12, $stats['monthly']);
+        $year2026 = collect($stats['yearly'])->firstWhere('label', '2026');
+        $this->assertSame(2, $year2026['values']['applied']);
+        $this->assertSame(1, $year2026['values']['accepted']);
+
+        Livewire::actingAs($admin)
+            ->test(Institutes::class)
+            ->assertSee('View')
+            ->call('openStudentStats', $institution->id)
+            ->assertSee('Casa College')
+            ->assertSee('No result')
+            ->assertSee('Viewed')
+            ->assertSee('Shortlisted')
+            ->assertSee('Hired')
+            ->assertSee('Rejected')
+            ->assertSee('Declined')
+            ->assertSee('Withdrawn')
+            ->assertSee('Monthly')
+            ->assertSee('Yearly')
+            ->assertSee('2026')
+            ->assertSee('2025');
+
+        Livewire::actingAs($admin)
+            ->test(InstituteShow::class, ['institution' => $institution])
+            ->assertSee('Casa College')
+            ->assertSee($institution->domain)
+            ->call('$set', 'statsOpen', true)
+            ->assertSee('Running');
     }
 }

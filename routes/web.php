@@ -3,6 +3,7 @@
 use App\Http\Controllers\DashboardRedirectController;
 use App\Http\Controllers\Student\DocumentController;
 use App\Livewire\Admin\Employers as AdminEmployers;
+use App\Livewire\Admin\InstituteShow as AdminInstituteShow;
 use App\Livewire\Admin\Institutes as AdminInstitutes;
 use App\Livewire\Admin\Jobs as AdminJobs;
 use App\Livewire\Admin\Overview as AdminOverview;
@@ -144,6 +145,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::middleware(['role:superadmin'])->prefix('admin')->name('admin.')->group(function () {
         Route::livewire('/', AdminOverview::class)->name('overview');
         Route::livewire('/institutes', AdminInstitutes::class)->name('institutes');
+        Route::livewire('/institutes/{institution}', AdminInstituteShow::class)->name('institutes.show');
         Route::livewire('/employers', AdminEmployers::class)->name('employers');
         Route::livewire('/students', AdminStudents::class)->name('students');
         Route::livewire('/jobs', AdminJobs::class)->name('jobs');
