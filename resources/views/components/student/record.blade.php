@@ -459,7 +459,7 @@
         <section class="overflow-hidden rounded-2xl border border-hairline bg-paper shadow-card">
             <div class="border-b border-hairline px-5 py-4 sm:px-6">
                 <h2 class="text-base font-semibold text-ink">{{ __('Files') }}</h2>
-                <p class="mt-1 text-sm text-muted">{{ __('CV, certificates, transcripts, and identity scans.') }}</p>
+                <p class="mt-1 text-sm text-muted">{{ __('CV, certificates, transcripts, and identity scans. PDF, JPG, or PNG, up to 5 MB.') }}</p>
             </div>
             @foreach ($files as $file)
                 @if ($canUpload)

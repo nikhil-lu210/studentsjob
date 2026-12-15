@@ -13,7 +13,10 @@ use App\Models\Program;
 use App\Models\StudentProfile;
 use App\Models\User;
 use App\Notifications\PortalNotice;
+use App\Services\Student\StudentAccountPurger;
 use App\Services\Student\StudentDocumentRequirements;
+use App\Services\Student\StudentDocumentReviewer;
+use App\Services\Student\StudentDocumentStorage;
 use App\Support\Auth\UniversityEmailGate;
 use App\Support\Notifications\PortalNotifier;
 use App\Support\Student\StudentAcademicSnapshot;
@@ -25,10 +28,13 @@ use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Url;
 use Livewire\Component;
+use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
+use Livewire\WithFileUploads;
 
 class StudentShow extends Component
 {
     use InteractsWithPortal;
+    use WithFileUploads;
 
     public StudentProfile $profile;
 
@@ -79,6 +85,28 @@ class StudentShow extends Component
 
     public bool $editFirstSemester = false;
 
+    public string $editPassport = '';
+
+    public string $editResidence = '';
+
+    public bool $rejectModalOpen = false;
+
+    public bool $approveModalOpen = false;
+
+    public bool $deleteModalOpen = false;
+
+    public string $rejectionReason = '';
+
+    public ?TemporaryUploadedFile $cv_upload = null;
+
+    public ?TemporaryUploadedFile $certificate_upload = null;
+
+    public ?TemporaryUploadedFile $transcript_upload = null;
+
+    public ?TemporaryUploadedFile $passport_upload = null;
+
+    public ?TemporaryUploadedFile $residence_upload = null;
+
     public function mount(StudentProfile $profile): void
     {
         $this->profile = $profile;
@@ -127,6 +155,8 @@ class StudentShow extends Component
         $this->editDocuments = (string) ($profile->documents_status?->value ?? DocumentsStatus::Pending->value);
         $this->editIntake = (string) ($profile->intake_season?->value ?? '');
         $this->editFirstSemester = (bool) $profile->is_first_semester;
+        $this->editPassport = (string) $profile->passport_no;
+        $this->editResidence = (string) $profile->residence_doc_no;
         $this->resetErrorBag();
         $this->editOpen = true;
     }
@@ -137,9 +167,9 @@ class StudentShow extends Component
         $this->editSessionId = '';
     }
 
-    public function saveStudent(UniversityEmailGate $emailGate): void
+    public function saveStudent(UniversityEmailGate $emailGate, StudentDocumentRequirements $requirements): void
     {
-        foreach (['editProgramId', 'editSessionId', 'editStartYear', 'editHours', 'editIntake', 'editPhone', 'editSecondaryPhone', 'editEmergencyName', 'editEmergencyPhone', 'editAddress'] as $field) {
+        foreach (['editProgramId', 'editSessionId', 'editStartYear', 'editHours', 'editIntake', 'editPhone', 'editSecondaryPhone', 'editEmergencyName', 'editEmergencyPhone', 'editAddress', 'editPassport', 'editResidence'] as $field) {
             if ($this->{$field} === '') {
                 $this->{$field} = null;
             }
@@ -164,6 +194,8 @@ class StudentShow extends Component
             'editDocuments' => ['required', Rule::in(array_column(DocumentsStatus::cases(), 'value'))],
             'editIntake' => ['nullable', Rule::in(array_column(IntakeSeason::cases(), 'value'))],
             'editFirstSemester' => ['boolean'],
+            'editPassport' => ['nullable', 'string', 'max:64'],
+            'editResidence' => ['nullable', 'string', 'max:64'],
         ]);
 
         $evaluation = $emailGate->evaluate($validated['editEmail']);
@@ -200,20 +232,26 @@ class StudentShow extends Component
             ? Program::query()->where('institution_id', $institutionId)->find($validated['editProgramId'])
             : null;
 
+        $status = StudentStatus::from($validated['editStatus']);
+        $needsResidence = $requirements->requiresResidenceDocument($status);
+        $passport = filled($validated['editPassport']) ? $validated['editPassport'] : null;
+        $residence = $needsResidence && filled($validated['editResidence']) ? $validated['editResidence'] : null;
+
         $user->fill([
             'name' => trim($validated['editName']),
             'email' => $evaluation->normalizedEmail,
             'institution_id' => $institutionId,
         ])->save();
 
-        $profile->fill([
+        $attributes = [
             'institution_id' => $institutionId,
             'program_id' => $program?->id,
             'degree_type_id' => $program?->degree_type_id,
             'academic_session_id' => filled($validated['editSessionId']) ? (int) $validated['editSessionId'] : null,
             'student_id' => $validated['editStudentId'],
-            'student_status' => StudentStatus::from($validated['editStatus']),
+            'student_status' => $status,
             'documents_status' => DocumentsStatus::from($validated['editDocuments']),
+            'residence_doc_type' => $needsResidence ? $requirements->residenceDocumentType($status) : null,
             'intake_season' => filled($validated['editIntake']) ? IntakeSeason::from($validated['editIntake']) : null,
             'start_year' => filled($validated['editStartYear']) ? (int) $validated['editStartYear'] : null,
             'max_weekly_hours' => filled($validated['editHours']) ? (int) $validated['editHours'] : null,
@@ -224,7 +262,17 @@ class StudentShow extends Component
             'preferred_contact_method' => $validated['editPreferred'],
             'house_address' => filled($validated['editAddress']) ? $validated['editAddress'] : null,
             'is_first_semester' => $validated['editFirstSemester'],
-        ])->save();
+        ];
+
+        if ($passport !== $profile->passport_no) {
+            $attributes['passport_no'] = $passport;
+        }
+
+        if ($residence !== $profile->residence_doc_no) {
+            $attributes['residence_doc_no'] = $residence;
+        }
+
+        $profile->fill($attributes)->save();
 
         activity()
             ->causedBy(Auth::user())
@@ -305,6 +353,127 @@ class StudentShow extends Component
 
         $this->profile->refresh()->load('user');
         $this->toast(__('Student restored.'));
+    }
+
+    public function openApproveModal(): void
+    {
+        $this->approveModalOpen = true;
+    }
+
+    public function closeApproveModal(): void
+    {
+        $this->approveModalOpen = false;
+    }
+
+    public function approve(StudentDocumentReviewer $reviewer): void
+    {
+        if ($this->profile->documents_status === DocumentsStatus::Approved) {
+            $this->closeApproveModal();
+
+            return;
+        }
+
+        $reviewer->approve(Auth::user(), $this->profile);
+        $this->profile->refresh();
+        $this->closeApproveModal();
+        $this->toast(__('Documents approved.'));
+    }
+
+    public function openRejectModal(): void
+    {
+        $this->rejectionReason = '';
+        $this->resetErrorBag('reason');
+        $this->rejectModalOpen = true;
+    }
+
+    public function closeRejectModal(): void
+    {
+        $this->rejectModalOpen = false;
+        $this->rejectionReason = '';
+        $this->resetErrorBag('reason');
+    }
+
+    public function reject(StudentDocumentReviewer $reviewer): void
+    {
+        try {
+            $reviewer->reject(Auth::user(), $this->profile, $this->rejectionReason);
+        } catch (ValidationException $exception) {
+            $this->addError('reason', $exception->errors()['reason'][0] ?? __('A reason is required.'));
+
+            return;
+        }
+
+        $this->profile->refresh();
+        $this->closeRejectModal();
+        $this->toast(__('Documents rejected.'));
+    }
+
+    public function openDeleteModal(): void
+    {
+        $this->deleteModalOpen = true;
+    }
+
+    public function closeDeleteModal(): void
+    {
+        $this->deleteModalOpen = false;
+    }
+
+    public function deleteStudent(StudentAccountPurger $purger): void
+    {
+        $user = $this->profile->user;
+
+        if ($user !== null) {
+            $purger->purge($user);
+            $user->delete();
+        } else {
+            $this->profile->delete();
+        }
+
+        $this->redirect(route('admin.students'), navigate: true);
+    }
+
+    public function updatedCvUpload(): void
+    {
+        $this->storeStudentFile('cv_path', $this->cv_upload, 'cv_upload');
+    }
+
+    public function updatedCertificateUpload(): void
+    {
+        $this->storeStudentFile('certificate_path', $this->certificate_upload, 'certificate_upload');
+    }
+
+    public function updatedTranscriptUpload(): void
+    {
+        $this->storeStudentFile('transcript_path', $this->transcript_upload, 'transcript_upload');
+    }
+
+    public function updatedPassportUpload(): void
+    {
+        $this->storeStudentFile('passport_document_path', $this->passport_upload, 'passport_upload');
+    }
+
+    public function updatedResidenceUpload(): void
+    {
+        $this->storeStudentFile('residence_document_path', $this->residence_upload, 'residence_upload');
+    }
+
+    protected function storeStudentFile(string $column, ?TemporaryUploadedFile $file, string $property): void
+    {
+        if ($file === null) {
+            return;
+        }
+
+        $path = app(StudentDocumentStorage::class)->storeForProfile(
+            $this->profile,
+            $file,
+            $this->profile->{$column},
+            $property,
+        );
+
+        $this->profile->update([$column => $path]);
+        $this->reset($property);
+        $this->profile->refresh();
+        $this->toast(__('File saved.'));
     }
 
     public function render(StudentDocumentRequirements $requirements, StudentAcademicSnapshot $snapshot)

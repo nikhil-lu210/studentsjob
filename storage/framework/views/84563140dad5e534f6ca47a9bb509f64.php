@@ -2,22 +2,32 @@
 <div>
     <?php if (isset($component)) { $__componentOriginalb7d6ece558208588bc3819c40972e424 = $component; } ?>
 <?php if (isset($attributes)) { $__attributesOriginalb7d6ece558208588bc3819c40972e424 = $attributes; } ?>
-<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.student.record','data' => ['profile' => $profile,'portal' => 'admin','tab' => $tab,'backUrl' => route('admin.students'),'backLabel' => __('← All students'),'needsResidence' => $needsResidence,'residenceLabel' => $residenceLabel,'resolution' => $resolution,'routine' => $routine,'slotsByDay' => $slotsByDay,'routineCounts' => $routineCounts,'routineDays' => $routineDays,'routineDay' => $routineDay,'totalRoutineSlots' => $totalRoutineSlots,'applications' => $applications]] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.student.record','data' => ['profile' => $profile,'portal' => 'admin','tab' => $tab,'backUrl' => route('admin.students'),'backLabel' => __('← All students'),'needsResidence' => $needsResidence,'residenceLabel' => $residenceLabel,'resolution' => $resolution,'routine' => $routine,'slotsByDay' => $slotsByDay,'routineCounts' => $routineCounts,'routineDays' => $routineDays,'routineDay' => $routineDay,'totalRoutineSlots' => $totalRoutineSlots,'applications' => $applications,'canUpload' => true]] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
 <?php $component->withName('student.record'); ?>
 <?php if ($component->shouldRender()): ?>
 <?php $__env->startComponent($component->resolveView(), $component->data()); ?>
 <?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
 <?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
 <?php endif; ?>
-<?php $component->withAttributes(['profile' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($profile),'portal' => 'admin','tab' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($tab),'back-url' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute(route('admin.students')),'back-label' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute(__('← All students')),'needs-residence' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($needsResidence),'residence-label' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($residenceLabel),'resolution' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($resolution),'routine' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($routine),'slots-by-day' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($slotsByDay),'routine-counts' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($routineCounts),'routine-days' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($routineDays),'routine-day' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($routineDay),'total-routine-slots' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($totalRoutineSlots),'applications' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($applications)]); ?>
+<?php $component->withAttributes(['profile' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($profile),'portal' => 'admin','tab' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($tab),'back-url' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute(route('admin.students')),'back-label' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute(__('← All students')),'needs-residence' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($needsResidence),'residence-label' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($residenceLabel),'resolution' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($resolution),'routine' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($routine),'slots-by-day' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($slotsByDay),'routine-counts' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($routineCounts),'routine-days' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($routineDays),'routine-day' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($routineDay),'total-routine-slots' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($totalRoutineSlots),'applications' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($applications),'can-upload' => true]); ?>
 <?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::processComponentKey($component); ?>
 
          <?php $__env->slot('actions', null, []); ?> 
-            <button type="button" wire:click="openEdit" class="inline-flex items-center rounded-lg border border-hairline bg-paper px-3 py-2 font-mono text-[11px] text-ink hover:border-ink"><?php echo e(__('Edit')); ?></button>
+            <?php
+                $docs = $profile->documents_status;
+            ?>
+            <button type="button" wire:click="openEdit" class="inline-flex h-9 items-center justify-center rounded-lg bg-ink px-3.5 text-sm font-medium text-paper hover:opacity-90"><?php echo e(__('Edit student')); ?></button>
+            <button type="button" wire:click="openDeleteModal" class="inline-flex h-9 items-center justify-center rounded-lg border px-3.5 text-sm font-medium text-white hover:opacity-90" style="background-color:#b91c1c;border-color:#b91c1c;color:#ffffff;"><?php echo e(__('Delete student')); ?></button>
+            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($docs !== \App\Enums\DocumentsStatus::Approved): ?>
+                <button type="button" wire:click="openApproveModal" class="inline-flex h-9 items-center justify-center rounded-lg bg-ink px-3.5 text-sm font-medium text-paper hover:opacity-90"><?php echo e(__('Approve')); ?></button>
+            <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($docs !== \App\Enums\DocumentsStatus::Rejected): ?>
+                <button type="button" wire:click="openRejectModal" class="inline-flex h-9 items-center justify-center rounded-lg border px-3.5 text-sm font-medium text-white hover:opacity-90" style="background-color:#b91c1c;border-color:#b91c1c;color:#ffffff;"><?php echo e($docs === \App\Enums\DocumentsStatus::Approved ? __('Revoke') : __('Reject')); ?></button>
+            <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
             <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($profile->user?->banned_at): ?>
-                <button type="button" wire:click="unbanStudent" class="inline-flex items-center rounded-lg border border-hairline bg-paper px-3 py-2 font-mono text-[11px] text-ink hover:border-ink"><?php echo e(__('Unban')); ?></button>
+                <button type="button" wire:click="unbanStudent" class="inline-flex h-9 items-center justify-center rounded-lg border border-hairline bg-paper px-3.5 text-sm font-medium text-ink hover:border-ink"><?php echo e(__('Unban')); ?></button>
             <?php else: ?>
-                <button type="button" wire:click="openBan" class="inline-flex items-center rounded-lg border px-3 py-2 font-mono text-[11px] text-white hover:opacity-90" style="background-color:#b91c1c;border-color:#b91c1c;color:#ffffff;"><?php echo e(__('Ban')); ?></button>
+                <button type="button" wire:click="openBan" class="inline-flex h-9 items-center justify-center rounded-lg border px-3.5 text-sm font-medium text-white hover:opacity-90" style="background-color:#b91c1c;border-color:#b91c1c;color:#ffffff;"><?php echo e(__('Ban')); ?></button>
             <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
          <?php $__env->endSlot(); ?>
      <?php echo $__env->renderComponent(); ?>
@@ -716,6 +726,112 @@ unset($__errorArgs, $__bag); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendB
             <div>
                 <?php if (isset($component)) { $__componentOriginal306f477fe089d4f950325a3d0a498c1c = $component; } ?>
 <?php if (isset($attributes)) { $__attributesOriginal306f477fe089d4f950325a3d0a498c1c = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.form.label','data' => ['for' => 'edit-passport']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component->withName('form.label'); ?>
+<?php if ($component->shouldRender()): ?>
+<?php $__env->startComponent($component->resolveView(), $component->data()); ?>
+<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
+<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
+<?php endif; ?>
+<?php $component->withAttributes(['for' => 'edit-passport']); ?>
+<?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::processComponentKey($component); ?>
+<?php echo e(__('Passport or national ID')); ?> <?php echo $__env->renderComponent(); ?>
+<?php endif; ?>
+<?php if (isset($__attributesOriginal306f477fe089d4f950325a3d0a498c1c)): ?>
+<?php $attributes = $__attributesOriginal306f477fe089d4f950325a3d0a498c1c; ?>
+<?php unset($__attributesOriginal306f477fe089d4f950325a3d0a498c1c); ?>
+<?php endif; ?>
+<?php if (isset($__componentOriginal306f477fe089d4f950325a3d0a498c1c)): ?>
+<?php $component = $__componentOriginal306f477fe089d4f950325a3d0a498c1c; ?>
+<?php unset($__componentOriginal306f477fe089d4f950325a3d0a498c1c); ?>
+<?php endif; ?>
+                <?php if (isset($component)) { $__componentOriginal5c2a97ab476b69c1189ee85d1a95204b = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginal5c2a97ab476b69c1189ee85d1a95204b = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.form.input','data' => ['id' => 'edit-passport','wire:model' => 'editPassport','class' => 'mt-1']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component->withName('form.input'); ?>
+<?php if ($component->shouldRender()): ?>
+<?php $__env->startComponent($component->resolveView(), $component->data()); ?>
+<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
+<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
+<?php endif; ?>
+<?php $component->withAttributes(['id' => 'edit-passport','wire:model' => 'editPassport','class' => 'mt-1']); ?>
+<?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::processComponentKey($component); ?>
+
+<?php echo $__env->renderComponent(); ?>
+<?php endif; ?>
+<?php if (isset($__attributesOriginal5c2a97ab476b69c1189ee85d1a95204b)): ?>
+<?php $attributes = $__attributesOriginal5c2a97ab476b69c1189ee85d1a95204b; ?>
+<?php unset($__attributesOriginal5c2a97ab476b69c1189ee85d1a95204b); ?>
+<?php endif; ?>
+<?php if (isset($__componentOriginal5c2a97ab476b69c1189ee85d1a95204b)): ?>
+<?php $component = $__componentOriginal5c2a97ab476b69c1189ee85d1a95204b; ?>
+<?php unset($__componentOriginal5c2a97ab476b69c1189ee85d1a95204b); ?>
+<?php endif; ?>
+                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php $__errorArgs = ['editPassport'];
+$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
+if ($__bag->has($__errorArgs[0])) :
+if (isset($message)) { $__messageOriginal = $message; }
+$message = $__bag->first($__errorArgs[0]); ?> <p class="mt-1 text-xs text-ink"><?php echo e($message); ?></p> <?php unset($message);
+if (isset($__messageOriginal)) { $message = $__messageOriginal; }
+endif;
+unset($__errorArgs, $__bag); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+            </div>
+            <div>
+                <?php if (isset($component)) { $__componentOriginal306f477fe089d4f950325a3d0a498c1c = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginal306f477fe089d4f950325a3d0a498c1c = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.form.label','data' => ['for' => 'edit-residence']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component->withName('form.label'); ?>
+<?php if ($component->shouldRender()): ?>
+<?php $__env->startComponent($component->resolveView(), $component->data()); ?>
+<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
+<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
+<?php endif; ?>
+<?php $component->withAttributes(['for' => 'edit-residence']); ?>
+<?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::processComponentKey($component); ?>
+<?php echo e(__('Residence document number')); ?> <?php echo $__env->renderComponent(); ?>
+<?php endif; ?>
+<?php if (isset($__attributesOriginal306f477fe089d4f950325a3d0a498c1c)): ?>
+<?php $attributes = $__attributesOriginal306f477fe089d4f950325a3d0a498c1c; ?>
+<?php unset($__attributesOriginal306f477fe089d4f950325a3d0a498c1c); ?>
+<?php endif; ?>
+<?php if (isset($__componentOriginal306f477fe089d4f950325a3d0a498c1c)): ?>
+<?php $component = $__componentOriginal306f477fe089d4f950325a3d0a498c1c; ?>
+<?php unset($__componentOriginal306f477fe089d4f950325a3d0a498c1c); ?>
+<?php endif; ?>
+                <?php if (isset($component)) { $__componentOriginal5c2a97ab476b69c1189ee85d1a95204b = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginal5c2a97ab476b69c1189ee85d1a95204b = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.form.input','data' => ['id' => 'edit-residence','wire:model' => 'editResidence','class' => 'mt-1']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component->withName('form.input'); ?>
+<?php if ($component->shouldRender()): ?>
+<?php $__env->startComponent($component->resolveView(), $component->data()); ?>
+<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
+<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
+<?php endif; ?>
+<?php $component->withAttributes(['id' => 'edit-residence','wire:model' => 'editResidence','class' => 'mt-1']); ?>
+<?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::processComponentKey($component); ?>
+
+<?php echo $__env->renderComponent(); ?>
+<?php endif; ?>
+<?php if (isset($__attributesOriginal5c2a97ab476b69c1189ee85d1a95204b)): ?>
+<?php $attributes = $__attributesOriginal5c2a97ab476b69c1189ee85d1a95204b; ?>
+<?php unset($__attributesOriginal5c2a97ab476b69c1189ee85d1a95204b); ?>
+<?php endif; ?>
+<?php if (isset($__componentOriginal5c2a97ab476b69c1189ee85d1a95204b)): ?>
+<?php $component = $__componentOriginal5c2a97ab476b69c1189ee85d1a95204b; ?>
+<?php unset($__componentOriginal5c2a97ab476b69c1189ee85d1a95204b); ?>
+<?php endif; ?>
+                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php $__errorArgs = ['editResidence'];
+$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
+if ($__bag->has($__errorArgs[0])) :
+if (isset($message)) { $__messageOriginal = $message; }
+$message = $__bag->first($__errorArgs[0]); ?> <p class="mt-1 text-xs text-ink"><?php echo e($message); ?></p> <?php unset($message);
+if (isset($__messageOriginal)) { $message = $__messageOriginal; }
+endif;
+unset($__errorArgs, $__bag); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+            </div>
+            <div>
+                <?php if (isset($component)) { $__componentOriginal306f477fe089d4f950325a3d0a498c1c = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginal306f477fe089d4f950325a3d0a498c1c = $attributes; } ?>
 <?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.form.label','data' => ['for' => 'edit-documents']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
 <?php $component->withName('form.label'); ?>
 <?php if ($component->shouldRender()): ?>
@@ -830,6 +946,162 @@ unset($__errorArgs, $__bag); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendB
             </div>
             <button type="submit" class="inline-flex items-center rounded-lg border px-3 py-2 font-mono text-[11px] text-white hover:opacity-90" style="background-color:#b91c1c;border-color:#b91c1c;color:#ffffff;"><?php echo e(__('Ban student')); ?></button>
         </form>
+     <?php echo $__env->renderComponent(); ?>
+<?php endif; ?>
+<?php if (isset($__attributesOriginald2dd5680f95acb63f2bf356a716472a8)): ?>
+<?php $attributes = $__attributesOriginald2dd5680f95acb63f2bf356a716472a8; ?>
+<?php unset($__attributesOriginald2dd5680f95acb63f2bf356a716472a8); ?>
+<?php endif; ?>
+<?php if (isset($__componentOriginald2dd5680f95acb63f2bf356a716472a8)): ?>
+<?php $component = $__componentOriginald2dd5680f95acb63f2bf356a716472a8; ?>
+<?php unset($__componentOriginald2dd5680f95acb63f2bf356a716472a8); ?>
+<?php endif; ?>
+
+    <?php if (isset($component)) { $__componentOriginald2dd5680f95acb63f2bf356a716472a8 = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginald2dd5680f95acb63f2bf356a716472a8 = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.portal.modal','data' => ['wire:model' => 'deleteModalOpen','title' => __('Delete student'),'maxWidth' => 'max-w-md']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component->withName('portal.modal'); ?>
+<?php if ($component->shouldRender()): ?>
+<?php $__env->startComponent($component->resolveView(), $component->data()); ?>
+<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
+<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
+<?php endif; ?>
+<?php $component->withAttributes(['wire:model' => 'deleteModalOpen','title' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute(__('Delete student')),'maxWidth' => 'max-w-md']); ?>
+<?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::processComponentKey($component); ?>
+
+        <p class="text-sm leading-relaxed text-muted">
+            <?php echo e(__('This permanently removes :name and their applications, documents, and profile. This cannot be undone.', ['name' => $profile->user?->name ?? __('this student')])); ?>
+
+        </p>
+         <?php $__env->slot('footer', null, []); ?> 
+            <div class="flex flex-wrap justify-end gap-2">
+                <button type="button" wire:click="closeDeleteModal" class="rounded-lg border border-hairline bg-paper px-3.5 py-2 font-mono text-[11px] hover:border-ink"><?php echo e(__('Cancel')); ?></button>
+                <button type="button" wire:click="deleteStudent" class="rounded-lg px-3.5 py-2 font-mono text-[11px] text-white hover:opacity-90" style="background-color:#b91c1c;border-color:#b91c1c;color:#ffffff;"><?php echo e(__('Delete student')); ?></button>
+            </div>
+         <?php $__env->endSlot(); ?>
+     <?php echo $__env->renderComponent(); ?>
+<?php endif; ?>
+<?php if (isset($__attributesOriginald2dd5680f95acb63f2bf356a716472a8)): ?>
+<?php $attributes = $__attributesOriginald2dd5680f95acb63f2bf356a716472a8; ?>
+<?php unset($__attributesOriginald2dd5680f95acb63f2bf356a716472a8); ?>
+<?php endif; ?>
+<?php if (isset($__componentOriginald2dd5680f95acb63f2bf356a716472a8)): ?>
+<?php $component = $__componentOriginald2dd5680f95acb63f2bf356a716472a8; ?>
+<?php unset($__componentOriginald2dd5680f95acb63f2bf356a716472a8); ?>
+<?php endif; ?>
+
+    <?php if (isset($component)) { $__componentOriginald2dd5680f95acb63f2bf356a716472a8 = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginald2dd5680f95acb63f2bf356a716472a8 = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.portal.modal','data' => ['wire:model' => 'approveModalOpen','title' => __('Approve documents'),'maxWidth' => 'max-w-md']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component->withName('portal.modal'); ?>
+<?php if ($component->shouldRender()): ?>
+<?php $__env->startComponent($component->resolveView(), $component->data()); ?>
+<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
+<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
+<?php endif; ?>
+<?php $component->withAttributes(['wire:model' => 'approveModalOpen','title' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute(__('Approve documents')),'maxWidth' => 'max-w-md']); ?>
+<?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::processComponentKey($component); ?>
+
+        <p class="text-sm leading-relaxed text-muted"><?php echo e(__('This lets the student apply to verified jobs. You can revoke approval later if needed.')); ?></p>
+         <?php $__env->slot('footer', null, []); ?> 
+            <div class="flex flex-wrap justify-end gap-2">
+                <button type="button" wire:click="closeApproveModal" class="rounded-lg border border-hairline bg-paper px-3.5 py-2 font-mono text-[11px] hover:border-ink"><?php echo e(__('Cancel')); ?></button>
+                <button type="button" wire:click="approve" class="rounded-lg bg-ink px-3.5 py-2 font-mono text-[11px] text-paper"><?php echo e(__('Confirm approve')); ?></button>
+            </div>
+         <?php $__env->endSlot(); ?>
+     <?php echo $__env->renderComponent(); ?>
+<?php endif; ?>
+<?php if (isset($__attributesOriginald2dd5680f95acb63f2bf356a716472a8)): ?>
+<?php $attributes = $__attributesOriginald2dd5680f95acb63f2bf356a716472a8; ?>
+<?php unset($__attributesOriginald2dd5680f95acb63f2bf356a716472a8); ?>
+<?php endif; ?>
+<?php if (isset($__componentOriginald2dd5680f95acb63f2bf356a716472a8)): ?>
+<?php $component = $__componentOriginald2dd5680f95acb63f2bf356a716472a8; ?>
+<?php unset($__componentOriginald2dd5680f95acb63f2bf356a716472a8); ?>
+<?php endif; ?>
+
+    <?php if (isset($component)) { $__componentOriginald2dd5680f95acb63f2bf356a716472a8 = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginald2dd5680f95acb63f2bf356a716472a8 = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.portal.modal','data' => ['wire:model' => 'rejectModalOpen','title' => ($profile->documents_status === \App\Enums\DocumentsStatus::Approved) ? __('Revoke approval') : __('Reject documents'),'maxWidth' => 'max-w-md']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component->withName('portal.modal'); ?>
+<?php if ($component->shouldRender()): ?>
+<?php $__env->startComponent($component->resolveView(), $component->data()); ?>
+<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
+<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
+<?php endif; ?>
+<?php $component->withAttributes(['wire:model' => 'rejectModalOpen','title' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute(($profile->documents_status === \App\Enums\DocumentsStatus::Approved) ? __('Revoke approval') : __('Reject documents')),'maxWidth' => 'max-w-md']); ?>
+<?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::processComponentKey($component); ?>
+
+        <div class="space-y-3">
+            <p class="text-sm leading-relaxed text-muted">
+                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($profile->documents_status === \App\Enums\DocumentsStatus::Approved): ?>
+                    <?php echo e(__('The student will lose apply access until documents are approved again. Please explain why.')); ?>
+
+                <?php else: ?>
+                    <?php echo e(__('Tell the student what to fix. They will see this reason on their portal.')); ?>
+
+                <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+            </p>
+            <div>
+                <?php if (isset($component)) { $__componentOriginal306f477fe089d4f950325a3d0a498c1c = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginal306f477fe089d4f950325a3d0a498c1c = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.form.label','data' => ['for' => 'admin-reject-reason']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component->withName('form.label'); ?>
+<?php if ($component->shouldRender()): ?>
+<?php $__env->startComponent($component->resolveView(), $component->data()); ?>
+<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
+<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
+<?php endif; ?>
+<?php $component->withAttributes(['for' => 'admin-reject-reason']); ?>
+<?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::processComponentKey($component); ?>
+<?php echo e(__('Reason')); ?> <?php echo $__env->renderComponent(); ?>
+<?php endif; ?>
+<?php if (isset($__attributesOriginal306f477fe089d4f950325a3d0a498c1c)): ?>
+<?php $attributes = $__attributesOriginal306f477fe089d4f950325a3d0a498c1c; ?>
+<?php unset($__attributesOriginal306f477fe089d4f950325a3d0a498c1c); ?>
+<?php endif; ?>
+<?php if (isset($__componentOriginal306f477fe089d4f950325a3d0a498c1c)): ?>
+<?php $component = $__componentOriginal306f477fe089d4f950325a3d0a498c1c; ?>
+<?php unset($__componentOriginal306f477fe089d4f950325a3d0a498c1c); ?>
+<?php endif; ?>
+                <?php if (isset($component)) { $__componentOriginalcd97a59301ba78d56b3ed60dd41409ab = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginalcd97a59301ba78d56b3ed60dd41409ab = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.form.textarea','data' => ['id' => 'admin-reject-reason','wire:model' => 'rejectionReason','rows' => '3','class' => 'mt-1']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component->withName('form.textarea'); ?>
+<?php if ($component->shouldRender()): ?>
+<?php $__env->startComponent($component->resolveView(), $component->data()); ?>
+<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
+<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
+<?php endif; ?>
+<?php $component->withAttributes(['id' => 'admin-reject-reason','wire:model' => 'rejectionReason','rows' => '3','class' => 'mt-1']); ?>
+<?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::processComponentKey($component); ?>
+
+<?php echo $__env->renderComponent(); ?>
+<?php endif; ?>
+<?php if (isset($__attributesOriginalcd97a59301ba78d56b3ed60dd41409ab)): ?>
+<?php $attributes = $__attributesOriginalcd97a59301ba78d56b3ed60dd41409ab; ?>
+<?php unset($__attributesOriginalcd97a59301ba78d56b3ed60dd41409ab); ?>
+<?php endif; ?>
+<?php if (isset($__componentOriginalcd97a59301ba78d56b3ed60dd41409ab)): ?>
+<?php $component = $__componentOriginalcd97a59301ba78d56b3ed60dd41409ab; ?>
+<?php unset($__componentOriginalcd97a59301ba78d56b3ed60dd41409ab); ?>
+<?php endif; ?>
+                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php $__errorArgs = ['reason'];
+$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
+if ($__bag->has($__errorArgs[0])) :
+if (isset($message)) { $__messageOriginal = $message; }
+$message = $__bag->first($__errorArgs[0]); ?> <p class="mt-1 text-xs text-ink"><?php echo e($message); ?></p> <?php unset($message);
+if (isset($__messageOriginal)) { $message = $__messageOriginal; }
+endif;
+unset($__errorArgs, $__bag); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+            </div>
+        </div>
+         <?php $__env->slot('footer', null, []); ?> 
+            <div class="flex flex-wrap justify-end gap-2">
+                <button type="button" wire:click="closeRejectModal" class="rounded-lg border border-hairline bg-paper px-3.5 py-2 font-mono text-[11px] hover:border-ink"><?php echo e(__('Cancel')); ?></button>
+                <button type="button" wire:click="reject" class="rounded-lg px-3.5 py-2 font-mono text-[11px] text-white hover:opacity-90" style="background-color:#b91c1c;border-color:#b91c1c;color:#ffffff;"><?php echo e(__('Confirm')); ?></button>
+            </div>
+         <?php $__env->endSlot(); ?>
      <?php echo $__env->renderComponent(); ?>
 <?php endif; ?>
 <?php if (isset($__attributesOriginald2dd5680f95acb63f2bf356a716472a8)): ?>

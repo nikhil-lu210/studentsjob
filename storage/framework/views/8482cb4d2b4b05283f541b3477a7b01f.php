@@ -822,7 +822,7 @@ unset($__defined_vars, $__key, $__value); ?>
         <section class="overflow-hidden rounded-2xl border border-hairline bg-paper shadow-card">
             <div class="border-b border-hairline px-5 py-4 sm:px-6">
                 <h2 class="text-base font-semibold text-ink"><?php echo e(__('Files')); ?></h2>
-                <p class="mt-1 text-sm text-muted"><?php echo e(__('CV, certificates, transcripts, and identity scans.')); ?></p>
+                <p class="mt-1 text-sm text-muted"><?php echo e(__('CV, certificates, transcripts, and identity scans. PDF, JPG, or PNG, up to 5 MB.')); ?></p>
             </div>
             <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__currentLoopData = $files; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $file): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoopIteration(); ?><?php endif; ?>
                 <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($canUpload): ?>

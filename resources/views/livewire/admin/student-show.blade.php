@@ -15,13 +15,24 @@
         :routine-day="$routineDay"
         :total-routine-slots="$totalRoutineSlots"
         :applications="$applications"
+        can-upload
     >
         <x-slot:actions>
-            <button type="button" wire:click="openEdit" class="inline-flex items-center rounded-lg border border-hairline bg-paper px-3 py-2 font-mono text-[11px] text-ink hover:border-ink">{{ __('Edit') }}</button>
+            @php
+                $docs = $profile->documents_status;
+            @endphp
+            <button type="button" wire:click="openEdit" class="inline-flex h-9 items-center justify-center rounded-lg bg-ink px-3.5 text-sm font-medium text-paper hover:opacity-90">{{ __('Edit student') }}</button>
+            <button type="button" wire:click="openDeleteModal" class="inline-flex h-9 items-center justify-center rounded-lg border px-3.5 text-sm font-medium text-white hover:opacity-90" style="background-color:#b91c1c;border-color:#b91c1c;color:#ffffff;">{{ __('Delete student') }}</button>
+            @if ($docs !== \App\Enums\DocumentsStatus::Approved)
+                <button type="button" wire:click="openApproveModal" class="inline-flex h-9 items-center justify-center rounded-lg bg-ink px-3.5 text-sm font-medium text-paper hover:opacity-90">{{ __('Approve') }}</button>
+            @endif
+            @if ($docs !== \App\Enums\DocumentsStatus::Rejected)
+                <button type="button" wire:click="openRejectModal" class="inline-flex h-9 items-center justify-center rounded-lg border px-3.5 text-sm font-medium text-white hover:opacity-90" style="background-color:#b91c1c;border-color:#b91c1c;color:#ffffff;">{{ $docs === \App\Enums\DocumentsStatus::Approved ? __('Revoke') : __('Reject') }}</button>
+            @endif
             @if ($profile->user?->banned_at)
-                <button type="button" wire:click="unbanStudent" class="inline-flex items-center rounded-lg border border-hairline bg-paper px-3 py-2 font-mono text-[11px] text-ink hover:border-ink">{{ __('Unban') }}</button>
+                <button type="button" wire:click="unbanStudent" class="inline-flex h-9 items-center justify-center rounded-lg border border-hairline bg-paper px-3.5 text-sm font-medium text-ink hover:border-ink">{{ __('Unban') }}</button>
             @else
-                <button type="button" wire:click="openBan" class="inline-flex items-center rounded-lg border px-3 py-2 font-mono text-[11px] text-white hover:opacity-90" style="background-color:#b91c1c;border-color:#b91c1c;color:#ffffff;">{{ __('Ban') }}</button>
+                <button type="button" wire:click="openBan" class="inline-flex h-9 items-center justify-center rounded-lg border px-3.5 text-sm font-medium text-white hover:opacity-90" style="background-color:#b91c1c;border-color:#b91c1c;color:#ffffff;">{{ __('Ban') }}</button>
             @endif
         </x-slot:actions>
     </x-student.record>
@@ -126,6 +137,16 @@
                 @error('editHours') <p class="mt-1 text-xs text-ink">{{ $message }}</p> @enderror
             </div>
             <div>
+                <x-form.label for="edit-passport">{{ __('Passport or national ID') }}</x-form.label>
+                <x-form.input id="edit-passport" wire:model="editPassport" class="mt-1" />
+                @error('editPassport') <p class="mt-1 text-xs text-ink">{{ $message }}</p> @enderror
+            </div>
+            <div>
+                <x-form.label for="edit-residence">{{ __('Residence document number') }}</x-form.label>
+                <x-form.input id="edit-residence" wire:model="editResidence" class="mt-1" />
+                @error('editResidence') <p class="mt-1 text-xs text-ink">{{ $message }}</p> @enderror
+            </div>
+            <div>
                 <x-form.label for="edit-documents">{{ __('Documents') }}</x-form.label>
                 <select id="edit-documents" wire:model="editDocuments" class="mt-1 w-full rounded-lg border border-hairline bg-paper px-3 py-2 text-sm text-ink">
                     <option value="pending">{{ __('Pending') }}</option>
@@ -153,5 +174,50 @@
             </div>
             <button type="submit" class="inline-flex items-center rounded-lg border px-3 py-2 font-mono text-[11px] text-white hover:opacity-90" style="background-color:#b91c1c;border-color:#b91c1c;color:#ffffff;">{{ __('Ban student') }}</button>
         </form>
+    </x-portal.modal>
+
+    <x-portal.modal wire:model="deleteModalOpen" :title="__('Delete student')" maxWidth="max-w-md">
+        <p class="text-sm leading-relaxed text-muted">
+            {{ __('This permanently removes :name and their applications, documents, and profile. This cannot be undone.', ['name' => $profile->user?->name ?? __('this student')]) }}
+        </p>
+        <x-slot:footer>
+            <div class="flex flex-wrap justify-end gap-2">
+                <button type="button" wire:click="closeDeleteModal" class="rounded-lg border border-hairline bg-paper px-3.5 py-2 font-mono text-[11px] hover:border-ink">{{ __('Cancel') }}</button>
+                <button type="button" wire:click="deleteStudent" class="rounded-lg px-3.5 py-2 font-mono text-[11px] text-white hover:opacity-90" style="background-color:#b91c1c;border-color:#b91c1c;color:#ffffff;">{{ __('Delete student') }}</button>
+            </div>
+        </x-slot:footer>
+    </x-portal.modal>
+
+    <x-portal.modal wire:model="approveModalOpen" :title="__('Approve documents')" maxWidth="max-w-md">
+        <p class="text-sm leading-relaxed text-muted">{{ __('This lets the student apply to verified jobs. You can revoke approval later if needed.') }}</p>
+        <x-slot:footer>
+            <div class="flex flex-wrap justify-end gap-2">
+                <button type="button" wire:click="closeApproveModal" class="rounded-lg border border-hairline bg-paper px-3.5 py-2 font-mono text-[11px] hover:border-ink">{{ __('Cancel') }}</button>
+                <button type="button" wire:click="approve" class="rounded-lg bg-ink px-3.5 py-2 font-mono text-[11px] text-paper">{{ __('Confirm approve') }}</button>
+            </div>
+        </x-slot:footer>
+    </x-portal.modal>
+
+    <x-portal.modal wire:model="rejectModalOpen" :title="($profile->documents_status === \App\Enums\DocumentsStatus::Approved) ? __('Revoke approval') : __('Reject documents')" maxWidth="max-w-md">
+        <div class="space-y-3">
+            <p class="text-sm leading-relaxed text-muted">
+                @if ($profile->documents_status === \App\Enums\DocumentsStatus::Approved)
+                    {{ __('The student will lose apply access until documents are approved again. Please explain why.') }}
+                @else
+                    {{ __('Tell the student what to fix. They will see this reason on their portal.') }}
+                @endif
+            </p>
+            <div>
+                <x-form.label for="admin-reject-reason">{{ __('Reason') }}</x-form.label>
+                <x-form.textarea id="admin-reject-reason" wire:model="rejectionReason" rows="3" class="mt-1" />
+                @error('reason') <p class="mt-1 text-xs text-ink">{{ $message }}</p> @enderror
+            </div>
+        </div>
+        <x-slot:footer>
+            <div class="flex flex-wrap justify-end gap-2">
+                <button type="button" wire:click="closeRejectModal" class="rounded-lg border border-hairline bg-paper px-3.5 py-2 font-mono text-[11px] hover:border-ink">{{ __('Cancel') }}</button>
+                <button type="button" wire:click="reject" class="rounded-lg px-3.5 py-2 font-mono text-[11px] text-white hover:opacity-90" style="background-color:#b91c1c;border-color:#b91c1c;color:#ffffff;">{{ __('Confirm') }}</button>
+            </div>
+        </x-slot:footer>
     </x-portal.modal>
 </div>
