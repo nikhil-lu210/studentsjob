@@ -26,7 +26,7 @@ class Overview extends Component
         return $this->portalView(
             'livewire.employer.overview',
             'overview',
-            'Overview',
+            'Dashboard',
             'Dashboard Summary',
             [
                 'employer' => $employer,

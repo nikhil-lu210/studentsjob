@@ -17,7 +17,6 @@ use App\Livewire\Employer\InstituteShow as EmployerInstituteShow;
 use App\Livewire\Employer\CollaborateInstitute as EmployerCollaborateInstitute;
 use App\Livewire\Employer\JobForm as EmployerJobForm;
 use App\Livewire\Employer\Jobs as EmployerJobs;
-use App\Livewire\Employer\Office as EmployerOffice;
 use App\Livewire\Employer\Overview as EmployerOverview;
 use App\Livewire\Home\Index as HomeIndex;
 use App\Livewire\Institute\Academic\Calendar as InstituteAcademicCalendar;
@@ -95,7 +94,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::livewire('/institutes', EmployerInstitutes::class)->name('institutes');
             Route::livewire('/institutes/collaborate', EmployerCollaborateInstitute::class)->name('institutes.collaborate');
             Route::livewire('/institutes/{institution}', EmployerInstituteShow::class)->name('institutes.show');
-            Route::livewire('/office', EmployerOffice::class)->name('office');
         });
     });
 

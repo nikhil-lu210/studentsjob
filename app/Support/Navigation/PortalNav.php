@@ -103,7 +103,7 @@ class PortalNav
             'contextVariant' => 'default',
             'pill' => 'KYB Active',
             'items' => [
-                ['key' => 'overview', 'label' => 'Overview', 'route' => 'employer.overview'],
+                ['key' => 'overview', 'label' => 'Dashboard', 'route' => 'employer.overview'],
                 [
                     'key' => 'candidates',
                     'label' => 'Verified CVs',
@@ -144,7 +144,6 @@ class PortalNav
                         ['key' => 'institutes-collaborate', 'label' => 'Collaborate New', 'route' => 'employer.institutes.collaborate'],
                     ],
                 ],
-                ['key' => 'office', 'label' => 'Career Office Desk', 'route' => 'employer.office'],
             ],
         ];
     }

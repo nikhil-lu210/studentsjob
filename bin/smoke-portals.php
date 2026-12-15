@@ -16,7 +16,7 @@ $demos = [
         '/', '/dashboard', '/student', '/student/jobs', '/student/applications', '/student/credentials', '/student/office',
     ],
     'employer@studentsjob.work' => [
-        '/dashboard', '/employer', '/employer/candidates', '/employer/jobs', '/employer/institutes', '/employer/office',
+        '/dashboard', '/employer', '/employer/candidates', '/employer/jobs', '/employer/institutes',
     ],
     'institute@studentsjob.work' => [
         '/dashboard', '/institute', '/institute/employers', '/institute/jobs', '/institute/registry', '/institute/audit',
