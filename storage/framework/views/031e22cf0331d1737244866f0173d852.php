@@ -214,13 +214,30 @@
 
     <section class="rounded-2xl border border-hairline bg-paper px-5 py-4 text-sm text-muted">
         <p>
-            <?php echo e($listing->employment_type?->label() ?? '—'); ?>
+            <?php if (isset($component)) { $__componentOriginal37c09844b1b1544516d2964e12b2dac2 = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginal37c09844b1b1544516d2964e12b2dac2 = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.job.facts','data' => ['listing' => $listing]] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component->withName('job.facts'); ?>
+<?php if ($component->shouldRender()): ?>
+<?php $__env->startComponent($component->resolveView(), $component->data()); ?>
+<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
+<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
+<?php endif; ?>
+<?php $component->withAttributes(['listing' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($listing)]); ?>
+<?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::processComponentKey($component); ?>
 
+<?php echo $__env->renderComponent(); ?>
+<?php endif; ?>
+<?php if (isset($__attributesOriginal37c09844b1b1544516d2964e12b2dac2)): ?>
+<?php $attributes = $__attributesOriginal37c09844b1b1544516d2964e12b2dac2; ?>
+<?php unset($__attributesOriginal37c09844b1b1544516d2964e12b2dac2); ?>
+<?php endif; ?>
+<?php if (isset($__componentOriginal37c09844b1b1544516d2964e12b2dac2)): ?>
+<?php $component = $__componentOriginal37c09844b1b1544516d2964e12b2dac2; ?>
+<?php unset($__componentOriginal37c09844b1b1544516d2964e12b2dac2); ?>
+<?php endif; ?>
             <span class="opacity-40">·</span>
             <?php echo e($listing->sector?->name ?? __('No sector')); ?>
-
-            <span class="opacity-40">·</span>
-            <?php echo e(__(':hours hrs/wk', ['hours' => $listing->scheduled_hours_per_week ?? '—'])); ?>
 
             <span class="opacity-40">·</span>
             <?php echo e(__(':hired of :places hired', ['hired' => $listing->hiredCount(), 'places' => $listing->positions_to_fill])); ?>

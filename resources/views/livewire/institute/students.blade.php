@@ -49,11 +49,12 @@
         </x-slot:empty-action>
 
         <x-slot:head>
-            <x-ui.data-table-th width="24%">{{ __('Name') }}</x-ui.data-table-th>
-            <x-ui.data-table-th width="24%">{{ __('Email') }}</x-ui.data-table-th>
-            <x-ui.data-table-th width="16%">{{ __('Student ID') }}</x-ui.data-table-th>
-            <x-ui.data-table-th width="14%">{{ __('Documents') }}</x-ui.data-table-th>
-            <x-ui.data-table-th align="right" width="22%">{{ __('Actions') }}</x-ui.data-table-th>
+            <x-ui.data-table-th width="22%">{{ __('Name') }}</x-ui.data-table-th>
+            <x-ui.data-table-th width="22%">{{ __('Email') }}</x-ui.data-table-th>
+            <x-ui.data-table-th width="14%">{{ __('Student ID') }}</x-ui.data-table-th>
+            <x-ui.data-table-th width="12%">{{ __('Documents') }}</x-ui.data-table-th>
+            <x-ui.data-table-th width="12%">{{ __('Applications') }}</x-ui.data-table-th>
+            <x-ui.data-table-th align="right" width="18%">{{ __('Actions') }}</x-ui.data-table-th>
         </x-slot:head>
 
         <x-slot:body>
@@ -80,6 +81,14 @@
                             {{ strtoupper($docs?->value ?? '—') }}
                         </x-ui.badge>
                     </x-ui.data-table-td>
+                    <x-ui.data-table-td>
+                        <button
+                            type="button"
+                            wire:click="openApplicationStats({{ $profile->id }})"
+                            class="inline-flex min-w-8 items-center justify-center rounded-md border border-hairline bg-paper px-2 py-0.5 font-mono text-xs text-ink transition-colors hover:border-ink"
+                            aria-label="{{ __('Application stats for :name', ['name' => $profile->user?->name]) }}"
+                        >{{ $profile->job_applications_count }}</button>
+                    </x-ui.data-table-td>
                     <x-ui.data-table-td align="right">
                         <x-ui.data-table-action
                             as="a"
@@ -91,4 +100,51 @@
             @endforeach
         </x-slot:body>
     </x-ui.data-table>
+
+    @if ($applicationStats)
+        <x-portal.modal wire:model="statsOpen" :title="$applicationStats['name']" maxWidth="max-w-xl">
+            <p class="text-sm text-muted">{{ __('Applications submitted through the platform, and where this student is placed now.') }}</p>
+
+            <div class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                @foreach ($applicationStats['counts'] as $item)
+                    <div class="rounded-xl border border-hairline px-3 py-3" wire:key="stat-{{ $item['label'] }}">
+                        <p class="font-mono text-[10px] uppercase tracking-wider text-muted">{{ $item['label'] }}</p>
+                        <p class="mt-1 text-lg font-semibold text-ink">{{ $item['value'] }}</p>
+                    </div>
+                @endforeach
+            </div>
+
+            <p class="mt-2 text-xs text-muted">{{ __('Pending means submitted or viewed, and not yet shortlisted.') }}</p>
+
+            <div class="mt-5 space-y-5 border-t border-hairline pt-4">
+                <div>
+                    <h3 class="text-sm font-semibold text-ink">{{ __('Working now') }}</h3>
+                    @if ($applicationStats['current'] === [])
+                        <p class="mt-2 text-sm text-muted">{{ __('Not in a placement right now.') }}</p>
+                    @else
+                        <ul class="mt-3 space-y-3">
+                            @foreach ($applicationStats['current'] as $placement)
+                                <li class="rounded-xl border border-hairline px-3 py-3" wire:key="current-{{ $loop->index }}">
+                                    @include('livewire.institute.partials.student-placement', ['placement' => $placement])
+                                </li>
+                            @endforeach
+                        </ul>
+                    @endif
+                </div>
+
+                @if ($applicationStats['upcoming'] !== [])
+                    <div>
+                        <h3 class="text-sm font-semibold text-ink">{{ __('Starting soon') }}</h3>
+                        <ul class="mt-3 space-y-3">
+                            @foreach ($applicationStats['upcoming'] as $placement)
+                                <li class="rounded-xl border border-hairline px-3 py-3" wire:key="upcoming-{{ $loop->index }}">
+                                    @include('livewire.institute.partials.student-placement', ['placement' => $placement])
+                                </li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
+            </div>
+        </x-portal.modal>
+    @endif
 </div>
