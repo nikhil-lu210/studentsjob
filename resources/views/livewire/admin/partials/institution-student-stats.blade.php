@@ -47,6 +47,8 @@
         x-data="{
             mode: 'month',
             shown: [],
+            active: [],
+            quiet: [],
             month: @js($stats['monthly']),
             year: @js($stats['yearly']),
             lines: @js($stats['lines']),
@@ -56,6 +58,8 @@
                 const rows = this.rows;
                 const lines = this.lines.filter((line) => line.always || rows.some((row) => (row.values[line.key] || 0) > 0));
                 this.shown = lines;
+                this.active = rows.filter((row) => (row.values.applied || 0) > 0);
+                this.quiet = this.quietRanges(rows);
                 if (! svg) return;
                 const ns = 'http://www.w3.org/2000/svg';
                 const width = 640;
@@ -109,6 +113,25 @@
                     svg.appendChild(label);
                 });
             },
+            quietRanges(rows) {
+                const parts = [];
+                let start = null;
+                const name = (index) => rows[index].full || rows[index].label;
+                const flush = (end) => {
+                    if (start === null) return;
+                    parts.push(start === end ? name(start) : name(start) + ' – ' + name(end));
+                    start = null;
+                };
+                rows.forEach((row, index) => {
+                    if ((row.values.applied || 0) === 0) {
+                        if (start === null) start = index;
+                    } else {
+                        flush(index - 1);
+                    }
+                });
+                flush(rows.length - 1);
+                return parts;
+            },
         }"
         x-init="draw(); $watch('mode', () => draw())"
     >
@@ -130,32 +153,25 @@
             </template>
         </div>
         <svg x-ref="chart" viewBox="0 0 640 230" class="mt-2 w-full" role="img" aria-label="{{ __('Application outcomes over time') }}"></svg>
-        <div class="mt-3 overflow-x-auto">
-            <table class="w-full min-w-[40rem] text-left text-xs">
-                <thead>
-                    <tr class="border-b border-hairline">
-                        <th class="py-2 pr-3 font-mono text-[10px] uppercase tracking-wider text-muted">{{ __('Period') }}</th>
+        <div class="mt-4 space-y-3">
+            <template x-for="row in active" :key="row.full || row.label">
+                <div class="rounded-xl border border-hairline px-3 py-3">
+                    <p class="text-sm font-medium text-ink" x-text="row.full || row.label"></p>
+                    <div class="mt-2 flex flex-wrap" style="gap: 0.5rem">
                         <template x-for="line in lines" :key="line.key">
-                            <th class="px-2 py-2 font-mono text-[10px] uppercase tracking-wider text-muted">
-                                <span class="inline-flex items-center gap-1.5 whitespace-nowrap">
-                                    <span class="inline-block h-2 w-2 rounded-full" :style="`background:${line.color}`"></span>
-                                    <span x-text="line.label"></span>
-                                </span>
-                            </th>
+                            <span x-show="(row.values[line.key] || 0) > 0" class="inline-flex items-center gap-2 rounded-lg border border-hairline px-2.5 py-1.5">
+                                <span class="inline-block h-2 w-2 rounded-full" :style="`background:${line.color}`"></span>
+                                <span class="font-mono text-[10px] uppercase tracking-wider text-muted" x-text="line.label"></span>
+                                <span class="text-sm font-semibold text-ink" x-text="row.values[line.key] || 0"></span>
+                            </span>
                         </template>
-                    </tr>
-                </thead>
-                <tbody>
-                    <template x-for="row in rows" :key="row.full || row.label">
-                        <tr class="border-b border-hairline">
-                            <td class="whitespace-nowrap py-2 pr-3 font-medium text-ink" x-text="row.full || row.label"></td>
-                            <template x-for="line in lines" :key="line.key">
-                                <td class="px-2 py-2 font-mono text-ink" x-text="row.values[line.key] || 0"></td>
-                            </template>
-                        </tr>
-                    </template>
-                </tbody>
-            </table>
+                    </div>
+                </div>
+            </template>
+            <p x-show="quiet.length" x-cloak class="text-xs text-muted">
+                {{ __('No applications:') }}
+                <span x-text="quiet.join(', ')"></span>
+            </p>
         </div>
     </div>
 </div>
