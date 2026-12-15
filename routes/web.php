@@ -6,6 +6,7 @@ use App\Livewire\Admin\EmployerShow as AdminEmployerShow;
 use App\Livewire\Admin\Employers as AdminEmployers;
 use App\Livewire\Admin\InstituteShow as AdminInstituteShow;
 use App\Livewire\Admin\Institutes as AdminInstitutes;
+use App\Livewire\Admin\JobShow as AdminJobShow;
 use App\Livewire\Admin\Jobs as AdminJobs;
 use App\Livewire\Admin\Overview as AdminOverview;
 use App\Livewire\Admin\StudentShow as AdminStudentShow;
@@ -153,6 +154,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::livewire('/students', AdminStudents::class)->name('students');
         Route::livewire('/students/{profile}', AdminStudentShow::class)->name('students.show');
         Route::livewire('/jobs', AdminJobs::class)->name('jobs');
+        Route::livewire('/jobs/{hash}', AdminJobShow::class)->name('jobs.show');
     });
 });
 

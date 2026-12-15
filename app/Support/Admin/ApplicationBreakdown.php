@@ -7,6 +7,7 @@ use App\Models\JobApplication;
 use App\Models\JobListing;
 use App\Models\StudentProfile;
 use App\Support\BusinessClock;
+use App\Support\Jobs\JobIdEncoder;
 use Illuminate\Database\Eloquent\Builder;
 
 class ApplicationBreakdown
@@ -50,7 +51,7 @@ class ApplicationBreakdown
         $statuses = $this->filters()[$filter] ?? null;
 
         $rows = (clone $applications)
-            ->with(['jobListing.employer', 'studentProfile.user'])
+            ->with(['jobListing.employer', 'studentProfile.institution', 'studentProfile.user.institution'])
             ->when($statuses !== null, fn ($query) => $query->whereIn('status', $statuses))
             ->orderBy('created_at')
             ->orderBy('id')
@@ -58,14 +59,18 @@ class ApplicationBreakdown
             ->map(function (JobApplication $application): array {
                 $listing = $application->jobListing;
                 $student = $application->studentProfile;
+                $institution = $student?->institution ?? $student?->user?->institution;
                 $when = $application->created_at?->timezone(config('app.business_timezone'));
 
                 return [
                     'title' => $listing?->title ?? __('Job post'),
+                    'jobUrl' => $this->jobUrl($listing),
                     'company' => $listing?->company_name ?: ($listing?->employer?->company_name ?: '—'),
                     'employerUrl' => $listing?->employer ? route('admin.employers.show', $listing->employer) : null,
                     'who' => $student?->user?->name,
                     'whoUrl' => $student ? route('admin.students.show', $student) : null,
+                    'institute' => $institution?->name,
+                    'instituteUrl' => $institution ? route('admin.institutes.show', $institution) : null,
                     'appliedAt' => $when?->format('j M Y, H:i') ?? '—',
                 ];
             })
@@ -113,7 +118,7 @@ class ApplicationBreakdown
         $today = BusinessClock::todayDateString();
 
         return $applications
-            ->with(['jobListing.employer', 'studentProfile.user'])
+            ->with(['jobListing.employer', 'studentProfile.institution', 'studentProfile.user.institution'])
             ->where('status', ApplicationStatus::Accepted)
             ->whereHas('jobListing', function ($query) use ($today): void {
                 $query->where(function ($inner) use ($today): void {
@@ -131,6 +136,7 @@ class ApplicationBreakdown
 
                 $listing = $application->jobListing;
                 $student = $application->studentProfile;
+                $institution = $nameIsStudent ? null : ($student?->institution ?? $student?->user?->institution);
                 $note = null;
 
                 if ($application->internship_awaiting_confirmation) {
@@ -143,7 +149,11 @@ class ApplicationBreakdown
 
                 return [
                     'title' => $nameIsStudent ? ($listing?->title ?? __('Placement')) : ($student?->user?->name ?? __('Student')),
-                    'url' => $nameIsStudent ? null : ($student ? route('admin.students.show', $student) : null),
+                    'url' => $nameIsStudent ? $this->jobUrl($listing) : ($student ? route('admin.students.show', $student) : null),
+                    'institute' => $institution?->name,
+                    'instituteUrl' => $institution ? route('admin.institutes.show', $institution) : null,
+                    'jobTitle' => $nameIsStudent ? null : $listing?->title,
+                    'jobUrl' => $nameIsStudent ? null : $this->jobUrl($listing),
                     'company' => $listing?->company_name ?: ($listing?->employer?->company_name ?: '—'),
                     'detail' => trim(implode(' · ', array_filter([
                         $listing?->roleKindLabel(),
@@ -156,5 +166,14 @@ class ApplicationBreakdown
             ->filter()
             ->values()
             ->all();
+    }
+
+    protected function jobUrl(?JobListing $listing): ?string
+    {
+        if ($listing === null || ! $listing->exists) {
+            return null;
+        }
+
+        return route('admin.jobs.show', app(JobIdEncoder::class)->encode($listing->id));
     }
 }

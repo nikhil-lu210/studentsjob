@@ -37,7 +37,7 @@
             @foreach ($openings as $opening)
                 <tr class="transition-colors hover:bg-subtle" wire:key="admin-campus-opening-{{ $opening->id }}">
                     <x-ui.data-table-td>
-                        <p class="text-sm font-medium text-ink">{{ $opening->title }}</p>
+                        <x-ui.entity-link :href="route('admin.jobs.show', app(\App\Support\Jobs\JobIdEncoder::class)->encode($opening->id))" class="text-sm font-medium">{{ $opening->title }}</x-ui.entity-link>
                     </x-ui.data-table-td>
                     <x-ui.data-table-td>
                         @if ($opening->employer)

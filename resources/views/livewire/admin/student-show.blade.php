@@ -64,7 +64,11 @@
                     @foreach ($applications as $application)
                         <li class="flex items-center justify-between gap-3 py-2">
                             <div class="min-w-0">
-                                <p class="truncate text-sm font-medium text-ink">{{ $application->jobListing?->title ?: '—' }}</p>
+                                @if ($application->jobListing)
+                                    <x-ui.entity-link :href="route('admin.jobs.show', app(\App\Support\Jobs\JobIdEncoder::class)->encode($application->jobListing->id))" class="truncate text-sm font-medium">{{ $application->jobListing->title }}</x-ui.entity-link>
+                                @else
+                                    <p class="truncate text-sm font-medium text-ink">—</p>
+                                @endif
                                 @if ($application->jobListing?->employer)
                                     <x-ui.entity-link :href="route('admin.employers.show', $application->jobListing->employer)" class="text-xs">{{ $application->jobListing->company_name ?: $application->jobListing->employer->company_name }}</x-ui.entity-link>
                                 @else

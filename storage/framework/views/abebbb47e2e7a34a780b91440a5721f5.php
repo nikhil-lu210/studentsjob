@@ -94,11 +94,30 @@
                                     <p class="truncate text-sm font-medium text-ink"><?php echo e($row['who']); ?></p>
                                 <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                             <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
-                            <p class="truncate text-sm <?php echo e($row['who'] ? 'text-muted' : 'font-medium text-ink'); ?>"><?php echo e($row['title']); ?></p>
-                            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($row['employerUrl']): ?>
-                                <a href="<?php echo e($row['employerUrl']); ?>" wire:navigate class="mt-0.5 block truncate text-xs text-muted underline decoration-transparent underline-offset-4 hover:decoration-ink"><?php echo e($row['company']); ?></a>
+                            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($row['who']): ?>
+                                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(! empty($row['institute'])): ?>
+                                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(! empty($row['instituteUrl'])): ?>
+                                        <a href="<?php echo e($row['instituteUrl']); ?>" wire:navigate class="mt-0.5 block truncate text-sm text-ink underline decoration-transparent underline-offset-4 hover:decoration-ink"><?php echo e($row['institute']); ?></a>
+                                    <?php else: ?>
+                                        <p class="mt-0.5 truncate text-sm text-ink"><?php echo e($row['institute']); ?></p>
+                                    <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+                                <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+                                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(! empty($row['jobUrl'])): ?>
+                                    <a href="<?php echo e($row['jobUrl']); ?>" wire:navigate class="mt-0.5 block truncate text-sm text-muted underline decoration-transparent underline-offset-4 hover:decoration-ink"><?php echo e($row['title']); ?></a>
+                                <?php else: ?>
+                                    <p class="mt-0.5 truncate text-sm text-muted"><?php echo e($row['title']); ?></p>
+                                <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                             <?php else: ?>
-                                <p class="mt-0.5 truncate text-xs text-muted"><?php echo e($row['company']); ?></p>
+                                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(! empty($row['jobUrl'])): ?>
+                                    <a href="<?php echo e($row['jobUrl']); ?>" wire:navigate class="block truncate text-sm font-medium text-ink underline decoration-transparent underline-offset-4 hover:decoration-ink"><?php echo e($row['title']); ?></a>
+                                <?php else: ?>
+                                    <p class="truncate text-sm font-medium text-ink"><?php echo e($row['title']); ?></p>
+                                <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+                                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($row['employerUrl']): ?>
+                                    <a href="<?php echo e($row['employerUrl']); ?>" wire:navigate class="mt-0.5 block truncate text-xs text-muted underline decoration-transparent underline-offset-4 hover:decoration-ink"><?php echo e($row['company']); ?></a>
+                                <?php else: ?>
+                                    <p class="mt-0.5 truncate text-xs text-muted"><?php echo e($row['company']); ?></p>
+                                <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                             <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                         </div>
                         <p class="shrink-0 font-mono text-xs text-muted"><?php echo e($row['appliedAt']); ?></p>

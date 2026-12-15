@@ -4,8 +4,11 @@ namespace Tests\Feature\Admin;
 
 use App\Enums\ApplicationStatus;
 use App\Enums\EmployerInstitutionStatus;
+use App\Enums\JobListingLifecycleStatus;
 use App\Enums\Role;
+use App\Livewire\Admin\Employers;
 use App\Livewire\Admin\EmployerShow;
+use App\Livewire\Admin\JobShow;
 use App\Livewire\Admin\InstituteShow;
 use App\Livewire\Admin\StudentShow;
 use App\Livewire\Admin\Institutes;
@@ -18,6 +21,7 @@ use App\Models\JobListing;
 use App\Models\StudentProfile;
 use App\Models\User;
 use App\Support\Admin\InstitutionCohortStats;
+use App\Support\Jobs\JobIdEncoder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
 use Livewire\Livewire;
@@ -336,5 +340,60 @@ class AdminPortalTest extends TestCase
             ->call('openListingApplications', $listing->id, true)
             ->assertSee('Accepted')
             ->assertSee('No applications in this group.');
+    }
+
+    public function test_employer_list_opens_vacancy_and_application_modals(): void
+    {
+        RoleModel::findOrCreate(Role::Superadmin->value);
+        RoleModel::findOrCreate(Role::Student->value);
+
+        $admin = User::factory()->create();
+        $admin->assignRole(Role::Superadmin->value);
+        $employer = Employer::factory()->approved()->create(['company_name' => 'Harbour View Cafe']);
+        $active = JobListing::factory()->published()->create([
+            'employer_id' => $employer->id,
+            'title' => 'Front desk',
+        ]);
+        JobListing::factory()->create([
+            'employer_id' => $employer->id,
+            'title' => 'Kitchen pause',
+            'lifecycle_status' => JobListingLifecycleStatus::Paused,
+            'is_published' => false,
+        ]);
+        $student = User::factory()->create();
+        $student->assignRole(Role::Student->value);
+        $profile = StudentProfile::factory()->documentsApproved()->for($student)->create();
+        JobApplication::factory()->create([
+            'student_profile_id' => $profile->id,
+            'job_listing_id' => $active->id,
+            'status' => ApplicationStatus::Submitted,
+        ]);
+
+        Livewire::actingAs($admin)
+            ->test(Employers::class)
+            ->set('filter', 'all')
+            ->assertSee('Active vacancies')
+            ->assertSee('Total applications')
+            ->assertSee('Harbour View Cafe')
+            ->call('openActiveVacancies', $employer->id)
+            ->assertSee('Active')
+            ->assertSee('Paused')
+            ->call('openApplicationList', 'published')
+            ->assertSee('Front desk')
+            ->assertSee(route('admin.jobs.show', app(JobIdEncoder::class)->encode($active->id)), false)
+            ->call('openTotalApplications', $employer->id)
+            ->assertSee('Applied')
+            ->assertSee('Pending')
+            ->call('openApplicationList', 'pending')
+            ->assertSee('Front desk')
+            ->assertSee($student->name);
+
+        Livewire::actingAs($admin)
+            ->test(JobShow::class, ['hash' => app(JobIdEncoder::class)->encode($active->id)])
+            ->assertSee('Front desk')
+            ->assertSee('Harbour View Cafe')
+            ->call('openApplications')
+            ->assertSee('Applied')
+            ->assertSee('Pending');
     }
 }

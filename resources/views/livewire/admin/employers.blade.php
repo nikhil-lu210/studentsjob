@@ -28,10 +28,12 @@
         </x-slot:filters>
 
         <x-slot:head>
-            <x-ui.data-table-th width="30%">{{ __('Company') }}</x-ui.data-table-th>
-            <x-ui.data-table-th width="28%">{{ __('Contact email') }}</x-ui.data-table-th>
-            <x-ui.data-table-th width="18%">{{ __('Status') }}</x-ui.data-table-th>
-            <x-ui.data-table-th align="right" width="24%">{{ __('Actions') }}</x-ui.data-table-th>
+            <x-ui.data-table-th width="24%">{{ __('Company') }}</x-ui.data-table-th>
+            <x-ui.data-table-th width="22%">{{ __('Contact email') }}</x-ui.data-table-th>
+            <x-ui.data-table-th width="12%">{{ __('Status') }}</x-ui.data-table-th>
+            <x-ui.data-table-th align="right" width="14%">{{ __('Active vacancies') }}</x-ui.data-table-th>
+            <x-ui.data-table-th align="right" width="14%">{{ __('Total applications') }}</x-ui.data-table-th>
+            <x-ui.data-table-th align="right" width="14%">{{ __('Actions') }}</x-ui.data-table-th>
         </x-slot:head>
 
         <x-slot:body>
@@ -50,6 +52,22 @@
                         <x-ui.badge :tone="$employer->isApproved() ? 'subtle' : 'ink'">
                             {{ strtoupper($employer->approval_status->label()) }}
                         </x-ui.badge>
+                    </x-ui.data-table-td>
+                    <x-ui.data-table-td align="right">
+                        <button
+                            type="button"
+                            wire:click="openActiveVacancies({{ $employer->id }})"
+                            class="inline-flex min-w-8 items-center justify-center rounded-md border border-hairline bg-paper px-2 py-0.5 font-mono text-xs text-ink transition-colors hover:border-ink"
+                            aria-label="{{ __('Active vacancies for :name', ['name' => $employer->company_name]) }}"
+                        >{{ (int) $employer->active_vacancies_count }}</button>
+                    </x-ui.data-table-td>
+                    <x-ui.data-table-td align="right">
+                        <button
+                            type="button"
+                            wire:click="openTotalApplications({{ $employer->id }})"
+                            class="inline-flex min-w-8 items-center justify-center rounded-md border border-hairline bg-paper px-2 py-0.5 font-mono text-xs text-ink transition-colors hover:border-ink"
+                            aria-label="{{ __('Total applications for :name', ['name' => $employer->company_name]) }}"
+                        >{{ (int) $employer->applications_count }}</button>
                     </x-ui.data-table-td>
                     <x-ui.data-table-td align="right">
                         <div class="inline-flex items-center justify-end gap-2">
@@ -118,4 +136,46 @@
             </div>
         @endif
     </x-portal.drawer>
+
+    @if ($vacancyStats)
+        <x-portal.modal wire:model="statsOpen" :title="$vacancyStats['name']" maxWidth="max-w-xl">
+            <p class="text-sm text-muted">{{ __('Active means published. Each box opens those vacancies.') }}</p>
+            <div class="mt-4 grid gap-3" style="grid-template-columns: repeat(4, minmax(0, 1fr))">
+                @foreach ($vacancyStats['counts'] as $item)
+                    <button
+                        type="button"
+                        wire:click="openApplicationList('{{ $item['key'] }}')"
+                        wire:key="admin-vacancy-stat-{{ $item['key'] }}"
+                        class="rounded-xl border border-hairline px-3 py-3 text-left transition-colors hover:border-ink"
+                    >
+                        <p class="font-mono text-[10px] uppercase tracking-wider text-muted">{{ $item['label'] }}</p>
+                        <p class="mt-1 text-lg font-semibold text-ink">{{ $item['value'] }}</p>
+                    </button>
+                @endforeach
+            </div>
+            <p class="mt-2 text-xs text-muted">{{ __('Active, paused, closed, and draft together are every vacancy. The table shows the active number.') }}</p>
+        </x-portal.modal>
+    @endif
+
+    @if ($vacancyList)
+        <x-portal.modal wire:model="listOpen" :title="$vacancyList['title']" maxWidth="max-w-lg" layer="top">
+            @if ($vacancyList['rows'] === [])
+                <p class="text-sm text-muted">{{ __('No vacancies in this group.') }}</p>
+            @else
+                <ul class="divide-y divide-hairline">
+                    @foreach ($vacancyList['rows'] as $row)
+                        <li class="flex items-center gap-3 py-3" wire:key="admin-vacancy-row-{{ $loop->index }}">
+                            <div class="min-w-0 flex-1">
+                                <a href="{{ $row['url'] }}" wire:navigate class="block truncate text-sm font-medium text-ink underline decoration-transparent underline-offset-4 hover:decoration-ink">{{ $row['title'] }}</a>
+                                <p class="mt-0.5 truncate text-xs text-muted">{{ __(':positions to fill · :applications applications · :hired hired', ['positions' => $row['positions'], 'applications' => $row['applications'], 'hired' => $row['hired']]) }}</p>
+                            </div>
+                            <p class="shrink-0 font-mono text-xs text-muted">{{ $row['ends'] }}</p>
+                        </li>
+                    @endforeach
+                </ul>
+            @endif
+        </x-portal.modal>
+    @endif
+
+    @include('livewire.admin.partials.application-stats-modals')
 </div>

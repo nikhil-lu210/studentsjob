@@ -40,7 +40,7 @@
                 <tr class="transition-colors hover:bg-subtle" wire:key="admin-job-{{ $listing->id }}">
                     <x-ui.data-table-td>
                         <div class="min-w-0 pr-2">
-                            <p class="truncate font-medium text-ink">{{ $listing->title }}</p>
+                            <x-ui.entity-link :href="route('admin.jobs.show', $hash)" class="truncate font-medium">{{ $listing->title }}</x-ui.entity-link>
                             <p class="mt-0.5 truncate text-xs text-muted">
                                 <x-job.facts :listing="$listing" />
                                 <span class="opacity-40">·</span>

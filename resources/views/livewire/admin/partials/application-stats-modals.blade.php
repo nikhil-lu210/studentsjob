@@ -62,11 +62,30 @@
                                     <p class="truncate text-sm font-medium text-ink">{{ $row['who'] }}</p>
                                 @endif
                             @endif
-                            <p class="truncate text-sm {{ $row['who'] ? 'text-muted' : 'font-medium text-ink' }}">{{ $row['title'] }}</p>
-                            @if ($row['employerUrl'])
-                                <a href="{{ $row['employerUrl'] }}" wire:navigate class="mt-0.5 block truncate text-xs text-muted underline decoration-transparent underline-offset-4 hover:decoration-ink">{{ $row['company'] }}</a>
+                            @if ($row['who'])
+                                @if (! empty($row['institute']))
+                                    @if (! empty($row['instituteUrl']))
+                                        <a href="{{ $row['instituteUrl'] }}" wire:navigate class="mt-0.5 block truncate text-sm text-ink underline decoration-transparent underline-offset-4 hover:decoration-ink">{{ $row['institute'] }}</a>
+                                    @else
+                                        <p class="mt-0.5 truncate text-sm text-ink">{{ $row['institute'] }}</p>
+                                    @endif
+                                @endif
+                                @if (! empty($row['jobUrl']))
+                                    <a href="{{ $row['jobUrl'] }}" wire:navigate class="mt-0.5 block truncate text-sm text-muted underline decoration-transparent underline-offset-4 hover:decoration-ink">{{ $row['title'] }}</a>
+                                @else
+                                    <p class="mt-0.5 truncate text-sm text-muted">{{ $row['title'] }}</p>
+                                @endif
                             @else
-                                <p class="mt-0.5 truncate text-xs text-muted">{{ $row['company'] }}</p>
+                                @if (! empty($row['jobUrl']))
+                                    <a href="{{ $row['jobUrl'] }}" wire:navigate class="block truncate text-sm font-medium text-ink underline decoration-transparent underline-offset-4 hover:decoration-ink">{{ $row['title'] }}</a>
+                                @else
+                                    <p class="truncate text-sm font-medium text-ink">{{ $row['title'] }}</p>
+                                @endif
+                                @if ($row['employerUrl'])
+                                    <a href="{{ $row['employerUrl'] }}" wire:navigate class="mt-0.5 block truncate text-xs text-muted underline decoration-transparent underline-offset-4 hover:decoration-ink">{{ $row['company'] }}</a>
+                                @else
+                                    <p class="mt-0.5 truncate text-xs text-muted">{{ $row['company'] }}</p>
+                                @endif
                             @endif
                         </div>
                         <p class="shrink-0 font-mono text-xs text-muted">{{ $row['appliedAt'] }}</p>
