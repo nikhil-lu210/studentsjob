@@ -13,6 +13,7 @@ use App\Models\JobApplication;
 use App\Models\StudentProfile;
 use App\Support\Academic\ResolveStudentSemester;
 use App\Support\BusinessClock;
+use App\Support\Jobs\JobIdEncoder;
 use App\Support\Student\StudentWorkAllowance;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
@@ -23,6 +24,67 @@ class InstituteShow extends Component
     use WithSearchableTable;
 
     public Institution $institution;
+
+    public bool $statsOpen = false;
+
+    public ?int $statsProfileId = null;
+
+    public bool $listOpen = false;
+
+    public ?string $listFilter = null;
+
+    public function updatedStatsOpen(bool $open): void
+    {
+        if (! $open) {
+            $this->statsProfileId = null;
+            $this->listOpen = false;
+            $this->listFilter = null;
+        }
+    }
+
+    public function updatedListOpen(bool $open): void
+    {
+        if (! $open) {
+            $this->listFilter = null;
+        }
+    }
+
+    public function openCampusApplications(): void
+    {
+        $this->guardPartner();
+        $this->statsProfileId = null;
+        $this->listOpen = false;
+        $this->listFilter = null;
+        $this->statsOpen = true;
+    }
+
+    public function openStudentApplications(int $profileId): void
+    {
+        $this->guardPartner();
+        $employerId = Auth::user()?->employer?->id;
+        $visible = StudentProfile::query()
+            ->appliedToEmployer($employerId)
+            ->forInstitution($this->institution->id)
+            ->whereKey($profileId)
+            ->exists();
+
+        abort_unless($visible, 404);
+
+        $this->statsProfileId = $profileId;
+        $this->listOpen = false;
+        $this->listFilter = null;
+        $this->statsOpen = true;
+    }
+
+    public function openApplicationList(string $filter): void
+    {
+        if (! $this->statsOpen || ! array_key_exists($filter, $this->listFilters())) {
+            abort(404);
+        }
+
+        $this->listFilter = $filter;
+        $this->listOpen = true;
+    }
 
     public function mount(Institution $institution): void
     {
@@ -78,6 +140,8 @@ class InstituteShow extends Component
                 'applicants' => $studentCount,
                 'applicationCount' => $this->applicationCount($employerId),
                 'students' => $students,
+                'applicationStats' => $this->applicationStats($employerId),
+                'applicationList' => $this->applicationList($employerId),
             ],
             'Employer Portal',
         );
@@ -201,5 +265,177 @@ class InstituteShow extends Component
         }
 
         return __('Semester not set');
+    }
+
+    protected function guardPartner(): void
+    {
+        $employer = Auth::user()?->employer;
+        abort_unless($employer && $this->mayView($employer, $this->institution), 404);
+
+        $partner = $employer->collaborations()
+            ->where('institution_id', $this->institution->id)
+            ->where('status', EmployerInstitutionStatus::Accepted)
+            ->exists();
+
+        abort_unless($partner, 404);
+    }
+
+    /**
+     * @return array<string, list<ApplicationStatus>|null>
+     */
+    protected function listFilters(): array
+    {
+        return [
+            'applied' => null,
+            'pending' => [ApplicationStatus::Submitted, ApplicationStatus::Viewed],
+            'shortlisted' => [ApplicationStatus::Shortlisted],
+            'offered' => [ApplicationStatus::Offered],
+            'accepted' => [ApplicationStatus::Accepted],
+            'rejected' => [ApplicationStatus::Rejected],
+            'declined' => [ApplicationStatus::Declined],
+            'withdrawn' => [ApplicationStatus::Withdrawn],
+        ];
+    }
+
+    protected function campusApplications(int $employerId)
+    {
+        return JobApplication::query()
+            ->whereHas('jobListing', fn ($listing) => $listing->where('employer_id', $employerId))
+            ->whereHas('studentProfile', fn ($profile) => $profile->forInstitution($this->institution->id));
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    protected function applicationStats(?int $employerId): ?array
+    {
+        if (! $this->statsOpen || $employerId === null) {
+            return null;
+        }
+
+        $query = $this->statsProfileId === null
+            ? $this->campusApplications($employerId)
+            : JobApplication::query()
+                ->where('student_profile_id', $this->statsProfileId)
+                ->whereHas('jobListing', fn ($listing) => $listing->where('employer_id', $employerId));
+
+        $applications = (clone $query)->with(['studentProfile.user', 'jobListing'])->get();
+        $count = fn (ApplicationStatus ...$statuses): int => $applications
+            ->filter(fn (JobApplication $application): bool => in_array($application->status, $statuses, true))
+            ->count();
+        $today = BusinessClock::todayDateString();
+        $encoder = app(JobIdEncoder::class);
+        $forStudent = $this->statsProfileId !== null;
+
+        $active = $applications->filter(function (JobApplication $application) use ($today): bool {
+            if ($application->status !== ApplicationStatus::Accepted) {
+                return false;
+            }
+
+            $ends = $application->jobListing?->ends_on?->toDateString();
+
+            return $ends === null || $ends >= $today;
+        });
+
+        $map = function (JobApplication $application) use ($encoder, $forStudent): array {
+            $starts = $application->offer_starts_on?->toDateString();
+
+            return [
+                'upcoming' => $starts !== null && $starts > BusinessClock::todayDateString(),
+                'name' => $forStudent ? null : ($application->studentProfile?->user?->name ?? __('Student')),
+                'title' => $application->jobListing?->title ?? __('Role'),
+                'url' => $application->jobListing
+                    ? route('employer.jobs.show', $encoder->encode($application->jobListing->id))
+                    : null,
+                'when' => $application->offer_starts_on?->format('j M Y'),
+                'hours' => $application->jobListing?->scheduled_hours_per_week,
+            ];
+        };
+
+        $placed = $active->map($map);
+
+        $student = $forStudent
+            ? StudentProfile::query()->with('user')->find($this->statsProfileId)
+            : null;
+
+        return [
+            'title' => $student?->user?->name ?? $this->institution->name,
+            'intro' => $forStudent
+                ? __('Applications this student sent to your company.')
+                : __('Applications from this institution to your jobs.'),
+            'counts' => [
+                ['key' => 'applied', 'label' => __('Applied'), 'value' => $applications->count()],
+                ['key' => 'pending', 'label' => __('Pending'), 'value' => $count(ApplicationStatus::Submitted, ApplicationStatus::Viewed)],
+                ['key' => 'shortlisted', 'label' => __('Shortlisted'), 'value' => $count(ApplicationStatus::Shortlisted)],
+                ['key' => 'offered', 'label' => __('Offered'), 'value' => $count(ApplicationStatus::Offered)],
+                ['key' => 'accepted', 'label' => __('Accepted'), 'value' => $count(ApplicationStatus::Accepted)],
+                ['key' => 'rejected', 'label' => __('Rejected'), 'value' => $count(ApplicationStatus::Rejected)],
+                ['key' => 'declined', 'label' => __('Declined'), 'value' => $count(ApplicationStatus::Declined)],
+                ['key' => 'withdrawn', 'label' => __('Withdrawn'), 'value' => $count(ApplicationStatus::Withdrawn)],
+            ],
+            'working' => $placed->where('upcoming', false)->map(fn (array $row) => array_diff_key($row, ['upcoming' => true]))->values()->all(),
+            'starting' => $placed->where('upcoming', true)->map(fn (array $row) => array_diff_key($row, ['upcoming' => true]))->values()->all(),
+        ];
+    }
+
+    /**
+     * @return array{title: string, rows: list<array<string, mixed>>}|null
+     */
+    protected function applicationList(?int $employerId): ?array
+    {
+        if (! $this->listOpen || $this->listFilter === null || $employerId === null) {
+            return null;
+        }
+
+        $filters = $this->listFilters();
+        if (! array_key_exists($this->listFilter, $filters)) {
+            return null;
+        }
+
+        $statuses = $filters[$this->listFilter];
+        $forStudent = $this->statsProfileId !== null;
+        $query = $forStudent
+            ? JobApplication::query()
+                ->where('student_profile_id', $this->statsProfileId)
+                ->whereHas('jobListing', fn ($listing) => $listing->where('employer_id', $employerId))
+            : $this->campusApplications($employerId);
+
+        $encoder = app(JobIdEncoder::class);
+        $rows = $query
+            ->when($statuses !== null, fn ($applications) => $applications->whereIn('status', $statuses))
+            ->with(['studentProfile.user', 'jobListing'])
+            ->orderBy('created_at')
+            ->orderBy('id')
+            ->get()
+            ->map(function (JobApplication $application) use ($encoder, $forStudent): array {
+                $user = $application->studentProfile?->user;
+
+                return [
+                    'name' => $forStudent ? null : ($user?->name ?? __('Student')),
+                    'initials' => $forStudent ? null : ($user?->initials() ?? '?'),
+                    'profileUrl' => $forStudent || $application->studentProfile === null
+                        ? null
+                        : route('employer.candidates.show', $application->studentProfile),
+                    'title' => $application->jobListing?->title ?? __('Role'),
+                    'url' => $application->jobListing
+                        ? route('employer.jobs.show', $encoder->encode($application->jobListing->id))
+                        : null,
+                    'appliedAt' => $application->created_at?->timezone(config('app.business_timezone'))->format('j M Y, H:i') ?? '—',
+                ];
+            })
+            ->all();
+
+        $title = match ($this->listFilter) {
+            'pending' => __('Pending'),
+            'shortlisted' => __('Shortlisted'),
+            'offered' => __('Offered'),
+            'accepted' => __('Accepted'),
+            'rejected' => __('Rejected'),
+            'declined' => __('Declined'),
+            'withdrawn' => __('Withdrawn'),
+            default => __('Applied'),
+        };
+
+        return ['title' => $title, 'rows' => $rows];
     }
 }

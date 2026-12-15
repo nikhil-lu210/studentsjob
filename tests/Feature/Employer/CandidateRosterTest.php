@@ -128,7 +128,18 @@ class CandidateRosterTest extends TestCase
             ->assertSee('Marianne Corwin')
             ->assertSee('Business Administration')
             ->assertDontSee('Hidden Casa Student')
-            ->assertDontSee('Other company role');
+            ->assertDontSee('Other company role')
+            ->call('openStudentApplications', $profile->id)
+            ->assertSee('Applications this student sent to your company.')
+            ->call('openApplicationList', 'applied')
+            ->assertSee('Weekend analyst')
+            ->assertDontSee('Front desk')
+            ->call('openCampusApplications')
+            ->assertSee('Applications from this institution to your jobs.')
+            ->call('openApplicationList', 'accepted')
+            ->assertSee('Front desk')
+            ->assertSee('Marianne Corwin')
+            ->assertDontSee('Weekend analyst');
 
         $unrelated = Institution::factory()->create(['name' => 'Hidden College']);
 
