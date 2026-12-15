@@ -1,4 +1,4 @@
-<div class="mx-auto w-full max-w-6xl space-y-6">
+<div class="mx-auto w-full max-w-7xl space-y-6">
     <header class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div class="min-w-0 space-y-1">
             <a href="{{ route('employer.jobs') }}" wire:navigate class="font-mono text-[11px] text-muted hover:text-ink">← {{ __('Vacancies') }}</a>
@@ -43,14 +43,17 @@
     </section>
 
     <section class="space-y-3">
-        <h2 class="text-sm font-semibold text-ink">{{ __('Applications') }}</h2>
+        <div>
+            <h2 class="text-sm font-semibold text-ink">{{ __('People who applied') }}</h2>
+            <p class="mt-1 text-sm text-muted">{{ __('Each row is one student. Open Review to shortlist them, turn them down, or send an offer.') }}</p>
+        </div>
 
     <x-ui.data-table
         class="w-full"
         :paginator="$applicants"
-        :search-placeholder="__('Search applicant name or email…')"
-        :empty-title="__('No applicants in this filter')"
-        :empty-description="__('Try another pipeline status or clear search.')"
+        :search-placeholder="__('Search by student name')"
+        :empty-title="__('No one in this list')"
+        :empty-description="__('Choose another status, or clear the search.')"
     >
         <x-slot:filters>
             <div class="inline-flex max-w-full flex-wrap rounded-lg border border-hairline bg-paper p-0.5">
@@ -72,20 +75,30 @@
                             'bg-ink text-paper' => $filter === $status->value,
                             'text-muted hover:text-ink' => $filter !== $status->value,
                         ])
-                    >{{ strtoupper($status->label()) }}</button>
+                    >{{ $status->label() }}</button>
                 @endforeach
             </div>
         </x-slot:filters>
 
         <x-slot:head>
-            <x-ui.data-table-th width="32%">{{ __('Name') }}</x-ui.data-table-th>
-            <x-ui.data-table-th width="22%">{{ __('Status group') }}</x-ui.data-table-th>
-            <x-ui.data-table-th width="22%">{{ __('Pipeline') }}</x-ui.data-table-th>
-            <x-ui.data-table-th align="right" width="24%">{{ __('Actions') }}</x-ui.data-table-th>
+            <x-ui.data-table-th width="28%">{{ __('Student') }}</x-ui.data-table-th>
+            <x-ui.data-table-th width="28%">{{ __('Studies') }}</x-ui.data-table-th>
+            <x-ui.data-table-th width="16%">{{ __('Allowed hours') }}</x-ui.data-table-th>
+            <x-ui.data-table-th width="16%">{{ __('Status') }}</x-ui.data-table-th>
+            <x-ui.data-table-th align="right" width="12%"></x-ui.data-table-th>
         </x-slot:head>
 
         <x-slot:body>
             @foreach ($applicants as $applicant)
+                @php
+                    $statusTone = match ($applicant->status) {
+                        \App\Enums\ApplicationStatus::Accepted,
+                        \App\Enums\ApplicationStatus::Offered => 'ink',
+                        \App\Enums\ApplicationStatus::Shortlisted,
+                        \App\Enums\ApplicationStatus::Viewed => 'default',
+                        default => 'subtle',
+                    };
+                @endphp
                 <tr class="transition-colors hover:bg-subtle" wire:key="applicant-{{ $applicant->id }}">
                     <x-ui.data-table-td>
                         @if ($applicant->studentProfile)
@@ -94,26 +107,25 @@
                             <p class="font-medium text-ink">—</p>
                         @endif
                         @if ($applicant->study['institution'] ?? null)
-                            <p class="mt-0.5">
+                            <p class="mt-1">
                                 @if ($applicant->study['institutionUrl'])
-                                    <x-ui.entity-link :href="$applicant->study['institutionUrl']">{{ $applicant->study['institution'] }}</x-ui.entity-link>
+                                    <x-ui.entity-link :href="$applicant->study['institutionUrl']" class="text-xs">{{ $applicant->study['institution'] }}</x-ui.entity-link>
                                 @else
-                                    <span class="text-sm text-ink">{{ $applicant->study['institution'] }}</span>
+                                    <span class="text-xs text-ink">{{ $applicant->study['institution'] }}</span>
                                 @endif
                             </p>
                         @endif
-                        <p class="mt-0.5 text-xs text-muted">
-                            {{ $applicant->study['programme'] ?? __('Programme not set') }}
-                            <span class="opacity-40">·</span>
-                            {{ $applicant->study['semester'] ?? __('Semester not set') }}
-                        </p>
-                        <p class="mt-0.5 font-mono text-[11px] text-ink">{{ $applicant->study['hours'] ?? '' }}</p>
-                    </x-ui.data-table-td>
-                    <x-ui.data-table-td muted>
-                        <span class="text-xs">{{ $applicant->studentProfile?->student_status?->value ?? '—' }}</span>
                     </x-ui.data-table-td>
                     <x-ui.data-table-td>
-                        <x-ui.badge tone="subtle">{{ strtoupper($applicant->status->label()) }}</x-ui.badge>
+                        <p class="text-sm text-ink">{{ $applicant->study['programme'] ?? __('Programme not set') }}</p>
+                        <p class="mt-1 text-xs text-muted">{{ $applicant->study['semester'] ?? __('Semester not set') }}</p>
+                    </x-ui.data-table-td>
+                    <x-ui.data-table-td>
+                        <span class="whitespace-nowrap font-mono text-xs text-ink">{{ $applicant->study['hours'] ?? '—' }}</span>
+                    </x-ui.data-table-td>
+                    <x-ui.data-table-td>
+                        <x-ui.badge :tone="$statusTone">{{ $applicant->status->label() }}</x-ui.badge>
+                        <p class="mt-1 whitespace-nowrap font-mono text-[11px] text-muted">{{ $applicant->created_at?->timezone(config('app.business_timezone'))->format('j M Y') ?? '—' }}</p>
                     </x-ui.data-table-td>
                     <x-ui.data-table-td align="right">
                         <x-ui.data-table-action
@@ -127,7 +139,7 @@
     </x-ui.data-table>
     </section>
 
-    <x-portal.drawer wire:model="drawerOpen" title="{{ __('Applicant summary') }}">
+    <x-portal.drawer wire:model="drawerOpen" title="{{ __('Review applicant') }}">
         @if ($selected)
             @php
                 $rejectOptions = collect($rejectTemplates)->map(fn ($label, $key) => ['value' => $key, 'label' => $label])->values()->all();
@@ -135,8 +147,16 @@
             <div class="space-y-5 p-1">
                 <div class="space-y-1">
                     <p class="text-lg font-semibold text-ink">{{ $selected->studentProfile?->user?->name }}</p>
-                    <p class="text-xs text-muted">{{ __('Status group') }}: {{ $selected->studentProfile?->student_status?->value }}</p>
-                    <p class="text-xs text-muted">{{ __('Pipeline') }}: {{ $selected->status->label() }}</p>
+                    @if ($selected->study['institution'] ?? null)
+                        <p class="text-sm text-ink">{{ $selected->study['institution'] }}</p>
+                    @endif
+                    <p class="text-sm text-muted">
+                        {{ $selected->study['programme'] ?? __('Programme not set') }}
+                        <span class="opacity-40">·</span>
+                        {{ $selected->study['semester'] ?? __('Semester not set') }}
+                    </p>
+                    <p class="text-sm text-ink">{{ __('Can work') }}: {{ $selected->study['hours'] ?? '—' }}</p>
+                    <p class="text-sm text-muted">{{ __('Application') }}: {{ $selected->status->label() }}</p>
                 </div>
                 <div>
                     <p class="font-mono text-[10px] uppercase text-muted">{{ __('Note') }}</p>
@@ -145,7 +165,7 @@
                 @if ($brief)
                     <x-application.decision-brief :brief="$brief" />
                 @endif
-                <p class="text-[11px] text-muted">{{ __('Identity documents and ID numbers are not shown to employers. Class rooms stay with the career office.') }}</p>
+                <p class="text-xs text-muted">{{ __('Passport and ID numbers stay hidden. Class rooms stay with the career office.') }}</p>
 
                 @unless ($selected->status->isTerminal() || $selected->status === \App\Enums\ApplicationStatus::Offered)
                     <button

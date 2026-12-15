@@ -113,10 +113,14 @@ class Applicants extends Component
 
         $selected = $this->selectedId !== null
             ? JobApplication::query()
-                ->with(['studentProfile.user', 'studentProfile.program', 'studentProfile.experiences', 'jobListing'])
+                ->with(['studentProfile.user', 'studentProfile.program', 'studentProfile.institution', 'studentProfile.academicSession', 'studentProfile.experiences', 'jobListing'])
                 ->where('job_listing_id', $listing->id)
                 ->find($this->selectedId)
             : null;
+
+        if ($selected) {
+            $selected->setAttribute('study', $summary->forProfile($selected->studentProfile));
+        }
 
         return $this->portalView(
             'livewire.employer.applicants',
