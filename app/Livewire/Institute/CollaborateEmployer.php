@@ -2,6 +2,8 @@
 
 namespace App\Livewire\Institute;
 
+use App\Actions\Employer\NotifyEmployerOfCollaboration;
+use App\Actions\Employer\NotifyInstitutionStudentsOfPartner;
 use App\Enums\EmployerApprovalStatus;
 use App\Enums\EmployerInstitutionStatus;
 use App\Livewire\Concerns\BelongsToInstitution;
@@ -9,6 +11,7 @@ use App\Livewire\Concerns\InteractsWithPortal;
 use App\Livewire\Concerns\WithSearchableTable;
 use App\Models\Employer;
 use App\Models\EmployerInstitution;
+use App\Models\Institution;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 
@@ -54,6 +57,14 @@ class CollaborateEmployer extends Component
                 'institution_id' => $institutionId,
             ])
             ->log('employer.collaboration.started');
+
+        $institution = Institution::query()->find($institutionId);
+
+        if ($institution !== null) {
+            $employer->loadMissing('user');
+            app(NotifyEmployerOfCollaboration::class)->started($employer, $institution);
+            app(NotifyInstitutionStudentsOfPartner::class)->handle($employer, $institution);
+        }
 
         $this->toast(__('Collaboration started.'));
     }

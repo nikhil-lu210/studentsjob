@@ -19,9 +19,9 @@ class SuspendEmployer
 
     public function handle(Employer $employer, User $actor, string $reason): Employer
     {
-        if (! $actor->hasAnyRole([Role::Institute->value, Role::Superadmin->value])) {
+        if (! $actor->hasRole(Role::Superadmin->value)) {
             throw ValidationException::withMessages([
-                'employer' => __('Only Career Office or Super Admin can suspend employers.'),
+                'employer' => __('Only a Super Admin can suspend an employer.'),
             ]);
         }
 

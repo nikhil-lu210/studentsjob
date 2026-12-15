@@ -3,7 +3,7 @@
         <div class="min-w-0">
             <h1 class="text-2xl font-semibold tracking-tight text-ink">{{ __('Partner employers') }}</h1>
             <p class="mt-1.5 max-w-2xl text-sm text-muted">
-                {{ __('Employers with an accepted collaboration. Search partners, review status, and suspend with a documented reason when needed.') }}
+                {{ __('Employers with an accepted collaboration. End a partnership here, or report an employer to the Super Admin.') }}
             </p>
         </div>
         <a
@@ -123,16 +123,16 @@
                     @endif
                 </div>
 
-                <div class="rounded-xl border border-hairline bg-subtle px-3.5 py-3 text-xs text-muted">
-                    {{ __('Suspending an employer unpublishes their listings and blocks further posting until a Super Admin reinstates them.') }}
+                <div class="rounded-xl border border-hairline bg-subtle px-3.5 py-3 text-xs leading-relaxed text-muted">
+                    {{ __('Ending the collaboration removes this employer from your partners. Their account stays active for other institutions. A report goes to the Super Admin, who is the only person who can suspend the account.') }}
                 </div>
 
                 <x-form.field>
-                    <x-form.label required>{{ __('Suspension reason') }}</x-form.label>
+                    <x-form.label required>{{ __('Note') }}</x-form.label>
                     <x-form.textarea
-                        wire:model="suspendReason"
+                        wire:model="note"
                         rows="4"
-                        placeholder="{{ __('Document why this partner is being suspended…') }}"
+                        placeholder="{{ __('Why you are ending this partnership, or what the Super Admin should review.') }}"
                     />
                     <x-form.error name="reason" />
                 </x-form.field>
@@ -140,15 +140,22 @@
                 <div class="flex flex-col gap-2">
                     <button
                         type="button"
-                        wire:click="suspend({{ $selected->id }})"
-                        class="w-full rounded-xl bg-ink px-4 py-2.5 font-mono text-xs text-paper"
+                        wire:click="endCollaboration({{ $selected->id }})"
+                        class="w-full rounded-xl bg-ink px-4 py-2.5 text-sm font-medium text-paper"
                     >
-                        {{ __('Suspend employer') }}
+                        {{ __('End collaboration') }}
+                    </button>
+                    <button
+                        type="button"
+                        wire:click="report({{ $selected->id }})"
+                        class="w-full rounded-xl border border-hairline px-4 py-2.5 text-sm font-medium text-ink"
+                    >
+                        {{ __('Report to Super Admin') }}
                     </button>
                     <button
                         type="button"
                         wire:click="closeDrawer"
-                        class="w-full rounded-xl border border-hairline px-4 py-2.5 font-mono text-xs"
+                        class="w-full rounded-xl border border-hairline px-4 py-2.5 text-sm font-medium text-ink"
                     >
                         {{ __('Cancel') }}
                     </button>

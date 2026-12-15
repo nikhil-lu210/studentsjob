@@ -2,7 +2,8 @@
 
 namespace App\Livewire\Institute;
 
-use App\Actions\Employer\SuspendEmployer;
+use App\Actions\Employer\EndEmployerCollaboration;
+use App\Actions\Employer\ReportEmployer;
 use App\Enums\EmployerApprovalStatus;
 use App\Enums\EmployerInstitutionStatus;
 use App\Livewire\Concerns\BelongsToInstitution;
@@ -25,7 +26,7 @@ class Employers extends Component
 
     public ?int $selectedId = null;
 
-    public string $suspendReason = '';
+    public string $note = '';
 
     public function updatedFilter(): void
     {
@@ -35,7 +36,7 @@ class Employers extends Component
     public function openDrawer(?int $id = null): void
     {
         $this->selectedId = $id;
-        $this->suspendReason = '';
+        $this->note = '';
         $this->resetErrorBag();
         $this->drawerOpen = true;
     }
@@ -44,29 +45,51 @@ class Employers extends Component
     {
         $this->drawerOpen = false;
         $this->selectedId = null;
-        $this->suspendReason = '';
+        $this->note = '';
         $this->resetErrorBag();
     }
 
-    public function suspend(int $collaborationId, SuspendEmployer $action): void
+    public function endCollaboration(int $collaborationId, EndEmployerCollaboration $action): void
     {
-        $collaboration = EmployerInstitution::query()
-            ->with('employer')
-            ->where('institution_id', $this->institutionId())
-            ->where('status', EmployerInstitutionStatus::Accepted)
-            ->findOrFail($collaborationId);
+        $collaboration = $this->acceptedCollaboration($collaborationId);
 
         try {
-            $action->handle($collaboration->employer, Auth::user(), $this->suspendReason);
+            $action->handle($collaboration, Auth::user(), $this->note);
         } catch (ValidationException $exception) {
             $first = collect($exception->errors())->flatten()->first();
-            $this->addError('reason', $first ?? __('Could not suspend employer.'));
+            $this->addError('reason', $first ?? __('Could not end this collaboration.'));
 
             return;
         }
 
         $this->closeDrawer();
-        $this->toast(__('Employer suspended.'));
+        $this->toast(__('Collaboration ended. This employer is no longer a partner.'));
+    }
+
+    public function report(int $collaborationId, ReportEmployer $action): void
+    {
+        $collaboration = $this->acceptedCollaboration($collaborationId);
+
+        try {
+            $action->handle($collaboration->employer, Auth::user(), $this->note);
+        } catch (ValidationException $exception) {
+            $first = collect($exception->errors())->flatten()->first();
+            $this->addError('reason', $first ?? __('Could not send this report.'));
+
+            return;
+        }
+
+        $this->closeDrawer();
+        $this->toast(__('Report sent to the Super Admin.'));
+    }
+
+    protected function acceptedCollaboration(int $collaborationId): EmployerInstitution
+    {
+        return EmployerInstitution::query()
+            ->with('employer')
+            ->where('institution_id', $this->institutionId())
+            ->where('status', EmployerInstitutionStatus::Accepted)
+            ->findOrFail($collaborationId);
     }
 
     public function render()

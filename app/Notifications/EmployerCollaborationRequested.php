@@ -15,11 +15,25 @@ class EmployerCollaborationRequested extends Notification
     ) {}
 
     /**
-     * @return array<int, string>
+     * @return array<string, mixed>
      */
+    public function toArray(object $notifiable): array
+    {
+        $employer = $this->employer;
+
+        return [
+            'title' => __('New collaboration request'),
+            'body' => __(':company asked to collaborate with your institution.', [
+                'company' => $employer->company_name,
+            ]),
+            'employer_id' => $employer->id,
+            'url' => route('institute.approvals.employers', absolute: false),
+        ];
+    }
+
     public function via(object $notifiable): array
     {
-        return ['mail'];
+        return ['database', 'mail'];
     }
 
     public function toMail(object $notifiable): MailMessage

@@ -17,7 +17,7 @@ class AcceptEmployerCollaboration
         $this->assertActorMayRespond($actor);
         $this->assertActorOwnsInstitution($collaboration, $actor);
 
-        return DB::transaction(function () use ($collaboration, $actor): EmployerInstitution {
+        $saved = DB::transaction(function () use ($collaboration, $actor): EmployerInstitution {
             $collaboration->fill([
                 'status' => EmployerInstitutionStatus::Accepted,
                 'rejection_reason' => null,
@@ -38,6 +38,15 @@ class AcceptEmployerCollaboration
 
             return $collaboration->refresh();
         });
+
+        $saved->loadMissing(['employer.user', 'institution']);
+
+        if ($saved->employer !== null && $saved->institution !== null) {
+            app(NotifyEmployerOfCollaboration::class)->accepted($saved->employer, $saved->institution);
+            app(NotifyInstitutionStudentsOfPartner::class)->handle($saved->employer, $saved->institution);
+        }
+
+        return $saved;
     }
 
     protected function assertActorMayRespond(User $actor): void

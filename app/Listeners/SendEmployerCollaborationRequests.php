@@ -2,6 +2,7 @@
 
 namespace App\Listeners;
 
+use App\Actions\Employer\NotifyEmployerOfCollaboration;
 use App\Enums\EmployerInstitutionStatus;
 use App\Enums\Role;
 use App\Models\User;
@@ -34,6 +35,12 @@ class SendEmployerCollaborationRequests
                 ->get();
 
             Notification::send($officers, new EmployerCollaborationRequested($employer, $pivot));
+
+            $institution = $pivot->institution;
+
+            if ($institution !== null) {
+                app(NotifyEmployerOfCollaboration::class)->requestSent($employer, $institution);
+            }
         }
     }
 }

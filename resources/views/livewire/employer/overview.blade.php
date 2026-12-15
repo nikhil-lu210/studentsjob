@@ -37,7 +37,7 @@
             <h1 class="text-2xl font-semibold tracking-tight text-ink">{{ $employer->company_name }}</h1>
             <p class="text-sm text-amber-950 leading-relaxed">{{ $employer->rejection_reason }}</p>
             <p class="text-xs text-amber-900/80 leading-relaxed">
-                {{ __('Your live listings were unpublished. You cannot post or republish while suspended. Contact the Career Office.') }}
+                {{ __('Your live listings were unpublished. You cannot post or republish while suspended. A Super Admin has to reinstate the account.') }}
             </p>
         </x-ui.card>
     @else

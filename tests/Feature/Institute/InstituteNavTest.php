@@ -14,7 +14,10 @@ use App\Models\JobApplication;
 use App\Models\JobListing;
 use App\Models\StudentProfile;
 use App\Models\User;
+use App\Notifications\EmployerCollaborationNotice;
+use App\Notifications\StudentPartnerAnnouncement;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Notification;
 use Livewire\Livewire;
 use Spatie\Permission\Models\Role as RoleModel;
 use Tests\TestCase;
@@ -84,6 +87,14 @@ class InstituteNavTest extends TestCase
             'email_verified_at' => now(),
         ]);
         $officer->assignRole(Role::Institute->value);
+        Notification::fake();
+        RoleModel::findOrCreate(Role::Student->value);
+        $student = User::factory()->create();
+        $student->assignRole(Role::Student->value);
+        StudentProfile::factory()->create([
+            'user_id' => $student->id,
+            'institution_id' => $institution->id,
+        ]);
         $employer = Employer::factory()->approved()->create(['company_name' => 'Sunset Wraps']);
 
         Livewire::actingAs($officer)
@@ -97,6 +108,8 @@ class InstituteNavTest extends TestCase
             'institution_id' => $institution->id,
             'status' => EmployerInstitutionStatus::Accepted->value,
         ]);
+        Notification::assertSentTo($employer->user, EmployerCollaborationNotice::class);
+        Notification::assertSentTo($student, StudentPartnerAnnouncement::class);
     }
 
     public function test_pending_applications_filter_hides_decided_rows(): void

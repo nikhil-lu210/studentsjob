@@ -4,7 +4,7 @@
         <div class="min-w-0">
             <h1 class="text-2xl font-semibold tracking-tight text-ink"><?php echo e(__('Partner employers')); ?></h1>
             <p class="mt-1.5 max-w-2xl text-sm text-muted">
-                <?php echo e(__('Employers with an accepted collaboration. Search partners, review status, and suspend with a documented reason when needed.')); ?>
+                <?php echo e(__('Employers with an accepted collaboration. End a partnership here, or report an employer to the Super Admin.')); ?>
 
             </p>
         </div>
@@ -450,8 +450,8 @@
                     <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                 </div>
 
-                <div class="rounded-xl border border-hairline bg-subtle px-3.5 py-3 text-xs text-muted">
-                    <?php echo e(__('Suspending an employer unpublishes their listings and blocks further posting until a Super Admin reinstates them.')); ?>
+                <div class="rounded-xl border border-hairline bg-subtle px-3.5 py-3 text-xs leading-relaxed text-muted">
+                    <?php echo e(__('Ending the collaboration removes this employer from your partners. Their account stays active for other institutions. A report goes to the Super Admin, who is the only person who can suspend the account.')); ?>
 
                 </div>
 
@@ -478,7 +478,7 @@
 <?php endif; ?>
 <?php $component->withAttributes(['required' => true]); ?>
 <?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::processComponentKey($component); ?>
-<?php echo e(__('Suspension reason')); ?> <?php echo $__env->renderComponent(); ?>
+<?php echo e(__('Note')); ?> <?php echo $__env->renderComponent(); ?>
 <?php endif; ?>
 <?php if (isset($__attributesOriginal306f477fe089d4f950325a3d0a498c1c)): ?>
 <?php $attributes = $__attributesOriginal306f477fe089d4f950325a3d0a498c1c; ?>
@@ -490,14 +490,14 @@
 <?php endif; ?>
                     <?php if (isset($component)) { $__componentOriginalcd97a59301ba78d56b3ed60dd41409ab = $component; } ?>
 <?php if (isset($attributes)) { $__attributesOriginalcd97a59301ba78d56b3ed60dd41409ab = $attributes; } ?>
-<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.form.textarea','data' => ['wire:model' => 'suspendReason','rows' => '4','placeholder' => ''.e(__('Document why this partner is being suspended…')).'']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.form.textarea','data' => ['wire:model' => 'note','rows' => '4','placeholder' => ''.e(__('Why you are ending this partnership, or what the Super Admin should review.')).'']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
 <?php $component->withName('form.textarea'); ?>
 <?php if ($component->shouldRender()): ?>
 <?php $__env->startComponent($component->resolveView(), $component->data()); ?>
 <?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
 <?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
 <?php endif; ?>
-<?php $component->withAttributes(['wire:model' => 'suspendReason','rows' => '4','placeholder' => ''.e(__('Document why this partner is being suspended…')).'']); ?>
+<?php $component->withAttributes(['wire:model' => 'note','rows' => '4','placeholder' => ''.e(__('Why you are ending this partnership, or what the Super Admin should review.')).'']); ?>
 <?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::processComponentKey($component); ?>
 
 <?php echo $__env->renderComponent(); ?>
@@ -546,16 +546,24 @@
                 <div class="flex flex-col gap-2">
                     <button
                         type="button"
-                        wire:click="suspend(<?php echo e($selected->id); ?>)"
-                        class="w-full rounded-xl bg-ink px-4 py-2.5 font-mono text-xs text-paper"
+                        wire:click="endCollaboration(<?php echo e($selected->id); ?>)"
+                        class="w-full rounded-xl bg-ink px-4 py-2.5 text-sm font-medium text-paper"
                     >
-                        <?php echo e(__('Suspend employer')); ?>
+                        <?php echo e(__('End collaboration')); ?>
+
+                    </button>
+                    <button
+                        type="button"
+                        wire:click="report(<?php echo e($selected->id); ?>)"
+                        class="w-full rounded-xl border border-hairline px-4 py-2.5 text-sm font-medium text-ink"
+                    >
+                        <?php echo e(__('Report to Super Admin')); ?>
 
                     </button>
                     <button
                         type="button"
                         wire:click="closeDrawer"
-                        class="w-full rounded-xl border border-hairline px-4 py-2.5 font-mono text-xs"
+                        class="w-full rounded-xl border border-hairline px-4 py-2.5 text-sm font-medium text-ink"
                     >
                         <?php echo e(__('Cancel')); ?>
 

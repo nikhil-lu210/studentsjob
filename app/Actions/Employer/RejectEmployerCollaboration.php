@@ -30,7 +30,7 @@ class RejectEmployerCollaboration
             ]);
         }
 
-        return DB::transaction(function () use ($collaboration, $actor, $cleanReason): EmployerInstitution {
+        $saved = DB::transaction(function () use ($collaboration, $actor, $cleanReason): EmployerInstitution {
             $collaboration->fill([
                 'status' => EmployerInstitutionStatus::Rejected,
                 'rejection_reason' => $cleanReason,
@@ -51,6 +51,18 @@ class RejectEmployerCollaboration
 
             return $collaboration->refresh();
         });
+
+        $saved->loadMissing(['employer.user', 'institution']);
+
+        if ($saved->employer !== null && $saved->institution !== null) {
+            app(NotifyEmployerOfCollaboration::class)->declined(
+                $saved->employer,
+                $saved->institution,
+                $cleanReason,
+            );
+        }
+
+        return $saved;
     }
 
     protected function assertActorMayRespond(User $actor): void
