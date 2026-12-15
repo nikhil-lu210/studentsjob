@@ -8,6 +8,7 @@ use App\Livewire\Employer\Candidates;
 use App\Livewire\Employer\CandidateShow;
 use App\Livewire\Employer\InstituteShow;
 use App\Models\Employer;
+use App\Models\EmployerInstitution;
 use App\Models\Institution;
 use App\Models\JobApplication;
 use App\Models\JobListing;
@@ -102,10 +103,32 @@ class CandidateRosterTest extends TestCase
             ->call('openApplicationList', 'offered')
             ->assertSee('No job posts in this group.');
 
+        $neverApplied = User::factory()->create(['name' => 'Hidden Casa Student']);
+        $neverApplied->assignRole(Role::Student->value);
+        StudentProfile::factory()->completed()->create([
+            'user_id' => $neverApplied->id,
+            'institution_id' => $institution->id,
+        ]);
+
         Livewire::actingAs($employer->user)
             ->test(InstituteShow::class, ['institution' => $institution])
             ->assertSee('Casa College')
+            ->assertSee('Student list stays closed')
+            ->assertDontSee('Gregory Tremblay')
             ->assertViewHas('applicants', 2);
+
+        EmployerInstitution::factory()->accepted()->create([
+            'employer_id' => $employer->id,
+            'institution_id' => $institution->id,
+        ]);
+
+        Livewire::actingAs($employer->user)
+            ->test(InstituteShow::class, ['institution' => $institution])
+            ->assertSee('Gregory Tremblay')
+            ->assertSee('Marianne Corwin')
+            ->assertSee('Business Administration')
+            ->assertDontSee('Hidden Casa Student')
+            ->assertDontSee('Other company role');
 
         $unrelated = Institution::factory()->create(['name' => 'Hidden College']);
 
