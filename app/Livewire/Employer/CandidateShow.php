@@ -60,16 +60,32 @@ class CandidateShow extends Component
             ->orderBy('created_at')
             ->orderBy('id')
             ->get()
-            ->map(fn (JobApplication $application): array => [
-                'title' => $application->jobListing?->title ?? '—',
-                'url' => $application->jobListing
-                    ? route('employer.jobs.applicants', app(JobIdEncoder::class)->encode($application->jobListing->id))
-                    : null,
-                'status' => strtoupper($application->status?->label() ?? '—'),
-                'applied_at' => $application->created_at
-                    ? $application->created_at->timezone(config('app.business_timezone'))->format('j M Y, H:i')
-                    : '—',
-            ])
+            ->map(function (JobApplication $application): array {
+                $listing = $application->jobListing;
+                $facts = array_values(array_filter([
+                    $listing?->roleKindLabel(),
+                    $listing?->scheduled_hours_per_week
+                        ? __(':hours hrs/wk', ['hours' => $listing->scheduled_hours_per_week])
+                        : null,
+                ]));
+
+                return [
+                    'title' => $listing?->title ?? '—',
+                    'url' => $listing
+                        ? route('employer.jobs.applicants', app(JobIdEncoder::class)->encode($listing->id))
+                        : null,
+                    'status' => strtoupper($application->status?->label() ?? '—'),
+                    'facts' => implode(' · ', $facts),
+                    'applied_at' => $application->created_at
+                        ? $application->created_at->timezone(config('app.business_timezone'))->format('j M Y, H:i')
+                        : '—',
+                    'starts_on' => $application->status === ApplicationStatus::Accepted && $application->offer_starts_on
+                        ? ($application->offer_starts_on->toDateString() <= BusinessClock::todayDateString()
+                            ? __('Joined :date', ['date' => $application->offer_starts_on->format('j M Y')])
+                            : __('Starts :date', ['date' => $application->offer_starts_on->format('j M Y')]))
+                        : null,
+                ];
+            })
             ->all();
 
         return $this->portalView(
