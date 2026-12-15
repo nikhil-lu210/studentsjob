@@ -8,6 +8,7 @@ $__propNames = \Illuminate\View\ComponentAttributeBag::extractPropNames(([
     'disabled' => false,
     'options' => null,
     'value' => null,
+    'live' => false,
 ]));
 
 foreach ($attributes->all() as $__key => $__value) {
@@ -29,6 +30,7 @@ foreach (array_filter(([
     'disabled' => false,
     'options' => null,
     'value' => null,
+    'live' => false,
 ]), 'is_string', ARRAY_FILTER_USE_KEY) as $__key => $__value) {
     $$__key = $$__key ?? $__value;
 }
@@ -47,7 +49,7 @@ unset($__defined_vars, $__key, $__value); ?>
 ?>
 
 <div class="js-enhanced-select-field">
-    <input type="hidden" wire:model="<?php echo e($model); ?>" value="<?php echo e($current); ?>" class="js-enhanced-model" data-for="<?php echo e($model); ?>" />
+    <input type="hidden" <?php if($live): ?> wire:model.live="<?php echo e($model); ?>" <?php else: ?> wire:model="<?php echo e($model); ?>" <?php endif; ?> value="<?php echo e($current); ?>" class="js-enhanced-model" data-for="<?php echo e($model); ?>" />
 <div
     wire:ignore
     class="js-enhanced-select"

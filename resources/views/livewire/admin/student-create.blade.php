@@ -14,6 +14,7 @@
             <x-form.label required>{{ __('Institute') }}</x-form.label>
             <x-form.select2
                 model="institutionId"
+                live
                 :value="$institutionId"
                 :placeholder="__('Choose an institute')"
                 :options="$institutions->map(fn ($institution) => ['value' => $institution->id, 'label' => $institution->name.($institution->domain ? ' · '.$institution->domain : '')])->values()->all()"

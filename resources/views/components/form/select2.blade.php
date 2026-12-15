@@ -4,6 +4,7 @@
     'disabled' => false,
     'options' => null,
     'value' => null,
+    'live' => false,
 ])
 
 @php
@@ -12,7 +13,7 @@
 @endphp
 
 <div class="js-enhanced-select-field">
-    <input type="hidden" wire:model="{{ $model }}" value="{{ $current }}" class="js-enhanced-model" data-for="{{ $model }}" />
+    <input type="hidden" @if ($live) wire:model.live="{{ $model }}" @else wire:model="{{ $model }}" @endif value="{{ $current }}" class="js-enhanced-model" data-for="{{ $model }}" />
 <div
     wire:ignore
     class="js-enhanced-select"

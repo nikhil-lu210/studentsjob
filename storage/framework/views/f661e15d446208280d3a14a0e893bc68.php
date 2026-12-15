@@ -46,14 +46,14 @@
 <?php endif; ?>
             <?php if (isset($component)) { $__componentOriginal4bb81a13d733a56131daa0f1ee8b83f7 = $component; } ?>
 <?php if (isset($attributes)) { $__attributesOriginal4bb81a13d733a56131daa0f1ee8b83f7 = $attributes; } ?>
-<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.form.select2','data' => ['model' => 'institutionId','value' => $institutionId,'placeholder' => __('Choose an institute'),'options' => $institutions->map(fn ($institution) => ['value' => $institution->id, 'label' => $institution->name.($institution->domain ? ' · '.$institution->domain : '')])->values()->all()]] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.form.select2','data' => ['model' => 'institutionId','live' => true,'value' => $institutionId,'placeholder' => __('Choose an institute'),'options' => $institutions->map(fn ($institution) => ['value' => $institution->id, 'label' => $institution->name.($institution->domain ? ' · '.$institution->domain : '')])->values()->all()]] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
 <?php $component->withName('form.select2'); ?>
 <?php if ($component->shouldRender()): ?>
 <?php $__env->startComponent($component->resolveView(), $component->data()); ?>
 <?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
 <?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
 <?php endif; ?>
-<?php $component->withAttributes(['model' => 'institutionId','value' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($institutionId),'placeholder' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute(__('Choose an institute')),'options' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($institutions->map(fn ($institution) => ['value' => $institution->id, 'label' => $institution->name.($institution->domain ? ' · '.$institution->domain : '')])->values()->all())]); ?>
+<?php $component->withAttributes(['model' => 'institutionId','live' => true,'value' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($institutionId),'placeholder' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute(__('Choose an institute')),'options' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($institutions->map(fn ($institution) => ['value' => $institution->id, 'label' => $institution->name.($institution->domain ? ' · '.$institution->domain : '')])->values()->all())]); ?>
 <?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::processComponentKey($component); ?>
 
 <?php echo $__env->renderComponent(); ?>
