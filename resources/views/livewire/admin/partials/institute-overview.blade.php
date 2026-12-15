@@ -56,6 +56,9 @@
                                 <span class="block text-sm font-medium text-ink">{{ $officer->name }}</span>
                                 <span class="block truncate text-xs text-muted">{{ $officer->email }}</span>
                             </span>
+                            @if ($officer->banned_at === null && ! $officer->hasRole(\App\Enums\Role::Superadmin->value))
+                                <button type="button" wire:click="openImpersonate({{ $officer->id }})" class="shrink-0 rounded-lg border border-hairline bg-paper px-3 py-2 font-mono text-[11px] text-ink hover:border-ink">{{ __('Login as :name', ['name' => $officer->name]) }}</button>
+                            @endif
                         </li>
                     @endforeach
                 </ul>

@@ -5,7 +5,7 @@
             <span class="font-mono text-xs uppercase tracking-wider text-muted"><?php echo e(__('Super Admin')); ?></span>
             <h1 class="mt-1 text-2xl font-semibold tracking-tight text-ink"><?php echo e(__('Employer approvals')); ?></h1>
         </div>
-        <a href="<?php echo e(route('admin.employers.create')); ?>" wire:navigate class="inline-flex shrink-0 items-center justify-center rounded-lg bg-ink px-4 py-2.5 font-mono text-xs text-paper"><?php echo e(__('New employer')); ?></a>
+        <a href="<?php echo e(route('admin.employers.create')); ?>" wire:navigate class="inline-flex shrink-0 items-center justify-center rounded-lg bg-ink px-4 py-2.5 font-mono text-xs text-paper"><?php echo e(__('Create employer')); ?></a>
     </div>
 
     <?php if (isset($component)) { $__componentOriginal411237e6c56bc20b5d281130292e3852 = $component; } ?>
