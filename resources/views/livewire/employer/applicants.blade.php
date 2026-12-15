@@ -93,6 +93,21 @@
                         @else
                             <p class="font-medium text-ink">—</p>
                         @endif
+                        @if ($applicant->study['institution'] ?? null)
+                            <p class="mt-0.5">
+                                @if ($applicant->study['institutionUrl'])
+                                    <x-ui.entity-link :href="$applicant->study['institutionUrl']">{{ $applicant->study['institution'] }}</x-ui.entity-link>
+                                @else
+                                    <span class="text-sm text-ink">{{ $applicant->study['institution'] }}</span>
+                                @endif
+                            </p>
+                        @endif
+                        <p class="mt-0.5 text-xs text-muted">
+                            {{ $applicant->study['programme'] ?? __('Programme not set') }}
+                            <span class="opacity-40">·</span>
+                            {{ $applicant->study['semester'] ?? __('Semester not set') }}
+                        </p>
+                        <p class="mt-0.5 font-mono text-[11px] text-ink">{{ $applicant->study['hours'] ?? '' }}</p>
                     </x-ui.data-table-td>
                     <x-ui.data-table-td muted>
                         <span class="text-xs">{{ $applicant->studentProfile?->student_status?->value ?? '—' }}</span>

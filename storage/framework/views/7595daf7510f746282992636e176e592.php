@@ -561,14 +561,14 @@
     <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($applicationList): ?>
         <?php if (isset($component)) { $__componentOriginald2dd5680f95acb63f2bf356a716472a8 = $component; } ?>
 <?php if (isset($attributes)) { $__attributesOriginald2dd5680f95acb63f2bf356a716472a8 = $attributes; } ?>
-<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.portal.modal','data' => ['wire:model' => 'listOpen','title' => $applicationList['title'],'maxWidth' => 'max-w-lg','layer' => 'top']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.portal.modal','data' => ['wire:model' => 'listOpen','title' => $applicationList['title'],'maxWidth' => 'max-w-xl','layer' => 'top']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
 <?php $component->withName('portal.modal'); ?>
 <?php if ($component->shouldRender()): ?>
 <?php $__env->startComponent($component->resolveView(), $component->data()); ?>
 <?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
 <?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
 <?php endif; ?>
-<?php $component->withAttributes(['wire:model' => 'listOpen','title' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($applicationList['title']),'maxWidth' => 'max-w-lg','layer' => 'top']); ?>
+<?php $component->withAttributes(['wire:model' => 'listOpen','title' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($applicationList['title']),'maxWidth' => 'max-w-xl','layer' => 'top']); ?>
 <?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::processComponentKey($component); ?>
 
             <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($applicationList['rows'] === []): ?>
@@ -576,14 +576,32 @@
             <?php else: ?>
                 <ul class="divide-y divide-hairline">
                     <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__currentLoopData = $applicationList['rows']; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $row): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoopIteration(); ?><?php endif; ?>
-                        <li class="flex items-center gap-3 py-3">
-                            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-ink font-mono text-xs text-paper"><?php echo e($row['initials']); ?></span>
+                        <li class="flex items-start gap-3 py-3">
+                            <span class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-ink font-mono text-xs text-paper"><?php echo e($row['initials']); ?></span>
                             <div class="min-w-0 flex-1">
                                 <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($row['profileUrl']): ?>
                                     <a href="<?php echo e($row['profileUrl']); ?>" wire:navigate class="block truncate text-sm font-medium text-ink underline decoration-hairline underline-offset-2 hover:decoration-ink"><?php echo e($row['name']); ?></a>
                                 <?php else: ?>
                                     <p class="truncate text-sm font-medium text-ink"><?php echo e($row['name']); ?></p>
                                 <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+                                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($row['institution']): ?>
+                                    <p class="mt-0.5 truncate text-sm text-ink">
+                                        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($row['institutionUrl']): ?>
+                                            <a href="<?php echo e($row['institutionUrl']); ?>" wire:navigate class="underline decoration-hairline underline-offset-2 hover:decoration-ink"><?php echo e($row['institution']); ?></a>
+                                        <?php else: ?>
+                                            <?php echo e($row['institution']); ?>
+
+                                        <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+                                    </p>
+                                <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+                                <p class="mt-0.5 text-xs text-muted">
+                                    <?php echo e($row['programme']); ?>
+
+                                    <span class="opacity-40">·</span>
+                                    <?php echo e($row['semester']); ?>
+
+                                </p>
+                                <p class="mt-0.5 font-mono text-[11px] text-ink"><?php echo e($row['hours']); ?></p>
                             </div>
                             <p class="shrink-0 font-mono text-xs text-muted"><?php echo e($row['appliedAt']); ?></p>
                         </li>

@@ -32,6 +32,7 @@ class EmployerVacanciesNavTest extends TestCase
         $profile = StudentProfile::factory()->completed()->create([
             'user_id' => $user->id,
             'student_id' => 'CAS10004',
+            'max_weekly_hours' => 20,
         ]);
 
         $ours = JobListing::factory()->published()->create([
@@ -61,7 +62,10 @@ class EmployerVacanciesNavTest extends TestCase
             ->call('openApplicationStats', $ours->id)
             ->assertSee('Applications to this role.')
             ->call('openApplicationList', 'pending')
-            ->assertSee('Gregory Tremblay');
+            ->assertSee('Gregory Tremblay')
+            ->assertSee('Programme not set')
+            ->assertSee('Semester not set')
+            ->assertSee('20 hrs/wk');
 
         Livewire::actingAs($employer->user)
             ->test(Applications::class)

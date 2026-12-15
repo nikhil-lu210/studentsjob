@@ -13,6 +13,7 @@ use App\Models\JobApplication;
 use App\Support\Applications\ApplicationDecisionBrief;
 use App\Models\JobListing;
 use App\Support\Jobs\JobIdEncoder;
+use App\Support\Student\StudentStudySummary;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
@@ -87,7 +88,7 @@ class Applicants extends Component
         $listing = $this->assertOwnedListing($encoder, $this->hash);
 
         $applicants = JobApplication::query()
-            ->with(['studentProfile.user', 'jobListing'])
+            ->with(['studentProfile.user.roles', 'studentProfile.program', 'studentProfile.institution', 'studentProfile.academicSession', 'jobListing'])
             ->where('job_listing_id', $listing->id)
             ->when($this->filter !== 'all', function ($q): void {
                 $status = ApplicationStatus::tryFrom($this->filter);
@@ -104,6 +105,11 @@ class Applicants extends Component
             })
             ->latest()
             ->paginate($this->perPage);
+
+        $summary = app(StudentStudySummary::class);
+        $applicants->getCollection()->each(function (JobApplication $application) use ($summary): void {
+            $application->setAttribute('study', $summary->forProfile($application->studentProfile));
+        });
 
         $selected = $this->selectedId !== null
             ? JobApplication::query()

@@ -12,6 +12,7 @@ use App\Livewire\Concerns\WithSearchableTable;
 use App\Models\JobApplication;
 use App\Support\Applications\ApplicationDecisionBrief;
 use App\Support\Jobs\JobIdEncoder;
+use App\Support\Student\StudentStudySummary;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 
@@ -81,7 +82,7 @@ class Applications extends Component
         $term = trim($this->search);
 
         $applications = JobApplication::query()
-            ->with(['studentProfile.user', 'studentProfile.program', 'jobListing'])
+            ->with(['studentProfile.user.roles', 'studentProfile.program', 'studentProfile.institution', 'studentProfile.academicSession', 'jobListing'])
             ->when($employerId === null, fn ($query) => $query->whereRaw('1 = 0'))
             ->when($employerId !== null, fn ($query) => $query->whereHas('jobListing', fn ($listing) => $listing->where('employer_id', $employerId)))
             ->when($this->filter === 'pending', function ($query): void {
@@ -108,6 +109,11 @@ class Applications extends Component
             })
             ->latest()
             ->paginate($this->perPage);
+
+        $summary = app(StudentStudySummary::class);
+        $applications->getCollection()->each(function (JobApplication $application) use ($summary): void {
+            $application->setAttribute('study', $summary->forProfile($application->studentProfile));
+        });
 
         $selected = $this->selectedId === null
             ? null

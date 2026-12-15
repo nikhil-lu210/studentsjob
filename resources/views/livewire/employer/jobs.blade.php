@@ -158,20 +158,35 @@
     @endif
 
     @if ($applicationList)
-        <x-portal.modal wire:model="listOpen" :title="$applicationList['title']" maxWidth="max-w-lg" layer="top">
+        <x-portal.modal wire:model="listOpen" :title="$applicationList['title']" maxWidth="max-w-xl" layer="top">
             @if ($applicationList['rows'] === [])
                 <p class="text-sm text-muted">{{ __('No applications in this group.') }}</p>
             @else
                 <ul class="divide-y divide-hairline">
                     @foreach ($applicationList['rows'] as $row)
-                        <li class="flex items-center gap-3 py-3">
-                            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-ink font-mono text-xs text-paper">{{ $row['initials'] }}</span>
+                        <li class="flex items-start gap-3 py-3">
+                            <span class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-ink font-mono text-xs text-paper">{{ $row['initials'] }}</span>
                             <div class="min-w-0 flex-1">
                                 @if ($row['profileUrl'])
                                     <a href="{{ $row['profileUrl'] }}" wire:navigate class="block truncate text-sm font-medium text-ink underline decoration-hairline underline-offset-2 hover:decoration-ink">{{ $row['name'] }}</a>
                                 @else
                                     <p class="truncate text-sm font-medium text-ink">{{ $row['name'] }}</p>
                                 @endif
+                                @if ($row['institution'])
+                                    <p class="mt-0.5 truncate text-sm text-ink">
+                                        @if ($row['institutionUrl'])
+                                            <a href="{{ $row['institutionUrl'] }}" wire:navigate class="underline decoration-hairline underline-offset-2 hover:decoration-ink">{{ $row['institution'] }}</a>
+                                        @else
+                                            {{ $row['institution'] }}
+                                        @endif
+                                    </p>
+                                @endif
+                                <p class="mt-0.5 text-xs text-muted">
+                                    {{ $row['programme'] }}
+                                    <span class="opacity-40">·</span>
+                                    {{ $row['semester'] }}
+                                </p>
+                                <p class="mt-0.5 font-mono text-[11px] text-ink">{{ $row['hours'] }}</p>
                             </div>
                             <p class="shrink-0 font-mono text-xs text-muted">{{ $row['appliedAt'] }}</p>
                         </li>
