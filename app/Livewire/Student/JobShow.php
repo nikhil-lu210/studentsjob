@@ -131,7 +131,7 @@ class JobShow extends Component
     protected function listingForVisitor(JobIdEncoder $encoder, ?string $hash = null): ?JobListing
     {
         $hash = $hash ?? $this->hash;
-        $open = $encoder->findPublished($hash);
+        $open = $encoder->findForStudentVisit($hash);
 
         if ($open !== null) {
             return $open;

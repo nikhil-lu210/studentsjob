@@ -82,9 +82,13 @@
                         >{{ (int) ($listing->applications_count ?? 0) }}</button>
                     </x-ui.data-table-td>
                     <x-ui.data-table-td>
-                        <x-ui.badge :tone="$listing->lifecycle_status === \App\Enums\JobListingLifecycleStatus::Published ? 'ink' : 'subtle'">
-                            {{ strtoupper($listing->lifecycle_status->label()) }}
-                        </x-ui.badge>
+                        @if ($listing->isFilled())
+                            <x-ui.badge tone="ink">{{ __('Filled') }}</x-ui.badge>
+                        @else
+                            <x-ui.badge :tone="$listing->lifecycle_status === \App\Enums\JobListingLifecycleStatus::Published ? 'ink' : 'subtle'">
+                                {{ strtoupper($listing->lifecycle_status->label()) }}
+                            </x-ui.badge>
+                        @endif
                     </x-ui.data-table-td>
                     <x-ui.data-table-td muted>
                         <span class="font-mono text-xs">{{ $listing->ends_on?->format('d M Y') ?? '—' }}</span>

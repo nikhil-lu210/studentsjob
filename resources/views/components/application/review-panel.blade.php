@@ -107,6 +107,16 @@
                 {{ __('Make offer') }}
             </button>
         </div>
+    @elseif ($officeCanAct && $selected->status === \App\Enums\ApplicationStatus::Accepted)
+        <div class="space-y-2 border-t border-hairline pt-4">
+            <p class="text-sm text-ink">{{ __('This person is hired. Rejecting them opens one place. Students can apply again while this role stays published.') }}</p>
+            <x-form.label>{{ __('Reject reason') }}</x-form.label>
+            <x-form.nice-select model="rejectTemplate" :value="$rejectTemplate" :options="$rejectOptions" />
+            <x-form.textarea wire:model="rejectNote" rows="2" placeholder="{{ __('Optional note') }}" />
+            <button type="button" wire:click="reject({{ $selected->id }})" class="w-full rounded-lg border border-hairline px-4 py-2.5 font-mono text-xs">
+                {{ __('Reject hire') }}
+            </button>
+        </div>
     @elseif (! $officeCanAct)
         <p class="rounded-lg border border-hairline bg-subtle px-3 py-2 text-sm text-muted">{{ __('The employer reviews this application. Your office can see the record, and the hiring actions stay with them.') }}</p>
     @endif

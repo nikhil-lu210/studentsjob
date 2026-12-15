@@ -20,7 +20,9 @@ class RejectApplication
     {
         $this->assertOwnsApplication($employerUser, $application);
 
-        if ($application->status->isTerminal() || $application->status === ApplicationStatus::Offered) {
+        $releasingHire = $application->status === ApplicationStatus::Accepted;
+
+        if (($application->status->isTerminal() && ! $releasingHire) || $application->status === ApplicationStatus::Offered) {
             throw ValidationException::withMessages([
                 'application' => __('This application can no longer be rejected from the hiring list.'),
             ]);
@@ -41,6 +43,7 @@ class RejectApplication
             $application->fill([
                 'status' => ApplicationStatus::Rejected,
                 'rejection_reason' => $reason,
+                'internship_awaiting_confirmation' => false,
                 'decided_at' => now(),
                 'viewed_at' => $application->viewed_at ?? now(),
             ]);

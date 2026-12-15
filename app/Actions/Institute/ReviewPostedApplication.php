@@ -72,7 +72,7 @@ class ReviewPostedApplication
     {
         $this->assertOfficePosted($officer, $application);
 
-        if ($application->status->isTerminal() || $application->status === ApplicationStatus::Offered) {
+        if (($application->status->isTerminal() && $application->status !== ApplicationStatus::Accepted) || $application->status === ApplicationStatus::Offered) {
             throw ValidationException::withMessages([
                 'application' => __('This application can no longer be rejected.'),
             ]);
@@ -93,6 +93,7 @@ class ReviewPostedApplication
             $application->fill([
                 'status' => ApplicationStatus::Rejected,
                 'rejection_reason' => $reason,
+                'internship_awaiting_confirmation' => false,
                 'decided_at' => now(),
                 'viewed_at' => $application->viewed_at ?? now(),
             ]);

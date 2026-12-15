@@ -29,6 +29,31 @@
 <?php unset($__componentOriginal124497ebd69895fa034b71d1447d658e); ?>
 <?php endif; ?>
 
+    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($job->isFilled()): ?>
+        <?php if (isset($component)) { $__componentOriginal092d3b18b293b8427eaf10b92a0471e0 = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginal092d3b18b293b8427eaf10b92a0471e0 = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.job.filled-notice','data' => ['listing' => $job]] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component->withName('job.filled-notice'); ?>
+<?php if ($component->shouldRender()): ?>
+<?php $__env->startComponent($component->resolveView(), $component->data()); ?>
+<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
+<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
+<?php endif; ?>
+<?php $component->withAttributes(['listing' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($job)]); ?>
+<?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::processComponentKey($component); ?>
+
+<?php echo $__env->renderComponent(); ?>
+<?php endif; ?>
+<?php if (isset($__attributesOriginal092d3b18b293b8427eaf10b92a0471e0)): ?>
+<?php $attributes = $__attributesOriginal092d3b18b293b8427eaf10b92a0471e0; ?>
+<?php unset($__attributesOriginal092d3b18b293b8427eaf10b92a0471e0); ?>
+<?php endif; ?>
+<?php if (isset($__componentOriginal092d3b18b293b8427eaf10b92a0471e0)): ?>
+<?php $component = $__componentOriginal092d3b18b293b8427eaf10b92a0471e0; ?>
+<?php unset($__componentOriginal092d3b18b293b8427eaf10b92a0471e0); ?>
+<?php endif; ?>
+    <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+
     <div class="flex flex-wrap items-center justify-between gap-3">
         <a
             href="<?php echo e(route('student.jobs')); ?>"
@@ -141,8 +166,15 @@ SPONSORSHIP <?php echo $__env->renderComponent(); ?>
                     <?php $pipeline = $existingApplication->pipeline(); ?>
                     <div class="space-y-2 rounded-xl border border-hairline bg-subtle px-4 py-3 text-sm">
                         <p class="font-medium text-ink"><?php echo e($pipeline['now']); ?></p>
-                        <p class="text-xs leading-relaxed text-muted"><?php echo e($pipeline['next']); ?></p>
-                        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($existingApplication->status === \App\Enums\ApplicationStatus::Offered): ?>
+                        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($job->isFilled() && $existingApplication->status !== \App\Enums\ApplicationStatus::Accepted && $existingApplication->status !== \App\Enums\ApplicationStatus::Offered): ?>
+                            <p class="text-xs leading-relaxed text-ink"><?php echo e(__('The employer cannot hire anyone else unless a place opens. Your application stays as it is.')); ?></p>
+                        <?php else: ?>
+                            <p class="text-xs leading-relaxed text-muted"><?php echo e($pipeline['next']); ?></p>
+                        <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+                        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($existingApplication->status === \App\Enums\ApplicationStatus::Offered && $job->isFilled()): ?>
+                            <p class="text-xs leading-relaxed text-ink"><?php echo e(__('You cannot accept this offer. Every place is already taken. You can decline it.')); ?></p>
+                            <button type="button" wire:click="decline(<?php echo e($existingApplication->id); ?>)" class="px-4 py-2.5 text-xs font-mono border border-hairline bg-paper rounded-xl"><?php echo e(__('Decline offer')); ?></button>
+                        <?php elseif($existingApplication->status === \App\Enums\ApplicationStatus::Offered): ?>
                             <div class="flex flex-wrap gap-2 pt-1">
                                 <button type="button" wire:click="accept(<?php echo e($existingApplication->id); ?>)" class="px-4 py-2.5 text-xs font-mono bg-ink text-paper rounded-xl"><?php echo e(__('Accept offer')); ?></button>
                                 <button type="button" wire:click="decline(<?php echo e($existingApplication->id); ?>)" class="px-4 py-2.5 text-xs font-mono border border-hairline bg-paper rounded-xl"><?php echo e(__('Decline offer')); ?></button>
@@ -160,6 +192,11 @@ unset($__errorArgs, $__bag); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendB
                         <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                         <button type="button" wire:click="$set('progressOpen', true)" class="inline-flex font-mono text-[11px] text-ink underline underline-offset-4"><?php echo e(__('View the full progress')); ?></button>
                     </div>
+                <?php elseif($job->isFilled()): ?>
+                    <p class="rounded-lg border border-hairline bg-subtle px-4 py-2.5 text-xs text-ink leading-relaxed">
+                        <?php echo e(__('You cannot apply. This role has already hired the number of people it asked for.')); ?>
+
+                    </p>
                 <?php elseif(! $eligible): ?>
                     <p class="rounded-lg border border-hairline bg-subtle px-4 py-2.5 text-xs text-ink leading-relaxed">
                         <?php echo e(__('This role isn’t open for student applications right now.')); ?>

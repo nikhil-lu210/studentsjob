@@ -4,6 +4,9 @@
             <a href="{{ route('institute.vacancies') }}" wire:navigate class="font-mono text-[11px] text-muted hover:text-ink">← {{ __('Vacancies') }}</a>
             <div class="flex flex-wrap items-center gap-2">
                 <h1 class="text-2xl font-semibold tracking-tight text-ink">{{ $listing->title }}</h1>
+                @if ($listing->isFilled())
+                    <x-ui.badge tone="ink">{{ __('Filled') }}</x-ui.badge>
+                @endif
                 <x-ui.badge :tone="$listing->lifecycle_status === \App\Enums\JobListingLifecycleStatus::Published ? 'ink' : 'subtle'">
                     {{ strtoupper($listing->lifecycle_status->label()) }}
                 </x-ui.badge>
@@ -32,6 +35,10 @@
             <a href="{{ route('institute.vacancies.edit', $hash) }}" wire:navigate class="inline-flex shrink-0 rounded-lg bg-ink px-3.5 py-2.5 font-mono text-xs text-paper">{{ __('Edit') }}</a>
         @endif
     </header>
+
+    @if ($listing->isFilled())
+        <x-job.filled-notice :listing="$listing" audience="institute" />
+    @endif
 
     <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <x-ui.stat :label="__('Applications')" :value="$stats['applications']" />

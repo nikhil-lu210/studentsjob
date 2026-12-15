@@ -4,9 +4,12 @@ namespace App\Livewire\Employer;
 
 use App\Actions\Employer\MakeOffer;
 use App\Actions\Employer\MarkApplicationViewed;
+use App\Actions\Employer\PublishJobListing;
 use App\Actions\Employer\RejectApplication;
 use App\Actions\Employer\ShortlistApplication;
+use App\Actions\Employer\UnpublishJobListing;
 use App\Enums\ApplicationStatus;
+use App\Enums\JobListingLifecycleStatus;
 use App\Livewire\Concerns\InteractsWithPortal;
 use App\Livewire\Concerns\WithSearchableTable;
 use App\Models\JobApplication;
@@ -53,6 +56,24 @@ class Applicants extends Component
         $this->resetPage();
     }
 
+    public function publish(PublishJobListing $action): void
+    {
+        $action->handle($this->assertOwnedListing(app(JobIdEncoder::class), $this->hash), Auth::user());
+        $this->toast(__('Listing published.'));
+    }
+
+    public function pause(UnpublishJobListing $action): void
+    {
+        $action->handle($this->assertOwnedListing(app(JobIdEncoder::class), $this->hash), Auth::user(), JobListingLifecycleStatus::Paused->value);
+        $this->toast(__('Listing paused. Students can no longer open it.'));
+    }
+
+    public function close(UnpublishJobListing $action): void
+    {
+        $action->handle($this->assertOwnedListing(app(JobIdEncoder::class), $this->hash), Auth::user(), JobListingLifecycleStatus::Closed->value);
+        $this->toast(__('Listing closed. Students can no longer open it.'));
+    }
+
     public function openSummary(int $id, MarkApplicationViewed $markViewed, JobIdEncoder $encoder): void
     {
         $application = $this->findOwnedApplication($id, $encoder);
@@ -70,10 +91,14 @@ class Applicants extends Component
 
     public function reject(int $id, RejectApplication $action, JobIdEncoder $encoder): void
     {
-        $action->handle(Auth::user(), $this->findOwnedApplication($id, $encoder), $this->rejectTemplate, $this->rejectNote);
+        $application = $this->findOwnedApplication($id, $encoder);
+        $releasingHire = $application->status === ApplicationStatus::Accepted;
+        $action->handle(Auth::user(), $application, $this->rejectTemplate, $this->rejectNote);
         $this->drawerOpen = false;
         $this->rejectNote = '';
-        $this->toast(__('Applicant rejected.'));
+        $this->toast($releasingHire
+            ? __('Hire removed. Students can apply again while this role stays published.')
+            : __('Applicant rejected.'));
     }
 
     public function offer(int $id, MakeOffer $action, JobIdEncoder $encoder): void

@@ -45,6 +45,12 @@ class MakeOffer
             ]);
         }
 
+        if ($listing->isFilled()) {
+            throw ValidationException::withMessages([
+                'application' => __('This role has already hired the number of people it asked for. You cannot send another offer.'),
+            ]);
+        }
+
         $maxHours = (int) $listing->scheduled_hours_per_week;
         if ($offeredHours < 1 || $offeredHours > $maxHours) {
             throw ValidationException::withMessages([

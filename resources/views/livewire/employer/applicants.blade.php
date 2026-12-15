@@ -4,6 +4,9 @@
             <a href="{{ route('employer.jobs') }}" wire:navigate class="font-mono text-[11px] text-muted hover:text-ink">← {{ __('Vacancies') }}</a>
             <div class="flex flex-wrap items-center gap-2">
                 <h1 class="text-2xl font-semibold tracking-tight text-ink">{{ $listing->title }}</h1>
+                @if ($listing->isFilled())
+                    <x-ui.badge tone="ink">{{ __('Filled') }}</x-ui.badge>
+                @endif
                 <x-ui.badge :tone="$listing->lifecycle_status === \App\Enums\JobListingLifecycleStatus::Published ? 'ink' : 'subtle'">
                     {{ strtoupper($listing->lifecycle_status->label()) }}
                 </x-ui.badge>
@@ -19,8 +22,22 @@
                 @endif
             </p>
         </div>
-        <a href="{{ route('employer.jobs.edit', $hash) }}" wire:navigate class="inline-flex shrink-0 rounded-lg bg-ink px-3.5 py-2.5 font-mono text-xs text-paper">{{ __('Edit') }}</a>
+        <div class="flex shrink-0 flex-wrap items-center gap-2">
+            @if ($listing->lifecycle_status === \App\Enums\JobListingLifecycleStatus::Published)
+                <button type="button" wire:click="pause" class="inline-flex rounded-lg border border-hairline bg-paper px-3.5 py-2.5 font-mono text-xs text-ink">{{ __('Pause') }}</button>
+            @elseif ($listing->lifecycle_status !== \App\Enums\JobListingLifecycleStatus::Closed)
+                <button type="button" wire:click="publish" class="inline-flex rounded-lg border border-hairline bg-paper px-3.5 py-2.5 font-mono text-xs text-ink">{{ __('Publish') }}</button>
+            @endif
+            @if ($listing->lifecycle_status !== \App\Enums\JobListingLifecycleStatus::Closed)
+                <button type="button" wire:click="close" class="inline-flex rounded-lg border border-hairline bg-paper px-3.5 py-2.5 font-mono text-xs text-ink">{{ __('Close') }}</button>
+            @endif
+            <a href="{{ route('employer.jobs.edit', $hash) }}" wire:navigate class="inline-flex rounded-lg bg-ink px-3.5 py-2.5 font-mono text-xs text-paper">{{ __('Edit') }}</a>
+        </div>
     </header>
+
+    @if ($listing->isFilled())
+        <x-job.filled-notice :listing="$listing" audience="employer" />
+    @endif
 
     <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <x-ui.stat :label="__('Applications')" :value="$stats['applications']" />
@@ -45,7 +62,13 @@
     <section class="space-y-3">
         <div>
             <h2 class="text-sm font-semibold text-ink">{{ __('People who applied') }}</h2>
-            <p class="mt-1 text-sm text-muted">{{ __('Each row is one student. Open Review to shortlist them, turn them down, or send an offer.') }}</p>
+            <p class="mt-1 text-sm text-muted">
+                @if ($listing->isFilled())
+                    {{ __('Each row is one student. Open Review to look at them or turn an application down. You cannot send another offer.') }}
+                @else
+                    {{ __('Each row is one student. Open Review to shortlist them, turn them down, or send an offer.') }}
+                @endif
+            </p>
         </div>
 
     <x-ui.data-table
@@ -193,6 +216,9 @@
                         </button>
                     </x-form.field>
 
+                    @if ($listing->isFilled())
+                        <p class="border-t border-hairline pt-4 text-sm text-muted">{{ __('You cannot send another offer. Every place is already taken.') }}</p>
+                    @else
                     <div class="space-y-3 border-t border-hairline pt-4">
                         <x-form.field>
                             <x-form.label>{{ __('Offer weekly hours') }}</x-form.label>
@@ -212,7 +238,30 @@
                             {{ __('Make offer') }}
                         </button>
                     </div>
+                    @endif
                 @endunless
+
+                @if ($selected->status === \App\Enums\ApplicationStatus::Accepted)
+                    <div class="space-y-3 border-t border-hairline pt-4">
+                        <p class="text-sm text-ink">{{ __('This person is hired. Rejecting them opens one place. Students can apply again while this role stays published. Pause or close keeps it hidden.') }}</p>
+                        <x-form.field>
+                            <x-form.label>{{ __('Reject reason') }}</x-form.label>
+                            <x-form.nice-select
+                                model="rejectTemplate"
+                                :value="$rejectTemplate"
+                                :options="$rejectOptions"
+                            />
+                            <x-form.textarea wire:model="rejectNote" rows="2" placeholder="{{ __('Optional note') }}" />
+                            <button
+                                type="button"
+                                wire:click="reject({{ $selected->id }})"
+                                class="mt-2 w-full rounded-xl border border-hairline px-4 py-2.5 font-mono text-xs"
+                            >
+                                {{ __('Reject hire') }}
+                            </button>
+                        </x-form.field>
+                    </div>
+                @endif
             </div>
         @endif
     </x-portal.drawer>

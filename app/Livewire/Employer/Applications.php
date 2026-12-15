@@ -63,10 +63,14 @@ class Applications extends Component
 
     public function reject(int $id, RejectApplication $action): void
     {
-        $action->handle(Auth::user(), $this->findOwned($id), $this->rejectTemplate, $this->rejectNote);
+        $application = $this->findOwned($id);
+        $releasingHire = $application->status === ApplicationStatus::Accepted;
+        $action->handle(Auth::user(), $application, $this->rejectTemplate, $this->rejectNote);
         $this->drawerOpen = false;
         $this->rejectNote = '';
-        $this->toast(__('Applicant rejected.'));
+        $this->toast($releasingHire
+            ? __('Hire removed. Students can apply again while this role stays published.')
+            : __('Applicant rejected.'));
     }
 
     public function offer(int $id, MakeOffer $action): void

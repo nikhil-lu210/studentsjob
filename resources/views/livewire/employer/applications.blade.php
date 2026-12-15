@@ -124,10 +124,13 @@
                         <x-form.label>{{ __('Reject reason') }}</x-form.label>
                         <x-form.nice-select model="rejectTemplate" :value="$rejectTemplate" :options="$rejectOptions" />
                         <x-form.textarea wire:model="rejectNote" rows="2" placeholder="{{ __('Optional note') }}" />
-                        <button type="button" wire:click="reject({{ $selected->id }})" class="mt-2 w-full rounded-xl border border-hairline px-4 py-2.5 font-mono text-xs">
-                            {{ __('Reject') }}
-                        </button>
+                    <button type="button" wire:click="reject({{ $selected->id }})" class="mt-2 w-full rounded-xl border border-hairline px-4 py-2.5 font-mono text-xs">
+                        {{ __('Reject') }}
+                    </button>
                     </x-form.field>
+                    @if ($selected->jobListing?->isFilled())
+                        <p class="border-t border-hairline pt-4 text-sm text-muted">{{ __('You cannot send another offer. Every place is already taken.') }}</p>
+                    @else
                     <div class="space-y-3 border-t border-hairline pt-4">
                         <x-form.field>
                             <x-form.label>{{ __('Offer weekly hours') }}</x-form.label>
@@ -141,7 +144,22 @@
                             {{ __('Make offer') }}
                         </button>
                     </div>
+                    @endif
                 @endunless
+
+                @if ($selected->status === \App\Enums\ApplicationStatus::Accepted)
+                    <div class="space-y-3 border-t border-hairline pt-4">
+                        <p class="text-sm text-ink">{{ __('This person is hired. Rejecting them opens one place. Students can apply again while this role stays published. Pause or close keeps it hidden.') }}</p>
+                        <x-form.field>
+                            <x-form.label>{{ __('Reject reason') }}</x-form.label>
+                            <x-form.nice-select model="rejectTemplate" :value="$rejectTemplate" :options="$rejectOptions" />
+                            <x-form.textarea wire:model="rejectNote" rows="2" placeholder="{{ __('Optional note') }}" />
+                            <button type="button" wire:click="reject({{ $selected->id }})" class="mt-2 w-full rounded-xl border border-hairline px-4 py-2.5 font-mono text-xs">
+                                {{ __('Reject hire') }}
+                            </button>
+                        </x-form.field>
+                    </div>
+                @endif
             </div>
         @endif
     </x-portal.drawer>

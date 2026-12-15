@@ -7,6 +7,10 @@
 <div class="max-w-4xl mx-auto space-y-6">
     <x-student.documents-apply-gate :profile="$studentProfile ?? null" />
 
+    @if ($job->isFilled())
+        <x-job.filled-notice :listing="$job" />
+    @endif
+
     <div class="flex flex-wrap items-center justify-between gap-3">
         <a
             href="{{ route('student.jobs') }}"
@@ -46,8 +50,15 @@
                     @php $pipeline = $existingApplication->pipeline(); @endphp
                     <div class="space-y-2 rounded-xl border border-hairline bg-subtle px-4 py-3 text-sm">
                         <p class="font-medium text-ink">{{ $pipeline['now'] }}</p>
-                        <p class="text-xs leading-relaxed text-muted">{{ $pipeline['next'] }}</p>
-                        @if ($existingApplication->status === \App\Enums\ApplicationStatus::Offered)
+                        @if ($job->isFilled() && $existingApplication->status !== \App\Enums\ApplicationStatus::Accepted && $existingApplication->status !== \App\Enums\ApplicationStatus::Offered)
+                            <p class="text-xs leading-relaxed text-ink">{{ __('The employer cannot hire anyone else unless a place opens. Your application stays as it is.') }}</p>
+                        @else
+                            <p class="text-xs leading-relaxed text-muted">{{ $pipeline['next'] }}</p>
+                        @endif
+                        @if ($existingApplication->status === \App\Enums\ApplicationStatus::Offered && $job->isFilled())
+                            <p class="text-xs leading-relaxed text-ink">{{ __('You cannot accept this offer. Every place is already taken. You can decline it.') }}</p>
+                            <button type="button" wire:click="decline({{ $existingApplication->id }})" class="px-4 py-2.5 text-xs font-mono border border-hairline bg-paper rounded-xl">{{ __('Decline offer') }}</button>
+                        @elseif ($existingApplication->status === \App\Enums\ApplicationStatus::Offered)
                             <div class="flex flex-wrap gap-2 pt-1">
                                 <button type="button" wire:click="accept({{ $existingApplication->id }})" class="px-4 py-2.5 text-xs font-mono bg-ink text-paper rounded-xl">{{ __('Accept offer') }}</button>
                                 <button type="button" wire:click="decline({{ $existingApplication->id }})" class="px-4 py-2.5 text-xs font-mono border border-hairline bg-paper rounded-xl">{{ __('Decline offer') }}</button>
@@ -58,6 +69,10 @@
                         @endif
                         <button type="button" wire:click="$set('progressOpen', true)" class="inline-flex font-mono text-[11px] text-ink underline underline-offset-4">{{ __('View the full progress') }}</button>
                     </div>
+                @elseif ($job->isFilled())
+                    <p class="rounded-lg border border-hairline bg-subtle px-4 py-2.5 text-xs text-ink leading-relaxed">
+                        {{ __('You cannot apply. This role has already hired the number of people it asked for.') }}
+                    </p>
                 @elseif (! $eligible)
                     <p class="rounded-lg border border-hairline bg-subtle px-4 py-2.5 text-xs text-ink leading-relaxed">
                         {{ __('This role isn’t open for student applications right now.') }}

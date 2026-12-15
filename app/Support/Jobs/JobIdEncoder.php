@@ -50,6 +50,39 @@ class JobIdEncoder
     }
 
     /**
+     * A published role a student may open, including one that has hired everyone.
+     * Hour limits still hide a role that is not full. The page explains a full role.
+     */
+    public function findForStudentVisit(string $hash): ?JobListing
+    {
+        $open = $this->findPublished($hash);
+
+        if ($open !== null) {
+            return $open;
+        }
+
+        $id = $this->decode($hash);
+
+        if ($id === null) {
+            return null;
+        }
+
+        $today = \App\Support\BusinessClock::todayDateString();
+
+        $listing = JobListing::query()
+            ->published()
+            ->visibleToStudentInstitution(Auth::user()?->institution_id)
+            ->where(function ($query) use ($today): void {
+                $query->whereNull('ends_on')->orWhereDate('ends_on', '>=', $today);
+            })
+            ->with('sector')
+            ->withHiredCount()
+            ->find($id);
+
+        return $listing?->isFilled() ? $listing : null;
+    }
+
+    /**
      * Resolve a Hashids string to any listing row (employer edit / applicants).
      */
     public function findAny(string $hash): ?JobListing
