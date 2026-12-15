@@ -7,7 +7,7 @@
 <div class="mx-auto w-full max-w-7xl space-y-5">
     <div class="flex flex-wrap items-start justify-between gap-4">
         <div class="min-w-0">
-            <a href="{{ route('admin.jobs', ['filter' => 'published']) }}" wire:navigate class="font-mono text-[11px] text-muted hover:text-ink">{{ __('← Jobs') }}</a>
+            <a href="{{ route('admin.jobs', ['filter' => 'published']) }}" wire:navigate class="font-mono text-[11px] text-muted hover:text-ink">{{ __('← Vacancies') }}</a>
             <div class="mt-2 flex flex-wrap items-center gap-2">
                 <h1 class="text-2xl font-semibold tracking-tight text-ink">{{ $listing->title }}</h1>
                 <x-ui.badge :tone="$listing->lifecycle_status?->value === 'published' ? 'ink' : 'subtle'">{{ strtoupper($listing->lifecycle_status?->label() ?? '') }}</x-ui.badge>

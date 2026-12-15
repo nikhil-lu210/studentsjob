@@ -3,15 +3,22 @@
 namespace Tests\Feature\Admin;
 
 use App\Enums\ApplicationStatus;
+use App\Enums\EmployerApprovalStatus;
 use App\Enums\EmployerInstitutionStatus;
+use App\Enums\EmploymentType;
 use App\Enums\JobListingLifecycleStatus;
+use App\Enums\PayPeriod;
 use App\Enums\Role;
+use App\Livewire\Admin\EmployerCreate;
 use App\Livewire\Admin\Employers;
 use App\Livewire\Admin\EmployerShow;
+use App\Livewire\Admin\JobCreate;
 use App\Livewire\Admin\Jobs;
 use App\Livewire\Admin\JobShow;
 use App\Livewire\Admin\Students;
+use App\Livewire\Admin\InstituteCreate;
 use App\Livewire\Admin\InstituteShow;
+use App\Livewire\Admin\StudentCreate;
 use App\Livewire\Admin\StudentShow;
 use App\Livewire\Admin\Institutes;
 use App\Livewire\Admin\Overview;
@@ -20,6 +27,7 @@ use App\Models\EmployerInstitution;
 use App\Models\Institution;
 use App\Models\JobApplication;
 use App\Models\JobListing;
+use App\Models\Sector;
 use App\Models\StudentProfile;
 use App\Models\User;
 use App\Support\Admin\InstitutionCohortStats;
@@ -131,7 +139,8 @@ class AdminPortalTest extends TestCase
             ->assertSee('Inactive')
             ->set('tab', 'students')
             ->assertSee($student->name)
-            ->assertSee('Ban')
+            ->assertSee('View')
+            ->assertDontSee('openBan')
             ->assertSee(route('admin.students.show', $profile), false);
 
         Livewire::actingAs($admin)
@@ -412,7 +421,7 @@ class AdminPortalTest extends TestCase
             ->assertSee('Applications')
             ->assertSee('Deadline')
             ->assertSee('View')
-            ->assertSee('Unpublish')
+            ->assertDontSee('Unpublish')
             ->call('openListingApplications', $active->id)
             ->assertSee('Applied')
             ->call('openApplicationList', 'pending')
@@ -471,5 +480,77 @@ class AdminPortalTest extends TestCase
             ->assertSee('Class routine')
             ->call('openEdit')
             ->assertSet('editOpen', true);
+    }
+
+    public function test_superadmin_can_create_an_institute_employer_student_and_job(): void
+    {
+        RoleModel::findOrCreate(Role::Superadmin->value);
+        $admin = User::factory()->create();
+        $admin->assignRole(Role::Superadmin->value);
+        $sector = Sector::factory()->create(['is_active' => true]);
+
+        Livewire::actingAs($admin)
+            ->test(InstituteCreate::class)
+            ->set('name', 'Harbour College')
+            ->set('domain', 'harbour.test')
+            ->set('officerName', 'Career Desk')
+            ->set('officerEmailLocal', 'career')
+            ->set('password', '12345678')
+            ->call('save')
+            ->assertHasNoErrors();
+
+        $institution = Institution::query()->where('domain', 'harbour.test')->first();
+        $this->assertNotNull($institution);
+
+        Livewire::actingAs($admin)
+            ->test(EmployerCreate::class)
+            ->set('companyName', 'Harbour Hiring')
+            ->set('registrationId', 'HE-100')
+            ->set('phone', '+357 99 000000')
+            ->set('contactName', 'Hiring Lead')
+            ->set('email', 'hiring@harbour-hiring.test')
+            ->set('password', '12345678')
+            ->call('save')
+            ->assertHasNoErrors();
+
+        $employer = Employer::query()->where('company_name', 'Harbour Hiring')->first();
+        $this->assertNotNull($employer);
+        $this->assertSame(EmployerApprovalStatus::Approved, $employer->approval_status);
+
+        Livewire::actingAs($admin)
+            ->test(StudentCreate::class)
+            ->set('institutionId', (string) $institution->id)
+            ->set('name', 'New Harbour Student')
+            ->set('emailLocal', 'ada')
+            ->set('studentId', 'HAR10001')
+            ->set('password', '12345678')
+            ->call('save')
+            ->assertHasNoErrors();
+
+        $this->assertDatabaseHas('users', ['email' => 'ada@harbour.test']);
+
+        Livewire::actingAs($admin)
+            ->test(JobCreate::class)
+            ->set('employerId', (string) $employer->id)
+            ->set('title', 'Harbour desk')
+            ->set('sector_id', $sector->id)
+            ->set('employment_type', EmploymentType::PartTime->value)
+            ->set('pay_min', '10')
+            ->set('pay_period', PayPeriod::Hourly->value)
+            ->set('scheduled_hours_per_week', 8)
+            ->set('positions_to_fill', 1)
+            ->set('work_days', ['mon'])
+            ->set('work_starts_at', '09:00')
+            ->set('work_ends_at', '17:00')
+            ->set('location', 'Harbour')
+            ->set('ends_on', now()->addMonth()->toDateString())
+            ->set('description', 'Cover the front desk for the afternoon shift.')
+            ->call('publish')
+            ->assertHasNoErrors();
+
+        $this->assertSame(
+            JobListingLifecycleStatus::Published,
+            JobListing::query()->where('title', 'Harbour desk')->first()?->lifecycle_status,
+        );
     }
 }

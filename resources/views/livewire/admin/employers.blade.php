@@ -1,7 +1,10 @@
 <div class="mx-auto w-full max-w-7xl space-y-5">
-    <div class="min-w-0">
-        <span class="font-mono text-xs uppercase tracking-wider text-muted">{{ __('Super Admin') }}</span>
-        <h1 class="mt-1 text-2xl font-semibold tracking-tight text-ink">{{ __('Employer approvals') }}</h1>
+    <div class="flex flex-wrap items-end justify-between gap-3">
+        <div class="min-w-0">
+            <span class="font-mono text-xs uppercase tracking-wider text-muted">{{ __('Super Admin') }}</span>
+            <h1 class="mt-1 text-2xl font-semibold tracking-tight text-ink">{{ __('Employer approvals') }}</h1>
+        </div>
+        <a href="{{ route('admin.employers.create') }}" wire:navigate class="inline-flex shrink-0 items-center justify-center rounded-lg bg-ink px-4 py-2.5 font-mono text-xs text-paper">{{ __('Create employer') }}</a>
     </div>
 
     <x-ui.data-table
@@ -108,31 +111,7 @@
                     </button>
                 @endunless
 
-                <x-form.field>
-                    <x-form.label>{{ __('Reason') }}</x-form.label>
-                    <x-form.textarea wire:model="rejectionReason" rows="3" />
-                    <x-form.error name="reason" />
-                    @unless ($selected->isRejected())
-                        <button
-                            type="button"
-                            wire:click="reject({{ $selected->id }})"
-                            class="mt-2 w-full rounded-xl border px-4 py-2.5 font-mono text-xs text-white hover:opacity-90"
-                            style="background-color:#b91c1c;border-color:#b91c1c;color:#ffffff;"
-                        >
-                            {{ __('Reject with reason') }}
-                        </button>
-                    @endunless
-                    @if ($selected->isApproved())
-                        <button
-                            type="button"
-                            wire:click="suspend({{ $selected->id }})"
-                            class="mt-2 w-full rounded-xl border px-4 py-2.5 font-mono text-xs text-white hover:opacity-90"
-                            style="background-color:#b91c1c;border-color:#b91c1c;color:#ffffff;"
-                        >
-                            {{ __('Suspend and unpublish listings') }}
-                        </button>
-                    @endif
-                </x-form.field>
+                <p class="text-sm text-muted">{{ __('Reject, suspend, and ban stay on the employer page.') }}</p>
             </div>
         @endif
     </x-portal.drawer>

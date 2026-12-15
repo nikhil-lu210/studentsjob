@@ -5,6 +5,7 @@ namespace App\Actions\Employer;
 use App\Enums\EmploymentType;
 use App\Enums\JobListingLifecycleStatus;
 use App\Enums\PayPeriod;
+use App\Enums\Role;
 use App\Models\Employer;
 use App\Models\JobListing;
 use App\Models\Sector;
@@ -29,13 +30,17 @@ class SaveJobListing
     /**
      * @param  array<string, mixed>  $input
      */
-    public function handle(User $actor, array $input, ?JobListing $listing = null): JobListing
+    public function handle(User $actor, array $input, ?JobListing $listing = null, ?Employer $onBehalf = null): JobListing
     {
-        $employer = $actor->employer;
+        if ($onBehalf !== null && ! $actor->hasRole(Role::Superadmin->value)) {
+            abort(403);
+        }
+
+        $employer = $onBehalf ?? $actor->employer;
 
         if ($employer === null || ! $employer->isApproved()) {
             throw ValidationException::withMessages([
-                'title' => __('Your employer account must be approved before posting jobs.'),
+                'employer_id' => __('Choose an approved employer before posting a job.'),
             ]);
         }
 

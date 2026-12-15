@@ -2,12 +2,16 @@
 
 use App\Http\Controllers\DashboardRedirectController;
 use App\Http\Controllers\Student\DocumentController;
+use App\Livewire\Admin\EmployerCreate as AdminEmployerCreate;
 use App\Livewire\Admin\EmployerShow as AdminEmployerShow;
 use App\Livewire\Admin\Employers as AdminEmployers;
+use App\Livewire\Admin\InstituteCreate as AdminInstituteCreate;
 use App\Livewire\Admin\InstituteShow as AdminInstituteShow;
 use App\Livewire\Admin\Institutes as AdminInstitutes;
+use App\Livewire\Admin\JobCreate as AdminJobCreate;
 use App\Livewire\Admin\JobShow as AdminJobShow;
 use App\Livewire\Admin\Jobs as AdminJobs;
+use App\Livewire\Admin\StudentCreate as AdminStudentCreate;
 use App\Livewire\Admin\Overview as AdminOverview;
 use App\Livewire\Admin\StudentShow as AdminStudentShow;
 use App\Livewire\Admin\Students as AdminStudents;
@@ -148,12 +152,16 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::middleware(['role:superadmin'])->prefix('admin')->name('admin.')->group(function () {
         Route::livewire('/', AdminOverview::class)->name('overview');
         Route::livewire('/institutes', AdminInstitutes::class)->name('institutes');
+        Route::livewire('/institutes/create', AdminInstituteCreate::class)->name('institutes.create');
         Route::livewire('/institutes/{institution}', AdminInstituteShow::class)->name('institutes.show');
         Route::livewire('/employers', AdminEmployers::class)->name('employers');
+        Route::livewire('/employers/create', AdminEmployerCreate::class)->name('employers.create');
         Route::livewire('/employers/{employer}', AdminEmployerShow::class)->name('employers.show');
         Route::livewire('/students', AdminStudents::class)->name('students');
+        Route::livewire('/students/create', AdminStudentCreate::class)->name('students.create');
         Route::livewire('/students/{profile}', AdminStudentShow::class)->name('students.show');
         Route::livewire('/jobs', AdminJobs::class)->name('jobs');
+        Route::livewire('/jobs/create', AdminJobCreate::class)->name('jobs.create');
         Route::livewire('/jobs/{hash}', AdminJobShow::class)->name('jobs.show');
     });
 });

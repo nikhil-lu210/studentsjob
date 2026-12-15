@@ -1,7 +1,10 @@
 <div class="mx-auto w-full max-w-7xl space-y-5">
-    <div class="min-w-0">
-        <h1 class="text-2xl font-semibold tracking-tight text-ink">{{ __('All students') }}</h1>
-        <p class="mt-1.5 max-w-2xl text-sm text-muted">{{ __('Students and alumni registered with a career office. Identity numbers stay hidden.') }}</p>
+    <div class="flex flex-wrap items-end justify-between gap-3">
+        <div class="min-w-0">
+            <h1 class="text-2xl font-semibold tracking-tight text-ink">{{ __('All students') }}</h1>
+            <p class="mt-1.5 max-w-2xl text-sm text-muted">{{ __('Students and alumni registered with a career office. Identity numbers stay hidden.') }}</p>
+        </div>
+        <a href="{{ route('admin.students.create') }}" wire:navigate class="inline-flex shrink-0 items-center justify-center rounded-lg bg-ink px-4 py-2.5 font-mono text-xs text-paper">{{ __('Create student') }}</a>
     </div>
 
     <x-ui.data-table

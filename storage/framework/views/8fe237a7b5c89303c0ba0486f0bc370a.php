@@ -1,9 +1,12 @@
 <?php # [BlazeVersion]:{v3} ?>
 <div class="mx-auto w-full max-w-7xl space-y-5">
-    <div class="min-w-0">
-        <span class="font-mono text-xs uppercase tracking-wider text-muted"><?php echo e(__('Listing oversight')); ?></span>
-        <h1 class="mt-1 text-2xl font-semibold tracking-tight text-ink"><?php echo e(__('Jobs')); ?></h1>
-        <p class="mt-1.5 max-w-2xl text-sm text-muted"><?php echo e(__('Every vacancy on the platform. Open a count to see who applied, or open the job for the full post.')); ?></p>
+    <div class="flex flex-wrap items-end justify-between gap-3">
+        <div class="min-w-0">
+            <span class="font-mono text-xs uppercase tracking-wider text-muted"><?php echo e(__('Listing oversight')); ?></span>
+            <h1 class="mt-1 text-2xl font-semibold tracking-tight text-ink"><?php echo e(__('Vacancies')); ?></h1>
+            <p class="mt-1.5 max-w-2xl text-sm text-muted"><?php echo e(__('Every vacancy on the platform. Open a count to see who applied, or open the job for the full post.')); ?></p>
+        </div>
+        <a href="<?php echo e(route('admin.jobs.create')); ?>" wire:navigate class="inline-flex shrink-0 items-center justify-center rounded-lg bg-ink px-4 py-2.5 font-mono text-xs text-paper shadow-soft transition-opacity hover:opacity-90"><?php echo e(__('Create vacancy')); ?></a>
     </div>
 
     <?php if (isset($component)) { $__componentOriginal411237e6c56bc20b5d281130292e3852 = $component; } ?>
@@ -575,8 +578,7 @@
 <?php $component->withAttributes(['align' => 'right']); ?>
 <?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::processComponentKey($component); ?>
 
-                        <div class="inline-flex flex-nowrap items-center justify-end gap-1">
-                            <?php if (isset($component)) { $__componentOriginalad8900b65d3b5b6fd7d8578b1465735c = $component; } ?>
+                        <?php if (isset($component)) { $__componentOriginalad8900b65d3b5b6fd7d8578b1465735c = $component; } ?>
 <?php if (isset($attributes)) { $__attributesOriginalad8900b65d3b5b6fd7d8578b1465735c = $attributes; } ?>
 <?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.ui.data-table-action','data' => ['as' => 'a','wire:navigate' => true,'href' => route('admin.jobs.show', $hash)]] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
 <?php $component->withName('ui.data-table-action'); ?>
@@ -597,30 +599,6 @@
 <?php $component = $__componentOriginalad8900b65d3b5b6fd7d8578b1465735c; ?>
 <?php unset($__componentOriginalad8900b65d3b5b6fd7d8578b1465735c); ?>
 <?php endif; ?>
-                            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($listing->is_published): ?>
-                                <?php if (isset($component)) { $__componentOriginalad8900b65d3b5b6fd7d8578b1465735c = $component; } ?>
-<?php if (isset($attributes)) { $__attributesOriginalad8900b65d3b5b6fd7d8578b1465735c = $attributes; } ?>
-<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.ui.data-table-action','data' => ['tone' => 'danger','wire:click' => 'unpublish(\''.e($hash).'\')']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
-<?php $component->withName('ui.data-table-action'); ?>
-<?php if ($component->shouldRender()): ?>
-<?php $__env->startComponent($component->resolveView(), $component->data()); ?>
-<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
-<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
-<?php endif; ?>
-<?php $component->withAttributes(['tone' => 'danger','wire:click' => 'unpublish(\''.e($hash).'\')']); ?>
-<?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::processComponentKey($component); ?>
-<?php echo e(__('Unpublish')); ?> <?php echo $__env->renderComponent(); ?>
-<?php endif; ?>
-<?php if (isset($__attributesOriginalad8900b65d3b5b6fd7d8578b1465735c)): ?>
-<?php $attributes = $__attributesOriginalad8900b65d3b5b6fd7d8578b1465735c; ?>
-<?php unset($__attributesOriginalad8900b65d3b5b6fd7d8578b1465735c); ?>
-<?php endif; ?>
-<?php if (isset($__componentOriginalad8900b65d3b5b6fd7d8578b1465735c)): ?>
-<?php $component = $__componentOriginalad8900b65d3b5b6fd7d8578b1465735c; ?>
-<?php unset($__componentOriginalad8900b65d3b5b6fd7d8578b1465735c); ?>
-<?php endif; ?>
-                            <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
-                        </div>
                      <?php echo $__env->renderComponent(); ?>
 <?php endif; ?>
 <?php if (isset($__attributesOriginal948170e4c4bdebcc566c30e721786f29)): ?>

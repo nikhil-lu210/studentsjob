@@ -34,7 +34,7 @@
             <x-ui.data-table-th width="18%">{{ __('Semester') }}</x-ui.data-table-th>
             <x-ui.data-table-th width="16%">{{ __('Documents') }}</x-ui.data-table-th>
             <x-ui.data-table-th align="right" width="12%">{{ __('Applications') }}</x-ui.data-table-th>
-            <x-ui.data-table-th align="right" width="12%">{{ __('Actions') }}</x-ui.data-table-th>
+            <x-ui.data-table-th align="right" width="12%"></x-ui.data-table-th>
         </x-slot:head>
         <x-slot:body>
             @foreach ($students as $student)
@@ -68,11 +68,7 @@
                         >{{ $student['applications'] }}</button>
                     </x-ui.data-table-td>
                     <x-ui.data-table-td align="right">
-                        @if ($student['banned'])
-                            <button type="button" wire:click="unbanStudent({{ $student['id'] }})" class="inline-flex items-center rounded-md border border-hairline px-2.5 py-1.5 font-mono text-[11px] text-ink hover:border-ink">{{ __('Unban') }}</button>
-                        @else
-                            <button type="button" wire:click="openBan({{ $student['id'] }})" class="inline-flex items-center rounded-md border px-2.5 py-1.5 font-mono text-[11px] text-white hover:opacity-90" style="background-color:#b91c1c;border-color:#b91c1c;color:#ffffff;">{{ __('Ban') }}</button>
-                        @endif
+                        <x-ui.data-table-action as="a" wire:navigate :href="route('admin.students.show', $student['id'])">{{ __('View') }}</x-ui.data-table-action>
                     </x-ui.data-table-td>
                 </tr>
             @endforeach

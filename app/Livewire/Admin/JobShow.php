@@ -95,7 +95,7 @@ class JobShow extends Component
         return $this->portalView(
             'livewire.admin.job-show',
             $this->navKey(),
-            'Jobs',
+            'Vacancies',
             $this->listing->title,
             [
                 'listing' => $this->listing,

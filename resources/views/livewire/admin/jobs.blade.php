@@ -1,8 +1,11 @@
 <div class="mx-auto w-full max-w-7xl space-y-5">
-    <div class="min-w-0">
-        <span class="font-mono text-xs uppercase tracking-wider text-muted">{{ __('Listing oversight') }}</span>
-        <h1 class="mt-1 text-2xl font-semibold tracking-tight text-ink">{{ __('Jobs') }}</h1>
-        <p class="mt-1.5 max-w-2xl text-sm text-muted">{{ __('Every vacancy on the platform. Open a count to see who applied, or open the job for the full post.') }}</p>
+    <div class="flex flex-wrap items-end justify-between gap-3">
+        <div class="min-w-0">
+            <span class="font-mono text-xs uppercase tracking-wider text-muted">{{ __('Listing oversight') }}</span>
+            <h1 class="mt-1 text-2xl font-semibold tracking-tight text-ink">{{ __('Vacancies') }}</h1>
+            <p class="mt-1.5 max-w-2xl text-sm text-muted">{{ __('Every vacancy on the platform. Open a count to see who applied, or open the job for the full post.') }}</p>
+        </div>
+        <a href="{{ route('admin.jobs.create') }}" wire:navigate class="inline-flex shrink-0 items-center justify-center rounded-lg bg-ink px-4 py-2.5 font-mono text-xs text-paper shadow-soft transition-opacity hover:opacity-90">{{ __('Create vacancy') }}</a>
     </div>
 
     <x-ui.data-table
@@ -115,12 +118,7 @@
                         @endif
                     </x-ui.data-table-td>
                     <x-ui.data-table-td align="right">
-                        <div class="inline-flex flex-nowrap items-center justify-end gap-1">
-                            <x-ui.data-table-action as="a" wire:navigate :href="route('admin.jobs.show', $hash)">{{ __('View') }}</x-ui.data-table-action>
-                            @if ($listing->is_published)
-                                <x-ui.data-table-action tone="danger" wire:click="unpublish('{{ $hash }}')">{{ __('Unpublish') }}</x-ui.data-table-action>
-                            @endif
-                        </div>
+                        <x-ui.data-table-action as="a" wire:navigate :href="route('admin.jobs.show', $hash)">{{ __('View') }}</x-ui.data-table-action>
                     </x-ui.data-table-td>
                 </tr>
             @endforeach

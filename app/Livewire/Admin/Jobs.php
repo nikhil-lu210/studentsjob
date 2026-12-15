@@ -2,7 +2,6 @@
 
 namespace App\Livewire\Admin;
 
-use App\Actions\Employer\UnpublishJobListing;
 use App\Enums\ApplicationStatus;
 use App\Enums\JobListingLifecycleStatus;
 use App\Livewire\Concerns\InteractsWithPortal;
@@ -11,7 +10,6 @@ use App\Models\JobApplication;
 use App\Models\JobListing;
 use App\Support\Admin\ApplicationBreakdown;
 use App\Support\Jobs\JobIdEncoder;
-use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 
 class Jobs extends Component
@@ -79,19 +77,6 @@ class Jobs extends Component
         $this->listOpen = true;
     }
 
-    public function unpublish(string $hash, JobIdEncoder $encoder, UnpublishJobListing $action): void
-    {
-        $id = $encoder->decode($hash);
-
-        if ($id === null) {
-            abort(404);
-        }
-
-        $listing = JobListing::query()->findOrFail($id);
-        $action->handle($listing, Auth::user(), JobListingLifecycleStatus::Paused->value);
-        $this->toast(__('Listing unpublished.'));
-    }
-
     public function render()
     {
         $encoder = app(JobIdEncoder::class);
@@ -132,8 +117,8 @@ class Jobs extends Component
         return $this->portalView(
             'livewire.admin.jobs',
             $this->navKey(),
-            'Jobs',
-            'Jobs',
+            'Vacancies',
+            'Vacancies',
             [
                 'listings' => $listings,
                 'encoder' => $encoder,

@@ -1,8 +1,11 @@
 <?php # [BlazeVersion]:{v3} ?>
 <div class="mx-auto w-full max-w-7xl space-y-5">
-    <div class="min-w-0">
-        <h1 class="text-2xl font-semibold tracking-tight text-ink"><?php echo e(__('All institutes')); ?></h1>
-        <p class="mt-1.5 max-w-2xl text-sm text-muted"><?php echo e(__('Career offices registered on the platform.')); ?></p>
+    <div class="flex flex-wrap items-end justify-between gap-3">
+        <div class="min-w-0">
+            <h1 class="text-2xl font-semibold tracking-tight text-ink"><?php echo e(__('All institutes')); ?></h1>
+            <p class="mt-1.5 max-w-2xl text-sm text-muted"><?php echo e(__('Career offices registered on the platform.')); ?></p>
+        </div>
+        <a href="<?php echo e(route('admin.institutes.create')); ?>" wire:navigate class="inline-flex shrink-0 items-center justify-center rounded-lg bg-ink px-4 py-2.5 font-mono text-xs text-paper"><?php echo e(__('New institute')); ?></a>
     </div>
 
     <?php if (isset($component)) { $__componentOriginal411237e6c56bc20b5d281130292e3852 = $component; } ?>
