@@ -1,14 +1,27 @@
 @props([
     'title' => null,
     'maxWidth' => 'max-w-lg',
+    'layer' => 'base',
 ])
 
 <div
     x-data="{ open: @entangle($attributes->wire('model')).live }"
     x-show="open"
     x-cloak
-    class="fixed inset-0 z-[80] flex items-center justify-center overflow-hidden p-4"
-    @keydown.escape.window="open = false"
+    data-portal-modal="{{ $layer }}"
+    @class([
+        'fixed inset-0 flex items-center justify-center overflow-hidden p-4',
+        'z-[80]' => $layer !== 'top',
+    ])
+    @style(['z-index: 90' => $layer === 'top'])
+    @keydown.escape.window="
+        if (!open) return;
+        if ('{{ $layer }}' !== 'top') {
+            const top = document.querySelector('[data-portal-modal=top]');
+            if (top && getComputedStyle(top).display !== 'none') return;
+        }
+        open = false;
+    "
 >
     <div class="absolute inset-0 bg-black/40 backdrop-blur-[1px]" @click="open = false"></div>
     <div

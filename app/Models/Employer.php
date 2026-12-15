@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
 
@@ -51,6 +52,11 @@ class Employer extends Model
     public function jobListings(): HasMany
     {
         return $this->hasMany(JobListing::class);
+    }
+
+    public function jobApplications(): HasManyThrough
+    {
+        return $this->hasManyThrough(JobApplication::class, JobListing::class);
     }
 
     public function collaborations(): HasMany

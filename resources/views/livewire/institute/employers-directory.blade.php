@@ -49,12 +49,13 @@
         </x-slot:empty-action>
 
         <x-slot:head>
-            <x-ui.data-table-th width="28%">{{ __('Company') }}</x-ui.data-table-th>
-            <x-ui.data-table-th width="24%">{{ __('Contact') }}</x-ui.data-table-th>
-            <x-ui.data-table-th width="14%">{{ __('Phone') }}</x-ui.data-table-th>
-            <x-ui.data-table-th width="12%">{{ __('Listings') }}</x-ui.data-table-th>
+            <x-ui.data-table-th width="22%">{{ __('Company') }}</x-ui.data-table-th>
+            <x-ui.data-table-th width="20%">{{ __('Contact') }}</x-ui.data-table-th>
+            <x-ui.data-table-th width="12%">{{ __('Phone') }}</x-ui.data-table-th>
+            <x-ui.data-table-th width="10%">{{ __('Listings') }}</x-ui.data-table-th>
+            <x-ui.data-table-th width="12%">{{ __('Applications') }}</x-ui.data-table-th>
             <x-ui.data-table-th width="12%">{{ __('Status') }}</x-ui.data-table-th>
-            <x-ui.data-table-th align="right" width="10%">{{ __('Actions') }}</x-ui.data-table-th>
+            <x-ui.data-table-th align="right" width="12%">{{ __('Actions') }}</x-ui.data-table-th>
         </x-slot:head>
 
         <x-slot:body>
@@ -90,6 +91,18 @@
                         <span class="font-mono text-xs">{{ number_format((int) ($employer?->job_listings_count ?? 0)) }}</span>
                     </x-ui.data-table-td>
                     <x-ui.data-table-td>
+                        @if ($employer)
+                            <button
+                                type="button"
+                                wire:click="openApplicationStats({{ $employer->id }})"
+                                class="inline-flex min-w-8 items-center justify-center rounded-md border border-hairline bg-paper px-2 py-0.5 font-mono text-xs text-ink transition-colors hover:border-ink"
+                                aria-label="{{ __('Application stats for :name', ['name' => $employer->company_name]) }}"
+                            >{{ (int) ($employer->institution_applications_count ?? 0) }}</button>
+                        @else
+                            <span class="font-mono text-xs text-muted">0</span>
+                        @endif
+                    </x-ui.data-table-td>
+                    <x-ui.data-table-td>
                         <x-ui.badge :tone="$isSuspended ? 'subtle' : 'ink'">
                             {{ strtoupper($status?->value ?? '—') }}
                         </x-ui.badge>
@@ -110,6 +123,83 @@
             @endforeach
         </x-slot:body>
     </x-ui.data-table>
+
+    @if ($applicationStats)
+        <x-portal.modal wire:model="statsOpen" :title="$applicationStats['name']" maxWidth="max-w-xl">
+            <p class="text-sm text-muted">{{ __('Applications from your students to this employer, and who is working there now.') }}</p>
+
+            <div class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                @foreach ($applicationStats['counts'] as $item)
+                    <button
+                        type="button"
+                        wire:click="openApplicationList('{{ $item['key'] }}')"
+                        wire:key="employer-stat-{{ $item['key'] }}"
+                        class="rounded-xl border border-hairline px-3 py-3 text-left transition-colors hover:border-ink"
+                    >
+                        <p class="font-mono text-[10px] uppercase tracking-wider text-muted">{{ $item['label'] }}</p>
+                        <p class="mt-1 text-lg font-semibold text-ink">{{ $item['value'] }}</p>
+                    </button>
+                @endforeach
+            </div>
+
+            <p class="mt-2 text-xs text-muted">{{ __('Pending means submitted or viewed, and not yet shortlisted.') }}</p>
+
+            <div class="mt-5 space-y-5 border-t border-hairline pt-4">
+                <div>
+                    <h3 class="text-sm font-semibold text-ink">{{ __('Working now') }}</h3>
+                    @if ($applicationStats['current'] === [])
+                        <p class="mt-2 text-sm text-muted">{{ __('No students from your institution are working here right now.') }}</p>
+                    @else
+                        <ul class="mt-3 space-y-3">
+                            @foreach ($applicationStats['current'] as $placement)
+                                <li class="rounded-xl border border-hairline px-3 py-3" wire:key="employer-current-{{ $loop->index }}">
+                                    @include('livewire.institute.partials.employer-placement', ['placement' => $placement, 'whenLabel' => __('Joined')])
+                                </li>
+                            @endforeach
+                        </ul>
+                    @endif
+                </div>
+
+                @if ($applicationStats['upcoming'] !== [])
+                    <div>
+                        <h3 class="text-sm font-semibold text-ink">{{ __('Starting soon') }}</h3>
+                        <ul class="mt-3 space-y-3">
+                            @foreach ($applicationStats['upcoming'] as $placement)
+                                <li class="rounded-xl border border-hairline px-3 py-3" wire:key="employer-upcoming-{{ $loop->index }}">
+                                    @include('livewire.institute.partials.employer-placement', ['placement' => $placement, 'whenLabel' => __('Starts')])
+                                </li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
+            </div>
+        </x-portal.modal>
+    @endif
+
+    @if ($applicationList)
+        <x-portal.modal wire:model="listOpen" :title="$applicationList['title']" maxWidth="max-w-lg" layer="top">
+            @if ($applicationList['rows'] === [])
+                <p class="text-sm text-muted">{{ __('No applications in this group.') }}</p>
+            @else
+                <ul class="divide-y divide-hairline">
+                    @foreach ($applicationList['rows'] as $row)
+                        <li class="flex items-center gap-3 py-3" wire:key="employer-applicant-{{ $loop->index }}">
+                            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-ink font-mono text-xs font-semibold text-paper">{{ $row['initials'] }}</span>
+                            <div class="min-w-0 flex-1">
+                                @if ($row['profileUrl'])
+                                    <a href="{{ $row['profileUrl'] }}" wire:navigate class="block truncate text-sm font-medium text-ink underline decoration-hairline underline-offset-2 hover:decoration-ink">{{ $row['name'] }}</a>
+                                @else
+                                    <p class="truncate text-sm font-medium text-ink">{{ $row['name'] }}</p>
+                                @endif
+                                <p class="mt-0.5 truncate text-xs text-muted">{{ $row['title'] }}</p>
+                            </div>
+                            <p class="shrink-0 font-mono text-xs text-muted">{{ $row['appliedAt'] }}</p>
+                        </li>
+                    @endforeach
+                </ul>
+            @endif
+        </x-portal.modal>
+    @endif
 
     <x-portal.drawer wire:model="drawerOpen" title="{{ __('Manage partner') }}">
         @if ($selected)

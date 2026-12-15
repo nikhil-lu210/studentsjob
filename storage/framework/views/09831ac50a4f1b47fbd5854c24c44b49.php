@@ -5,6 +5,7 @@ $__newAttributes = [];
 $__propNames = \Illuminate\View\ComponentAttributeBag::extractPropNames(([
     'title' => null,
     'maxWidth' => 'max-w-lg',
+    'layer' => 'base',
 ]));
 
 foreach ($attributes->all() as $__key => $__value) {
@@ -23,6 +24,7 @@ unset($__newAttributes);
 foreach (array_filter(([
     'title' => null,
     'maxWidth' => 'max-w-lg',
+    'layer' => 'base',
 ]), 'is_string', ARRAY_FILTER_USE_KEY) as $__key => $__value) {
     $$__key = $$__key ?? $__value;
 }
@@ -39,8 +41,20 @@ unset($__defined_vars, $__key, $__value); ?>
     x-data="{ open: <?php if ((object) ($attributes->wire('model')) instanceof \Livewire\WireDirective) : ?>window.Livewire.find('<?php echo e($__livewire->getId()); ?>').entangle('<?php echo e($attributes->wire('model')->value()); ?>')<?php echo e($attributes->wire('model')->hasModifier('live') ? '.live' : ''); ?><?php else : ?>window.Livewire.find('<?php echo e($__livewire->getId()); ?>').entangle('<?php echo e($attributes->wire('model')); ?>')<?php endif; ?>.live }"
     x-show="open"
     x-cloak
-    class="fixed inset-0 z-[80] flex items-center justify-center overflow-hidden p-4"
-    @keydown.escape.window="open = false"
+    data-portal-modal="<?php echo e($layer); ?>"
+    class="<?php echo \Illuminate\Support\Arr::toCssClasses([
+        'fixed inset-0 flex items-center justify-center overflow-hidden p-4',
+        'z-[80]' => $layer !== 'top',
+    ]); ?>"
+    style="<?php echo \Illuminate\Support\Arr::toCssStyles(['z-index: 90' => $layer === 'top']) ?>"
+    @keydown.escape.window="
+        if (!open) return;
+        if ('<?php echo e($layer); ?>' !== 'top') {
+            const top = document.querySelector('[data-portal-modal=top]');
+            if (top && getComputedStyle(top).display !== 'none') return;
+        }
+        open = false;
+    "
 >
     <div class="absolute inset-0 bg-black/40 backdrop-blur-[1px]" @click="open = false"></div>
     <div
