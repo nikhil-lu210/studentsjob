@@ -4,6 +4,8 @@ namespace App\Livewire\Admin;
 
 use App\Enums\Role;
 use App\Livewire\Concerns\InteractsWithPortal;
+use App\Notifications\AccountCredentials;
+use App\Support\Notifications\PortalNotifier;
 use App\Models\Institution;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
@@ -91,7 +93,17 @@ class InstituteCreate extends Component
             return $institution;
         });
 
-        $this->toast(__('Institute created.'));
+        $officer = User::query()->where('email', $officerEmail)->first();
+
+        if ($officer !== null) {
+            app(PortalNotifier::class)->send($officer, new AccountCredentials(
+                temporaryPassword: $this->password,
+                accountLabel: __('career office'),
+                detail: $institution->name,
+            ));
+        }
+
+        $this->toast(__('Institute created. Sign-in details were emailed.'));
         $this->redirect(route('admin.institutes.show', $institution), navigate: true);
     }
 

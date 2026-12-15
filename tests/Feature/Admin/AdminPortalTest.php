@@ -30,6 +30,7 @@ use App\Models\JobListing;
 use App\Models\Sector;
 use App\Models\StudentProfile;
 use App\Models\User;
+use App\Notifications\AccountCredentials;
 use App\Support\Admin\InstitutionCohortStats;
 use App\Support\Jobs\JobIdEncoder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -484,6 +485,7 @@ class AdminPortalTest extends TestCase
 
     public function test_superadmin_can_create_an_institute_employer_student_and_job(): void
     {
+        Notification::fake();
         RoleModel::findOrCreate(Role::Superadmin->value);
         $admin = User::factory()->create();
         $admin->assignRole(Role::Superadmin->value);
@@ -528,6 +530,22 @@ class AdminPortalTest extends TestCase
             ->assertHasNoErrors();
 
         $this->assertDatabaseHas('users', ['email' => 'ada@harbour.test']);
+
+        $officer = User::query()->where('email', 'career@harbour.test')->first();
+        $student = User::query()->where('email', 'ada@harbour.test')->first();
+
+        Notification::assertSentTo($officer, AccountCredentials::class, function (AccountCredentials $notice) use ($officer): bool {
+            $mail = $notice->toMail($officer)->render();
+            $stored = json_encode($notice->toArray($officer));
+
+            return $notice->temporaryPassword === '12345678'
+                && str_contains($mail, 'career@harbour.test')
+                && str_contains($mail, '12345678')
+                && $stored !== false
+                && ! str_contains($stored, '12345678');
+        });
+        Notification::assertSentTo($employer->user, AccountCredentials::class);
+        Notification::assertSentTo($student, AccountCredentials::class);
 
         Livewire::actingAs($admin)
             ->test(JobCreate::class)

@@ -5,6 +5,8 @@ namespace App\Livewire\Admin;
 use App\Enums\EmployerApprovalStatus;
 use App\Enums\Role;
 use App\Livewire\Concerns\InteractsWithPortal;
+use App\Notifications\AccountCredentials;
+use App\Support\Notifications\PortalNotifier;
 use App\Models\Employer;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
@@ -72,7 +74,13 @@ class EmployerCreate extends Component
             return $employer;
         });
 
-        $this->toast(__('Employer created.'));
+        app(PortalNotifier::class)->send($employer->user, new AccountCredentials(
+            temporaryPassword: $this->password,
+            accountLabel: __('employer'),
+            detail: $employer->company_name,
+        ));
+
+        $this->toast(__('Employer created. Sign-in details were emailed.'));
         $this->redirect(route('admin.employers.show', $employer), navigate: true);
     }
 

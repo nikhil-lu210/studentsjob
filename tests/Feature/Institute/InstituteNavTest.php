@@ -14,6 +14,7 @@ use App\Models\JobApplication;
 use App\Models\JobListing;
 use App\Models\StudentProfile;
 use App\Models\User;
+use App\Notifications\AccountCredentials;
 use App\Notifications\EmployerCollaborationNotice;
 use App\Notifications\StudentPartnerAnnouncement;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -60,6 +61,7 @@ class InstituteNavTest extends TestCase
             'email_verified_at' => now(),
         ]);
         $officer->assignRole(Role::Institute->value);
+        Notification::fake();
 
         Livewire::actingAs($officer)
             ->test(AssignStudent::class)
@@ -76,6 +78,9 @@ class InstituteNavTest extends TestCase
         $this->assertTrue($user->hasRole(Role::Student->value));
         $this->assertSame('STU-100', $user->studentProfile?->student_id);
         $this->assertSame($institution->id, $user->studentProfile?->institution_id);
+        Notification::assertSentTo($user, AccountCredentials::class, function (AccountCredentials $notice) use ($user): bool {
+            return str_contains($notice->toMail($user)->render(), '12345678');
+        });
     }
 
     public function test_officer_can_start_a_collaboration_with_an_approved_employer(): void

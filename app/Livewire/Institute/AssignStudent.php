@@ -4,6 +4,8 @@ namespace App\Livewire\Institute;
 
 use App\Enums\Role;
 use App\Livewire\Concerns\BelongsToInstitution;
+use App\Notifications\AccountCredentials;
+use App\Support\Notifications\PortalNotifier;
 use App\Livewire\Concerns\InteractsWithPortal;
 use App\Models\StudentProfile;
 use App\Models\User;
@@ -93,8 +95,14 @@ class AssignStudent extends Component
             return $user;
         });
 
+        app(PortalNotifier::class)->send($user, new AccountCredentials(
+            temporaryPassword: $this->password,
+            accountLabel: __('student'),
+            detail: $institution->name,
+        ));
+
         $profile = $user->studentProfile;
-        $this->toast(__('Student assigned.'));
+        $this->toast(__('Student assigned. Sign-in details were emailed.'));
         $this->redirect(route('institute.students.show', $profile), navigate: true);
     }
 

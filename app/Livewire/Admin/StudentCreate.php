@@ -4,6 +4,8 @@ namespace App\Livewire\Admin;
 
 use App\Enums\Role;
 use App\Livewire\Concerns\InteractsWithPortal;
+use App\Notifications\AccountCredentials;
+use App\Support\Notifications\PortalNotifier;
 use App\Models\Institution;
 use App\Models\StudentProfile;
 use App\Models\User;
@@ -94,7 +96,13 @@ class StudentCreate extends Component
             return $profile;
         });
 
-        $this->toast(__('Student created.'));
+        app(PortalNotifier::class)->send($profile->user, new AccountCredentials(
+            temporaryPassword: $this->password,
+            accountLabel: __('student'),
+            detail: $institution->name,
+        ));
+
+        $this->toast(__('Student created. Sign-in details were emailed.'));
         $this->redirect(route('admin.students.show', $profile), navigate: true);
     }
 
