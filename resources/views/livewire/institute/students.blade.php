@@ -107,10 +107,15 @@
 
             <div class="mt-4 grid gap-3" style="grid-template-columns: repeat(4, minmax(0, 1fr))">
                 @foreach ($applicationStats['counts'] as $item)
-                    <div class="rounded-xl border border-hairline px-3 py-3" wire:key="stat-{{ $item['label'] }}">
+                    <button
+                        type="button"
+                        wire:click="openApplicationList('{{ $item['key'] }}')"
+                        wire:key="stat-{{ $item['key'] }}"
+                        class="rounded-xl border border-hairline px-3 py-3 text-left transition-colors hover:border-ink"
+                    >
                         <p class="font-mono text-[10px] uppercase tracking-wider text-muted">{{ $item['label'] }}</p>
                         <p class="mt-1 text-lg font-semibold text-ink">{{ $item['value'] }}</p>
-                    </div>
+                    </button>
                 @endforeach
             </div>
 
@@ -145,6 +150,30 @@
                     </div>
                 @endif
             </div>
+        </x-portal.modal>
+    @endif
+
+    @if ($applicationList)
+        <x-portal.modal wire:model="listOpen" :title="$applicationList['title']" maxWidth="max-w-lg" layer="top">
+            @if ($applicationList['rows'] === [])
+                <p class="text-sm text-muted">{{ __('No job posts in this group.') }}</p>
+            @else
+                <ul class="divide-y divide-hairline">
+                    @foreach ($applicationList['rows'] as $row)
+                        <li class="flex items-center gap-3 py-3" wire:key="student-job-{{ $loop->index }}">
+                            <div class="min-w-0 flex-1">
+                                @if ($row['jobUrl'])
+                                    <a href="{{ $row['jobUrl'] }}" wire:navigate class="block truncate text-sm font-medium text-ink underline decoration-hairline underline-offset-2 hover:decoration-ink">{{ $row['title'] }}</a>
+                                @else
+                                    <p class="truncate text-sm font-medium text-ink">{{ $row['title'] }}</p>
+                                @endif
+                                <p class="mt-0.5 truncate text-xs text-muted">{{ $row['company'] }}</p>
+                            </div>
+                            <p class="shrink-0 font-mono text-xs text-muted">{{ $row['appliedAt'] }}</p>
+                        </li>
+                    @endforeach
+                </ul>
+            @endif
         </x-portal.modal>
     @endif
 </div>

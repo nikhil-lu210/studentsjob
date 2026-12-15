@@ -25,6 +25,10 @@ class Students extends Component
 
     public ?int $statsProfileId = null;
 
+    public bool $listOpen = false;
+
+    public ?string $listFilter = null;
+
     public function updatedFilter(): void
     {
         $this->resetPage();
@@ -34,7 +38,26 @@ class Students extends Component
     {
         if (! $open) {
             $this->statsProfileId = null;
+            $this->listOpen = false;
+            $this->listFilter = null;
         }
+    }
+
+    public function updatedListOpen(bool $open): void
+    {
+        if (! $open) {
+            $this->listFilter = null;
+        }
+    }
+
+    public function openApplicationList(string $filter): void
+    {
+        if ($this->statsProfileId === null || ! array_key_exists($filter, $this->listFilters())) {
+            abort(404);
+        }
+
+        $this->listFilter = $filter;
+        $this->listOpen = true;
     }
 
     public function openApplicationStats(int $profileId): void
@@ -90,6 +113,7 @@ class Students extends Component
             [
                 'profiles' => $profiles,
                 'applicationStats' => $this->applicationStats($institutionId),
+                'applicationList' => $this->applicationList($institutionId),
             ],
             'Career Office',
         );
@@ -126,14 +150,14 @@ class Students extends Component
         };
 
         $counts = [
-            ['label' => __('Applied'), 'value' => (int) $raw->sum()],
-            ['label' => __('Pending'), 'value' => $count(ApplicationStatus::Submitted) + $count(ApplicationStatus::Viewed)],
-            ['label' => __('Shortlisted'), 'value' => $count(ApplicationStatus::Shortlisted)],
-            ['label' => __('Offered'), 'value' => $count(ApplicationStatus::Offered)],
-            ['label' => __('Accepted'), 'value' => $count(ApplicationStatus::Accepted)],
-            ['label' => __('Rejected'), 'value' => $count(ApplicationStatus::Rejected)],
-            ['label' => __('Declined'), 'value' => $count(ApplicationStatus::Declined)],
-            ['label' => __('Withdrawn'), 'value' => $count(ApplicationStatus::Withdrawn)],
+            ['key' => 'applied', 'label' => __('Applied'), 'value' => (int) $raw->sum()],
+            ['key' => 'pending', 'label' => __('Pending'), 'value' => $count(ApplicationStatus::Submitted) + $count(ApplicationStatus::Viewed)],
+            ['key' => 'shortlisted', 'label' => __('Shortlisted'), 'value' => $count(ApplicationStatus::Shortlisted)],
+            ['key' => 'offered', 'label' => __('Offered'), 'value' => $count(ApplicationStatus::Offered)],
+            ['key' => 'accepted', 'label' => __('Accepted'), 'value' => $count(ApplicationStatus::Accepted)],
+            ['key' => 'rejected', 'label' => __('Rejected'), 'value' => $count(ApplicationStatus::Rejected)],
+            ['key' => 'declined', 'label' => __('Declined'), 'value' => $count(ApplicationStatus::Declined)],
+            ['key' => 'withdrawn', 'label' => __('Withdrawn'), 'value' => $count(ApplicationStatus::Withdrawn)],
         ];
 
         $today = BusinessClock::todayDateString();
@@ -186,6 +210,90 @@ class Students extends Component
             'current' => $placements->where('upcoming', false)->values()->all(),
             'upcoming' => $placements->where('upcoming', true)->values()->all(),
         ];
+    }
+
+    /**
+     * @return array{title: string, rows: list<array{title: string, jobUrl: string|null, company: string, appliedAt: string}>}|null
+     */
+    private function applicationList(?int $institutionId): ?array
+    {
+        if (! $this->listOpen || $this->listFilter === null || $this->statsProfileId === null) {
+            return null;
+        }
+
+        $filters = $this->listFilters();
+
+        if (! array_key_exists($this->listFilter, $filters)) {
+            return null;
+        }
+
+        $profile = $this->profileForOfficer($this->statsProfileId, $institutionId);
+
+        if ($profile === null) {
+            return null;
+        }
+
+        $statuses = $filters[$this->listFilter];
+        $encoder = app(JobIdEncoder::class);
+
+        $rows = JobApplication::query()
+            ->with('jobListing.employer')
+            ->where('student_profile_id', $profile->id)
+            ->when($statuses !== null, fn ($query) => $query->whereIn('status', $statuses))
+            ->orderBy('created_at')
+            ->orderBy('id')
+            ->get()
+            ->map(function (JobApplication $application) use ($encoder): array {
+                $listing = $application->jobListing;
+                $when = $application->created_at?->timezone(config('app.business_timezone'));
+
+                return [
+                    'title' => $listing?->title ?? __('Job post'),
+                    'jobUrl' => $listing !== null
+                        ? route('institute.vacancies.show', $encoder->encode($listing->id))
+                        : null,
+                    'company' => $listing?->company_name ?? '—',
+                    'appliedAt' => $when?->format('j M Y, H:i') ?? '—',
+                ];
+            })
+            ->all();
+
+        return [
+            'title' => $this->listTitle($this->listFilter),
+            'rows' => $rows,
+        ];
+    }
+
+    /**
+     * @return array<string, list<ApplicationStatus>|null>
+     */
+    private function listFilters(): array
+    {
+        return [
+            'applied' => null,
+            'pending' => [ApplicationStatus::Submitted, ApplicationStatus::Viewed],
+            'shortlisted' => [ApplicationStatus::Shortlisted],
+            'offered' => [ApplicationStatus::Offered],
+            'accepted' => [ApplicationStatus::Accepted],
+            'rejected' => [ApplicationStatus::Rejected],
+            'declined' => [ApplicationStatus::Declined],
+            'withdrawn' => [ApplicationStatus::Withdrawn],
+        ];
+    }
+
+    private function listTitle(string $filter): string
+    {
+        return match ($filter) {
+            'applied' => __('Applied'),
+            'pending' => __('Pending'),
+            'shortlisted' => __('Shortlisted'),
+            'offered' => __('Offered'),
+            'accepted' => __('Accepted'),
+            'rejected' => __('Rejected'),
+            'declined' => __('Declined'),
+            'withdrawn' => __('Withdrawn'),
+            default => __('Applications'),
+        };
     }
 
     private function profileForOfficer(int $profileId, ?int $institutionId = null): ?StudentProfile

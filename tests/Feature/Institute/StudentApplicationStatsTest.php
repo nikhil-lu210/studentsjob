@@ -57,9 +57,17 @@ class StudentApplicationStatsTest extends TestCase
             'offered_hours_per_week' => 8,
             'offer_starts_on' => now()->subWeek()->toDateString(),
         ]);
+        $pendingAt = now()->subDays(3);
+        $pendingListing = JobListing::factory()->published()->create([
+            'company_name' => 'Lemon Grove Terrace',
+            'title' => 'Terrace waiter',
+        ]);
         JobApplication::factory()->create([
             'student_profile_id' => $profile->id,
+            'job_listing_id' => $pendingListing->id,
             'status' => ApplicationStatus::Submitted,
+            'created_at' => $pendingAt,
+            'updated_at' => $pendingAt,
         ]);
         JobApplication::factory()->create([
             'student_profile_id' => $profile->id,
@@ -99,7 +107,14 @@ class StudentApplicationStatsTest extends TestCase
             ->assertSee('Blue Jetty Cafe')
             ->assertSee('Cafe attendant')
             ->assertSee('Harbour Mart')
-            ->assertDontSee('Closed Kiosk');
+            ->assertDontSee('Closed Kiosk')
+            ->call('openApplicationList', 'pending')
+            ->assertSet('listOpen', true)
+            ->assertSee('Terrace waiter')
+            ->assertSee('Lemon Grove Terrace')
+            ->assertSee($pendingAt->timezone(config('app.business_timezone'))->format('j M Y, H:i'))
+            ->call('openApplicationList', 'offered')
+            ->assertSee('No job posts in this group.');
     }
 
     public function test_officer_cannot_open_stats_for_another_institution(): void
