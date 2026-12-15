@@ -2,22 +2,35 @@
 
 namespace App\Livewire\Admin;
 
+use App\Actions\Employer\EndEmployerCollaboration;
+use App\Actions\Employer\NotifyEmployerOfCollaboration;
+use App\Actions\Employer\NotifyInstitutionStudentsOfPartner;
 use App\Enums\ApplicationStatus;
 use App\Enums\DocumentsStatus;
+use App\Enums\EmployerApprovalStatus;
 use App\Enums\EmployerInstitutionStatus;
 use App\Enums\Role;
 use App\Livewire\Concerns\InteractsWithPortal;
 use App\Livewire\Concerns\WithSearchableTable;
 use App\Models\AcademicSession;
+use App\Models\Employer;
 use App\Models\EmployerInstitution;
 use App\Models\Institution;
 use App\Models\JobListing;
 use App\Models\Program;
 use App\Models\StudentProfile;
 use App\Models\User;
+use App\Notifications\PortalNotice;
 use App\Support\Admin\InstitutionCohortStats;
+use App\Support\Notifications\PortalNotifier;
 use App\Support\Student\StudentStudySummary;
+use App\Support\Text\PlainTextSanitizer;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 use Spatie\Permission\Models\Role as RoleModel;
@@ -34,6 +47,32 @@ class InstituteShow extends Component
 
     public string $studentFilter = 'all';
 
+    public bool $editOpen = false;
+
+    public string $editName = '';
+
+    public string $editDomain = '';
+
+    public string $editEmail = '';
+
+    public string $editLabel = '';
+
+    public bool $banOpen = false;
+
+    public ?int $banProfileId = null;
+
+    public string $banReason = '';
+
+    public bool $addEmployerOpen = false;
+
+    public string $employerSearch = '';
+
+    public bool $endOpen = false;
+
+    public ?int $endCollaborationId = null;
+
+    public string $endReason = '';
+
     public function mount(Institution $institution): void
     {
         $this->institution = $institution;
@@ -42,15 +81,198 @@ class InstituteShow extends Component
         }
     }
 
-    public function updatedTab(): void
+    public function showTab(string $tab): void
     {
-        if (! $this->allowedTab($this->tab)) {
-            $this->tab = 'overview';
-        }
-
+        $this->tab = $this->allowedTab($tab) ? $tab : 'overview';
         $this->search = '';
         $this->studentFilter = 'all';
+        $this->addEmployerOpen = false;
         $this->resetPage();
+    }
+
+    public function openEdit(): void
+    {
+        $this->editName = $this->institution->name;
+        $this->editDomain = (string) $this->institution->domain;
+        $this->editEmail = (string) $this->institution->support_email;
+        $this->editLabel = (string) $this->institution->support_label;
+        $this->resetErrorBag();
+        $this->editOpen = true;
+    }
+
+    public function saveInstitution(): void
+    {
+        $this->validate([
+            'editName' => ['required', 'string', 'max:255'],
+            'editDomain' => ['nullable', 'string', 'max:255', Rule::unique(Institution::class, 'domain')->ignore($this->institution->id)],
+            'editEmail' => ['nullable', 'email', 'max:255'],
+            'editLabel' => ['nullable', 'string', 'max:255'],
+        ]);
+
+        $domain = Str::lower(trim($this->editDomain));
+        $name = trim($this->editName);
+        $slug = $this->uniqueSlug($name);
+
+        $this->institution->fill([
+            'name' => $name,
+            'slug' => $slug,
+            'domain' => $domain !== '' ? $domain : null,
+            'support_email' => trim($this->editEmail) !== '' ? trim($this->editEmail) : null,
+            'support_label' => trim($this->editLabel) !== '' ? trim($this->editLabel) : null,
+        ])->save();
+
+        $this->editOpen = false;
+        $this->toast(__('Institute updated.'));
+    }
+
+    public function openBan(int $profileId): void
+    {
+        $this->campusProfile($profileId);
+        $this->banProfileId = $profileId;
+        $this->banReason = '';
+        $this->resetErrorBag();
+        $this->banOpen = true;
+    }
+
+    public function banStudent(PlainTextSanitizer $sanitizer, PortalNotifier $notifier): void
+    {
+        $reason = $sanitizer->clean($this->banReason);
+
+        if (mb_strlen($reason) < 5) {
+            throw ValidationException::withMessages([
+                'banReason' => __('A reason of at least 5 characters is required.'),
+            ]);
+        }
+
+        $profile = $this->campusProfile((int) $this->banProfileId);
+        $user = $profile->user;
+
+        if ($user === null || $user->hasRole(Role::Superadmin->value)) {
+            abort(403);
+        }
+
+        $user->banned_at = now();
+        $user->save();
+        DB::table('sessions')->where('user_id', $user->id)->delete();
+
+        activity()
+            ->causedBy(Auth::user())
+            ->performedOn($user)
+            ->withProperties(['reason' => $reason, 'institution_id' => $this->institution->id])
+            ->log('student.banned');
+
+        $notifier->send($user, new PortalNotice(
+            __('Account suspended'),
+            __('Your account was suspended. :reason', ['reason' => $reason]),
+            '/login',
+            __('Sign in'),
+        ));
+
+        $this->banOpen = false;
+        $this->toast(__('Student banned. They can no longer sign in.'));
+    }
+
+    public function unbanStudent(int $profileId, PortalNotifier $notifier): void
+    {
+        $profile = $this->campusProfile($profileId);
+        $user = $profile->user;
+
+        if ($user === null) {
+            abort(404);
+        }
+
+        $user->banned_at = null;
+        $user->save();
+
+        activity()
+            ->causedBy(Auth::user())
+            ->performedOn($user)
+            ->withProperties(['institution_id' => $this->institution->id])
+            ->log('student.unbanned');
+
+        $notifier->send($user, new PortalNotice(
+            __('Account restored'),
+            __('Your account can sign in again.'),
+            '/login',
+            __('Sign in'),
+        ));
+
+        $this->toast(__('Student restored.'));
+    }
+
+    public function openAddEmployer(): void
+    {
+        $this->tab = 'employers';
+        $this->employerSearch = '';
+        $this->addEmployerOpen = true;
+    }
+
+    public function startCollaboration(int $employerId): void
+    {
+        $employer = Employer::query()
+            ->whereKey($employerId)
+            ->where('approval_status', EmployerApprovalStatus::Approved)
+            ->firstOrFail();
+
+        $collaboration = EmployerInstitution::query()->firstOrNew([
+            'employer_id' => $employer->id,
+            'institution_id' => $this->institution->id,
+        ]);
+
+        if ($collaboration->exists && $collaboration->status === EmployerInstitutionStatus::Accepted) {
+            $this->toast(__('This employer is already a partner.'));
+
+            return;
+        }
+
+        $collaboration->fill([
+            'status' => EmployerInstitutionStatus::Accepted,
+            'rejection_reason' => null,
+            'responded_at' => now(),
+            'responded_by' => Auth::id(),
+        ]);
+        $collaboration->save();
+
+        activity()
+            ->causedBy(Auth::user())
+            ->performedOn($collaboration)
+            ->withProperties([
+                'employer_id' => $employer->id,
+                'institution_id' => $this->institution->id,
+            ])
+            ->log('employer.collaboration.started');
+
+        $employer->loadMissing('user');
+        app(NotifyEmployerOfCollaboration::class)->started($employer, $this->institution);
+        app(NotifyInstitutionStudentsOfPartner::class)->handle($employer, $this->institution);
+
+        $this->toast(__('Collaboration started.'));
+    }
+
+    public function openEndCollaboration(int $collaborationId): void
+    {
+        $this->campusCollaboration($collaborationId);
+        $this->endCollaborationId = $collaborationId;
+        $this->endReason = '';
+        $this->resetErrorBag();
+        $this->endOpen = true;
+    }
+
+    public function endCollaboration(EndEmployerCollaboration $action): void
+    {
+        $collaboration = $this->campusCollaboration((int) $this->endCollaborationId);
+
+        try {
+            $action->handle($collaboration, Auth::user(), $this->endReason);
+        } catch (ValidationException $exception) {
+            $message = collect($exception->errors())->flatten()->first();
+            $this->addError('endReason', is_string($message) ? $message : __('Could not end this collaboration.'));
+
+            return;
+        }
+
+        $this->endOpen = false;
+        $this->toast(__('Collaboration ended.'));
     }
 
     public function updatedStudentFilter(): void
@@ -91,6 +313,7 @@ class InstituteShow extends Component
                     ->count(),
                 'students' => $tab === 'students' ? $this->studentRows() : null,
                 'employerRows' => $tab === 'employers' ? $this->employerRows() : null,
+                'employerChoices' => $this->addEmployerOpen ? $this->employerChoices() : collect(),
                 'employerBars' => $tab === 'employers' ? $this->employerBars() : [],
                 'openings' => $tab === 'openings' ? $this->openingRows() : null,
                 'openingBars' => $tab === 'openings' ? $this->openingBars() : [],
@@ -147,6 +370,7 @@ class InstituteShow extends Component
                     'bucket' => $bucket,
                     'documents' => $profile->documents_status?->value ?? DocumentsStatus::Pending->value,
                     'applications' => (int) $profile->job_applications_count,
+                    'banned' => $profile->user?->banned_at !== null,
                 ];
             })
             ->when($this->studentFilter === 'pending', fn (Collection $rows) => $rows->where('documents', DocumentsStatus::Pending->value))
@@ -259,6 +483,61 @@ class InstituteShow extends Component
             ->orderBy('sort_order')
             ->orderBy('id')
             ->get();
+    }
+
+    protected function employerChoices(): Collection
+    {
+        $term = trim($this->employerSearch);
+
+        return Employer::query()
+            ->with('user')
+            ->where('approval_status', EmployerApprovalStatus::Approved)
+            ->whereDoesntHave('collaborations', function ($collaboration): void {
+                $collaboration->where('institution_id', $this->institution->id)
+                    ->where('status', EmployerInstitutionStatus::Accepted);
+            })
+            ->when($term !== '', function ($query) use ($term): void {
+                $like = '%'.$term.'%';
+                $query->where(function ($inner) use ($like): void {
+                    $inner->where('company_name', 'like', $like)
+                        ->orWhereHas('user', fn ($user) => $user->where('email', 'like', $like));
+                });
+            })
+            ->orderBy('company_name')
+            ->limit(12)
+            ->get();
+    }
+
+    protected function campusProfile(int $profileId): StudentProfile
+    {
+        return StudentProfile::query()
+            ->forInstitution($this->institution->id)
+            ->with('user')
+            ->whereKey($profileId)
+            ->firstOrFail();
+    }
+
+    protected function campusCollaboration(int $collaborationId): EmployerInstitution
+    {
+        return EmployerInstitution::query()
+            ->where('institution_id', $this->institution->id)
+            ->whereKey($collaborationId)
+            ->firstOrFail();
+    }
+
+    protected function uniqueSlug(string $name): string
+    {
+        $base = Str::slug($name);
+        $base = $base !== '' ? $base : 'institute';
+        $slug = $base;
+        $suffix = 2;
+
+        while (Institution::query()->where('slug', $slug)->whereKeyNot($this->institution->id)->exists()) {
+            $slug = $base.'-'.$suffix;
+            $suffix++;
+        }
+
+        return $slug;
     }
 
     protected function allowedTab(string $tab): bool

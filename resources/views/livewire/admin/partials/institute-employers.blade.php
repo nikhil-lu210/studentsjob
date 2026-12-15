@@ -30,7 +30,8 @@
             <x-ui.data-table-th width="34%">{{ __('Employer') }}</x-ui.data-table-th>
             <x-ui.data-table-th width="28%">{{ __('Contact') }}</x-ui.data-table-th>
             <x-ui.data-table-th width="18%">{{ __('Company') }}</x-ui.data-table-th>
-            <x-ui.data-table-th width="20%">{{ __('Collaboration') }}</x-ui.data-table-th>
+            <x-ui.data-table-th width="16%">{{ __('Collaboration') }}</x-ui.data-table-th>
+            <x-ui.data-table-th align="right" width="14%">{{ __('Actions') }}</x-ui.data-table-th>
         </x-slot:head>
         <x-slot:body>
             @foreach ($employerRows as $row)
@@ -46,6 +47,11 @@
                     </x-ui.data-table-td>
                     <x-ui.data-table-td>
                         <x-ui.badge :tone="$row->status?->value === 'accepted' ? 'ink' : 'subtle'">{{ ucfirst((string) $row->status?->value) }}</x-ui.badge>
+                    </x-ui.data-table-td>
+                    <x-ui.data-table-td align="right">
+                        @if ($row->status?->value === 'accepted')
+                            <button type="button" wire:click="openEndCollaboration({{ $row->id }})" class="inline-flex items-center rounded-md border border-hairline px-2.5 py-1.5 font-mono text-[11px] text-ink hover:border-ink">{{ __('Remove') }}</button>
+                        @endif
                     </x-ui.data-table-td>
                 </tr>
             @endforeach

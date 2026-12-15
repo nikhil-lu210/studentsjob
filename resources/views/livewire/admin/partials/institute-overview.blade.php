@@ -1,16 +1,16 @@
 <div class="space-y-5">
     <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <button type="button" wire:click="$set('tab', 'students')" class="rounded-2xl border border-hairline bg-paper p-4 text-left shadow-soft hover:border-ink sm:p-5">
+            <button type="button" wire:click="showTab('students')" class="rounded-2xl border border-hairline bg-paper p-4 text-left shadow-soft hover:border-ink sm:p-5">
             <p class="font-mono text-[10px] uppercase tracking-wider text-muted">{{ __('Students') }}</p>
             <p class="mt-2 text-2xl font-semibold tracking-tight text-ink">{{ $cohort['students'] }}</p>
             <p class="mt-1 font-mono text-[11px] text-muted">{{ __('Open the student list') }}</p>
         </button>
-        <button type="button" wire:click="$set('tab', 'employers')" class="rounded-2xl border border-hairline bg-paper p-4 text-left shadow-soft hover:border-ink sm:p-5">
+        <button type="button" wire:click="showTab('employers')" class="rounded-2xl border border-hairline bg-paper p-4 text-left shadow-soft hover:border-ink sm:p-5">
             <p class="font-mono text-[10px] uppercase tracking-wider text-muted">{{ __('Partners') }}</p>
             <p class="mt-2 text-2xl font-semibold tracking-tight text-ink">{{ $partnerCount }}</p>
             <p class="mt-1 font-mono text-[11px] text-muted">{{ __('Accepted collaborations') }}</p>
         </button>
-        <button type="button" wire:click="$set('tab', 'openings')" class="rounded-2xl border border-hairline bg-paper p-4 text-left shadow-soft hover:border-ink sm:p-5">
+        <button type="button" wire:click="showTab('openings')" class="rounded-2xl border border-hairline bg-paper p-4 text-left shadow-soft hover:border-ink sm:p-5">
             <p class="font-mono text-[10px] uppercase tracking-wider text-muted">{{ __('Office openings') }}</p>
             <p class="mt-2 text-2xl font-semibold tracking-tight text-ink">{{ $openingCount }}</p>
             <p class="mt-1 font-mono text-[11px] text-muted">{{ __('Posted by this career office') }}</p>

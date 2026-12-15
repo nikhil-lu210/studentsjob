@@ -1,6 +1,7 @@
 <?php
 
 use App\Console\Commands\PurgeOrphanStudentDocuments;
+use App\Http\Middleware\EnsureAccountNotBanned;
 use App\Http\Middleware\EnsureEmployerApproved;
 use App\Http\Middleware\EnsureStudentProfileComplete;
 use Illuminate\Console\Scheduling\Schedule;
@@ -25,6 +26,9 @@ return Application::configure(basePath: dirname(__DIR__))
             'role_or_permission' => RoleOrPermissionMiddleware::class,
             'student.profile.complete' => EnsureStudentProfileComplete::class,
             'employer.approved' => EnsureEmployerApproved::class,
+        ]);
+        $middleware->web(append: [
+            EnsureAccountNotBanned::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

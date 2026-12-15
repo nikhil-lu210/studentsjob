@@ -117,8 +117,9 @@ class InstitutionCohortStats
     {
         $timezone = config('app.business_timezone');
         $current = (int) $now->copy()->timezone($timezone)->year;
-        $years = $applications
+        $years = collect($applications
             ->map(fn (JobApplication $application): int => (int) ($application->created_at?->timezone($timezone)->year ?? $current))
+            ->all())
             ->push($current)
             ->unique()
             ->sort()

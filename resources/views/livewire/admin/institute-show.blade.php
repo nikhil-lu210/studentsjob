@@ -12,11 +12,15 @@
             </div>
             <p class="mt-1.5 max-w-2xl text-sm text-muted">{{ $institution->support_label ?: __('Career office') }} · {{ $institution->domain ?: __('No domain') }}</p>
         </div>
-        <button
-            type="button"
-            wire:click="toggleActive"
-            class="inline-flex items-center rounded-lg border border-hairline bg-paper px-3 py-2 font-mono text-[11px] text-ink hover:border-ink"
-        >{{ $institution->is_active ? __('Deactivate') : __('Activate') }}</button>
+        <div class="flex flex-wrap items-center gap-2">
+            <button type="button" wire:click="openEdit" class="inline-flex items-center rounded-lg border border-hairline bg-paper px-3 py-2 font-mono text-[11px] text-ink hover:border-ink">{{ __('Edit') }}</button>
+            <button type="button" wire:click="openAddEmployer" class="inline-flex items-center rounded-lg border border-hairline bg-paper px-3 py-2 font-mono text-[11px] text-ink hover:border-ink">{{ __('Add employer') }}</button>
+            <button
+                type="button"
+                wire:click="toggleActive"
+                class="inline-flex items-center rounded-lg border border-hairline bg-paper px-3 py-2 font-mono text-[11px] text-ink hover:border-ink"
+            >{{ $institution->is_active ? __('Deactivate') : __('Activate') }}</button>
+        </div>
     </div>
 
     <div class="flex flex-wrap gap-1 border-b border-hairline">
@@ -29,7 +33,7 @@
         ] as $key => $label)
             <button
                 type="button"
-                wire:click="$set('tab', '{{ $key }}')"
+                wire:click="showTab('{{ $key }}')"
                 @class([
                     '-mb-px border-b-2 px-3 py-2 text-sm transition-colors',
                     'border-ink font-medium text-ink' => $tab === $key,
@@ -50,4 +54,76 @@
     @else
         @include('livewire.admin.partials.institute-academics')
     @endif
+
+    <x-portal.modal wire:model="editOpen" :title="__('Edit institute')" maxWidth="max-w-lg">
+        <form wire:submit="saveInstitution" class="space-y-4">
+            <div>
+                <x-form.label for="edit-name">{{ __('Name') }}</x-form.label>
+                <x-form.input id="edit-name" wire:model="editName" class="mt-1" />
+                @error('editName') <p class="mt-1 text-xs text-ink">{{ $message }}</p> @enderror
+            </div>
+            <div>
+                <x-form.label for="edit-domain">{{ __('Domain') }}</x-form.label>
+                <x-form.input id="edit-domain" wire:model="editDomain" class="mt-1" />
+                @error('editDomain') <p class="mt-1 text-xs text-ink">{{ $message }}</p> @enderror
+            </div>
+            <div>
+                <x-form.label for="edit-email">{{ __('Career office email') }}</x-form.label>
+                <x-form.input id="edit-email" type="email" wire:model="editEmail" class="mt-1" />
+                @error('editEmail') <p class="mt-1 text-xs text-ink">{{ $message }}</p> @enderror
+            </div>
+            <div>
+                <x-form.label for="edit-label">{{ __('Desk name') }}</x-form.label>
+                <x-form.input id="edit-label" wire:model="editLabel" class="mt-1" />
+                @error('editLabel') <p class="mt-1 text-xs text-ink">{{ $message }}</p> @enderror
+            </div>
+            <button type="submit" class="inline-flex items-center rounded-lg border border-ink bg-ink px-3 py-2 font-mono text-[11px] text-paper">{{ __('Save') }}</button>
+        </form>
+    </x-portal.modal>
+
+    <x-portal.modal wire:model="banOpen" :title="__('Ban student')" maxWidth="max-w-lg">
+        <form wire:submit="banStudent" class="space-y-4">
+            <p class="text-sm text-muted">{{ __('They are signed out and cannot sign in until you restore the account.') }}</p>
+            <div>
+                <x-form.label for="ban-reason">{{ __('Reason') }}</x-form.label>
+                <x-form.textarea id="ban-reason" wire:model="banReason" rows="4" class="mt-1" />
+                @error('banReason') <p class="mt-1 text-xs text-ink">{{ $message }}</p> @enderror
+            </div>
+            <button type="submit" class="inline-flex items-center rounded-lg border border-ink bg-ink px-3 py-2 font-mono text-[11px] text-paper">{{ __('Ban student') }}</button>
+        </form>
+    </x-portal.modal>
+
+    <x-portal.modal wire:model="addEmployerOpen" :title="__('Add employer')" maxWidth="max-w-xl">
+        <div class="space-y-4">
+            <p class="text-sm text-muted">{{ __('Approved companies that are not already partners. Starting a collaboration tells the employer and the students.') }}</p>
+            <x-form.input wire:model.live.debounce.300ms="employerSearch" placeholder="{{ __('Search company or email') }}" />
+            @if ($employerChoices->isEmpty())
+                <p class="text-sm text-muted">{{ __('No employers are available to add.') }}</p>
+            @else
+                <ul class="divide-y divide-hairline rounded-xl border border-hairline">
+                    @foreach ($employerChoices as $choice)
+                        <li class="flex items-center justify-between gap-3 px-3 py-2" wire:key="add-employer-{{ $choice->id }}">
+                            <div class="min-w-0">
+                                <p class="truncate text-sm font-medium text-ink">{{ $choice->company_name }}</p>
+                                <p class="truncate text-xs text-muted">{{ $choice->user?->email ?: '—' }}</p>
+                            </div>
+                            <button type="button" wire:click="startCollaboration({{ $choice->id }})" class="inline-flex shrink-0 items-center rounded-lg border border-hairline px-2.5 py-1.5 font-mono text-[11px] text-ink hover:border-ink">{{ __('Add') }}</button>
+                        </li>
+                    @endforeach
+                </ul>
+            @endif
+        </div>
+    </x-portal.modal>
+
+    <x-portal.modal wire:model="endOpen" :title="__('Remove employer')" maxWidth="max-w-lg">
+        <form wire:submit="endCollaboration" class="space-y-4">
+            <p class="text-sm text-muted">{{ __('The partnership ends. Their jobs are hidden from this campus, and the employer is told.') }}</p>
+            <div>
+                <x-form.label for="end-reason">{{ __('Reason') }}</x-form.label>
+                <x-form.textarea id="end-reason" wire:model="endReason" rows="4" class="mt-1" />
+                @error('endReason') <p class="mt-1 text-xs text-ink">{{ $message }}</p> @enderror
+            </div>
+            <button type="submit" class="inline-flex items-center rounded-lg border border-ink bg-ink px-3 py-2 font-mono text-[11px] text-paper">{{ __('End collaboration') }}</button>
+        </form>
+    </x-portal.modal>
 </div>
