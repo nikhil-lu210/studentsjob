@@ -27,11 +27,13 @@
         :empty-description="__('Jobs created by this career office will show up here.')"
     >
         <x-slot:head>
-            <x-ui.data-table-th width="34%">{{ __('Opening') }}</x-ui.data-table-th>
-            <x-ui.data-table-th width="22%">{{ __('Company') }}</x-ui.data-table-th>
-            <x-ui.data-table-th width="16%">{{ __('Status') }}</x-ui.data-table-th>
-            <x-ui.data-table-th align="right" width="14%">{{ __('Applications') }}</x-ui.data-table-th>
-            <x-ui.data-table-th align="right" width="14%">{{ __('Hired') }}</x-ui.data-table-th>
+            <x-ui.data-table-th width="24%">{{ __('Opening') }}</x-ui.data-table-th>
+            <x-ui.data-table-th width="16%">{{ __('Company') }}</x-ui.data-table-th>
+            <x-ui.data-table-th width="12%">{{ __('Status') }}</x-ui.data-table-th>
+            <x-ui.data-table-th width="16%">{{ __('Created') }}</x-ui.data-table-th>
+            <x-ui.data-table-th width="14%">{{ __('Deadline') }}</x-ui.data-table-th>
+            <x-ui.data-table-th align="right" width="10%">{{ __('Applications') }}</x-ui.data-table-th>
+            <x-ui.data-table-th align="right" width="8%">{{ __('Hired') }}</x-ui.data-table-th>
         </x-slot:head>
         <x-slot:body>
             @foreach ($openings as $opening)
@@ -48,6 +50,12 @@
                     </x-ui.data-table-td>
                     <x-ui.data-table-td>
                         <x-ui.badge :tone="$opening->lifecycle_status?->value === 'published' ? 'ink' : 'subtle'">{{ $opening->lifecycle_status?->label() }}</x-ui.badge>
+                    </x-ui.data-table-td>
+                    <x-ui.data-table-td muted>
+                        <span class="font-mono text-xs">{{ $opening->created_at?->timezone(config('app.business_timezone'))->format('d M Y, H:i') ?? '—' }}</span>
+                    </x-ui.data-table-td>
+                    <x-ui.data-table-td muted>
+                        <span class="font-mono text-xs">{{ $opening->ends_on?->format('d M Y') ?? '—' }}</span>
                     </x-ui.data-table-td>
                     <x-ui.data-table-td align="right">
                         <button

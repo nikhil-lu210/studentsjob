@@ -21,7 +21,10 @@ use App\Models\JobApplication;
 use App\Models\JobListing;
 use App\Notifications\PortalNotice;
 use App\Support\Admin\ApplicationBreakdown;
+use App\Support\Applications\ApplicationDecisionBrief;
+use App\Support\Jobs\JobIdEncoder;
 use App\Support\Notifications\PortalNotifier;
+use App\Support\Student\StudentStudySummary;
 use App\Support\Text\PlainTextSanitizer;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
@@ -40,6 +43,12 @@ class EmployerShow extends Component
 
     #[Url(except: 'overview')]
     public string $tab = 'overview';
+
+    public string $applicationFilter = 'all';
+
+    public bool $applicationOpen = false;
+
+    public ?int $applicationId = null;
 
     public bool $statsOpen = false;
 
@@ -78,17 +87,33 @@ class EmployerShow extends Component
     public function mount(Employer $employer): void
     {
         $this->employer = $employer;
-        if (! in_array($this->tab, ['overview', 'institutes', 'openings'], true)) {
+        if (! in_array($this->tab, ['overview', 'institutes', 'openings', 'applications'], true)) {
             $this->tab = 'overview';
         }
     }
 
     public function showTab(string $tab): void
     {
-        $this->tab = in_array($tab, ['overview', 'institutes', 'openings'], true) ? $tab : 'overview';
+        $this->tab = in_array($tab, ['overview', 'institutes', 'openings', 'applications'], true) ? $tab : 'overview';
         $this->search = '';
         $this->addInstituteOpen = false;
         $this->resetPage();
+    }
+
+    public function updatedApplicationFilter(): void
+    {
+        $this->resetPage();
+    }
+
+    public function openApplication(int $applicationId): void
+    {
+        $application = JobApplication::query()
+            ->whereKey($applicationId)
+            ->whereHas('jobListing', fn ($listing) => $listing->where('employer_id', $this->employer->id))
+            ->firstOrFail();
+
+        $this->applicationId = $application->id;
+        $this->applicationOpen = true;
     }
 
     public function updatedStatsOpen(bool $open): void
@@ -359,7 +384,7 @@ class EmployerShow extends Component
     public function render()
     {
         $this->employer->loadMissing('user');
-        $tab = in_array($this->tab, ['overview', 'institutes', 'openings'], true) ? $this->tab : 'overview';
+        $tab = in_array($this->tab, ['overview', 'institutes', 'openings', 'applications'], true) ? $this->tab : 'overview';
 
         return $this->portalView(
             'livewire.admin.employer-show',
@@ -383,6 +408,10 @@ class EmployerShow extends Component
                 'collaborations' => $tab === 'institutes' ? $this->collaborations() : null,
                 'instituteChoices' => $this->addInstituteOpen ? $this->instituteChoices() : collect(),
                 'openings' => $tab === 'openings' ? $this->openings() : null,
+                'applications' => $tab === 'applications' ? $this->applications() : null,
+                'encoder' => app(JobIdEncoder::class),
+                'selectedApplication' => $this->selectedApplication(),
+                'applicationBrief' => $this->applicationBrief(),
                 'applicationStats' => $this->applicationStats(),
                 'applicationList' => $this->applicationList(),
             ],
@@ -542,6 +571,75 @@ class EmployerShow extends Component
             ->orderBy('name')
             ->limit(12)
             ->get();
+    }
+
+    protected function applications()
+    {
+        $term = trim($this->search);
+
+        $applications = JobApplication::query()
+            ->with(['studentProfile.user.roles', 'studentProfile.program', 'studentProfile.institution', 'studentProfile.academicSession', 'jobListing'])
+            ->whereHas('jobListing', fn ($listing) => $listing->where('employer_id', $this->employer->id))
+            ->when($this->applicationFilter === 'pending', function ($query): void {
+                $query->whereIn('status', [
+                    ApplicationStatus::Submitted,
+                    ApplicationStatus::Viewed,
+                    ApplicationStatus::Shortlisted,
+                ]);
+            })
+            ->when(! in_array($this->applicationFilter, ['all', 'pending'], true), function ($query): void {
+                $status = ApplicationStatus::tryFrom($this->applicationFilter);
+                if ($status !== null) {
+                    $query->where('status', $status);
+                }
+            })
+            ->when($term !== '', function ($query) use ($term): void {
+                $like = '%'.$term.'%';
+                $query->where(function ($inner) use ($like): void {
+                    $inner->whereHas('studentProfile.user', fn ($user) => $user->where('name', 'like', $like))
+                        ->orWhereHas('studentProfile', fn ($profile) => $profile->where('student_id', 'like', $like))
+                        ->orWhereHas('jobListing', fn ($listing) => $listing->where('title', 'like', $like));
+                });
+            })
+            ->latest()
+            ->paginate($this->perPage);
+
+        $summary = app(StudentStudySummary::class);
+        $applications->getCollection()->each(function (JobApplication $application) use ($summary): void {
+            $study = $summary->forProfile($application->studentProfile);
+            $institution = $application->studentProfile?->institution;
+            $study['institutionUrl'] = $institution ? route('admin.institutes.show', $institution) : null;
+            $application->setAttribute('study', $study);
+        });
+
+        return $applications;
+    }
+
+    protected function selectedApplication(): ?JobApplication
+    {
+        if (! $this->applicationOpen || $this->applicationId === null) {
+            return null;
+        }
+
+        return JobApplication::query()
+            ->with(['studentProfile.user', 'studentProfile.institution', 'jobListing'])
+            ->whereKey($this->applicationId)
+            ->whereHas('jobListing', fn ($listing) => $listing->where('employer_id', $this->employer->id))
+            ->first();
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    protected function applicationBrief(): ?array
+    {
+        $application = $this->selectedApplication();
+
+        if ($application === null) {
+            return null;
+        }
+
+        return app(ApplicationDecisionBrief::class)->for($application, false);
     }
 
     protected function openings()

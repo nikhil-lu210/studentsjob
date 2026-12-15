@@ -7,10 +7,12 @@
         :empty-description="__('Jobs this employer posts will show up here.')"
     >
         <x-slot:head>
-            <x-ui.data-table-th width="40%">{{ __('Opening') }}</x-ui.data-table-th>
-            <x-ui.data-table-th width="20%">{{ __('Status') }}</x-ui.data-table-th>
-            <x-ui.data-table-th align="right" width="20%">{{ __('Applications') }}</x-ui.data-table-th>
-            <x-ui.data-table-th align="right" width="20%">{{ __('Hired') }}</x-ui.data-table-th>
+            <x-ui.data-table-th width="28%">{{ __('Opening') }}</x-ui.data-table-th>
+            <x-ui.data-table-th width="14%">{{ __('Status') }}</x-ui.data-table-th>
+            <x-ui.data-table-th width="18%">{{ __('Created') }}</x-ui.data-table-th>
+            <x-ui.data-table-th width="16%">{{ __('Deadline') }}</x-ui.data-table-th>
+            <x-ui.data-table-th align="right" width="12%">{{ __('Applications') }}</x-ui.data-table-th>
+            <x-ui.data-table-th align="right" width="12%">{{ __('Hired') }}</x-ui.data-table-th>
         </x-slot:head>
         <x-slot:body>
             @foreach ($openings as $opening)
@@ -20,6 +22,12 @@
                     </x-ui.data-table-td>
                     <x-ui.data-table-td>
                         <x-ui.badge :tone="$opening->lifecycle_status?->value === 'published' ? 'ink' : 'subtle'">{{ $opening->lifecycle_status?->label() }}</x-ui.badge>
+                    </x-ui.data-table-td>
+                    <x-ui.data-table-td muted>
+                        <span class="font-mono text-xs">{{ $opening->created_at?->timezone(config('app.business_timezone'))->format('d M Y, H:i') ?? '—' }}</span>
+                    </x-ui.data-table-td>
+                    <x-ui.data-table-td muted>
+                        <span class="font-mono text-xs">{{ $opening->ends_on?->format('d M Y') ?? '—' }}</span>
                     </x-ui.data-table-td>
                     <x-ui.data-table-td align="right">
                         <button

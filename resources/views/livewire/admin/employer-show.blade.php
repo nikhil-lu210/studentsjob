@@ -38,6 +38,7 @@
             'overview' => __('Overview'),
             'institutes' => __('Institutes'),
             'openings' => __('Openings'),
+            'applications' => __('Applications'),
         ] as $key => $label)
             <button
                 type="button"
@@ -55,8 +56,10 @@
         @include('livewire.admin.partials.employer-overview')
     @elseif ($tab === 'institutes')
         @include('livewire.admin.partials.employer-institutes')
-    @else
+    @elseif ($tab === 'openings')
         @include('livewire.admin.partials.employer-openings')
+    @elseif ($tab === 'applications')
+        @include('livewire.admin.partials.employer-applications')
     @endif
 
     @include('livewire.admin.partials.application-stats-modals')

@@ -333,7 +333,13 @@ class AdminPortalTest extends TestCase
             ->call('openCampusApplications', $institution->id)
             ->assertSee($institution->name)
             ->call('openApplicationList', 'applied')
-            ->assertSee('Ada Student');
+            ->assertSee('Ada Student')
+            ->set('tab', 'applications')
+            ->assertSee('Ada Student')
+            ->assertSee('Library desk')
+            ->assertSee('Review')
+            ->call('openApplication', JobApplication::query()->where('student_profile_id', $profile->id)->value('id'))
+            ->assertSee('This semester');
 
         Livewire::actingAs($admin)
             ->test(EmployerShow::class, ['employer' => $employer])

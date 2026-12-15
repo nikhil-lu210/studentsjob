@@ -79,6 +79,7 @@
             'overview' => __('Overview'),
             'institutes' => __('Institutes'),
             'openings' => __('Openings'),
+            'applications' => __('Applications'),
         ]; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $key => $label): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoopIteration(); ?><?php endif; ?>
             <button
                 type="button"
@@ -96,8 +97,10 @@
         <?php echo $__env->make('livewire.admin.partials.employer-overview', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
     <?php elseif($tab === 'institutes'): ?>
         <?php echo $__env->make('livewire.admin.partials.employer-institutes', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
-    <?php else: ?>
+    <?php elseif($tab === 'openings'): ?>
         <?php echo $__env->make('livewire.admin.partials.employer-openings', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
+    <?php elseif($tab === 'applications'): ?>
+        <?php echo $__env->make('livewire.admin.partials.employer-applications', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
     <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
 
     <?php echo $__env->make('livewire.admin.partials.application-stats-modals', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
