@@ -160,6 +160,28 @@
 <?php $component = $__componentOriginal53c8ea1bcac87d7ec7770e05eb436303; ?>
 <?php unset($__componentOriginal53c8ea1bcac87d7ec7770e05eb436303); ?>
 <?php endif; ?>
+                        <?php if (isset($component)) { $__componentOriginal37c09844b1b1544516d2964e12b2dac2 = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginal37c09844b1b1544516d2964e12b2dac2 = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.job.facts','data' => ['listing' => $listing,'class' => 'mt-0.5 block truncate text-xs text-muted']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component->withName('job.facts'); ?>
+<?php if ($component->shouldRender()): ?>
+<?php $__env->startComponent($component->resolveView(), $component->data()); ?>
+<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
+<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
+<?php endif; ?>
+<?php $component->withAttributes(['listing' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($listing),'class' => 'mt-0.5 block truncate text-xs text-muted']); ?>
+<?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::processComponentKey($component); ?>
+
+<?php echo $__env->renderComponent(); ?>
+<?php endif; ?>
+<?php if (isset($__attributesOriginal37c09844b1b1544516d2964e12b2dac2)): ?>
+<?php $attributes = $__attributesOriginal37c09844b1b1544516d2964e12b2dac2; ?>
+<?php unset($__attributesOriginal37c09844b1b1544516d2964e12b2dac2); ?>
+<?php endif; ?>
+<?php if (isset($__componentOriginal37c09844b1b1544516d2964e12b2dac2)): ?>
+<?php $component = $__componentOriginal37c09844b1b1544516d2964e12b2dac2; ?>
+<?php unset($__componentOriginal37c09844b1b1544516d2964e12b2dac2); ?>
+<?php endif; ?>
                      <?php echo $__env->renderComponent(); ?>
 <?php endif; ?>
 <?php if (isset($__attributesOriginal948170e4c4bdebcc566c30e721786f29)): ?>
@@ -308,14 +330,14 @@
                             <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($manage && $listing->is_published): ?>
                                 <?php if (isset($component)) { $__componentOriginalad8900b65d3b5b6fd7d8578b1465735c = $component; } ?>
 <?php if (isset($attributes)) { $__attributesOriginalad8900b65d3b5b6fd7d8578b1465735c = $attributes; } ?>
-<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.ui.data-table-action','data' => ['tone' => 'primary','wire:click' => 'unpublish(\''.e($hash).'\')','wire:confirm' => ''.e(__('Unpublish this listing?')).'']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.ui.data-table-action','data' => ['tone' => 'primary','wire:click' => 'unpublish(\''.e($hash).'\')']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
 <?php $component->withName('ui.data-table-action'); ?>
 <?php if ($component->shouldRender()): ?>
 <?php $__env->startComponent($component->resolveView(), $component->data()); ?>
 <?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
 <?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
 <?php endif; ?>
-<?php $component->withAttributes(['tone' => 'primary','wire:click' => 'unpublish(\''.e($hash).'\')','wire:confirm' => ''.e(__('Unpublish this listing?')).'']); ?>
+<?php $component->withAttributes(['tone' => 'primary','wire:click' => 'unpublish(\''.e($hash).'\')']); ?>
 <?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::processComponentKey($component); ?>
 <?php echo e(__('Unpublish')); ?> <?php echo $__env->renderComponent(); ?>
 <?php endif; ?>
