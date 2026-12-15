@@ -44,9 +44,11 @@
         <x-slot:body>
             @foreach ($students as $student)
                 @php $application = $student->jobApplications->first(); @endphp
-                <tr class="cursor-pointer transition-colors hover:bg-subtle" wire:key="candidate-{{ $student->id }}" wire:click="openDrawer({{ $student->id }})">
+                <tr class="transition-colors hover:bg-subtle" wire:key="candidate-{{ $student->id }}">
                     <x-ui.data-table-td>
-                        <p class="font-medium text-ink">{{ $student->user?->name ?? '—' }}</p>
+                        <p>
+                            <x-ui.entity-link class="font-medium" :href="route('employer.candidates.show', $student)">{{ $student->user?->name ?? '—' }}</x-ui.entity-link>
+                        </p>
                         @if ($student->institution)
                             <p class="mt-0.5" onclick="event.stopPropagation()">
                                 <x-ui.entity-link :href="route('employer.institutes.show', $student->institution)">{{ $student->institution->name }}</x-ui.entity-link>
@@ -84,82 +86,12 @@
                         <x-ui.badge tone="subtle">{{ strtoupper($application?->status?->label() ?? '—') }}</x-ui.badge>
                     </x-ui.data-table-td>
                     <x-ui.data-table-td align="right">
-                        <x-ui.data-table-action type="button" wire:click.stop="openDrawer({{ $student->id }})">{{ __('View') }}</x-ui.data-table-action>
+                        <x-ui.data-table-action as="a" wire:navigate :href="route('employer.candidates.show', $student)">{{ __('View') }}</x-ui.data-table-action>
                     </x-ui.data-table-td>
                 </tr>
             @endforeach
         </x-slot:body>
     </x-ui.data-table>
-
-    <x-portal.drawer wire:model="drawerOpen" width="max-w-lg">
-        @if ($selected)
-            @php $application = $selected->jobApplications->first(); @endphp
-            <x-slot:header>
-                <div class="space-y-1">
-                    <x-ui.badge tone="subtle">{{ strtoupper($application?->status?->label() ?? '—') }}</x-ui.badge>
-                    <h2 class="text-lg font-semibold text-ink">{{ $selected->user?->name }}</h2>
-                    <p class="font-mono text-xs text-muted">{{ $selected->user?->email }}</p>
-                </div>
-            </x-slot:header>
-
-            <dl class="space-y-3 text-sm">
-                <div class="flex justify-between gap-3">
-                    <dt class="text-muted">{{ __('Student ID') }}</dt>
-                    <dd class="text-ink">{{ $selected->student_id ?: '—' }}</dd>
-                </div>
-                <div class="flex justify-between gap-3">
-                    <dt class="text-muted">{{ __('Programme') }}</dt>
-                    <dd class="text-right text-ink">
-                        {{ $selected->program?->name ?? '—' }}
-                        <span class="mt-0.5 block text-xs text-muted">{{ $selected->semester_label }}</span>
-                    </dd>
-                </div>
-                <div class="flex justify-between gap-3">
-                    <dt class="text-muted">{{ __('Institution') }}</dt>
-                    <dd class="text-right text-ink">
-                        @if ($selected->institution)
-                            <x-ui.entity-link :href="route('employer.institutes.show', $selected->institution)">{{ $selected->institution->name }}</x-ui.entity-link>
-                        @else
-                            —
-                        @endif
-                    </dd>
-                </div>
-                <div class="flex justify-between gap-3">
-                    <dt class="text-muted">{{ __('Eligible hours') }}</dt>
-                    <dd class="text-ink">{{ $selected->hours_label }}</dd>
-                </div>
-                <div class="flex justify-between gap-3">
-                    <dt class="text-muted">{{ __('Hired') }}</dt>
-                    <dd class="text-ink">
-                        @if ($selected->currently_hired)
-                            {{ __('Hired') }}
-                        @elseif ($selected->starting_soon)
-                            {{ __('Starting soon') }}
-                        @else
-                            {{ __('Not hired') }}
-                        @endif
-                    </dd>
-                </div>
-                <div class="flex justify-between gap-3">
-                    <dt class="text-muted">{{ __('Phone') }}</dt>
-                    <dd class="text-ink">{{ $selected->phone ?: '—' }}</dd>
-                </div>
-                <div class="flex justify-between gap-3">
-                    <dt class="text-muted">{{ __('Applied for') }}</dt>
-                    <dd class="text-right text-ink">
-                        @if ($application?->jobListing)
-                            <x-ui.entity-link :href="route('employer.jobs.applicants', app(\App\Support\Jobs\JobIdEncoder::class)->encode($application->jobListing->id))">{{ $application->jobListing->title }}</x-ui.entity-link>
-                            <span class="mt-0.5 block text-xs text-muted"><x-job.facts :listing="$application->jobListing" /></span>
-                        @else
-                            —
-                        @endif
-                    </dd>
-                </div>
-            </dl>
-        @else
-            <p class="text-sm text-muted">{{ __('Select a student who has applied to one of your jobs.') }}</p>
-        @endif
-    </x-portal.drawer>
 
     @if ($applicationStats)
         <x-portal.modal wire:model="statsOpen" :title="$statsStudentName" maxWidth="max-w-xl">

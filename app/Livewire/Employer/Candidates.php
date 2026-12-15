@@ -22,10 +22,6 @@ class Candidates extends Component
 
     public string $filter = 'all';
 
-    public bool $drawerOpen = false;
-
-    public ?int $selectedId = null;
-
     public bool $statsOpen = false;
 
     public ?int $statsProfileId = null;
@@ -68,18 +64,6 @@ class Candidates extends Component
         if (! $open) {
             $this->listFilter = 'applied';
         }
-    }
-
-    public function openDrawer(int $id): void
-    {
-        $profile = $this->visibleStudents()->whereKey($id)->first();
-
-        if ($profile === null) {
-            return;
-        }
-
-        $this->selectedId = $profile->id;
-        $this->drawerOpen = true;
     }
 
     public function openApplicationStats(int $profileId): void
@@ -136,14 +120,6 @@ class Candidates extends Component
 
         $this->annotate($students->getCollection());
 
-        $selected = $this->selectedId
-            ? $this->candidateQuery($employerId, $today)->whereKey($this->selectedId)->first()
-            : null;
-
-        if ($selected) {
-            $this->annotate(collect([$selected]));
-        }
-
         $counts = [
             'all' => $this->visibleStudents()->count(),
             'submitted' => $this->countStatus(ApplicationStatus::Submitted, $employerId),
@@ -158,7 +134,6 @@ class Candidates extends Component
             'Applicants',
             [
                 'students' => $students,
-                'selected' => $selected,
                 'counts' => $counts,
                 'applicationStats' => $this->applicationStats($employerId),
                 'applicationList' => $this->applicationList($employerId),

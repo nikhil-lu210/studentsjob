@@ -5,6 +5,7 @@ namespace Tests\Feature\Employer;
 use App\Enums\ApplicationStatus;
 use App\Enums\Role;
 use App\Livewire\Employer\Candidates;
+use App\Livewire\Employer\CandidateShow;
 use App\Livewire\Employer\InstituteShow;
 use App\Models\Employer;
 use App\Models\Institution;
@@ -115,6 +116,86 @@ class CandidateRosterTest extends TestCase
         Livewire::actingAs($employer->user)
             ->test(Candidates::class)
             ->call('openApplicationStats', $hired->id + 9999)
+            ->assertStatus(404);
+    }
+
+    public function test_candidate_page_hides_contact_until_the_student_is_hired(): void
+    {
+        RoleModel::findOrCreate(Role::Student->value);
+
+        $employer = Employer::factory()->approved()->create();
+        $institution = Institution::factory()->create(['name' => 'Casa College']);
+
+        $applicantUser = User::factory()->create([
+            'name' => 'Gregory Tremblay',
+            'email' => 'gregory.hide@example.test',
+        ]);
+        $applicantUser->assignRole(Role::Student->value);
+        $applicant = StudentProfile::factory()->completed()->create([
+            'user_id' => $applicantUser->id,
+            'institution_id' => $institution->id,
+            'student_id' => 'CAS10004',
+            'max_weekly_hours' => 20,
+            'phone' => '555-HIDE-ME',
+            'house_address' => 'Secret Lane 9',
+            'passport_no' => 'SECRET-PASSPORT',
+        ]);
+        $job = JobListing::factory()->published()->create([
+            'employer_id' => $employer->id,
+            'title' => 'Weekend analyst',
+        ]);
+        JobApplication::factory()->create([
+            'student_profile_id' => $applicant->id,
+            'job_listing_id' => $job->id,
+        ]);
+
+        $hiredUser = User::factory()->create([
+            'name' => 'Marianne Corwin',
+            'email' => 'marianne.show@example.test',
+        ]);
+        $hiredUser->assignRole(Role::Student->value);
+        $hired = StudentProfile::factory()->completed()->create([
+            'user_id' => $hiredUser->id,
+            'institution_id' => $institution->id,
+            'phone' => '555-SHOW-ME',
+            'house_address' => 'Hired Street 2',
+            'passport_no' => 'HIRED-PASSPORT',
+        ]);
+        $placement = JobListing::factory()->published()->create([
+            'employer_id' => $employer->id,
+            'title' => 'Front desk',
+            'ends_on' => null,
+        ]);
+        JobApplication::factory()->accepted()->create([
+            'student_profile_id' => $hired->id,
+            'job_listing_id' => $placement->id,
+            'offer_starts_on' => now()->subDay()->toDateString(),
+        ]);
+
+        $stranger = StudentProfile::factory()->completed()->create([
+            'phone' => '555-STRANGER',
+        ]);
+
+        Livewire::actingAs($employer->user)
+            ->test(CandidateShow::class, ['profile' => $applicant])
+            ->assertSee('Gregory Tremblay')
+            ->assertSee('Casa College')
+            ->assertSee('Weekend analyst')
+            ->assertSee('Email, phone, and address stay hidden until you hire this student.')
+            ->assertDontSee('555-HIDE-ME')
+            ->assertDontSee('Secret Lane 9')
+            ->assertDontSee('gregory.hide@example.test')
+            ->assertDontSee('SECRET-PASSPORT');
+
+        Livewire::actingAs($employer->user)
+            ->test(CandidateShow::class, ['profile' => $hired])
+            ->assertSee('555-SHOW-ME')
+            ->assertSee('Hired Street 2')
+            ->assertSee('marianne.show@example.test')
+            ->assertDontSee('HIRED-PASSPORT');
+
+        Livewire::actingAs($employer->user)
+            ->test(CandidateShow::class, ['profile' => $stranger])
             ->assertStatus(404);
     }
 }

@@ -10,6 +10,7 @@ use App\Livewire\Admin\Overview as AdminOverview;
 use App\Livewire\Admin\Students as AdminStudents;
 use App\Livewire\Employer\Applicants as EmployerApplicants;
 use App\Livewire\Employer\Candidates as EmployerCandidates;
+use App\Livewire\Employer\CandidateShow as EmployerCandidateShow;
 use App\Livewire\Employer\Institutes as EmployerInstitutes;
 use App\Livewire\Employer\InstituteShow as EmployerInstituteShow;
 use App\Livewire\Employer\JobForm as EmployerJobForm;
@@ -82,6 +83,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
         Route::middleware(['employer.approved'])->group(function () {
             Route::livewire('/candidates', EmployerCandidates::class)->name('candidates');
+            Route::livewire('/candidates/{profile}', EmployerCandidateShow::class)->name('candidates.show');
             Route::livewire('/jobs', EmployerJobs::class)->name('jobs');
             Route::livewire('/jobs/create', EmployerJobForm::class)->name('jobs.create');
             Route::livewire('/jobs/{hash}/edit', EmployerJobForm::class)->name('jobs.edit');
