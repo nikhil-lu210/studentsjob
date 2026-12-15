@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\ApplicationStatus;
+use App\Enums\EmployerInstitutionStatus;
 use App\Enums\EmploymentType;
 use App\Enums\Role;
 use App\Enums\JobListingLifecycleStatus;
@@ -203,8 +204,8 @@ class JobListing extends Model
     }
 
     /**
-     * Employer posts are open to every student. Career Office posts are only
-     * visible to students of the institution that created them.
+     * Career Office posts stay with the institution that created them.
+     * An employer's own posts are visible only to students of a partner institution.
      *
      * @param  Builder<JobListing>  $query
      * @return Builder<JobListing>
@@ -212,11 +213,23 @@ class JobListing extends Model
     public function scopeVisibleToStudentInstitution(Builder $query, ?int $institutionId): Builder
     {
         return $query->where(function (Builder $inner) use ($institutionId): void {
-            $inner->whereNull('posted_by_institution_id');
+            $inner->where(function (Builder $unassigned) {
+                $unassigned->whereNull('employer_id')->whereNull('posted_by_institution_id');
+            });
 
-            if ($institutionId !== null) {
-                $inner->orWhere('posted_by_institution_id', $institutionId);
+            if ($institutionId === null) {
+                return;
             }
+
+            $inner->orWhere('posted_by_institution_id', $institutionId)
+                ->orWhere(function (Builder $partner) use ($institutionId): void {
+                    $partner->whereNotNull('employer_id')
+                        ->whereNull('posted_by_institution_id')
+                        ->whereHas('employer.collaborations', function ($collaboration) use ($institutionId): void {
+                            $collaboration->where('institution_id', $institutionId)
+                                ->where('status', EmployerInstitutionStatus::Accepted);
+                        });
+                });
         });
     }
 

@@ -64,11 +64,18 @@ class JobApplicationSeeder extends Seeder
         foreach ($jobs as $jobIndex => $job) {
             $pool = $students
                 ->filter(function (StudentProfile $student) use ($job): bool {
-                    if ($job->posted_by_institution_id === null) {
+                    if ($job->posted_by_institution_id !== null) {
+                        return (int) $student->institution_id === (int) $job->posted_by_institution_id;
+                    }
+
+                    if ($job->employer_id === null) {
                         return true;
                     }
 
-                    return (int) $student->institution_id === (int) $job->posted_by_institution_id;
+                    return $job->employer?->collaborations()
+                        ->where('institution_id', $student->institution_id)
+                        ->where('status', \App\Enums\EmployerInstitutionStatus::Accepted)
+                        ->exists() ?? false;
                 })
                 ->values();
 

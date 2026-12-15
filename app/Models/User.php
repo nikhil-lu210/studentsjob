@@ -77,6 +77,11 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail, Pas
         return $this->hasOne(Employer::class);
     }
 
+    public function campusId(): ?int
+    {
+        return $this->studentProfile?->institution_id ?? $this->institution_id;
+    }
+
     public function institution(): BelongsTo
     {
         return $this->belongsTo(Institution::class);

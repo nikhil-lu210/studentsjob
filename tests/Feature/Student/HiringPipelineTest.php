@@ -9,12 +9,14 @@ use App\Actions\Student\AcceptOffer;
 use App\Actions\Student\ApplyToJob;
 use App\Actions\Student\WithdrawApplication;
 use App\Enums\ApplicationStatus;
+use App\Enums\EmployerInstitutionStatus;
 use App\Enums\EmploymentType;
 use App\Enums\Role;
 use App\Models\AcademicPeriod;
 use App\Models\AcademicTerm;
 use App\Models\ComplianceDecision;
 use App\Models\Employer;
+use App\Models\EmployerInstitution;
 use App\Models\Institution;
 use App\Models\JobApplication;
 use App\Models\JobListing;
@@ -98,6 +100,9 @@ class HiringPipelineTest extends TestCase
         $employerA = Employer::factory()->approved()->create();
         $employerB = Employer::factory()->approved()->create();
         $employerC = Employer::factory()->approved()->create();
+        $this->partner($student, $employerA);
+        $this->partner($student, $employerB);
+        $this->partner($student, $employerC);
 
         $listingA = JobListing::factory()->published()->create([
             'employer_id' => $employerA->id,
@@ -145,6 +150,8 @@ class HiringPipelineTest extends TestCase
         $sector = Sector::query()->orderBy('id')->first();
         $employerA = Employer::factory()->approved()->create();
         $employerB = Employer::factory()->approved()->create();
+        $this->partner($student, $employerA);
+        $this->partner($student, $employerB);
 
         $listingA = JobListing::factory()->published()->create([
             'employer_id' => $employerA->id,
@@ -179,6 +186,7 @@ class HiringPipelineTest extends TestCase
         $student = $this->complianceReadyStudent();
         $sector = Sector::query()->orderBy('id')->first();
         $employer = Employer::factory()->approved()->create();
+        $this->partner($student, $employer);
         $listing = JobListing::factory()->published()->create([
             'employer_id' => $employer->id,
             'sector_id' => $sector->id,
@@ -249,6 +257,7 @@ class HiringPipelineTest extends TestCase
         $user = $this->complianceReadyStudent();
         $sector = Sector::query()->orderBy('id')->first();
         $employer = Employer::factory()->approved()->create();
+        $this->partner($user, $employer);
         $listing = JobListing::factory()->published()->create([
             'employer_id' => $employer->id,
             'company_name' => $employer->company_name,
@@ -296,6 +305,14 @@ class HiringPipelineTest extends TestCase
         ]);
 
         return $user->fresh(['studentProfile']);
+    }
+
+    protected function partner(User $student, Employer $employer): void
+    {
+        EmployerInstitution::factory()->accepted()->create([
+            'employer_id' => $employer->id,
+            'institution_id' => $student->studentProfile->institution_id,
+        ]);
     }
 
     protected function applyOfferAccept(User $student, JobListing $listing, User $employerUser, int $hours): JobApplication

@@ -38,6 +38,11 @@ class Institution extends Model
         return $this->hasMany(EmployerInstitution::class);
     }
 
+    public function students(): HasMany
+    {
+        return $this->hasMany(StudentProfile::class);
+    }
+
     public function degreeTypes(): HasMany
     {
         return $this->hasMany(DegreeType::class);

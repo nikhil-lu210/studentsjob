@@ -86,7 +86,7 @@ class Jobs extends Component
     {
         $base = JobListing::query()
             ->openToStudents()
-            ->visibleToStudentInstitution(Auth::user()?->institution_id)
+            ->visibleToStudentInstitution(Auth::user()?->campusId())
             ->withinWorkAllowance(Auth::user());
 
         $sectors = Sector::query()

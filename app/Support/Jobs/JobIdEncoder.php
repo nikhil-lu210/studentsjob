@@ -43,7 +43,7 @@ class JobIdEncoder
 
         return JobListing::query()
             ->openToStudents()
-            ->visibleToStudentInstitution(Auth::user()?->institution_id)
+            ->visibleToStudentInstitution(Auth::user()?->campusId())
             ->withinWorkAllowance(Auth::user())
             ->with('sector')
             ->find($id);
@@ -71,7 +71,7 @@ class JobIdEncoder
 
         $listing = JobListing::query()
             ->published()
-            ->visibleToStudentInstitution(Auth::user()?->institution_id)
+            ->visibleToStudentInstitution(Auth::user()?->campusId())
             ->where(function ($query) use ($today): void {
                 $query->whereNull('ends_on')->orWhereDate('ends_on', '>=', $today);
             })

@@ -38,6 +38,16 @@ class ApplyToJob
             throw new AuthorizationException(__('This role isn’t open for student applications right now.'));
         }
 
+        $institutionId = $user->studentProfile?->institution_id ?? $user->institution_id;
+        $visibleToCampus = JobListing::query()
+            ->whereKey($listing->id)
+            ->visibleToStudentInstitution($institutionId)
+            ->exists();
+
+        if (! $visibleToCampus) {
+            throw new AuthorizationException(__('This employer is not a partner of your institution.'));
+        }
+
         $allowanceDenial = $this->workAllowance->denialReason($user, $listing);
 
         if ($allowanceDenial !== null) {

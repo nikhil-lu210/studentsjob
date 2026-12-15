@@ -137,11 +137,11 @@ class PortalNav
                 ],
                 [
                     'key' => 'institutes',
-                    'label' => 'Institutes & KYB',
+                    'label' => 'Institutes',
                     'route' => 'employer.institutes',
                     'children' => [
-                        ['key' => 'institutes', 'label' => 'Partner Universities', 'route' => 'employer.institutes'],
-                        ['key' => 'institutes-kyb', 'label' => 'KYB & Sponsor Vault', 'route' => 'employer.institutes', 'query' => ['section' => 'kyb']],
+                        ['key' => 'institutes', 'label' => 'All Institutes', 'route' => 'employer.institutes'],
+                        ['key' => 'institutes-collaborate', 'label' => 'Collaborate New', 'route' => 'employer.institutes.collaborate'],
                     ],
                 ],
                 ['key' => 'office', 'label' => 'Career Office Desk', 'route' => 'employer.office'],
