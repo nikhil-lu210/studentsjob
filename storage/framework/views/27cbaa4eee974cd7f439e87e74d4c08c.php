@@ -265,7 +265,7 @@
 <?php endif; ?>
 <?php $component->withAttributes(['tone' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($job->sponsorship_offered ? 'ink' : 'subtle')]); ?>
 <?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::processComponentKey($component); ?>
-<?php echo e(strtoupper($job->employment_type->label())); ?> <?php echo $__env->renderComponent(); ?>
+<?php echo e(strtoupper($job->roleKindLabel())); ?> <?php echo $__env->renderComponent(); ?>
 <?php endif; ?>
 <?php if (isset($__attributesOriginalab7baa01105b3dfe1e0cf1dfc58879b4)): ?>
 <?php $attributes = $__attributesOriginalab7baa01105b3dfe1e0cf1dfc58879b4; ?>
@@ -275,7 +275,7 @@
 <?php $component = $__componentOriginalab7baa01105b3dfe1e0cf1dfc58879b4; ?>
 <?php unset($__componentOriginalab7baa01105b3dfe1e0cf1dfc58879b4); ?>
 <?php endif; ?>
-                                    <span class="font-mono text-[11px] text-muted"><?php echo e($job->scheduled_hours_per_week); ?>h / week</span>
+                                    <span class="font-mono text-[11px] text-muted"><?php echo e(__(':hours hrs/wk', ['hours' => $job->scheduled_hours_per_week])); ?></span>
                                 </div>
                                 <h3 class="text-base font-semibold text-ink"><?php echo e($job->title); ?></h3>
                                 <p class="text-xs text-muted"><?php echo e($job->company_name); ?> • <?php echo e($job->location); ?></p>

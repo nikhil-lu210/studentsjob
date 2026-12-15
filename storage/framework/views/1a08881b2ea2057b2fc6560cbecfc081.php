@@ -618,14 +618,14 @@
 <?php endif; ?>
                                 <?php if (isset($component)) { $__componentOriginalad8900b65d3b5b6fd7d8578b1465735c = $component; } ?>
 <?php if (isset($attributes)) { $__attributesOriginalad8900b65d3b5b6fd7d8578b1465735c = $attributes; } ?>
-<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.ui.data-table-action','data' => ['wire:click' => 'deleteRoutine('.e($row->id).')','wire:confirm' => ''.e(__('Delete this class routine? This cannot be undone.')).'']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.ui.data-table-action','data' => ['wire:click' => 'deleteRoutine('.e($row->id).')']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
 <?php $component->withName('ui.data-table-action'); ?>
 <?php if ($component->shouldRender()): ?>
 <?php $__env->startComponent($component->resolveView(), $component->data()); ?>
 <?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
 <?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
 <?php endif; ?>
-<?php $component->withAttributes(['wire:click' => 'deleteRoutine('.e($row->id).')','wire:confirm' => ''.e(__('Delete this class routine? This cannot be undone.')).'']); ?>
+<?php $component->withAttributes(['wire:click' => 'deleteRoutine('.e($row->id).')']); ?>
 <?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::processComponentKey($component); ?>
 <?php echo e(__('Delete')); ?> <?php echo $__env->renderComponent(); ?>
 <?php endif; ?>

@@ -547,7 +547,6 @@
                     <button
                         type="button"
                         wire:click="suspend(<?php echo e($selected->id); ?>)"
-                        wire:confirm="<?php echo e(__('Suspend this employer and unpublish their listings?')); ?>"
                         class="w-full rounded-xl bg-ink px-4 py-2.5 font-mono text-xs text-paper"
                     >
                         <?php echo e(__('Suspend employer')); ?>

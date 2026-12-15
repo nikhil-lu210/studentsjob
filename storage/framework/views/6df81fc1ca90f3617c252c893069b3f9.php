@@ -64,11 +64,13 @@
             </a>
         </div>
 
-        <div class="flex flex-col gap-5 px-5 py-5 sm:flex-row sm:items-start sm:justify-between sm:px-6">
-            <div class="min-w-0 space-y-2">
-                <div class="flex flex-wrap items-center gap-2">
+        <div class="space-y-5 px-5 py-5 sm:px-6">
+            <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+            <div class="min-w-0 space-y-3">
+                <div class="space-y-2">
                     <h1 class="text-2xl font-semibold tracking-tight text-ink"><?php echo e($profile->user?->name); ?></h1>
-                    <?php if (isset($component)) { $__componentOriginalab7baa01105b3dfe1e0cf1dfc58879b4 = $component; } ?>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <?php if (isset($component)) { $__componentOriginalab7baa01105b3dfe1e0cf1dfc58879b4 = $component; } ?>
 <?php if (isset($attributes)) { $__attributesOriginalab7baa01105b3dfe1e0cf1dfc58879b4 = $attributes; } ?>
 <?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.ui.badge','data' => ['tone' => 'subtle']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
 <?php $component->withName('ui.badge'); ?>
@@ -89,7 +91,7 @@
 <?php $component = $__componentOriginalab7baa01105b3dfe1e0cf1dfc58879b4; ?>
 <?php unset($__componentOriginalab7baa01105b3dfe1e0cf1dfc58879b4); ?>
 <?php endif; ?>
-                    <?php if (isset($component)) { $__componentOriginalab7baa01105b3dfe1e0cf1dfc58879b4 = $component; } ?>
+                        <?php if (isset($component)) { $__componentOriginalab7baa01105b3dfe1e0cf1dfc58879b4 = $component; } ?>
 <?php if (isset($attributes)) { $__attributesOriginalab7baa01105b3dfe1e0cf1dfc58879b4 = $attributes; } ?>
 <?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.ui.badge','data' => ['tone' => $docsTone]] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
 <?php $component->withName('ui.badge'); ?>
@@ -110,46 +112,39 @@
 <?php $component = $__componentOriginalab7baa01105b3dfe1e0cf1dfc58879b4; ?>
 <?php unset($__componentOriginalab7baa01105b3dfe1e0cf1dfc58879b4); ?>
 <?php endif; ?>
+                    </div>
                 </div>
-                <dl class="grid gap-3 pt-2 text-sm sm:grid-cols-3">
-                    <div>
-                        <dt class="font-mono text-[10px] uppercase tracking-wider text-muted"><?php echo e(__('Email')); ?></dt>
-                        <dd class="mt-0.5 text-ink"><?php echo e($profile->user?->email); ?></dd>
-                    </div>
-                    <div>
-                        <dt class="font-mono text-[10px] uppercase tracking-wider text-muted"><?php echo e(__('Student ID')); ?></dt>
-                        <dd class="mt-0.5 font-mono text-ink"><?php echo e($profile->student_id ?: '—'); ?></dd>
-                    </div>
-                    <div>
-                        <dt class="font-mono text-[10px] uppercase tracking-wider text-muted"><?php echo e(__('Status')); ?></dt>
-                        <dd class="mt-0.5 text-ink"><?php echo e($statusLabel); ?></dd>
-                    </div>
-                </dl>
-                <p class="text-sm text-ink">
-                    <?php echo e(trim(($profile->degreeType?->name ? $profile->degreeType->name.' · ' : '').($profile->program?->name ?? '')) ?: '—'); ?>
-
-                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($semesterLabel): ?>
-                        <span class="text-muted"> · <?php echo e($semesterLabel); ?></span>
+                <?php
+                    $programme = trim(($profile->degreeType?->name ? $profile->degreeType->name.' · ' : '').($profile->program?->name ?? ''));
+                    $contextParts = [];
+                    if ($semesterLabel && ! ($isAlumni && $semesterLabel === __('Alumni'))) {
+                        $contextParts[] = $semesterLabel;
+                    }
+                    if ($profile->academicSession) {
+                        $contextParts[] = trim($profile->academicSession->name.' '.$profile->start_year);
+                    }
+                ?>
+                <div class="space-y-1">
+                    <p class="text-sm font-medium text-ink"><?php echo e($programme !== '' ? $programme : '—'); ?></p>
+                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($contextParts !== []): ?>
+                        <p class="text-sm text-muted"><?php echo e(implode(' · ', $contextParts)); ?></p>
                     <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
-                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($profile->academicSession): ?>
-                        <span class="text-muted"> · <?php echo e($profile->academicSession->name); ?> <?php echo e($profile->start_year); ?></span>
-                    <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
-                </p>
+                </div>
             </div>
 
-            <div class="flex shrink-0 flex-wrap gap-2">
+            <div class="flex shrink-0 flex-wrap items-center gap-2 self-start">
                 <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($editing): ?>
-                    <button type="button" wire:click="cancelEditing" class="inline-flex items-center justify-center rounded-lg border border-hairline bg-paper px-3.5 py-2 font-mono text-[11px] hover:border-ink">
+                    <button type="button" wire:click="cancelEditing" class="inline-flex h-9 items-center justify-center rounded-lg border border-hairline bg-paper px-3.5 text-sm font-medium text-ink hover:border-ink">
                         <?php echo e(__('Cancel edit')); ?>
 
                     </button>
                 <?php else: ?>
-                    <button type="button" wire:click="startEditing" class="inline-flex items-center justify-center rounded-lg bg-ink px-3.5 py-2 font-mono text-[11px] text-paper hover:opacity-90">
+                    <button type="button" wire:click="startEditing" class="inline-flex h-9 items-center justify-center rounded-lg bg-ink px-3.5 text-sm font-medium text-paper hover:opacity-90">
                         <?php echo e(__('Edit student')); ?>
 
                     </button>
                 <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
-                <button type="button" wire:click="openDeleteModal" class="inline-flex items-center justify-center rounded-lg border border-hairline bg-paper px-3.5 py-2 font-mono text-[11px] text-red-700 hover:border-red-700">
+                <button type="button" wire:click="openDeleteModal" class="inline-flex h-9 items-center justify-center rounded-lg border border-hairline bg-paper px-3.5 text-sm font-medium text-red-700 hover:border-red-700">
                     <?php echo e(__('Delete student')); ?>
 
                 </button>
@@ -157,7 +152,7 @@
                     <a
                         href="<?php echo e(route('institute.approvals.students')); ?>"
                         wire:navigate
-                        class="inline-flex items-center justify-center rounded-lg border border-hairline bg-paper px-3.5 py-2 font-mono text-[11px] hover:border-ink"
+                        class="inline-flex h-9 items-center justify-center rounded-lg border border-hairline bg-paper px-3.5 text-sm font-medium text-ink hover:border-ink"
                     >
                         <?php echo e(__('Approvals queue')); ?>
 
@@ -167,7 +162,7 @@
                     <button
                         type="button"
                         wire:click="openApproveModal"
-                        class="inline-flex items-center justify-center rounded-lg bg-ink px-3.5 py-2 font-mono text-[11px] text-paper hover:opacity-90"
+                        class="inline-flex h-9 items-center justify-center rounded-lg bg-ink px-3.5 text-sm font-medium text-paper hover:opacity-90"
                     >
                         <?php echo e(__('Approve')); ?>
 
@@ -177,13 +172,35 @@
                     <button
                         type="button"
                         wire:click="openRejectModal"
-                        class="inline-flex items-center justify-center rounded-lg border border-hairline bg-paper px-3.5 py-2 font-mono text-[11px] hover:border-ink"
+                        class="inline-flex h-9 items-center justify-center rounded-lg border border-hairline bg-paper px-3.5 text-sm font-medium text-ink hover:border-ink"
                     >
                         <?php echo e($docs === DocumentsStatus::Approved ? __('Revoke') : __('Reject')); ?>
 
                     </button>
                 <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
             </div>
+            </div>
+
+            <dl class="grid gap-x-8 gap-y-4 border-t border-hairline pt-5 text-sm sm:grid-cols-3">
+                <div class="min-w-0">
+                    <dt class="font-mono text-[10px] uppercase tracking-wider text-muted"><?php echo e(__('Email')); ?></dt>
+                    <dd class="mt-1.5 truncate text-ink">
+                        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($profile->user?->email): ?>
+                            <a href="mailto:<?php echo e($profile->user->email); ?>" class="underline decoration-transparent underline-offset-4 hover:decoration-ink"><?php echo e($profile->user->email); ?></a>
+                        <?php else: ?>
+                            —
+                        <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+                    </dd>
+                </div>
+                <div class="min-w-0">
+                    <dt class="font-mono text-[10px] uppercase tracking-wider text-muted"><?php echo e(__('Student ID')); ?></dt>
+                    <dd class="mt-1.5 font-mono text-ink"><?php echo e($profile->student_id ?: '—'); ?></dd>
+                </div>
+                <div class="min-w-0">
+                    <dt class="font-mono text-[10px] uppercase tracking-wider text-muted"><?php echo e(__('Status')); ?></dt>
+                    <dd class="mt-1.5 text-ink"><?php echo e($statusLabel); ?></dd>
+                </div>
+            </dl>
         </div>
 
         <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($docs === DocumentsStatus::Rejected && filled($profile->documents_rejection_reason)): ?>

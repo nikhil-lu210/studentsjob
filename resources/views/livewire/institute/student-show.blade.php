@@ -62,56 +62,52 @@
             </a>
         </div>
 
-        <div class="flex flex-col gap-5 px-5 py-5 sm:flex-row sm:items-start sm:justify-between sm:px-6">
-            <div class="min-w-0 space-y-2">
-                <div class="flex flex-wrap items-center gap-2">
+        <div class="space-y-5 px-5 py-5 sm:px-6">
+            <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+            <div class="min-w-0 space-y-3">
+                <div class="space-y-2">
                     <h1 class="text-2xl font-semibold tracking-tight text-ink">{{ $profile->user?->name }}</h1>
-                    <x-ui.badge tone="subtle">{{ $isAlumni ? __('Alumni') : __('Student') }}</x-ui.badge>
-                    <x-ui.badge :tone="$docsTone">{{ $docsLabel }}</x-ui.badge>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <x-ui.badge tone="subtle">{{ $isAlumni ? __('Alumni') : __('Student') }}</x-ui.badge>
+                        <x-ui.badge :tone="$docsTone">{{ $docsLabel }}</x-ui.badge>
+                    </div>
                 </div>
-                <dl class="grid gap-3 pt-2 text-sm sm:grid-cols-3">
-                    <div>
-                        <dt class="font-mono text-[10px] uppercase tracking-wider text-muted">{{ __('Email') }}</dt>
-                        <dd class="mt-0.5 text-ink">{{ $profile->user?->email }}</dd>
-                    </div>
-                    <div>
-                        <dt class="font-mono text-[10px] uppercase tracking-wider text-muted">{{ __('Student ID') }}</dt>
-                        <dd class="mt-0.5 font-mono text-ink">{{ $profile->student_id ?: '—' }}</dd>
-                    </div>
-                    <div>
-                        <dt class="font-mono text-[10px] uppercase tracking-wider text-muted">{{ __('Status') }}</dt>
-                        <dd class="mt-0.5 text-ink">{{ $statusLabel }}</dd>
-                    </div>
-                </dl>
-                <p class="text-sm text-ink">
-                    {{ trim(($profile->degreeType?->name ? $profile->degreeType->name.' · ' : '').($profile->program?->name ?? '')) ?: '—' }}
-                    @if ($semesterLabel)
-                        <span class="text-muted"> · {{ $semesterLabel }}</span>
+                @php
+                    $programme = trim(($profile->degreeType?->name ? $profile->degreeType->name.' · ' : '').($profile->program?->name ?? ''));
+                    $contextParts = [];
+                    if ($semesterLabel && ! ($isAlumni && $semesterLabel === __('Alumni'))) {
+                        $contextParts[] = $semesterLabel;
+                    }
+                    if ($profile->academicSession) {
+                        $contextParts[] = trim($profile->academicSession->name.' '.$profile->start_year);
+                    }
+                @endphp
+                <div class="space-y-1">
+                    <p class="text-sm font-medium text-ink">{{ $programme !== '' ? $programme : '—' }}</p>
+                    @if ($contextParts !== [])
+                        <p class="text-sm text-muted">{{ implode(' · ', $contextParts) }}</p>
                     @endif
-                    @if ($profile->academicSession)
-                        <span class="text-muted"> · {{ $profile->academicSession->name }} {{ $profile->start_year }}</span>
-                    @endif
-                </p>
+                </div>
             </div>
 
-            <div class="flex shrink-0 flex-wrap gap-2">
+            <div class="flex shrink-0 flex-wrap items-center gap-2 self-start">
                 @if ($editing)
-                    <button type="button" wire:click="cancelEditing" class="inline-flex items-center justify-center rounded-lg border border-hairline bg-paper px-3.5 py-2 font-mono text-[11px] hover:border-ink">
+                    <button type="button" wire:click="cancelEditing" class="inline-flex h-9 items-center justify-center rounded-lg border border-hairline bg-paper px-3.5 text-sm font-medium text-ink hover:border-ink">
                         {{ __('Cancel edit') }}
                     </button>
                 @else
-                    <button type="button" wire:click="startEditing" class="inline-flex items-center justify-center rounded-lg bg-ink px-3.5 py-2 font-mono text-[11px] text-paper hover:opacity-90">
+                    <button type="button" wire:click="startEditing" class="inline-flex h-9 items-center justify-center rounded-lg bg-ink px-3.5 text-sm font-medium text-paper hover:opacity-90">
                         {{ __('Edit student') }}
                     </button>
                 @endif
-                <button type="button" wire:click="openDeleteModal" class="inline-flex items-center justify-center rounded-lg border border-hairline bg-paper px-3.5 py-2 font-mono text-[11px] text-red-700 hover:border-red-700">
+                <button type="button" wire:click="openDeleteModal" class="inline-flex h-9 items-center justify-center rounded-lg border border-hairline bg-paper px-3.5 text-sm font-medium text-red-700 hover:border-red-700">
                     {{ __('Delete student') }}
                 </button>
                 @if ($isPending)
                     <a
                         href="{{ route('institute.approvals.students') }}"
                         wire:navigate
-                        class="inline-flex items-center justify-center rounded-lg border border-hairline bg-paper px-3.5 py-2 font-mono text-[11px] hover:border-ink"
+                        class="inline-flex h-9 items-center justify-center rounded-lg border border-hairline bg-paper px-3.5 text-sm font-medium text-ink hover:border-ink"
                     >
                         {{ __('Approvals queue') }}
                     </a>
@@ -120,7 +116,7 @@
                     <button
                         type="button"
                         wire:click="openApproveModal"
-                        class="inline-flex items-center justify-center rounded-lg bg-ink px-3.5 py-2 font-mono text-[11px] text-paper hover:opacity-90"
+                        class="inline-flex h-9 items-center justify-center rounded-lg bg-ink px-3.5 text-sm font-medium text-paper hover:opacity-90"
                     >
                         {{ __('Approve') }}
                     </button>
@@ -129,12 +125,34 @@
                     <button
                         type="button"
                         wire:click="openRejectModal"
-                        class="inline-flex items-center justify-center rounded-lg border border-hairline bg-paper px-3.5 py-2 font-mono text-[11px] hover:border-ink"
+                        class="inline-flex h-9 items-center justify-center rounded-lg border border-hairline bg-paper px-3.5 text-sm font-medium text-ink hover:border-ink"
                     >
                         {{ $docs === DocumentsStatus::Approved ? __('Revoke') : __('Reject') }}
                     </button>
                 @endif
             </div>
+            </div>
+
+            <dl class="grid gap-x-8 gap-y-4 border-t border-hairline pt-5 text-sm sm:grid-cols-3">
+                <div class="min-w-0">
+                    <dt class="font-mono text-[10px] uppercase tracking-wider text-muted">{{ __('Email') }}</dt>
+                    <dd class="mt-1.5 truncate text-ink">
+                        @if ($profile->user?->email)
+                            <a href="mailto:{{ $profile->user->email }}" class="underline decoration-transparent underline-offset-4 hover:decoration-ink">{{ $profile->user->email }}</a>
+                        @else
+                            —
+                        @endif
+                    </dd>
+                </div>
+                <div class="min-w-0">
+                    <dt class="font-mono text-[10px] uppercase tracking-wider text-muted">{{ __('Student ID') }}</dt>
+                    <dd class="mt-1.5 font-mono text-ink">{{ $profile->student_id ?: '—' }}</dd>
+                </div>
+                <div class="min-w-0">
+                    <dt class="font-mono text-[10px] uppercase tracking-wider text-muted">{{ __('Status') }}</dt>
+                    <dd class="mt-1.5 text-ink">{{ $statusLabel }}</dd>
+                </div>
+            </dl>
         </div>
 
         @if ($docs === DocumentsStatus::Rejected && filled($profile->documents_rejection_reason))

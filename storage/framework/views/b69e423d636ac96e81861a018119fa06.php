@@ -74,7 +74,7 @@
                             </div>
                             <div class="flex gap-3 font-mono text-[11px]">
                                 <button type="button" wire:click="editSession(<?php echo e($session->id); ?>)" class="text-ink underline decoration-hairline underline-offset-2 hover:decoration-ink"><?php echo e(__('Edit')); ?></button>
-                                <button type="button" wire:click="deleteSession(<?php echo e($session->id); ?>)" wire:confirm="<?php echo e(__('Delete this session?')); ?>" class="text-muted hover:text-ink"><?php echo e(__('Delete')); ?></button>
+                                <button type="button" wire:click="deleteSession(<?php echo e($session->id); ?>)" class="text-muted hover:text-ink"><?php echo e(__('Delete')); ?></button>
                             </div>
                         </li>
                     <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::endLoop(); ?><?php endif; ?><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::closeLoop(); ?><?php endif; ?>
