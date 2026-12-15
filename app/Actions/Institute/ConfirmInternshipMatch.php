@@ -24,7 +24,7 @@ class ConfirmInternshipMatch
             ]);
         }
 
-        return DB::transaction(function () use ($application, $officer): JobApplication {
+        $saved = DB::transaction(function () use ($application, $officer): JobApplication {
             $application->fill([
                 'internship_awaiting_confirmation' => false,
             ]);
@@ -41,5 +41,9 @@ class ConfirmInternshipMatch
 
             return $application->refresh();
         });
+
+        app(\App\Actions\Applications\NotifyApplicationParties::class)->internshipConfirmed($saved);
+
+        return $saved;
     }
 }

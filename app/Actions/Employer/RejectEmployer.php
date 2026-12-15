@@ -6,6 +6,8 @@ use App\Enums\EmployerApprovalStatus;
 use App\Enums\Role;
 use App\Models\Employer;
 use App\Models\User;
+use App\Notifications\PortalNotice;
+use App\Support\Notifications\PortalNotifier;
 use App\Support\Text\PlainTextSanitizer;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -30,7 +32,7 @@ class RejectEmployer
             ]);
         }
 
-        return DB::transaction(function () use ($employer, $actor, $cleanReason): Employer {
+        $saved = DB::transaction(function () use ($employer, $actor, $cleanReason): Employer {
             $wasApproved = $employer->isApproved();
 
             $employer->fill([
@@ -62,6 +64,16 @@ class RejectEmployer
 
             return $employer->refresh();
         });
+
+        $saved->loadMissing('user');
+        app(PortalNotifier::class)->send($saved->user, new PortalNotice(
+            __('Company not approved'),
+            __('Your company was not approved. :reason', ['reason' => $cleanReason]),
+            route('employer.overview', absolute: false),
+            __('Open your account'),
+        ));
+
+        return $saved;
     }
 
     protected function assertActorMayReview(User $actor): void

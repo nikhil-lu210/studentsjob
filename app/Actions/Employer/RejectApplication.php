@@ -2,6 +2,7 @@
 
 namespace App\Actions\Employer;
 
+use App\Actions\Applications\NotifyApplicationParties;
 use App\Enums\ApplicationStatus;
 use App\Models\JobApplication;
 use App\Models\User;
@@ -39,7 +40,7 @@ class RejectApplication
         $extra = $this->sanitizer->clean($extraNote);
         $reason = $extra === '' ? $template : $template.' '.$extra;
 
-        return DB::transaction(function () use ($application, $employerUser, $reason): JobApplication {
+        $saved = DB::transaction(function () use ($application, $employerUser, $reason): JobApplication {
             $application->fill([
                 'status' => ApplicationStatus::Rejected,
                 'rejection_reason' => $reason,
@@ -60,6 +61,10 @@ class RejectApplication
 
             return $application->refresh();
         });
+
+        app(NotifyApplicationParties::class)->rejected($saved, $releasingHire);
+
+        return $saved;
     }
 
     protected function assertOwnsApplication(User $employerUser, JobApplication $application): void

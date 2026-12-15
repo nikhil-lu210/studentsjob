@@ -24,7 +24,7 @@ class DeclineOffer
             ]);
         }
 
-        return DB::transaction(function () use ($application, $user): JobApplication {
+        $saved = DB::transaction(function () use ($application, $user): JobApplication {
             $application->fill([
                 'status' => ApplicationStatus::Declined,
                 'decided_at' => now(),
@@ -39,5 +39,9 @@ class DeclineOffer
 
             return $application->refresh();
         });
+
+        app(\App\Actions\Applications\NotifyApplicationParties::class)->declined($saved);
+
+        return $saved;
     }
 }

@@ -5,6 +5,8 @@ namespace App\Services\Student;
 use App\Enums\DocumentsStatus;
 use App\Models\StudentProfile;
 use App\Models\User;
+use App\Notifications\PortalNotice;
+use App\Support\Notifications\PortalNotifier;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
 
@@ -27,6 +29,14 @@ class StudentDocumentReviewer
                 'student_profile_id' => $profile->id,
             ])
             ->log('Student identity documents approved');
+
+        $profile->loadMissing('user');
+        app(PortalNotifier::class)->send($profile->user, new PortalNotice(
+            __('Documents approved'),
+            __('Your identity documents were approved. You can apply for jobs that match your weekly hours.'),
+            route('student.overview', absolute: false),
+            __('Open your account'),
+        ));
     }
 
     public function reject(User $reviewer, StudentProfile $profile, string $reason): void
@@ -58,5 +68,13 @@ class StudentDocumentReviewer
                 'rejection_reason' => $reason,
             ])
             ->log('Student identity documents rejected');
+
+        $profile->loadMissing('user');
+        app(PortalNotifier::class)->send($profile->user, new PortalNotice(
+            __('Documents need changes'),
+            __('Your identity documents were not approved. :reason Update them and submit again.', ['reason' => $reason]),
+            route('student.overview', absolute: false),
+            __('Open your account'),
+        ));
     }
 }

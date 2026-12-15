@@ -36,7 +36,7 @@ class RejectInternshipMatch
             ]);
         }
 
-        return DB::transaction(function () use ($application, $officer, $clean): JobApplication {
+        $saved = DB::transaction(function () use ($application, $officer, $clean): JobApplication {
             $application->fill([
                 'status' => ApplicationStatus::Rejected,
                 'rejection_reason' => $clean,
@@ -56,5 +56,9 @@ class RejectInternshipMatch
 
             return $application->refresh();
         });
+
+        app(\App\Actions\Applications\NotifyApplicationParties::class)->internshipRejected($saved);
+
+        return $saved;
     }
 }

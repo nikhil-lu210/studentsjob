@@ -7,11 +7,13 @@ use App\Models\Employer;
 use App\Models\Institution;
 use App\Models\User;
 use App\Notifications\StudentPartnerAnnouncement;
-use Illuminate\Support\Facades\Notification;
+use App\Support\Notifications\PortalNotifier;
 use Spatie\Permission\Models\Role as RoleModel;
 
 class NotifyInstitutionStudentsOfPartner
 {
+    public function __construct(protected PortalNotifier $notifier) {}
+
     public function handle(Employer $employer, Institution $institution): void
     {
         $roles = collect([Role::Student->value, Role::Alumni->value])
@@ -32,13 +34,6 @@ class NotifyInstitutionStudentsOfPartner
             return;
         }
 
-        $notice = new StudentPartnerAnnouncement($employer, $institution);
-
-        try {
-            config(['mail.mailers.smtp.timeout' => 3]);
-            Notification::send($students, $notice);
-        } catch (\Throwable $exception) {
-            report($exception);
-        }
+        $this->notifier->send($students, new StudentPartnerAnnouncement($employer, $institution));
     }
 }

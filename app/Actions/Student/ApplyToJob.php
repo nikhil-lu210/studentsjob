@@ -2,7 +2,7 @@
 
 namespace App\Actions\Student;
 
-use App\Actions\Institute\NotifyCareerOfficeOfApplication;
+use App\Actions\Applications\NotifyApplicationParties;
 use App\Enums\ApplicationStatus;
 use App\Enums\ComplianceDecisionContext;
 use App\Models\JobApplication;
@@ -25,7 +25,7 @@ class ApplyToJob
         protected PlainTextSanitizer $sanitizer,
         protected FindValidProgramRoutine $validProgramRoutine,
         protected StudentWorkAllowance $workAllowance,
-        protected NotifyCareerOfficeOfApplication $notifyCareerOffice,
+        protected NotifyApplicationParties $notifyParties,
     ) {}
 
     public function apply(User $user, JobListing $listing, string $note = ''): JobApplication
@@ -129,7 +129,7 @@ class ApplyToJob
                 return $application;
             });
 
-            $this->notifyCareerOffice->handle($application);
+            $this->notifyParties->submitted($application);
 
             return $application;
         } catch (QueryException $exception) {

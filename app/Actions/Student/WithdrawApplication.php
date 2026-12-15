@@ -24,7 +24,7 @@ class WithdrawApplication
             ]);
         }
 
-        return DB::transaction(function () use ($application, $user): JobApplication {
+        $saved = DB::transaction(function () use ($application, $user): JobApplication {
             $application->fill([
                 'status' => ApplicationStatus::Withdrawn,
                 'decided_at' => now(),
@@ -39,5 +39,9 @@ class WithdrawApplication
 
             return $application->refresh();
         });
+
+        app(\App\Actions\Applications\NotifyApplicationParties::class)->withdrawn($saved);
+
+        return $saved;
     }
 }

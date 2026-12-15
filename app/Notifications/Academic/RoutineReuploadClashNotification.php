@@ -19,7 +19,23 @@ class RoutineReuploadClashNotification extends Notification
      */
     public function via(object $notifiable): array
     {
-        return ['mail'];
+        return ['database', 'mail'];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function toArray(object $notifiable): array
+    {
+        $title = $this->application->jobListing?->title ?? __('a job');
+
+        return [
+            'title' => __('Class routine update may affect a job'),
+            'body' => __('An application for “:title” may now clash with the new timetable.', ['title' => $title]),
+            'url' => $notifiable->hasAnyRole(['institute', 'superadmin'])
+                ? route('institute.applications', absolute: false)
+                : route('student.applications', absolute: false),
+        ];
     }
 
     public function toMail(object $notifiable): MailMessage

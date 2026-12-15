@@ -7,8 +7,8 @@ use App\Models\Employer;
 use App\Models\Institution;
 use App\Models\User;
 use App\Notifications\EmployerReported;
+use App\Support\Notifications\PortalNotifier;
 use App\Support\Text\PlainTextSanitizer;
-use Illuminate\Support\Facades\Notification;
 use Illuminate\Validation\ValidationException;
 
 class ReportEmployer
@@ -50,14 +50,6 @@ class ReportEmployer
             return;
         }
 
-        $notice = new EmployerReported($employer, $institution, $cleanReason);
-        Notification::send($admins, $notice);
-
-        try {
-            config(['mail.mailers.smtp.timeout' => 3]);
-            Notification::sendNow($admins, $notice, ['mail']);
-        } catch (\Throwable $exception) {
-            report($exception);
-        }
+        app(PortalNotifier::class)->send($admins, new EmployerReported($employer, $institution, $cleanReason));
     }
 }

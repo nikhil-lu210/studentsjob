@@ -5,10 +5,12 @@ namespace App\Actions\Employer;
 use App\Models\Employer;
 use App\Models\Institution;
 use App\Notifications\EmployerCollaborationNotice;
-use Illuminate\Support\Facades\Notification;
+use App\Support\Notifications\PortalNotifier;
 
 class NotifyEmployerOfCollaboration
 {
+    public function __construct(protected PortalNotifier $notifier) {}
+
     public function requestSent(Employer $employer, Institution $institution): void
     {
         $this->send(
@@ -74,14 +76,6 @@ class NotifyEmployerOfCollaboration
             return;
         }
 
-        $notice = new EmployerCollaborationNotice($title, $body);
-        Notification::send($user, $notice);
-
-        try {
-            config(['mail.mailers.smtp.timeout' => 3]);
-            Notification::sendNow($user, $notice, ['mail']);
-        } catch (\Throwable $exception) {
-            report($exception);
-        }
+        $this->notifier->send($user, new EmployerCollaborationNotice($title, $body));
     }
 }

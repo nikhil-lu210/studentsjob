@@ -2,6 +2,7 @@
 
 namespace App\Actions\Employer;
 
+use App\Actions\Applications\NotifyApplicationParties;
 use App\Actions\Student\EvaluateListingCompliance;
 use App\Enums\ApplicationStatus;
 use App\Enums\ComplianceDecisionContext;
@@ -71,7 +72,7 @@ class MakeOffer
             ]);
         }
 
-        return DB::transaction(function () use ($employerUser, $application, $listing, $student, $offeredHours, $startsOn): JobApplication {
+        $saved = DB::transaction(function () use ($employerUser, $application, $listing, $student, $offeredHours, $startsOn): JobApplication {
             StudentProfile::query()->whereKey($student->id)->lockForUpdate()->first();
 
             $compliance = $this->evaluateCompliance->handle(
@@ -110,6 +111,10 @@ class MakeOffer
 
             return $application->refresh();
         });
+
+        app(NotifyApplicationParties::class)->offered($saved);
+
+        return $saved;
     }
 
     protected function assertOwnsApplication(User $employerUser, JobApplication $application): void

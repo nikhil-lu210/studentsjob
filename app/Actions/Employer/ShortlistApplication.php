@@ -2,6 +2,7 @@
 
 namespace App\Actions\Employer;
 
+use App\Actions\Applications\NotifyApplicationParties;
 use App\Enums\ApplicationStatus;
 use App\Models\JobApplication;
 use App\Models\User;
@@ -21,7 +22,7 @@ class ShortlistApplication
             ]);
         }
 
-        return DB::transaction(function () use ($application, $employerUser): JobApplication {
+        $saved = DB::transaction(function () use ($application, $employerUser): JobApplication {
             $application->fill([
                 'status' => ApplicationStatus::Shortlisted,
                 'viewed_at' => $application->viewed_at ?? now(),
@@ -36,6 +37,10 @@ class ShortlistApplication
 
             return $application->refresh();
         });
+
+        app(NotifyApplicationParties::class)->shortlisted($saved);
+
+        return $saved;
     }
 
     protected function assertOwnsApplication(User $employerUser, JobApplication $application): void

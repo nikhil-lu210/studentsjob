@@ -6,6 +6,8 @@ use App\Enums\EmployerApprovalStatus;
 use App\Enums\Role;
 use App\Models\Employer;
 use App\Models\User;
+use App\Notifications\PortalNotice;
+use App\Support\Notifications\PortalNotifier;
 use App\Support\Text\PlainTextSanitizer;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -39,7 +41,7 @@ class SuspendEmployer
             ]);
         }
 
-        return DB::transaction(function () use ($employer, $actor, $cleanReason): Employer {
+        $saved = DB::transaction(function () use ($employer, $actor, $cleanReason): Employer {
             $employer->fill([
                 'approval_status' => EmployerApprovalStatus::Suspended,
                 'rejection_reason' => $cleanReason,
@@ -61,5 +63,15 @@ class SuspendEmployer
 
             return $employer->refresh();
         });
+
+        $saved->loadMissing('user');
+        app(PortalNotifier::class)->send($saved->user, new PortalNotice(
+            __('Company suspended'),
+            __('Your company was suspended and live job posts were unpublished. :reason', ['reason' => $cleanReason]),
+            route('employer.overview', absolute: false),
+            __('Open your account'),
+        ));
+
+        return $saved;
     }
 }

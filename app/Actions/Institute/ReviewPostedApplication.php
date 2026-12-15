@@ -65,7 +65,10 @@ class ReviewPostedApplication
             ->withProperties(['status' => ApplicationStatus::Shortlisted->value])
             ->log('application.shortlisted');
 
-        return $application->refresh();
+        $saved = $application->refresh();
+        app(\App\Actions\Applications\NotifyApplicationParties::class)->shortlisted($saved);
+
+        return $saved;
     }
 
     public function reject(User $officer, JobApplication $application, string $templateKey, string $extraNote = ''): JobApplication
@@ -88,8 +91,9 @@ class ReviewPostedApplication
 
         $extra = $this->sanitizer->clean($extraNote);
         $reason = $extra === '' ? $template : $template.' '.$extra;
+        $endedHire = $application->status === ApplicationStatus::Accepted;
 
-        return DB::transaction(function () use ($application, $officer, $reason): JobApplication {
+        $saved = DB::transaction(function () use ($application, $officer, $reason): JobApplication {
             $application->fill([
                 'status' => ApplicationStatus::Rejected,
                 'rejection_reason' => $reason,
@@ -107,6 +111,10 @@ class ReviewPostedApplication
 
             return $application->refresh();
         });
+
+        app(\App\Actions\Applications\NotifyApplicationParties::class)->rejected($saved, $endedHire);
+
+        return $saved;
     }
 
     public function offer(User $officer, JobApplication $application, int $offeredHours, string $startsOn): JobApplication
@@ -146,7 +154,7 @@ class ReviewPostedApplication
             ]);
         }
 
-        return DB::transaction(function () use ($officer, $application, $listing, $student, $offeredHours, $startsOn): JobApplication {
+        $saved = DB::transaction(function () use ($officer, $application, $listing, $student, $offeredHours, $startsOn): JobApplication {
             StudentProfile::query()->whereKey($student->id)->lockForUpdate()->first();
 
             $compliance = $this->evaluateCompliance->handle(
@@ -180,6 +188,10 @@ class ReviewPostedApplication
 
             return $application->refresh();
         });
+
+        app(\App\Actions\Applications\NotifyApplicationParties::class)->offered($saved);
+
+        return $saved;
     }
 
     protected function assertOfficePosted(User $officer, JobApplication $application): void

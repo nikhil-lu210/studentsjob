@@ -9,12 +9,13 @@ use App\Models\EmployerInstitution;
 use App\Models\Institution;
 use App\Models\User;
 use App\Notifications\EmployerCollaborationRequested;
-use Illuminate\Support\Facades\Notification;
+use App\Support\Notifications\PortalNotifier;
 
 class RequestEmployerCollaboration
 {
     public function __construct(
         protected NotifyEmployerOfCollaboration $notifyEmployer,
+        protected PortalNotifier $notifier,
     ) {}
 
     public function handle(Employer $employer, Institution $institution, ?User $actor = null): string
@@ -57,7 +58,7 @@ class RequestEmployerCollaboration
             ->where('institution_id', $institution->id)
             ->get();
 
-        Notification::send($officers, new EmployerCollaborationRequested($employer, $collaboration));
+        $this->notifier->send($officers, new EmployerCollaborationRequested($employer, $collaboration));
         $this->notifyEmployer->requestSent($employer, $institution);
 
         return __('Collaboration request sent to :institution.', ['institution' => $institution->name]);

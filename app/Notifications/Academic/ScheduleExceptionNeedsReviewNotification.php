@@ -17,7 +17,19 @@ class ScheduleExceptionNeedsReviewNotification extends Notification
      */
     public function via(object $notifiable): array
     {
-        return ['mail'];
+        return ['database', 'mail'];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function toArray(object $notifiable): array
+    {
+        return [
+            'title' => __('Schedule exception needs review'),
+            'body' => __('An approved schedule exception no longer matches the official class routine after a re-upload.'),
+            'url' => route('student.applications', absolute: false),
+        ];
     }
 
     public function toMail(object $notifiable): MailMessage

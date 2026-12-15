@@ -40,7 +40,7 @@ class AcceptOffer
 
         $hours = (int) ($application->offered_hours_per_week ?? $listing->scheduled_hours_per_week);
 
-        return DB::transaction(function () use ($user, $profile, $application, $listing, $hours): JobApplication {
+        $saved = DB::transaction(function () use ($user, $profile, $application, $listing, $hours): JobApplication {
             StudentProfile::query()->whereKey($profile->id)->lockForUpdate()->first();
             $lockedListing = $listing->newQuery()->whereKey($listing->id)->lockForUpdate()->first();
             $hired = JobApplication::query()
@@ -89,5 +89,9 @@ class AcceptOffer
 
             return $application->refresh();
         });
+
+        app(\App\Actions\Applications\NotifyApplicationParties::class)->accepted($saved);
+
+        return $saved;
     }
 }

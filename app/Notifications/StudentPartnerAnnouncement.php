@@ -19,7 +19,22 @@ class StudentPartnerAnnouncement extends Notification
      */
     public function via(object $notifiable): array
     {
-        return ['mail'];
+        return ['database'];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function toArray(object $notifiable): array
+    {
+        return [
+            'title' => __(':company is now a partner', ['company' => $this->employer->company_name]),
+            'body' => __(':institution is now collaborating with :company.', [
+                'institution' => $this->institution->name,
+                'company' => $this->employer->company_name,
+            ]),
+            'url' => route('student.jobs', absolute: false),
+        ];
     }
 
     public function toMail(object $notifiable): MailMessage

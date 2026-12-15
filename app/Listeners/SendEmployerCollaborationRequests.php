@@ -7,8 +7,8 @@ use App\Enums\EmployerInstitutionStatus;
 use App\Enums\Role;
 use App\Models\User;
 use App\Notifications\EmployerCollaborationRequested;
+use App\Support\Notifications\PortalNotifier;
 use Illuminate\Auth\Events\Verified;
-use Illuminate\Support\Facades\Notification;
 
 class SendEmployerCollaborationRequests
 {
@@ -34,7 +34,7 @@ class SendEmployerCollaborationRequests
                 ->where('institution_id', $pivot->institution_id)
                 ->get();
 
-            Notification::send($officers, new EmployerCollaborationRequested($employer, $pivot));
+            app(PortalNotifier::class)->send($officers, new EmployerCollaborationRequested($employer, $pivot));
 
             $institution = $pivot->institution;
 
