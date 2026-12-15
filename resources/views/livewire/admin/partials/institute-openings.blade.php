@@ -1,0 +1,58 @@
+<div class="space-y-4">
+    <x-ui.card>
+        <h2 class="text-sm font-semibold text-ink">{{ __('Openings posted by this career office') }}</h2>
+        <div class="mt-4 space-y-3">
+            @php $barTotal = max(1, collect($openingBars)->sum('value')); @endphp
+            @foreach ($openingBars as $item)
+                <div>
+                    <div class="flex items-center justify-between gap-3 text-xs">
+                        <span class="inline-flex items-center gap-2 text-ink">
+                            <span class="inline-block h-2 w-2 rounded-full" style="background: {{ $item['color'] }}"></span>
+                            {{ $item['label'] }}
+                        </span>
+                        <span class="font-mono text-muted">{{ $item['value'] }}</span>
+                    </div>
+                    <div class="mt-1 h-2 overflow-hidden rounded-full bg-subtle">
+                        <div class="h-2 rounded-full" style="width: {{ round($item['value'] / $barTotal * 100) }}%; background: {{ $item['color'] }}"></div>
+                    </div>
+                </div>
+            @endforeach
+        </div>
+    </x-ui.card>
+
+    <x-ui.data-table
+        :paginator="$openings"
+        :search-placeholder="__('Search title or company')"
+        :empty-title="__('No openings yet')"
+        :empty-description="__('Jobs created by this career office will show up here.')"
+    >
+        <x-slot:head>
+            <x-ui.data-table-th width="34%">{{ __('Opening') }}</x-ui.data-table-th>
+            <x-ui.data-table-th width="22%">{{ __('Company') }}</x-ui.data-table-th>
+            <x-ui.data-table-th width="16%">{{ __('Status') }}</x-ui.data-table-th>
+            <x-ui.data-table-th align="right" width="14%">{{ __('Applications') }}</x-ui.data-table-th>
+            <x-ui.data-table-th align="right" width="14%">{{ __('Hired') }}</x-ui.data-table-th>
+        </x-slot:head>
+        <x-slot:body>
+            @foreach ($openings as $opening)
+                <tr class="transition-colors hover:bg-subtle" wire:key="admin-campus-opening-{{ $opening->id }}">
+                    <x-ui.data-table-td>
+                        <p class="text-sm font-medium text-ink">{{ $opening->title }}</p>
+                    </x-ui.data-table-td>
+                    <x-ui.data-table-td>
+                        <span class="text-sm text-ink">{{ $opening->company_name ?: ($opening->employer?->company_name ?: '—') }}</span>
+                    </x-ui.data-table-td>
+                    <x-ui.data-table-td>
+                        <x-ui.badge :tone="$opening->lifecycle_status?->value === 'published' ? 'ink' : 'subtle'">{{ $opening->lifecycle_status?->label() }}</x-ui.badge>
+                    </x-ui.data-table-td>
+                    <x-ui.data-table-td align="right">
+                        <span class="font-mono text-xs text-ink">{{ (int) $opening->applications_count }}</span>
+                    </x-ui.data-table-td>
+                    <x-ui.data-table-td align="right">
+                        <span class="font-mono text-xs text-ink">{{ (int) $opening->hired_count }}</span>
+                    </x-ui.data-table-td>
+                </tr>
+            @endforeach
+        </x-slot:body>
+    </x-ui.data-table>
+</div>

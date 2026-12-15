@@ -1,8 +1,10 @@
 @php
+    $section = $section ?? 'all';
     $outcomeTotal = collect($stats['outcomes'])->sum('value');
 @endphp
 
 <div class="space-y-5">
+    @if ($section !== 'chart')
     <p class="text-sm text-muted">{{ __('Every application from this institution is counted once. The outcome boxes add up to Applied. Students add up to the campus total.') }}</p>
 
     <div class="rounded-xl border border-ink px-3 py-3">
@@ -42,7 +44,9 @@
         </div>
         <p class="mt-2 text-xs text-muted">{{ __('Running, final semester, alumni, and semester not set add up to Students.') }}</p>
     </div>
+    @endif
 
+    @if ($section !== 'summary')
     <div
         x-data="{
             mode: 'month',
@@ -174,4 +178,5 @@
             </p>
         </div>
     </div>
+    @endif
 </div>

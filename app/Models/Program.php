@@ -44,4 +44,9 @@ class Program extends Model
     {
         return $this->hasMany(Intake::class);
     }
+
+    public function students(): HasMany
+    {
+        return $this->hasMany(StudentProfile::class);
+    }
 }

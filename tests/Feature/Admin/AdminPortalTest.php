@@ -112,7 +112,12 @@ class AdminPortalTest extends TestCase
             ->test(InstituteShow::class, ['institution' => $institution])
             ->assertSee('Casa College')
             ->assertSee($institution->domain)
-            ->call('$set', 'statsOpen', true)
-            ->assertSee('Running');
+            ->assertSee('Overview')
+            ->assertSee('Applications over time')
+            ->assertSee('Running')
+            ->call('toggleActive')
+            ->assertSee('Inactive')
+            ->set('tab', 'students')
+            ->assertSee($student->name);
     }
 }

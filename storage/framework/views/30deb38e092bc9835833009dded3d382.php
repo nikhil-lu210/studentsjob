@@ -1,9 +1,11 @@
 <?php # [BlazeVersion]:{v3} ?>
 <?php
+    $section = $section ?? 'all';
     $outcomeTotal = collect($stats['outcomes'])->sum('value');
 ?>
 
 <div class="space-y-5">
+    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($section !== 'chart'): ?>
     <p class="text-sm text-muted"><?php echo e(__('Every application from this institution is counted once. The outcome boxes add up to Applied. Students add up to the campus total.')); ?></p>
 
     <div class="rounded-xl border border-ink px-3 py-3">
@@ -44,7 +46,9 @@
         </div>
         <p class="mt-2 text-xs text-muted"><?php echo e(__('Running, final semester, alumni, and semester not set add up to Students.')); ?></p>
     </div>
+    <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
 
+    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($section !== 'summary'): ?>
     <div
         x-data="{
             mode: 'month',
@@ -177,5 +181,6 @@
             </p>
         </div>
     </div>
+    <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
 </div>
 <?php /**PATH C:\laragon\www\studentsjob\resources\views/livewire/admin/partials/institution-student-stats.blade.php ENDPATH**/ ?>
