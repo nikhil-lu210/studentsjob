@@ -65,7 +65,7 @@
                             </div>
                             <div class="flex gap-3 font-mono text-[11px]">
                                 <button type="button" wire:click="editSession({{ $session->id }})" class="text-ink underline decoration-hairline underline-offset-2 hover:decoration-ink">{{ __('Edit') }}</button>
-                                <button type="button" wire:click="deleteSession({{ $session->id }})" wire:confirm="{{ __('Delete this session?') }}" class="text-muted hover:text-ink">{{ __('Delete') }}</button>
+                                <button type="button" wire:click="deleteSession({{ $session->id }})" class="text-muted hover:text-ink">{{ __('Delete') }}</button>
                             </div>
                         </li>
                     @endforeach

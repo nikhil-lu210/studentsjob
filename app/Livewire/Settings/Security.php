@@ -5,7 +5,6 @@ namespace App\Livewire\Settings;
 use App\Concerns\PasswordValidationRules;
 use App\Livewire\Concerns\InteractsWithPortal;
 use Exception;
-use Flux\Flux;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
 use Laravel\Fortify\Actions\ConfirmTwoFactorAuthentication;
@@ -116,7 +115,7 @@ class Security extends Component
 
         $this->reset('current_password', 'password', 'password_confirmation');
 
-        Flux::toast(variant: 'success', text: __('Password updated.'));
+        $this->toast(__('Password updated.'));
     }
 
     /**

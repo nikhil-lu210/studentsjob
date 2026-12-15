@@ -139,7 +139,6 @@
                                 <x-ui.data-table-action
                                     tone="primary"
                                     wire:click="unpublish('{{ $hash }}')"
-                                    wire:confirm="{{ __('Unpublish this listing?') }}"
                                 >{{ __('Unpublish') }}</x-ui.data-table-action>
                             @endif
                         </div>

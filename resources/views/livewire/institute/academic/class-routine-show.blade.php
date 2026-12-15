@@ -39,7 +39,6 @@
             <button
                 type="button"
                 wire:click="deleteRoutine"
-                wire:confirm="{{ __('Delete this class routine? This cannot be undone.') }}"
                 class="inline-flex items-center justify-center rounded-lg border border-hairline px-3.5 py-2.5 font-mono text-[11px] text-ink transition-colors hover:border-ink"
             >
                 {{ __('Delete') }}

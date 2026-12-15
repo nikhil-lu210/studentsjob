@@ -107,7 +107,6 @@
                             @if ($listing->lifecycle_status !== \App\Enums\JobListingLifecycleStatus::Closed)
                                 <x-ui.data-table-action
                                     wire:click="close('{{ $hash }}')"
-                                    wire:confirm="{{ __('Close this listing permanently?') }}"
                                 >{{ __('Close') }}</x-ui.data-table-action>
                             @endif
                         </div>

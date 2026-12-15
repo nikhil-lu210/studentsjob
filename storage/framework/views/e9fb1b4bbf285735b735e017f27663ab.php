@@ -79,7 +79,13 @@
 <?php endif; ?>
 
             <main class="flex-1 px-4 sm:px-6 py-6">
-                <?php if (isset($component)) { $__componentOriginal8e0233ca3295cb0e08169491a107cf0b = $component; } ?>
+                <?php echo e($slot); ?>
+
+            </main>
+        </div>
+    </div>
+
+    <?php if (isset($component)) { $__componentOriginal8e0233ca3295cb0e08169491a107cf0b = $component; } ?>
 <?php if (isset($attributes)) { $__attributesOriginal8e0233ca3295cb0e08169491a107cf0b = $attributes; } ?>
 <?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.portal.toast','data' => []] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
 <?php $component->withName('portal.toast'); ?>
@@ -101,11 +107,6 @@
 <?php $component = $__componentOriginal8e0233ca3295cb0e08169491a107cf0b; ?>
 <?php unset($__componentOriginal8e0233ca3295cb0e08169491a107cf0b); ?>
 <?php endif; ?>
-                <?php echo e($slot); ?>
-
-            </main>
-        </div>
-    </div>
 
     <?php app('livewire')->forceAssetInjection(); ?>
 <?php echo app('flux')->scripts(); ?>

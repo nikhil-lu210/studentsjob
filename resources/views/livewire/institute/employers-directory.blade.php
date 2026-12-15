@@ -141,7 +141,6 @@
                     <button
                         type="button"
                         wire:click="suspend({{ $selected->id }})"
-                        wire:confirm="{{ __('Suspend this employer and unpublish their listings?') }}"
                         class="w-full rounded-xl bg-ink px-4 py-2.5 font-mono text-xs text-paper"
                     >
                         {{ __('Suspend employer') }}

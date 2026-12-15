@@ -60,7 +60,6 @@
                         @if ($member->id !== auth()->id())
                             <x-ui.data-table-action
                                 wire:click="removeStaff({{ $member->id }})"
-                                wire:confirm="{{ __('Remove staff access for this user?') }}"
                             >{{ __('Remove') }}</x-ui.data-table-action>
                         @else
                             <span class="font-mono text-[10px] text-muted">{{ __('You') }}</span>

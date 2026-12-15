@@ -51,11 +51,12 @@
             />
 
             <main class="flex-1 px-4 sm:px-6 py-6">
-                <x-portal.toast />
                 {{ $slot }}
             </main>
         </div>
     </div>
+
+    <x-portal.toast />
 
     @fluxScripts
     @include('partials.form-enhanced-controls')

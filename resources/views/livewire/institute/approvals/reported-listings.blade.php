@@ -69,7 +69,6 @@
                                 <x-ui.data-table-action
                                     tone="primary"
                                     wire:click="unpublish('{{ $hash }}')"
-                                    wire:confirm="{{ __('Unpublish this listing?') }}"
                                 >{{ __('Unpublish') }}</x-ui.data-table-action>
                             @elseif (! $manage)
                                 <span class="font-mono text-[11px] text-muted">{{ __('Employer-owned') }}</span>

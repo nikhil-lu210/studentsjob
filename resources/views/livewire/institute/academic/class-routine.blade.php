@@ -253,7 +253,6 @@
                                 >{{ __('View') }}</x-ui.data-table-action>
                                 <x-ui.data-table-action
                                     wire:click="deleteRoutine({{ $row->id }})"
-                                    wire:confirm="{{ __('Delete this class routine? This cannot be undone.') }}"
                                 >{{ __('Delete') }}</x-ui.data-table-action>
                             </div>
                         </x-ui.data-table-td>

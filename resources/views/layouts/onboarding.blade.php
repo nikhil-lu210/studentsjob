@@ -8,22 +8,7 @@
         window.Flux.appearance = 'light';
     </script>
 </head>
-<body
-    class="min-h-screen bg-subtle text-ink font-sans antialiased flex flex-col overflow-x-hidden"
-    x-data="{ toast: null }"
-    x-init="
-        window.addEventListener('portal-toast', event => {
-            toast = event.detail?.message ?? event.detail?.[0]?.message ?? null;
-            if (toast) setTimeout(() => toast = null, 3200);
-        });
-        document.addEventListener('livewire:init', () => {
-            Livewire.on('portal-toast', (payload) => {
-                toast = payload?.message ?? payload?.[0]?.message ?? null;
-                if (toast) setTimeout(() => toast = null, 3200);
-            });
-        });
-    "
->
+<body class="min-h-screen bg-subtle text-ink font-sans antialiased flex flex-col overflow-x-hidden">
     <header class="sticky top-0 z-30 w-full bg-paper/90 backdrop-blur-md border-b border-hairline shadow-soft">
         <div class="max-w-3xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
             <x-brand />
@@ -57,16 +42,7 @@
         </div>
     </footer>
 
-    <div
-        x-cloak
-        x-show="toast"
-        x-transition.opacity.duration.200ms
-        class="fixed bottom-6 inset-x-0 z-50 flex justify-center px-4 pointer-events-none"
-    >
-        <div class="pointer-events-auto max-w-md rounded-xl border border-hairline bg-ink px-4 py-3 text-sm text-paper shadow-card">
-            <span x-text="toast"></span>
-        </div>
-    </div>
+    <x-portal.toast />
 
     @fluxScripts
 </body>
