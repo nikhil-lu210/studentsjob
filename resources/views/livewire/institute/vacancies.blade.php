@@ -75,7 +75,6 @@
                 @php
                     $hash = $encoder->encode($listing->id);
                     $manage = ($canManage)($listing);
-                    $unpublish = ($canUnpublish)($listing);
                     $unregistered = ($showUnregistered)($listing);
                 @endphp
                 <tr class="transition-colors hover:bg-subtle" wire:key="vacancy-{{ $listing->id }}">
@@ -143,12 +142,6 @@
                                 >{{ __('Edit') }}</x-ui.data-table-action>
                             @endif
 
-                            @if ($unpublish && $listing->is_published)
-                                <x-ui.data-table-action
-                                    tone="danger"
-                                    wire:click="unpublish('{{ $hash }}')"
-                                >{{ __('Unpublish') }}</x-ui.data-table-action>
-                            @endif
                         </div>
                     </x-ui.data-table-td>
                 </tr>

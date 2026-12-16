@@ -30,10 +30,48 @@ class StudentDocumentReviewer
             ])
             ->log('Student identity documents approved');
 
+        $this->notifyApproved($profile);
+    }
+
+    public function notifyIfChanged(StudentProfile $profile, ?string $before, ?string $after): void
+    {
+        if ($before === $after) {
+            return;
+        }
+
+        if ($after === DocumentsStatus::Approved->value) {
+            $this->notifyApproved($profile);
+
+            return;
+        }
+
+        if ($after === DocumentsStatus::Rejected->value) {
+            $this->notifyRejected($profile);
+        }
+    }
+
+    protected function notifyApproved(StudentProfile $profile): void
+    {
         $profile->loadMissing('user');
         app(PortalNotifier::class)->send($profile->user, new PortalNotice(
             __('Documents approved'),
             __('Your identity documents were approved. You can apply for jobs that match your weekly hours.'),
+            route('student.overview', absolute: false),
+            __('Open your account'),
+        ));
+    }
+
+    protected function notifyRejected(StudentProfile $profile): void
+    {
+        $profile->loadMissing('user');
+        $reason = trim((string) $profile->documents_rejection_reason);
+        $body = $reason !== ''
+            ? __('Your identity documents were not approved. :reason Update them and submit again.', ['reason' => $reason])
+            : __('Your identity documents were not approved. Update them and submit again.');
+
+        app(PortalNotifier::class)->send($profile->user, new PortalNotice(
+            __('Documents need changes'),
+            $body,
             route('student.overview', absolute: false),
             __('Open your account'),
         ));
@@ -69,12 +107,6 @@ class StudentDocumentReviewer
             ])
             ->log('Student identity documents rejected');
 
-        $profile->loadMissing('user');
-        app(PortalNotifier::class)->send($profile->user, new PortalNotice(
-            __('Documents need changes'),
-            __('Your identity documents were not approved. :reason Update them and submit again.', ['reason' => $reason]),
-            route('student.overview', absolute: false),
-            __('Open your account'),
-        ));
+        $this->notifyRejected($profile);
     }
 }

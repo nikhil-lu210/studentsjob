@@ -2,8 +2,10 @@
 
 namespace App\Livewire\Institute;
 
+use App\Actions\Employer\UnpublishJobListing;
 use App\Actions\Institute\ReviewPostedApplication;
 use App\Enums\ApplicationStatus;
+use App\Enums\JobListingLifecycleStatus;
 use App\Enums\EmployerInstitutionStatus;
 use App\Livewire\Concerns\BelongsToInstitution;
 use App\Livewire\Concerns\InteractsWithPortal;
@@ -109,6 +111,15 @@ class VacancyShow extends Component
         $this->toast(__('Offer sent.'));
     }
 
+    public function unpublish(UnpublishJobListing $action): void
+    {
+        Gate::authorize('unpublish', $this->listing);
+
+        $action->handle($this->listing, Auth::user(), JobListingLifecycleStatus::Paused->value);
+        $this->listing->refresh();
+        $this->toast(__('Listing unpublished.'));
+    }
+
     public function render()
     {
         $canEdit = Gate::allows('update', $this->listing);
@@ -168,6 +179,7 @@ class VacancyShow extends Component
             'View listing',
             [
                 'canEdit' => $canEdit,
+                'canUnpublish' => Auth::user() !== null && $this->listing->is_published && Gate::allows('unpublish', $this->listing),
                 'showUnregistered' => $showUnregistered,
                 'stats' => $stats,
                 'applications' => $applications,

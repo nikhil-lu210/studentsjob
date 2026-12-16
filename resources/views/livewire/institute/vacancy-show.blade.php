@@ -31,9 +31,14 @@
                 @endif
             </p>
         </div>
-        @if ($canEdit)
-            <a href="{{ route('institute.vacancies.edit', $hash) }}" wire:navigate class="inline-flex shrink-0 rounded-lg bg-ink px-3.5 py-2.5 font-mono text-xs text-paper">{{ __('Edit') }}</a>
-        @endif
+        <div class="flex shrink-0 flex-wrap items-center gap-2">
+            @if ($canUnpublish)
+                <button type="button" wire:click="unpublish" class="inline-flex rounded-lg px-3.5 py-2.5 font-mono text-xs" style="background-color:#b91c1c;color:#ffffff">{{ __('Unpublish') }}</button>
+            @endif
+            @if ($canEdit)
+                <a href="{{ route('institute.vacancies.edit', $hash) }}" wire:navigate class="inline-flex shrink-0 rounded-lg bg-ink px-3.5 py-2.5 font-mono text-xs text-paper">{{ __('Edit') }}</a>
+            @endif
+        </div>
     </header>
 
     @if ($listing->isFilled())

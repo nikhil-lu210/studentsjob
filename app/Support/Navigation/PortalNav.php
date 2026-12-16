@@ -17,7 +17,7 @@ class PortalNav
         return match (true) {
             $user->hasRole(Role::Superadmin->value) => self::superadmin(),
             $user->hasRole(Role::Institute->value) => self::institute($user),
-            $user->hasRole(Role::Employer->value) => self::employer(),
+            $user->hasRole(Role::Employer->value) => self::employer($user),
             $user->hasRole([Role::Student->value, Role::Alumni->value]) => self::student($user),
             default => self::student($user),
         };
@@ -93,15 +93,20 @@ class PortalNav
     /**
      * @return array{portalLabel: string, breadcrumbPrefix: string, contextTitle: string, contextMeta: string, contextVariant: string, pill: string, items: list<array<string, mixed>>}
      */
-    public static function employer(): array
+    public static function employer(?User $user = null): array
     {
+        $employer = $user?->employer;
+        $status = $employer?->approval_status?->label();
+
         return [
             'portalLabel' => 'Employer Portal',
             'breadcrumbPrefix' => 'EMPLOYER',
-            'contextTitle' => 'Northwind Analytics Ltd',
-            'contextMeta' => 'KYB Verified • Sponsor Ready',
-            'contextVariant' => 'default',
-            'pill' => 'KYB Active',
+            'contextTitle' => $employer?->company_name ?? __('Your company'),
+            'contextMeta' => $employer?->registration_id
+                ? __('Registration :id', ['id' => $employer->registration_id])
+                : __('Company profile missing'),
+            'contextVariant' => 'employer',
+            'pill' => $status ?? __('Employer'),
             'items' => [
                 ['key' => 'overview', 'label' => 'Dashboard', 'route' => 'employer.overview'],
                 [

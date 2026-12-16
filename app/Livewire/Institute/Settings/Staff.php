@@ -7,8 +7,9 @@ use App\Livewire\Concerns\BelongsToInstitution;
 use App\Livewire\Concerns\InteractsWithPortal;
 use App\Livewire\Concerns\WithSearchableTable;
 use App\Models\User;
+use App\Notifications\AccountCredentials;
+use App\Support\Notifications\PortalNotifier;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules\Password;
 use Livewire\Component;
 
@@ -56,10 +57,16 @@ class Staff extends Component
             $user = User::query()->create([
                 'name' => $data['inviteName'],
                 'email' => $data['inviteEmail'],
-                'password' => Hash::make($data['invitePassword']),
+                'password' => $data['invitePassword'],
                 'institution_id' => $institutionId,
             ]);
+            $user->forceFill(['email_verified_at' => now()])->save();
             $user->assignRole(Role::Institute->value);
+            app(PortalNotifier::class)->send($user, new AccountCredentials(
+                $data['invitePassword'],
+                __('Career Office'),
+                Auth::user()?->institution?->name,
+            ));
         }
 
         activity()

@@ -377,6 +377,7 @@ class StudentShow extends Component
                     ? $profile->documents_rejection_reason
                     : null,
             ]);
+            app(StudentDocumentReviewer::class)->notifyIfChanged($profile->fresh(), $storedStatus, $documentsStatus);
         }
 
         $this->syncCurrentEnrolment($profile->fresh(['program.degreeType', 'institution']));

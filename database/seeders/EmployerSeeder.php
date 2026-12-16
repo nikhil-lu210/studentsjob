@@ -23,7 +23,8 @@ class EmployerSeeder extends Seeder
             return;
         }
 
-        $nup = Institution::query()->where('slug', 'nup')->first();
+        $nup = Institution::query()->where('slug', 'nup')->first()
+            ?? Institution::query()->where('slug', 'neapolis-university-pafos')->first();
         $reviewerId = User::query()->where('email', 'career@nup.ac.cy')->value('id');
 
         foreach ($this->companies() as $index => $company) {
@@ -71,6 +72,35 @@ class EmployerSeeder extends Seeder
                     'responded_by' => $reviewerId,
                 ],
             );
+        }
+
+        $demo = User::query()->where('email', 'employer@studentsjob.work')->first();
+
+        if ($demo !== null && $demo->employer === null) {
+            $employer = Employer::query()->create([
+                'user_id' => $demo->id,
+                'company_name' => 'Northwind Analytics Ltd',
+                'registration_id' => 'CY-NORTHWIND',
+                'phone' => '+357 26 000001',
+                'approval_status' => EmployerApprovalStatus::Approved,
+                'reviewed_at' => now()->subDays(3),
+                'reviewed_by' => $reviewerId,
+            ]);
+
+            if ($nup !== null) {
+                EmployerInstitution::query()->updateOrCreate(
+                    [
+                        'employer_id' => $employer->id,
+                        'institution_id' => $nup->id,
+                    ],
+                    [
+                        'status' => EmployerInstitutionStatus::Accepted,
+                        'rejection_reason' => null,
+                        'responded_at' => now()->subDays(2),
+                        'responded_by' => $reviewerId,
+                    ],
+                );
+            }
         }
     }
 

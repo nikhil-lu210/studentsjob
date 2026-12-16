@@ -375,6 +375,22 @@ class InstituteShow extends Component
         $this->institution->is_active = ! $this->institution->is_active;
         $this->institution->save();
 
+        if (! $this->institution->is_active && \Spatie\Permission\Models\Role::query()->where('name', Role::Institute->value)->where('guard_name', 'web')->exists()) {
+            $officers = User::query()
+                ->role(Role::Institute->value)
+                ->where('institution_id', $this->institution->id)
+                ->get();
+
+            app(PortalNotifier::class)->send($officers, new PortalNotice(
+                __('Campus deactivated'),
+                __(':campus was deactivated. Students cannot register with this domain until a Super Admin activates it again.', [
+                    'campus' => $this->institution->name,
+                ]),
+                route('institute.overview', absolute: false),
+                __('Open the career office'),
+            ));
+        }
+
         $this->toast($this->institution->is_active
             ? __('Institute activated.')
             : __('Institute deactivated. New collaboration requests to this campus stop.'));

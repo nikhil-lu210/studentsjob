@@ -33,13 +33,26 @@
         </div>
 
         <div class="flex items-center gap-2 sm:gap-3">
-            <div class="hidden md:block relative">
-                <input
-                    type="search"
-                    placeholder="Search…"
-                    class="w-56 lg:w-72 h-10 rounded-lg border border-hairline bg-paper px-3 text-sm shadow-soft focus:outline-none focus:border-ink"
-                />
-            </div>
+            @php
+                $searchUser = auth()->user();
+                $searchAction = match (true) {
+                    $searchUser?->hasRole('superadmin') => route('admin.students'),
+                    $searchUser?->hasRole('institute') => route('institute.students'),
+                    $searchUser?->hasRole('employer') && $searchUser->employer?->isApproved() => route('employer.jobs'),
+                    $searchUser?->hasAnyRole(['student', 'alumni']) => route('student.jobs'),
+                    default => null,
+                };
+            @endphp
+            @if ($searchAction)
+                <form method="GET" action="{{ $searchAction }}" class="hidden md:block">
+                    <input
+                        type="search"
+                        name="search"
+                        placeholder="{{ __('Search…') }}"
+                        class="w-56 lg:w-72 h-10 rounded-lg border border-hairline bg-paper px-3 text-sm shadow-soft focus:outline-none focus:border-ink"
+                    />
+                </form>
+            @endif
 
             @if ($pill)
                 <span class="hidden sm:inline-flex font-mono text-[10px] px-2.5 py-1 rounded-lg border border-hairline bg-subtle text-ink">

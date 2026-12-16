@@ -204,7 +204,6 @@
                 <?php
                     $hash = $encoder->encode($listing->id);
                     $manage = ($canManage)($listing);
-                    $unpublish = ($canUnpublish)($listing);
                     $unregistered = ($showUnregistered)($listing);
                 ?>
                 <tr class="transition-colors hover:bg-subtle" <?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::$currentLoop['key'] = 'vacancy-'.e($listing->id).''; ?>wire:key="vacancy-<?php echo e($listing->id); ?>">
@@ -498,29 +497,6 @@
 <?php endif; ?>
                             <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
 
-                            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($unpublish && $listing->is_published): ?>
-                                <?php if (isset($component)) { $__componentOriginalad8900b65d3b5b6fd7d8578b1465735c = $component; } ?>
-<?php if (isset($attributes)) { $__attributesOriginalad8900b65d3b5b6fd7d8578b1465735c = $attributes; } ?>
-<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.ui.data-table-action','data' => ['tone' => 'danger','wire:click' => 'unpublish(\''.e($hash).'\')']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
-<?php $component->withName('ui.data-table-action'); ?>
-<?php if ($component->shouldRender()): ?>
-<?php $__env->startComponent($component->resolveView(), $component->data()); ?>
-<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
-<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
-<?php endif; ?>
-<?php $component->withAttributes(['tone' => 'danger','wire:click' => 'unpublish(\''.e($hash).'\')']); ?>
-<?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::processComponentKey($component); ?>
-<?php echo e(__('Unpublish')); ?> <?php echo $__env->renderComponent(); ?>
-<?php endif; ?>
-<?php if (isset($__attributesOriginalad8900b65d3b5b6fd7d8578b1465735c)): ?>
-<?php $attributes = $__attributesOriginalad8900b65d3b5b6fd7d8578b1465735c; ?>
-<?php unset($__attributesOriginalad8900b65d3b5b6fd7d8578b1465735c); ?>
-<?php endif; ?>
-<?php if (isset($__componentOriginalad8900b65d3b5b6fd7d8578b1465735c)): ?>
-<?php $component = $__componentOriginalad8900b65d3b5b6fd7d8578b1465735c; ?>
-<?php unset($__componentOriginalad8900b65d3b5b6fd7d8578b1465735c); ?>
-<?php endif; ?>
-                            <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                         </div>
                      <?php echo $__env->renderComponent(); ?>
 <?php endif; ?>

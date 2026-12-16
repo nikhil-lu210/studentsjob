@@ -3,6 +3,7 @@
     'contextTitle' => null,
     'contextMeta' => null,
     'contextVariant' => 'default',
+    'statusLabel' => null,
     'nav' => [],
     'active' => null,
 ])
@@ -43,7 +44,11 @@
                             'text-white/70' => $contextVariant === 'root',
                             'text-muted' => $contextVariant !== 'root',
                         ])>
-                            {{ $contextVariant === 'root' ? 'Master Clearance' : 'Institute Verified' }}
+                            {{ match ($contextVariant) {
+                                'root' => 'Master Clearance',
+                                'employer' => 'Employer',
+                                default => 'Institute Verified',
+                            } }}
                         </span>
                         <span @class([
                             'inline-flex items-center gap-1.5 font-mono text-[10px] px-2 py-0.5 rounded',
@@ -55,7 +60,7 @@
                                 'bg-ink' => $contextVariant === 'root',
                                 'bg-paper' => $contextVariant !== 'root',
                             ])></span>
-                            ACTIVE
+                            {{ $statusLabel ?: 'ACTIVE' }}
                         </span>
                     </div>
                     @if ($contextTitle)

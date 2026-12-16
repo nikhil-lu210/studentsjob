@@ -97,15 +97,6 @@
                         <div class="inline-flex flex-nowrap items-center justify-end gap-1">
                             <x-ui.data-table-action as="a" :href="route('employer.jobs.show', $hash)" wire:navigate>{{ __('View') }}</x-ui.data-table-action>
                             <x-ui.data-table-action as="a" :href="route('employer.jobs.edit', $hash)" wire:navigate>{{ __('Edit') }}</x-ui.data-table-action>
-                            @if ($listing->lifecycle_status !== \App\Enums\JobListingLifecycleStatus::Published && $listing->lifecycle_status !== \App\Enums\JobListingLifecycleStatus::Closed)
-                                <x-ui.data-table-action tone="primary" wire:click="publish('{{ $hash }}')">{{ __('Publish') }}</x-ui.data-table-action>
-                            @endif
-                            @if ($listing->lifecycle_status === \App\Enums\JobListingLifecycleStatus::Published)
-                                <x-ui.data-table-action wire:click="pause('{{ $hash }}')">{{ __('Pause') }}</x-ui.data-table-action>
-                            @endif
-                            @if ($listing->lifecycle_status !== \App\Enums\JobListingLifecycleStatus::Closed)
-                                <x-ui.data-table-action tone="danger" wire:click="close('{{ $hash }}')">{{ __('Close') }}</x-ui.data-table-action>
-                            @endif
                         </div>
                     </x-ui.data-table-td>
                 </tr>

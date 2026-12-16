@@ -2,6 +2,7 @@
 
 namespace App\Actions\Student;
 
+use App\Actions\Jobs\NotifyAboutJobListing;
 use App\Enums\Role;
 use App\Models\JobListing;
 use App\Models\JobListingReport;
@@ -60,6 +61,8 @@ class ReportJobListing
                 'report_id' => $report->id,
             ])
             ->log('job_listing.reported');
+
+        app(NotifyAboutJobListing::class)->reported($listing, $actor, $report->reason);
 
         return $report;
     }

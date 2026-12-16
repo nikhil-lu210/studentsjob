@@ -5,12 +5,14 @@ namespace App\Livewire\Concerns;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Collection;
+use Livewire\Attributes\Url;
 use Livewire\WithPagination;
 
 trait WithSearchableTable
 {
     use WithPagination;
 
+    #[Url(except: '')]
     public string $search = '';
 
     public int $perPage = 10;

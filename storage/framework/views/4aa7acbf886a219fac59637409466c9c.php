@@ -7,6 +7,7 @@ $__propNames = \Illuminate\View\ComponentAttributeBag::extractPropNames(([
     'contextTitle' => null,
     'contextMeta' => null,
     'contextVariant' => 'default',
+    'statusLabel' => null,
     'nav' => [],
     'active' => null,
 ]));
@@ -29,6 +30,7 @@ foreach (array_filter(([
     'contextTitle' => null,
     'contextMeta' => null,
     'contextVariant' => 'default',
+    'statusLabel' => null,
     'nav' => [],
     'active' => null,
 ]), 'is_string', ARRAY_FILTER_USE_KEY) as $__key => $__value) {
@@ -100,7 +102,11 @@ unset($__defined_vars, $__key, $__value); ?>
                             'text-white/70' => $contextVariant === 'root',
                             'text-muted' => $contextVariant !== 'root',
                         ]); ?>">
-                            <?php echo e($contextVariant === 'root' ? 'Master Clearance' : 'Institute Verified'); ?>
+                            <?php echo e(match ($contextVariant) {
+                                'root' => 'Master Clearance',
+                                'employer' => 'Employer',
+                                default => 'Institute Verified',
+                            }); ?>
 
                         </span>
                         <span class="<?php echo \Illuminate\Support\Arr::toCssClasses([
@@ -113,7 +119,8 @@ unset($__defined_vars, $__key, $__value); ?>
                                 'bg-ink' => $contextVariant === 'root',
                                 'bg-paper' => $contextVariant !== 'root',
                             ]); ?>"></span>
-                            ACTIVE
+                            <?php echo e($statusLabel ?: 'ACTIVE'); ?>
+
                         </span>
                     </div>
                     <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($contextTitle): ?>

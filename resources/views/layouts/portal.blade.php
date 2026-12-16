@@ -35,6 +35,7 @@
             :context-title="$contextTitle"
             :context-meta="$contextMeta"
             :context-variant="$contextVariant"
+            :status-label="$contextVariant === 'employer' ? $pill : null"
             :nav="$nav"
             :active="$active"
         />

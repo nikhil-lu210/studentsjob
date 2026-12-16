@@ -29,7 +29,7 @@
                 <button type="button" wire:click="publish" class="inline-flex rounded-lg border border-hairline bg-paper px-3.5 py-2.5 font-mono text-xs text-ink">{{ __('Publish') }}</button>
             @endif
             @if ($listing->lifecycle_status !== \App\Enums\JobListingLifecycleStatus::Closed)
-                <button type="button" wire:click="close" class="inline-flex rounded-lg border border-hairline bg-paper px-3.5 py-2.5 font-mono text-xs text-ink">{{ __('Close') }}</button>
+                <button type="button" wire:click="close" class="inline-flex rounded-lg px-3.5 py-2.5 font-mono text-xs" style="background-color:#b91c1c;color:#ffffff">{{ __('Close') }}</button>
             @endif
             <a href="{{ route('employer.jobs.edit', $hash) }}" wire:navigate class="inline-flex rounded-lg bg-ink px-3.5 py-2.5 font-mono text-xs text-paper">{{ __('Edit') }}</a>
         </div>

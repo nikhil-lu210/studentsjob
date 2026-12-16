@@ -2,6 +2,7 @@
 
 namespace App\Actions\Employer;
 
+use App\Actions\Jobs\NotifyAboutJobListing;
 use App\Enums\JobListingLifecycleStatus;
 use App\Models\JobListing;
 use App\Models\User;
@@ -36,6 +37,9 @@ class UnpublishJobListing
             ])
             ->log('job_listing.unpublished');
 
-        return $listing->refresh();
+        $saved = $listing->refresh();
+        app(NotifyAboutJobListing::class)->stopped($saved, $status);
+
+        return $saved;
     }
 }

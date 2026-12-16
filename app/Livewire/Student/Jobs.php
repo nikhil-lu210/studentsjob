@@ -10,6 +10,7 @@ use App\Support\Jobs\JobIdEncoder;
 use App\Support\Student\StudentCanApply;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Auth;
+use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -20,6 +21,7 @@ class Jobs extends Component
 
     public string $filter = 'all';
 
+    #[Url(except: '')]
     public string $search = '';
 
     public string $hours = 'any';

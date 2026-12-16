@@ -274,7 +274,13 @@ class StudentShow extends Component
             $attributes['residence_doc_no'] = $residence;
         }
 
+        $documentsBefore = $profile->documents_status?->value;
         $profile->fill($attributes)->save();
+        app(StudentDocumentReviewer::class)->notifyIfChanged(
+            $profile->fresh(),
+            $documentsBefore,
+            $profile->documents_status?->value,
+        );
 
         activity()
             ->causedBy(Auth::user())

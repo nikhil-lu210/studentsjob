@@ -33,14 +33,14 @@
     <div class="min-h-screen flex">
         <?php if (isset($component)) { $__componentOriginal2d3df6335a20bad055c2319f151e56c6 = $component; } ?>
 <?php if (isset($attributes)) { $__attributesOriginal2d3df6335a20bad055c2319f151e56c6 = $attributes; } ?>
-<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.portal.sidebar','data' => ['portalLabel' => $portalLabel,'contextTitle' => $contextTitle,'contextMeta' => $contextMeta,'contextVariant' => $contextVariant,'nav' => $nav,'active' => $active]] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.portal.sidebar','data' => ['portalLabel' => $portalLabel,'contextTitle' => $contextTitle,'contextMeta' => $contextMeta,'contextVariant' => $contextVariant,'statusLabel' => $contextVariant === 'employer' ? $pill : null,'nav' => $nav,'active' => $active]] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
 <?php $component->withName('portal.sidebar'); ?>
 <?php if ($component->shouldRender()): ?>
 <?php $__env->startComponent($component->resolveView(), $component->data()); ?>
 <?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
 <?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
 <?php endif; ?>
-<?php $component->withAttributes(['portal-label' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($portalLabel),'context-title' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($contextTitle),'context-meta' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($contextMeta),'context-variant' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($contextVariant),'nav' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($nav),'active' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($active)]); ?>
+<?php $component->withAttributes(['portal-label' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($portalLabel),'context-title' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($contextTitle),'context-meta' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($contextMeta),'context-variant' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($contextVariant),'status-label' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($contextVariant === 'employer' ? $pill : null),'nav' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($nav),'active' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($active)]); ?>
 <?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::processComponentKey($component); ?>
 
 <?php echo $__env->renderComponent(); ?>
