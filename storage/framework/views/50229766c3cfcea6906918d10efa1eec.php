@@ -74,7 +74,7 @@
                 <button type="button" wire:click="publish" class="inline-flex rounded-lg border border-hairline bg-paper px-3.5 py-2.5 font-mono text-xs text-ink"><?php echo e(__('Publish')); ?></button>
             <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
             <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($listing->lifecycle_status !== \App\Enums\JobListingLifecycleStatus::Closed): ?>
-                <button type="button" wire:click="close" class="inline-flex rounded-lg border border-hairline bg-paper px-3.5 py-2.5 font-mono text-xs text-ink"><?php echo e(__('Close')); ?></button>
+                <button type="button" wire:click="close" class="inline-flex rounded-lg px-3.5 py-2.5 font-mono text-xs" style="background-color:#b91c1c;color:#ffffff"><?php echo e(__('Close')); ?></button>
             <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
             <a href="<?php echo e(route('employer.jobs.edit', $hash)); ?>" wire:navigate class="inline-flex rounded-lg bg-ink px-3.5 py-2.5 font-mono text-xs text-paper"><?php echo e(__('Edit')); ?></a>
         </div>

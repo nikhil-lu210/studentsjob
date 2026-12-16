@@ -167,7 +167,9 @@ class ReviewPostedApplication
             );
 
             if (! $compliance->allowsApply()) {
-                throw new AuthorizationException($compliance->primaryReason());
+                throw ValidationException::withMessages([
+                    'offered_hours_per_week' => $compliance->primaryReason(),
+                ]);
             }
 
             $application->fill([

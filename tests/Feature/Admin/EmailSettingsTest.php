@@ -11,6 +11,7 @@ use App\Support\Mail\DemoNotice;
 use App\Support\Notifications\PortalNotifier;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Mail\Events\MessageSending;
+use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Notification;
 use Livewire\Livewire;
@@ -157,5 +158,33 @@ class EmailSettingsTest extends TestCase
         $this->assertStringContainsString('<p>Hello</p>', $html);
         $this->assertStringStartsWith('STUDENTSJOB THESIS DEMO', (string) $message->getTextBody());
         $this->assertSame(1, substr_count((string) $message->getTextBody(), 'STUDENTSJOB THESIS DEMO'));
+    }
+
+    public function test_outgoing_mail_keeps_the_standard_layout_and_the_demo_notice(): void
+    {
+        $html = (string) (new MailMessage)
+            ->subject('Hello')
+            ->greeting('Hello')
+            ->line('A line of text for the thesis demo.')
+            ->action('Open your account', 'https://studentsjob.test/login')
+            ->render();
+
+        $this->assertStringContainsString('inner-body', $html);
+        $this->assertStringContainsString('button-primary', $html);
+        $this->assertStringContainsString('text-decoration: none', $html);
+        $this->assertStringContainsString('Open your account', $html);
+
+        $message = (new Email)->html('<html><body>'.$html.'</body></html>');
+        MailSetting::query()->create([
+            'mailer' => 'log',
+            'role_mail' => MailSetting::defaultRoleMail(),
+            'demo_notice' => true,
+        ]);
+        Event::dispatch(new MessageSending($message));
+
+        $stamped = (string) $message->getHtmlBody();
+        $this->assertStringContainsString('StudentsJob thesis demo', $stamped);
+        $this->assertStringContainsString('Neapolis University Paphos', $stamped);
+        $this->assertStringContainsString('Open your account', $stamped);
     }
 }

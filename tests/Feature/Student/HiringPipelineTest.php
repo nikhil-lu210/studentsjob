@@ -177,7 +177,7 @@ class HiringPipelineTest extends TestCase
 
         app(MakeOffer::class)->handle($employerA->user, $appA, 15, now()->addWeek()->toDateString());
 
-        $this->expectException(AuthorizationException::class);
+        $this->expectException(ValidationException::class);
         app(MakeOffer::class)->handle($employerB->user, $appB, 15, now()->addWeek()->toDateString());
     }
 

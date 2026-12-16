@@ -135,6 +135,7 @@
                         <x-form.field>
                             <x-form.label>{{ __('Offer weekly hours') }}</x-form.label>
                             <x-form.input type="number" min="1" wire:model="offerHours" />
+                            <x-form.error name="offered_hours_per_week" />
                         </x-form.field>
                         <x-form.field>
                             <x-form.label>{{ __('Start date') }}</x-form.label>
