@@ -81,7 +81,8 @@ unset($__defined_vars, $__key, $__value); ?>
             <form method="POST" action="<?php echo e(route('logout')); ?>">
                 <?php echo csrf_field(); ?>
                 <button type="submit" class="w-full text-left px-4 py-3 text-sm text-ink hover:bg-subtle border-t border-hairline" role="menuitem">
-                    Sign out
+                    <?php echo e(\App\Support\Auth\Impersonation::logoutLabel()); ?>
+
                 </button>
             </form>
         </div>

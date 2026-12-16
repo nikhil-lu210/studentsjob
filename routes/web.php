@@ -28,6 +28,7 @@ use App\Livewire\Employer\JobForm as EmployerJobForm;
 use App\Livewire\Employer\Jobs as EmployerJobs;
 use App\Livewire\Employer\Overview as EmployerOverview;
 use App\Livewire\Home\Index as HomeIndex;
+use App\Livewire\Portal\Notifications as PortalNotifications;
 use App\Livewire\Institute\Academic\Calendar as InstituteAcademicCalendar;
 use App\Livewire\Institute\Academic\ClassRoutine as InstituteAcademicClassRoutine;
 use App\Livewire\Institute\Academic\ClassRoutineShow as InstituteAcademicClassRoutineShow;
@@ -67,6 +68,7 @@ Route::livewire('/', HomeIndex::class)->name('home');
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('dashboard', DashboardRedirectController::class)->name('dashboard');
+    Route::livewire('/notifications', PortalNotifications::class)->name('notifications');
 
     Route::middleware(['role:student|alumni'])->prefix('student')->name('student.')->group(function () {
         Route::livewire('/onboarding', StudentOnboarding::class)->name('onboarding');

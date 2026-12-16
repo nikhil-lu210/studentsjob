@@ -27,6 +27,11 @@ class NotificationMenu extends Component
         }
     }
 
+    public function markAllRead(): void
+    {
+        Auth::user()?->unreadNotifications()->get()->markAsRead();
+    }
+
     public function render()
     {
         $user = Auth::user();

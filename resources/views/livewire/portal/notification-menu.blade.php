@@ -8,23 +8,33 @@
         @endif
     </button>
     @if ($open)
-        <div class="absolute right-0 mt-2 w-80 bg-paper border border-hairline rounded-xl shadow-dropdown overflow-hidden">
-            <div class="px-4 py-3 border-b border-hairline flex items-center justify-between">
-                <span class="text-sm font-semibold">{{ __('Notifications') }}</span>
+        <div class="absolute right-0 z-40 mt-2 w-80 overflow-hidden rounded-xl border border-hairline bg-paper shadow-dropdown">
+            <div class="flex items-center justify-between gap-3 border-b border-hairline px-4 py-3">
+                <span class="text-sm font-semibold text-ink">{{ __('Notifications') }}</span>
                 @if ($unread > 0)
-                    <span class="font-mono text-[10px] px-1.5 py-0.5 bg-ink text-paper rounded">{{ $unread }} {{ __('new') }}</span>
+                    <span class="rounded bg-ink px-1.5 py-0.5 font-mono text-[10px] text-paper">{{ __(':count new', ['count' => $unread]) }}</span>
                 @endif
             </div>
-            <div class="divide-y divide-hairline max-h-80 overflow-y-auto text-sm">
+            <div class="max-h-80 divide-y divide-hairline overflow-y-auto text-sm">
                 @forelse ($items as $item)
-                    <button type="button" wire:click="markRead('{{ $item->id }}')" class="block w-full px-4 py-3 text-left hover:bg-subtle">
-                        <p class="font-medium text-ink">{{ $item->data['title'] ?? __('Update') }}</p>
-                        <p class="mt-1 text-xs text-muted">{{ $item->data['body'] ?? '' }}</p>
-                        <p class="mt-1 font-mono text-[10px] text-muted">{{ $item->created_at?->timezone(config('app.business_timezone'))->format('d M Y, H:i') }}</p>
+                    @php $isNew = $item->read_at === null; @endphp
+                    <button type="button" wire:click="markRead('{{ $item->id }}')" class="block w-full px-4 py-3 text-left hover:bg-subtle {{ $isNew ? 'bg-subtle' : '' }}">
+                        <span class="flex items-start justify-between gap-3">
+                            <span class="font-medium {{ $isNew ? 'text-ink' : 'text-muted' }}">{{ $item->data['title'] ?? __('Update') }}</span>
+                            @if ($isNew)
+                                <span class="shrink-0 rounded bg-ink px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-paper">{{ __('New') }}</span>
+                            @endif
+                        </span>
+                        <span class="mt-1 block text-xs {{ $isNew ? 'text-ink' : 'text-muted' }}">{{ $item->data['body'] ?? '' }}</span>
+                        <span class="mt-1 block font-mono text-[10px] text-muted">{{ $item->created_at?->timezone(config('app.business_timezone'))->format('d M Y, H:i') }}</span>
                     </button>
                 @empty
                     <p class="px-4 py-6 text-sm text-muted">{{ __('No notifications yet.') }}</p>
                 @endforelse
+            </div>
+            <div class="flex items-center justify-between gap-3 border-t border-hairline px-4 py-3">
+                <button type="button" wire:click="markAllRead" class="font-mono text-[11px] text-ink underline decoration-hairline underline-offset-2 {{ $unread === 0 ? 'pointer-events-none text-muted' : '' }}" @disabled($unread === 0)>{{ __('Mark all as read') }}</button>
+                <a href="{{ route('notifications') }}" wire:navigate class="font-mono text-[11px] text-ink underline decoration-hairline underline-offset-2">{{ __('See all') }}</a>
             </div>
         </div>
     @endif
