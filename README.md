@@ -232,7 +232,7 @@ The sidebar is the platform, not one campus. Danger actions (ban, deactivate, un
 
 **Vacancies.** All, active, paused, closed, draft, and reported. Create a vacancy as an approved employer, as a draft or published. The vacancy page has the listing and its applications. Unpublish is on that page only.
 
-**Settings → Email.** Two separate forms. **Save mail server** stores the mailer, host, port, encryption, username, password, and from address. A blank password keeps the current one. **Save email rules** sets Receive and Send for Super Admin, Career Office, Employer, Student, and Alumni. In-app notices still appear when mail is off. Password resets and email verification still send.
+**Settings → Email.** Three separate forms. **Save mail server** stores the mailer, host, port, encryption, username, password, and from address. A blank password keeps the current one. **Save email rules** sets Receive and Send for Super Admin, Career Office, Employer, Student, and Alumni. In-app notices still appear when mail is off. Password resets and email verification still send. **Save demo warning** adds a highlighted note to every outgoing email, including resets and verification. The note names Nikhil Kurmi, Neapolis University Paphos, the MSc in Information System & Digital Innovation, supervisor Dr. Salomi Evripidou, and the thesis title, and asks unexpected recipients to ignore the message. It stays off until that switch is saved.
 
 ## 7. Workflows
 

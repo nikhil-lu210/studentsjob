@@ -7,6 +7,8 @@ use App\Listeners\SendEmployerCollaborationRequests;
 use App\Models\MailSetting;
 use App\Models\User;
 use App\Support\Auth\Impersonation;
+use App\Support\Mail\DemoNotice;
+use Illuminate\Mail\Events\MessageSending;
 use Illuminate\Auth\Events\Logout;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Auth\Notifications\VerifyEmail;
@@ -105,6 +107,10 @@ class AppServiceProvider extends ServiceProvider
             $settings->applyToConfig();
 
             return null;
+        });
+
+        Event::listen(function (MessageSending $event): void {
+            DemoNotice::apply($event->message);
         });
     }
 

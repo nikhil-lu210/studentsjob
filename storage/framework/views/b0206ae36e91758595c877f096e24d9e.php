@@ -843,5 +843,59 @@
 <?php unset($__componentOriginaldae4cd48acb67888a4631e1ba48f2f93); ?>
 <?php endif; ?>
     </form>
+
+    <form wire:submit="saveDemoNotice">
+        <?php if (isset($component)) { $__componentOriginaldae4cd48acb67888a4631e1ba48f2f93 = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginaldae4cd48acb67888a4631e1ba48f2f93 = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.ui.card','data' => ['class' => 'space-y-4']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component->withName('ui.card'); ?>
+<?php if ($component->shouldRender()): ?>
+<?php $__env->startComponent($component->resolveView(), $component->data()); ?>
+<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
+<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
+<?php endif; ?>
+<?php $component->withAttributes(['class' => 'space-y-4']); ?>
+<?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::processComponentKey($component); ?>
+
+            <div>
+                <h2 class="text-sm font-semibold text-ink"><?php echo e(__('Demo warning')); ?></h2>
+                <p class="mt-1 text-sm text-muted"><?php echo e(__('When this is on, every outgoing email starts with a highlighted note that the message comes from this thesis demo and should be ignored.')); ?></p>
+            </div>
+            <label class="flex items-start gap-4 text-sm text-ink">
+                <input type="checkbox" wire:model="demoNotice" class="mt-0.5 rounded border-hairline text-ink focus:ring-ink/20" />
+                <span><?php echo e(__('Add a demo warning to every email')); ?></span>
+            </label>
+            <?php if (isset($component)) { $__componentOriginal8a31ff0802d1df0c26bb607f30439b3a = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginal8a31ff0802d1df0c26bb607f30439b3a = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.form.button','data' => ['type' => 'submit']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component->withName('form.button'); ?>
+<?php if ($component->shouldRender()): ?>
+<?php $__env->startComponent($component->resolveView(), $component->data()); ?>
+<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
+<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
+<?php endif; ?>
+<?php $component->withAttributes(['type' => 'submit']); ?>
+<?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::processComponentKey($component); ?>
+<?php echo e(__('Save demo warning')); ?> <?php echo $__env->renderComponent(); ?>
+<?php endif; ?>
+<?php if (isset($__attributesOriginal8a31ff0802d1df0c26bb607f30439b3a)): ?>
+<?php $attributes = $__attributesOriginal8a31ff0802d1df0c26bb607f30439b3a; ?>
+<?php unset($__attributesOriginal8a31ff0802d1df0c26bb607f30439b3a); ?>
+<?php endif; ?>
+<?php if (isset($__componentOriginal8a31ff0802d1df0c26bb607f30439b3a)): ?>
+<?php $component = $__componentOriginal8a31ff0802d1df0c26bb607f30439b3a; ?>
+<?php unset($__componentOriginal8a31ff0802d1df0c26bb607f30439b3a); ?>
+<?php endif; ?>
+         <?php echo $__env->renderComponent(); ?>
+<?php endif; ?>
+<?php if (isset($__attributesOriginaldae4cd48acb67888a4631e1ba48f2f93)): ?>
+<?php $attributes = $__attributesOriginaldae4cd48acb67888a4631e1ba48f2f93; ?>
+<?php unset($__attributesOriginaldae4cd48acb67888a4631e1ba48f2f93); ?>
+<?php endif; ?>
+<?php if (isset($__componentOriginaldae4cd48acb67888a4631e1ba48f2f93)): ?>
+<?php $component = $__componentOriginaldae4cd48acb67888a4631e1ba48f2f93; ?>
+<?php unset($__componentOriginaldae4cd48acb67888a4631e1ba48f2f93); ?>
+<?php endif; ?>
+    </form>
 </div>
 <?php /**PATH C:\laragon\www\studentsjob\resources\views/livewire/admin/email-settings.blade.php ENDPATH**/ ?>

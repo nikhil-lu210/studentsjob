@@ -106,4 +106,18 @@
             <x-form.button type="submit">{{ __('Save email rules') }}</x-form.button>
         </x-ui.card>
     </form>
+
+    <form wire:submit="saveDemoNotice">
+        <x-ui.card class="space-y-4">
+            <div>
+                <h2 class="text-sm font-semibold text-ink">{{ __('Demo warning') }}</h2>
+                <p class="mt-1 text-sm text-muted">{{ __('When this is on, every outgoing email starts with a highlighted note that the message comes from this thesis demo and should be ignored.') }}</p>
+            </div>
+            <label class="flex items-start gap-4 text-sm text-ink">
+                <input type="checkbox" wire:model="demoNotice" class="mt-0.5 rounded border-hairline text-ink focus:ring-ink/20" />
+                <span>{{ __('Add a demo warning to every email') }}</span>
+            </label>
+            <x-form.button type="submit">{{ __('Save demo warning') }}</x-form.button>
+        </x-ui.card>
+    </form>
 </div>

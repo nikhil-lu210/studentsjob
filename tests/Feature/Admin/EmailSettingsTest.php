@@ -7,10 +7,14 @@ use App\Livewire\Admin\EmailSettings;
 use App\Models\MailSetting;
 use App\Models\User;
 use App\Notifications\PortalNotice;
+use App\Support\Mail\DemoNotice;
 use App\Support\Notifications\PortalNotifier;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Mail\Events\MessageSending;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Notification;
 use Livewire\Livewire;
+use Symfony\Component\Mime\Email;
 use Spatie\Permission\Models\Role as RoleModel;
 use Tests\TestCase;
 
@@ -109,5 +113,49 @@ class EmailSettingsTest extends TestCase
         $this->assertTrue(
             Notification::sent($student, PortalNotice::class, fn ($notice, array $channels): bool => in_array('mail', $channels, true))->isEmpty()
         );
+    }
+
+    public function test_demo_warning_is_saved_separately_and_stamps_every_outgoing_email(): void
+    {
+        RoleModel::findOrCreate(Role::Superadmin->value);
+        $admin = User::factory()->create();
+        $admin->assignRole(Role::Superadmin->value);
+
+        MailSetting::query()->create([
+            'mailer' => 'log',
+            'host' => 'smtp.studentsjob.test',
+            'role_mail' => MailSetting::defaultRoleMail(),
+            'demo_notice' => false,
+        ]);
+
+        $plain = (new Email)->html('<html><body><p>Hello</p></body></html>')->text('Hello');
+        Event::dispatch(new MessageSending($plain));
+        $this->assertStringNotContainsString(DemoNotice::MARKER, (string) $plain->getHtmlBody());
+        $this->assertSame('Hello', $plain->getTextBody());
+
+        Livewire::actingAs($admin)
+            ->test(EmailSettings::class)
+            ->set('demoNotice', true)
+            ->call('saveDemoNotice')
+            ->assertHasNoErrors();
+
+        $stored = MailSetting::query()->first();
+        $this->assertTrue($stored->demo_notice);
+        $this->assertSame('smtp.studentsjob.test', $stored->host);
+
+        $message = (new Email)->html('<html><body><p>Hello</p></body></html>')->text('Hello');
+        Event::dispatch(new MessageSending($message));
+        Event::dispatch(new MessageSending($message));
+
+        $html = (string) $message->getHtmlBody();
+        $this->assertSame(1, substr_count($html, DemoNotice::MARKER));
+        $this->assertStringContainsString('StudentsJob thesis demo', $html);
+        $this->assertStringContainsString('Nikhil Kurmi', $html);
+        $this->assertStringContainsString('Neapolis University Paphos', $html);
+        $this->assertStringContainsString('Dr. Salomi Evripidou', $html);
+        $this->assertStringContainsString('please ignore it', $html);
+        $this->assertStringContainsString('<p>Hello</p>', $html);
+        $this->assertStringStartsWith('STUDENTSJOB THESIS DEMO', (string) $message->getTextBody());
+        $this->assertSame(1, substr_count((string) $message->getTextBody(), 'STUDENTSJOB THESIS DEMO'));
     }
 }
