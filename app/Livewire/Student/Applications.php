@@ -2,8 +2,14 @@
 
 namespace App\Livewire\Student;
 
+use App\Actions\Student\AcceptOffer;
+use App\Actions\Student\DeclineOffer;
+use App\Actions\Student\WithdrawApplication;
+use App\Enums\ApplicationStatus;
 use App\Livewire\Concerns\InteractsWithPortal;
-use App\Support\Demo\DemoCatalog;
+use App\Models\JobApplication;
+use App\Support\Jobs\JobIdEncoder;
+use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 
 class Applications extends Component
@@ -12,47 +18,56 @@ class Applications extends Component
 
     public string $filter = 'all';
 
-    public bool $drawerOpen = false;
-
-    public bool $modalOpen = false;
-
-    public ?string $selectedId = null;
-
     public function mount(): void
     {
-        $this->filter = (string) request()->query('filter', request()->query('section', request()->query('action', 'all')));
-
-        if (in_array($this->filter, ['create', 'onboard'], true)) {
-            $this->modalOpen = true;
-        }
+        $this->filter = (string) request()->query('filter', 'all');
     }
 
-    public function openDrawer(?string $id = null): void
+    public function withdraw(int $id, WithdrawApplication $action): void
     {
-        $this->selectedId = $id;
-        $this->drawerOpen = true;
+        $application = JobApplication::query()->findOrFail($id);
+        $action->handle(Auth::user(), $application);
+        $this->toast(__('Application withdrawn.'));
     }
 
-    public function openModal(): void
+    public function accept(int $id, AcceptOffer $action): void
     {
-        $this->modalOpen = true;
+        $application = JobApplication::query()->findOrFail($id);
+        $action->handle(Auth::user(), $application);
+        $this->toast(__('Offer accepted. You are hired for this role.'));
+    }
+
+    public function decline(int $id, DeclineOffer $action): void
+    {
+        $application = JobApplication::query()->findOrFail($id);
+        $action->handle(Auth::user(), $application);
+        $this->toast(__('Offer declined.'));
     }
 
     public function render()
     {
-                return $this->portalView(
+        $profile = Auth::user()?->studentProfile;
+        $query = JobApplication::query()
+            ->with(['jobListing.sector'])
+            ->where('student_profile_id', $profile?->id ?? 0)
+            ->latest();
+
+        if ($this->filter !== 'all') {
+            $status = ApplicationStatus::tryFrom($this->filter);
+            if ($status !== null) {
+                $query->where('status', $status);
+            }
+        }
+
+        return $this->portalView(
             'livewire.student.applications',
             'applications',
             'Applications',
-            'Applications Workspace',
+            'My applications',
             [
-                'jobs' => collect(DemoCatalog::jobs()),
-                'applications' => collect(DemoCatalog::applications()),
-                'candidates' => collect(DemoCatalog::candidates()),
-                'employers' => collect(DemoCatalog::employers()),
-                'institutes' => collect(DemoCatalog::institutes()),
-                'students' => collect(DemoCatalog::students()),
-                'auditLogs' => collect(DemoCatalog::auditLogs()),
+                'applications' => $query->get(),
+                'encoder' => app(JobIdEncoder::class),
+                'statuses' => ApplicationStatus::cases(),
             ],
             'Student Portal',
         );

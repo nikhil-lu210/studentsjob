@@ -4,14 +4,22 @@ namespace App\Providers;
 
 use App\Actions\Fortify\CreateNewUser;
 use App\Actions\Fortify\ResetUserPassword;
+use App\Http\Middleware\EnsureStudentProfileComplete;
+use App\Models\Institution;
+use App\Models\User;
 use Illuminate\Auth\Middleware\RequirePassword;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Laravel\Fortify\Fortify;
 use Livewire\Livewire;
+use Livewire\Mechanisms\HandleRequests\EndpointResolver;
+use Livewire\Mechanisms\HandleRequests\RequireLivewireHeaders;
 
 class FortifyServiceProvider extends ServiceProvider
 {
@@ -41,7 +49,19 @@ class FortifyServiceProvider extends ServiceProvider
     {
         Livewire::addPersistentMiddleware([
             RequirePassword::class,
+            EnsureStudentProfileComplete::class,
+            'student.profile.complete',
         ]);
+
+        Livewire::setUpdateRoute(function ($handle) {
+            return Route::post(EndpointResolver::updatePath(), $handle)
+                ->middleware([
+                    'web',
+                    EnsureStudentProfileComplete::class,
+                    RequireLivewireHeaders::class,
+                ])
+                ->name('livewire.update');
+        });
     }
 
     /**
@@ -51,6 +71,21 @@ class FortifyServiceProvider extends ServiceProvider
     {
         Fortify::resetUserPasswordsUsing(ResetUserPassword::class);
         Fortify::createUsersUsing(CreateNewUser::class);
+        Fortify::authenticateUsing(function (Request $request): ?User {
+            $user = User::query()->where(Fortify::username(), $request->input(Fortify::username()))->first();
+
+            if ($user === null || ! Hash::check((string) $request->input('password'), $user->password)) {
+                return null;
+            }
+
+            if ($user->banned_at !== null) {
+                throw ValidationException::withMessages([
+                    Fortify::username() => __('This account is suspended.'),
+                ]);
+            }
+
+            return $user;
+        });
     }
 
     /**
@@ -62,7 +97,30 @@ class FortifyServiceProvider extends ServiceProvider
         Fortify::verifyEmailView(fn () => view('livewire.auth.verify-email'));
         Fortify::twoFactorChallengeView(fn () => view('livewire.auth.two-factor-challenge'));
         Fortify::confirmPasswordView(fn () => view('livewire.auth.confirm-password'));
-        Fortify::registerView(fn () => view('livewire.auth.register'));
+        Fortify::registerView(function () {
+            $institutions = Institution::query()
+                ->registrableForSignup()
+                ->get()
+                ->map(fn (Institution $institution): array => [
+                    'id' => $institution->id,
+                    'name' => $institution->name,
+                    'domain' => $institution->singleActiveDomain(),
+                ])
+                ->values();
+
+            return view('livewire.auth.register', [
+                'institutions' => $institutions,
+                'activeInstitutions' => Institution::query()
+                    ->active()
+                    ->get(['id', 'name'])
+                    ->map(fn (Institution $i): array => [
+                        'id' => $i->id,
+                        'name' => $i->name,
+                    ])
+                    ->values()
+                    ->all(),
+            ]);
+        });
         Fortify::resetPasswordView(fn () => view('livewire.auth.reset-password'));
         Fortify::requestPasswordResetLinkView(fn () => view('livewire.auth.forgot-password'));
     }
@@ -88,6 +146,10 @@ class FortifyServiceProvider extends ServiceProvider
             return Limit::perMinute(10)->by(
                 ($credentialId ?: $request->session()->getId()).'|'.$request->ip(),
             );
+        });
+
+        RateLimiter::for('register', function (Request $request) {
+            return Limit::perMinute(5)->by($request->ip());
         });
     }
 }

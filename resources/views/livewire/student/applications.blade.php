@@ -1,72 +1,71 @@
-@php
-    $appFilters = [
-        'all' => 'ALL',
-        'interview' => 'INTERVIEWS',
-        'review' => 'UNDER REVIEW',
-    ];
-    $filteredApps = $applications->filter(fn (array $app) => $filter === 'all' || ($app['filter'] ?? '') === $filter);
-@endphp
-
-<div class="max-w-7xl mx-auto space-y-6">
-    <div class="max-w-7xl mx-auto space-y-6">
-        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-            <div>
-                <span class="font-mono text-xs text-muted uppercase tracking-wider">Verified Submission Ledger</span>
-                <h1 class="text-2xl font-semibold tracking-tight mt-1 text-ink">All Submitted Applications</h1>
-            </div>
-            <div class="flex flex-wrap gap-2">
-                @foreach ($appFilters as $key => $label)
-                    <button
-                        type="button"
-                        wire:click="$set('filter', '{{ $key }}')"
-                        @class([
-                            'px-3.5 py-2 text-xs font-mono rounded-lg border shadow-soft transition-colors',
-                            'bg-ink text-paper border-ink' => $filter === $key,
-                            'bg-paper text-ink border-hairline hover:border-ink' => $filter !== $key,
-                        ])
-                    >
-                        {{ $label }}
-                    </button>
-                @endforeach
-            </div>
+<div class="max-w-4xl mx-auto space-y-6">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+            <span class="font-mono text-xs text-muted uppercase tracking-wider">{{ __('Your pipeline') }}</span>
+            <h1 class="text-2xl font-semibold tracking-tight mt-1 text-ink">{{ __('My applications') }}</h1>
         </div>
+        <a href="{{ route('student.offers') }}" wire:navigate class="font-mono text-xs underline underline-offset-4">{{ __('Open offers →') }}</a>
+    </div>
 
-        <x-ui.card :padding="false" class="overflow-hidden">
-            <div class="overflow-x-auto">
-                <table class="w-full text-left border-collapse">
-                    <thead>
-                        <tr class="bg-subtle border-b border-hairline font-mono text-[11px] uppercase text-muted">
-                            <th class="py-3.5 px-5">Role &amp; Employer</th>
-                            <th class="py-3.5 px-5">Application ID</th>
-                            <th class="py-3.5 px-5">Last Update</th>
-                            <th class="py-3.5 px-5 text-right">Status</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-hairline text-sm">
-                        @forelse ($filteredApps as $app)
-                            <tr class="hover:bg-subtle/60 transition-colors">
-                                <td class="py-4 px-5">
-                                    <p class="font-semibold text-ink text-xs sm:text-sm">{{ $app['role'] }}</p>
-                                    <p class="text-xs text-muted mt-0.5">{{ $app['company'] }}</p>
-                                </td>
-                                <td class="py-4 px-5 font-mono text-xs text-ink">{{ $app['id'] }}</td>
-                                <td class="py-4 px-5 font-mono text-xs text-muted">{{ $app['updated'] }}</td>
-                                <td class="py-4 px-5 text-right">
-                                    <x-ui.badge :tone="$app['filter'] === 'interview' ? 'ink' : 'subtle'">
-                                        {{ strtoupper($app['status']) }}
-                                    </x-ui.badge>
-                                </td>
-                            </tr>
-                        @empty
-                            <tr>
-                                <td colspan="4" class="py-12 px-5 text-center font-mono text-xs text-muted">
-                                    No applications match this filter.
-                                </td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
-            </div>
-        </x-ui.card>
+    <div class="flex flex-wrap gap-2">
+        <button type="button" wire:click="$set('filter', 'all')" @class(['px-3 py-1.5 text-xs font-mono rounded-lg border', 'bg-ink text-paper border-ink' => $filter === 'all', 'border-hairline' => $filter !== 'all'])>ALL</button>
+        @foreach ($statuses as $status)
+            <button type="button" wire:click="$set('filter', '{{ $status->value }}')" @class(['px-3 py-1.5 text-xs font-mono rounded-lg border', 'bg-ink text-paper border-ink' => $filter === $status->value, 'border-hairline' => $filter !== $status->value])>
+                {{ strtoupper($status->label()) }}
+            </button>
+        @endforeach
+    </div>
+
+    <div class="space-y-3">
+        @forelse ($applications as $application)
+            <x-ui.card class="space-y-4">
+                <div class="flex flex-col gap-3 border-b border-hairline pb-4 sm:flex-row sm:items-start sm:justify-between">
+                    <div>
+                        @if ($application->jobListing)
+                            <x-ui.entity-link :href="route('student.jobs.show', $encoder->encode($application->jobListing->id))" class="font-semibold">{{ $application->jobListing->title }}</x-ui.entity-link>
+                        @else
+                            <p class="font-semibold text-ink">—</p>
+                        @endif
+                        <p class="mt-1 text-xs text-muted">{{ $application->jobListing?->company_name }} · {{ $application->jobListing?->location }}</p>
+                        <p class="mt-1 text-xs text-muted"><x-job.facts :listing="$application->jobListing" /></p>
+                        <p class="mt-1 text-xs text-muted">{{ __('Applied :when', ['when' => $application->created_at?->timezone(config('app.timezone'))->format('j M Y')]) }}</p>
+                    </div>
+                    <div class="flex shrink-0 flex-col items-start gap-2 sm:items-end">
+                        <x-ui.badge tone="subtle">{{ $application->status->label() }}</x-ui.badge>
+                        @if ($application->status === \App\Enums\ApplicationStatus::Offered)
+                            <p class="text-xs text-muted">
+                                {{ __(':hours hrs/wk', ['hours' => $application->offered_hours_per_week ?? $application->jobListing?->scheduled_hours_per_week]) }}
+                                <span class="opacity-40">·</span>
+                                {{ __('Starts :date', ['date' => optional($application->offer_starts_on)->format('d M Y') ?: '—']) }}
+                            </p>
+                            <div class="flex flex-wrap gap-2">
+                                <button type="button" wire:click="accept({{ $application->id }})" class="px-4 py-2.5 text-xs font-mono bg-ink text-paper rounded-xl">{{ __('Accept offer') }}</button>
+                                <button type="button" wire:click="decline({{ $application->id }})" class="px-4 py-2.5 text-xs font-mono border border-hairline rounded-xl">{{ __('Decline offer') }}</button>
+                            </div>
+                            @error('application')
+                                <p class="text-xs text-red-600">{{ $message }}</p>
+                            @enderror
+                        @endif
+                        @if ($application->status->allowsWithdraw())
+                            <button type="button" wire:click="withdraw({{ $application->id }})" class="text-xs font-mono underline underline-offset-4">{{ __('Withdraw') }}</button>
+                        @endif
+                    </div>
+                </div>
+
+                <x-student.application-pipeline :application="$application" />
+
+                @if ($application->internship_awaiting_confirmation)
+                    <p class="text-xs text-amber-950 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">{{ __('Accepted — awaiting Career Office confirmation before hours count.') }}</p>
+                @endif
+
+                @if ($application->rejection_reason)
+                    <p class="text-xs text-ink/90">{{ $application->rejection_reason }}</p>
+                @endif
+            </x-ui.card>
+        @empty
+            <x-ui.card class="text-center py-10">
+                <p class="text-sm text-muted">{{ __('No applications yet. Apply from a job detail page.') }}</p>
+            </x-ui.card>
+        @endforelse
     </div>
 </div>

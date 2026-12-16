@@ -1,188 +1,193 @@
-@php
-    $pillClass = fn (string $key) => $filter === $key
-        ? 'px-3.5 py-2 text-xs font-mono rounded-lg bg-ink text-paper border border-ink shadow-soft'
-        : 'px-3.5 py-2 text-xs font-mono rounded-lg bg-paper text-ink border border-hairline shadow-soft hover:border-ink';
-
-    $jobLive = fn (array $job) => (bool) ($job['eligible'] ?? false);
-
-    $filtered = $jobs->filter(function (array $job) use ($filter, $jobLive) {
-        return match ($filter) {
-            'live' => $jobLive($job),
-            'pending' => ! $jobLive($job),
-            default => true,
-        };
-    });
-
-    $counts = [
-        'all' => $jobs->count(),
-        'live' => $jobs->filter(fn (array $job) => $jobLive($job))->count(),
-        'pending' => $jobs->reject(fn (array $job) => $jobLive($job))->count(),
-    ];
-@endphp
-
-<div class="max-w-7xl mx-auto space-y-6">
-    <div class="space-y-6">
-        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
-            <div>
-                <span class="font-mono text-xs text-muted uppercase tracking-wider">Campus-vetted listings</span>
-                <h1 class="text-2xl font-semibold tracking-tight mt-1 text-ink">Posted roles</h1>
-            </div>
-
-            <div class="flex flex-wrap items-center gap-2">
-                <button type="button" wire:click="$set('filter', 'all')" @class([$pillClass('all')])>
-                    ALL ({{ $counts['all'] }})
-                </button>
-                <button type="button" wire:click="$set('filter', 'live')" @class([$pillClass('live')])>
-                    LIVE &amp; VERIFIED ({{ $counts['live'] }})
-                </button>
-                <button type="button" wire:click="$set('filter', 'pending')" @class([$pillClass('pending')])>
-                    PENDING ({{ $counts['pending'] }})
-                </button>
-                <button
-                    type="button"
-                    wire:click="openModal"
-                    class="px-4 py-2 text-xs font-mono bg-ink text-paper rounded-lg shadow-soft hover:bg-neutral-800 transition-colors"
-                >
-                    + POST NEW ROLE
-                </button>
-            </div>
+<div class="mx-auto w-full max-w-7xl space-y-5">
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div class="min-w-0">
+            <h1 class="text-2xl font-semibold tracking-tight text-ink">{{ __('Vacancies') }}</h1>
+            <p class="mt-1.5 max-w-2xl text-sm text-muted">{{ __('Roles you have posted. Open a job to review who applied, or pause it when you are no longer hiring.') }}</p>
         </div>
-
-        <div class="space-y-3.5">
-            @forelse ($filtered as $job)
-                <article wire:key="job-{{ $job['id'] }}" class="p-5 sm:p-6 bg-paper border border-hairline rounded-2xl shadow-soft flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                    <div class="space-y-2 max-w-2xl">
-                        <div class="flex flex-wrap items-center gap-2">
-                            <x-ui.badge :tone="$jobLive($job) ? 'ink' : 'subtle'">
-                                {{ $jobLive($job) ? 'LIVE • VERIFIED' : 'PENDING REVIEW' }}
-                            </x-ui.badge>
-                            <x-ui.badge tone="subtle">{{ strtoupper($job['type']) }}</x-ui.badge>
-                            <span class="font-mono text-[11px] text-muted">{{ $job['institute'] }}</span>
-                        </div>
-                        <h3 class="text-lg font-semibold text-ink">{{ $job['title'] }}</h3>
-                        <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
-                            <span>{{ $job['location'] }}</span>
-                            <span>•</span>
-                            <span class="font-mono text-ink">{{ $job['salary'] }}</span>
-                            <span>•</span>
-                            <span>{{ $job['hours'] }}</span>
-                        </div>
-                        <p class="text-xs text-muted leading-relaxed">{{ $job['summary'] }}</p>
-                    </div>
-
-                    <div class="flex items-center justify-between lg:justify-end gap-3 pt-3 lg:pt-0 border-t lg:border-t-0 border-hairline shrink-0">
-                        <div class="text-right mr-2">
-                            <p class="font-mono text-sm font-semibold text-ink">{{ $job['company'] }}</p>
-                            <p class="font-mono text-[10px] text-muted">{{ $job['id'] }}</p>
-                        </div>
-                        <button
-                            type="button"
-                            wire:click="openDrawer('{{ $job['id'] }}')"
-                            class="px-4 py-2 text-xs font-mono bg-ink text-paper rounded-lg hover:bg-neutral-800 transition-colors"
-                        >
-                            DETAILS →
-                        </button>
-                    </div>
-                </article>
-            @empty
-                <x-ui.card>
-                    <p class="font-mono text-xs text-muted text-center py-8">No roles match this filter.</p>
-                </x-ui.card>
-            @endforelse
-        </div>
+        <a
+            href="{{ route('employer.jobs.create') }}"
+            wire:navigate
+            class="inline-flex shrink-0 items-center justify-center rounded-lg bg-ink px-4 py-2.5 font-mono text-xs text-paper shadow-soft transition-opacity hover:opacity-90"
+        >
+            {{ __('Post a job') }}
+        </a>
     </div>
 
-    @php
-        $selected = $selectedId ? $jobs->firstWhere('id', $selectedId) : null;
-    @endphp
+    <x-ui.data-table
+        class="w-full"
+        :paginator="$listings"
+        :search-placeholder="__('Search title, location, company…')"
+        :empty-title="__('No vacancies in this tab')"
+        :empty-description="__('Try another status filter, clear search, or post a job.')"
+    >
+        <x-slot:filters>
+            <div class="inline-flex flex-wrap rounded-lg border border-hairline bg-paper p-0.5">
+                @foreach ([
+                    'all' => __('All'),
+                    'draft' => __('Draft'),
+                    'published' => __('Active'),
+                    'paused' => __('Paused'),
+                    'closed' => __('Closed'),
+                ] as $key => $label)
+                    <button
+                        type="button"
+                        wire:click="$set('filter', '{{ $key }}')"
+                        @class([
+                            'rounded-md px-3 py-1.5 font-mono text-[11px] transition-colors',
+                            'bg-ink text-paper' => $filter === $key,
+                            'text-muted hover:text-ink' => $filter !== $key,
+                        ])
+                    >{{ $label }}</button>
+                @endforeach
+            </div>
+        </x-slot:filters>
 
-    <x-portal.drawer wire:model="drawerOpen" width="max-w-lg" :title="$selected['title'] ?? 'Role details'">
-        @if ($selected)
-            <div class="space-y-4 text-sm">
-                <div class="flex flex-wrap gap-2">
-                    <x-ui.badge :tone="$jobLive($selected) ? 'ink' : 'subtle'">
-                        {{ $jobLive($selected) ? 'LIVE' : 'PENDING' }}
-                    </x-ui.badge>
-                    <x-ui.badge tone="subtle">{{ $selected['type'] }}</x-ui.badge>
+        <x-slot:empty-action>
+            <a href="{{ route('employer.jobs.create') }}" wire:navigate class="inline-flex rounded-lg bg-ink px-3.5 py-2 font-mono text-[11px] text-paper">
+                {{ __('Post a job') }}
+            </a>
+        </x-slot:empty-action>
+
+        <x-slot:head>
+            <x-ui.data-table-th width="36%">{{ __('Job') }}</x-ui.data-table-th>
+            <x-ui.data-table-th width="14%">{{ __('Applications') }}</x-ui.data-table-th>
+            <x-ui.data-table-th width="14%">{{ __('Status') }}</x-ui.data-table-th>
+            <x-ui.data-table-th width="14%">{{ __('Deadline') }}</x-ui.data-table-th>
+            <x-ui.data-table-th align="right" width="22%">{{ __('Actions') }}</x-ui.data-table-th>
+        </x-slot:head>
+
+        <x-slot:body>
+            @foreach ($listings as $listing)
+                @php $hash = $encoder->encode($listing->id); @endphp
+                <tr class="transition-colors hover:bg-subtle" wire:key="employer-job-{{ $listing->id }}">
+                    <x-ui.data-table-td>
+                        <div class="min-w-0 pr-2">
+                            <x-ui.entity-link :href="route('employer.jobs.show', $hash)" class="block truncate font-medium">{{ $listing->title }}</x-ui.entity-link>
+                            <p class="mt-0.5 truncate text-xs text-muted">
+                                <x-job.facts :listing="$listing" />
+                                <span class="opacity-40">·</span>
+                                {{ $listing->location ?: '—' }}
+                                <span class="opacity-40">·</span>
+                                {{ __(':hired of :places hired', ['hired' => $listing->hiredCount(), 'places' => $listing->positions_to_fill]) }}
+                            </p>
+                        </div>
+                    </x-ui.data-table-td>
+                    <x-ui.data-table-td>
+                        <button
+                            type="button"
+                            wire:click="openApplicationStats({{ $listing->id }})"
+                            class="inline-flex items-center justify-center rounded-md border border-hairline bg-paper px-2 py-0.5 font-mono text-xs text-ink transition-colors hover:border-ink"
+                            style="min-width: 2rem"
+                            aria-label="{{ __('Application stats for :name', ['name' => $listing->title]) }}"
+                        >{{ (int) ($listing->applications_count ?? 0) }}</button>
+                    </x-ui.data-table-td>
+                    <x-ui.data-table-td>
+                        @if ($listing->isFilled())
+                            <x-ui.badge tone="ink">{{ __('Filled') }}</x-ui.badge>
+                        @else
+                            <x-ui.badge :tone="$listing->lifecycle_status === \App\Enums\JobListingLifecycleStatus::Published ? 'ink' : 'subtle'">
+                                {{ strtoupper($listing->lifecycle_status->label()) }}
+                            </x-ui.badge>
+                        @endif
+                    </x-ui.data-table-td>
+                    <x-ui.data-table-td muted>
+                        <span class="font-mono text-xs">{{ $listing->ends_on?->format('d M Y') ?? '—' }}</span>
+                    </x-ui.data-table-td>
+                    <x-ui.data-table-td align="right">
+                        <div class="inline-flex flex-nowrap items-center justify-end gap-1">
+                            <x-ui.data-table-action as="a" :href="route('employer.jobs.show', $hash)" wire:navigate>{{ __('View') }}</x-ui.data-table-action>
+                            <x-ui.data-table-action as="a" :href="route('employer.jobs.edit', $hash)" wire:navigate>{{ __('Edit') }}</x-ui.data-table-action>
+                        </div>
+                    </x-ui.data-table-td>
+                </tr>
+            @endforeach
+        </x-slot:body>
+    </x-ui.data-table>
+
+    @if ($applicationStats)
+        <x-portal.modal wire:model="statsOpen" :title="$applicationStats['name']" maxWidth="max-w-xl">
+            <p class="text-sm text-muted">{{ $applicationStats['intro'] }}</p>
+            <div class="mt-4 grid gap-3" style="grid-template-columns: repeat(4, minmax(0, 1fr))">
+                @foreach ($applicationStats['counts'] as $item)
+                    <button type="button" wire:click="openApplicationList('{{ $item['key'] }}')" class="rounded-xl border border-hairline px-3 py-3 text-left transition-colors hover:border-ink">
+                        <p class="font-mono text-[10px] uppercase tracking-wider text-muted">{{ $item['label'] }}</p>
+                        <p class="mt-1 text-xl font-semibold text-ink">{{ $item['value'] }}</p>
+                    </button>
+                @endforeach
+            </div>
+            <div class="mt-5 space-y-5 border-t border-hairline pt-4">
+                <div>
+                    <h3 class="text-sm font-semibold text-ink">{{ __('Working now') }}</h3>
+                    @if ($applicationStats['current'] === [])
+                        <p class="mt-2 text-sm text-muted">{{ __('No one is working in this role right now.') }}</p>
+                    @else
+                        <ul class="mt-3 space-y-3">
+                            @foreach ($applicationStats['current'] as $placement)
+                                <li class="rounded-xl border border-hairline px-3 py-3">
+                                    @if ($placement['profileUrl'])
+                                        <a href="{{ $placement['profileUrl'] }}" wire:navigate class="text-sm font-medium text-ink underline decoration-hairline underline-offset-2 hover:decoration-ink">{{ $placement['name'] }}</a>
+                                    @else
+                                        <p class="text-sm font-medium text-ink">{{ $placement['name'] }}</p>
+                                    @endif
+                                    <p class="mt-0.5 text-xs text-muted">{{ $placement['detail'] }}@if ($placement['when']) · {{ __('Joined :date', ['date' => $placement['when']]) }}@endif</p>
+                                </li>
+                            @endforeach
+                        </ul>
+                    @endif
                 </div>
-                <dl class="space-y-2 text-xs">
-                    <div class="flex justify-between gap-4 border-b border-hairline pb-2">
-                        <dt class="font-mono text-muted">INSTITUTE</dt>
-                        <dd class="font-medium text-ink text-right">{{ $selected['institute'] }}</dd>
+                @if ($applicationStats['upcoming'] !== [])
+                    <div>
+                        <h3 class="text-sm font-semibold text-ink">{{ __('Starting soon') }}</h3>
+                        <ul class="mt-3 space-y-3">
+                            @foreach ($applicationStats['upcoming'] as $placement)
+                                <li class="rounded-xl border border-hairline px-3 py-3">
+                                    <p class="text-sm font-medium text-ink">{{ $placement['name'] }}</p>
+                                    <p class="mt-0.5 text-xs text-muted">{{ __('Starts :date', ['date' => $placement['when']]) }}</p>
+                                </li>
+                            @endforeach
+                        </ul>
                     </div>
-                    <div class="flex justify-between gap-4 border-b border-hairline pb-2">
-                        <dt class="font-mono text-muted">LOCATION</dt>
-                        <dd class="font-medium text-ink text-right">{{ $selected['location'] }}</dd>
-                    </div>
-                    <div class="flex justify-between gap-4 border-b border-hairline pb-2">
-                        <dt class="font-mono text-muted">COMPENSATION</dt>
-                        <dd class="font-mono text-ink text-right">{{ $selected['salary'] }}</dd>
-                    </div>
-                </dl>
-                <p class="text-muted leading-relaxed">{{ $selected['summary'] }}</p>
+                @endif
             </div>
-        @else
-            <p class="font-mono text-xs text-muted">Select a posting to view details.</p>
-        @endif
-    </x-portal.drawer>
+        </x-portal.modal>
+    @endif
 
-    <x-portal.modal wire:model="modalOpen" title="Publish institute-verified role" maxWidth="max-w-xl">
-        <form id="employer-post-role" class="space-y-4" wire:submit.prevent="$set('modalOpen', false)">
-            <div class="flex items-center gap-2 font-mono text-xs text-muted mb-2">
-                <span class="w-2 h-2 rounded-full bg-ink"></span>
-                <span>Roles require institute career-office approval before going live.</span>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div class="space-y-1.5">
-                    <label class="block font-mono text-[11px] uppercase text-muted">Role title</label>
-                    <input type="text" required class="w-full px-3.5 py-2.5 text-sm bg-paper border border-hairline rounded-lg shadow-soft focus:border-ink focus:outline-none" placeholder="Quantitative Risk Analyst" />
-                </div>
-                <div class="space-y-1.5">
-                    <label class="block font-mono text-[11px] uppercase text-muted">Employment category</label>
-                    <select class="w-full px-3.5 py-2.5 text-sm bg-paper border border-hairline rounded-lg focus:border-ink focus:outline-none">
-                        <option>Full-Time</option>
-                        <option>Part-Time (≤20 hrs/week)</option>
-                        <option>Sponsorship</option>
-                    </select>
-                </div>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div class="space-y-1.5">
-                    <label class="block font-mono text-[11px] uppercase text-muted">Location &amp; mode</label>
-                    <input type="text" required class="w-full px-3.5 py-2.5 text-sm bg-paper border border-hairline rounded-lg focus:border-ink focus:outline-none" placeholder="Hybrid / On-campus" />
-                </div>
-                <div class="space-y-1.5">
-                    <label class="block font-mono text-[11px] uppercase text-muted">Compensation</label>
-                    <input type="text" required class="w-full px-3.5 py-2.5 text-sm bg-paper border border-hairline rounded-lg focus:border-ink focus:outline-none" placeholder="£32k–36k / yr" />
-                </div>
-            </div>
-
-            <div class="space-y-1.5">
-                <label class="block font-mono text-[11px] uppercase text-muted">Target partner institute</label>
-                <select class="w-full px-3.5 py-2.5 text-sm bg-paper border border-hairline rounded-lg focus:border-ink focus:outline-none">
-                    @foreach ($institutes as $institute)
-                        <option value="{{ $institute['id'] }}">{{ $institute['name'] }}</option>
+    @if ($applicationList)
+        <x-portal.modal wire:model="listOpen" :title="$applicationList['title']" maxWidth="max-w-xl" layer="top">
+            @if ($applicationList['rows'] === [])
+                <p class="text-sm text-muted">{{ __('No applications in this group.') }}</p>
+            @else
+                <ul class="divide-y divide-hairline">
+                    @foreach ($applicationList['rows'] as $row)
+                        <li class="flex items-start gap-3 py-3">
+                            <span class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-ink font-mono text-xs text-paper">{{ $row['initials'] }}</span>
+                            <div class="min-w-0 flex-1">
+                                @if ($row['profileUrl'])
+                                    <a href="{{ $row['profileUrl'] }}" wire:navigate class="block truncate text-sm font-medium text-ink underline decoration-hairline underline-offset-2 hover:decoration-ink">{{ $row['name'] }}</a>
+                                @else
+                                    <p class="truncate text-sm font-medium text-ink">{{ $row['name'] }}</p>
+                                @endif
+                                @if ($row['institution'])
+                                    <p class="mt-0.5 truncate text-sm text-ink">
+                                        @if ($row['institutionUrl'])
+                                            <a href="{{ $row['institutionUrl'] }}" wire:navigate class="underline decoration-hairline underline-offset-2 hover:decoration-ink">{{ $row['institution'] }}</a>
+                                        @else
+                                            {{ $row['institution'] }}
+                                        @endif
+                                    </p>
+                                @endif
+                                <p class="mt-0.5 text-xs text-muted">
+                                    {{ $row['programme'] }}
+                                    <span class="opacity-40">·</span>
+                                    {{ $row['semester'] }}
+                                </p>
+                                <p class="mt-0.5 font-mono text-[11px] text-ink">{{ $row['hours'] }}</p>
+                            </div>
+                            <p class="shrink-0 font-mono text-xs text-muted">{{ $row['appliedAt'] }}</p>
+                        </li>
                     @endforeach
-                </select>
-            </div>
-
-            <div class="space-y-1.5">
-                <label class="block font-mono text-[11px] uppercase text-muted">Role overview</label>
-                <textarea rows="3" required class="w-full px-3.5 py-2.5 text-sm bg-paper border border-hairline rounded-lg focus:border-ink focus:outline-none" placeholder="Describe responsibilities and eligible degrees…"></textarea>
-            </div>
-        </form>
-
-        <x-slot:footer>
-            <div class="flex items-center justify-end gap-3">
-                <button type="button" wire:click="$set('modalOpen', false)" class="px-4 py-2.5 text-xs font-mono border border-hairline rounded-xl hover:border-ink">
-                    CANCEL
-                </button>
-                <button type="submit" form="employer-post-role" class="px-5 py-2.5 text-xs font-mono bg-ink text-paper rounded-xl hover:bg-neutral-800">
-                    SUBMIT FOR INSTITUTE VERIFICATION →
-                </button>
-            </div>
-        </x-slot:footer>
-    </x-portal.modal>
+                </ul>
+            @endif
+        </x-portal.modal>
+    @endif
 </div>

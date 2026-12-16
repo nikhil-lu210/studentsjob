@@ -3,6 +3,7 @@
     'contextTitle' => null,
     'contextMeta' => null,
     'contextVariant' => 'default',
+    'statusLabel' => null,
     'nav' => [],
     'active' => null,
 ])
@@ -43,7 +44,11 @@
                             'text-white/70' => $contextVariant === 'root',
                             'text-muted' => $contextVariant !== 'root',
                         ])>
-                            {{ $contextVariant === 'root' ? 'Master Clearance' : 'Institute Verified' }}
+                            {{ match ($contextVariant) {
+                                'root' => 'Master Clearance',
+                                'employer' => 'Employer',
+                                default => 'Institute Verified',
+                            } }}
                         </span>
                         <span @class([
                             'inline-flex items-center gap-1.5 font-mono text-[10px] px-2 py-0.5 rounded',
@@ -55,7 +60,7 @@
                                 'bg-ink' => $contextVariant === 'root',
                                 'bg-paper' => $contextVariant !== 'root',
                             ])></span>
-                            ACTIVE
+                            {{ $statusLabel ?: 'ACTIVE' }}
                         </span>
                     </div>
                     @if ($contextTitle)
@@ -88,7 +93,7 @@
         <form method="POST" action="{{ route('logout') }}">
             @csrf
             <button type="submit" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-ink border border-hairline hover:border-ink transition-all">
-                <span>Sign out</span>
+                <span>{{ \App\Support\Auth\Impersonation::logoutLabel() }}</span>
                 <span class="font-mono text-[10px] text-muted">ESC</span>
             </button>
         </form>

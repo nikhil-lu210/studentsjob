@@ -23,6 +23,18 @@ class DemoCatalog
                 'location' => 'On-campus',
                 'salary' => '£14–16/hr',
                 'summary' => 'Assist faculty with term-time research tasks. Institute-vetted, seal-compatible.',
+                'description' => 'Support an institute research team with literature review, data entry, and scheduled lab logistics during term time. Shifts are fixed around your timetable and capped within the student work-hour seal.',
+                'responsibilities' => [
+                    'Prepare annotated reading packs for weekly research meetings',
+                    'Maintain shared datasets and citation libraries',
+                    'Coordinate room bookings and participant schedules',
+                    'Produce short progress notes for the supervising faculty member',
+                ],
+                'requirements' => [
+                    'Enrolled student with verified institute seal',
+                    'Reliable weekly availability of 8–16 hours',
+                    'Comfortable with spreadsheets and academic writing',
+                ],
             ],
             [
                 'id' => 'JOB-1002',
@@ -37,6 +49,17 @@ class DemoCatalog
                 'location' => 'Hybrid',
                 'salary' => '£32k–36k',
                 'summary' => 'Full-time graduate role with sponsorship pathway. Locked for term-time visa holders.',
+                'description' => 'Join a product analytics pod building dashboards for campus partners. This is a full-time sponsored pathway and is not available under standard term-time hour caps.',
+                'responsibilities' => [
+                    'Build and maintain Tableau / Looker dashboards',
+                    'Clean operational datasets with SQL',
+                    'Partner with product managers on weekly KPI reviews',
+                ],
+                'requirements' => [
+                    'Unrestricted work rights or active sponsorship eligibility',
+                    'SQL and spreadsheet fluency',
+                    'Available full-time after graduation or during placement year',
+                ],
             ],
             [
                 'id' => 'JOB-1003',
@@ -51,6 +74,17 @@ class DemoCatalog
                 'location' => 'Campus',
                 'salary' => '£13.50/hr',
                 'summary' => 'Represent the institute at open days and peer mentoring sessions.',
+                'description' => 'Be the first point of contact for prospective students at open days, campus tours, and peer mentoring drop-ins. Training is provided; hours are flexible around lectures.',
+                'responsibilities' => [
+                    'Host campus tours and open-day booths',
+                    'Mentor first-year students in weekly drop-in sessions',
+                    'Capture visitor feedback for the careers hub',
+                ],
+                'requirements' => [
+                    'Strong communication skills',
+                    'Ability to work evenings or weekends during peak events',
+                    'Verified student enrolment',
+                ],
             ],
             [
                 'id' => 'JOB-1004',
@@ -65,6 +99,17 @@ class DemoCatalog
                 'location' => 'Remote-first',
                 'salary' => '£28k',
                 'summary' => 'Requires unrestricted work rights or active sponsorship.',
+                'description' => 'Contribute to a remote-first engineering team shipping internal tooling. Sponsorship is available for eligible graduates; term-time visa holders cannot apply.',
+                'responsibilities' => [
+                    'Ship features in a supervised sprint cadence',
+                    'Write tests and short design notes',
+                    'Pair with senior engineers on code review',
+                ],
+                'requirements' => [
+                    'Portfolio or coursework in software engineering',
+                    'Unrestricted work rights or sponsorship pathway',
+                    'Full-time availability',
+                ],
             ],
         ];
     }

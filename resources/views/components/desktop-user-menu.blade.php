@@ -31,7 +31,7 @@
                     class="w-full cursor-pointer"
                     data-test="logout-button"
                 >
-                    {{ __('Log out') }}
+                    {{ \App\Support\Auth\Impersonation::logoutLabel(__('Log out')) }}
                 </flux:menu.item>
             </form>
         </flux:menu.radio.group>

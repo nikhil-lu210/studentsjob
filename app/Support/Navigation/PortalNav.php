@@ -2,8 +2,10 @@
 
 namespace App\Support\Navigation;
 
+use App\Enums\DocumentsStatus;
 use App\Enums\Role;
 use App\Models\User;
+use App\Support\Institute\InstituteActionCounts;
 
 class PortalNav
 {
@@ -14,27 +16,43 @@ class PortalNav
     {
         return match (true) {
             $user->hasRole(Role::Superadmin->value) => self::superadmin(),
-            $user->hasRole(Role::Institute->value) => self::institute(),
-            $user->hasRole(Role::Employer->value) => self::employer(),
-            $user->hasRole([Role::Student->value, Role::Alumni->value]) => self::student(),
-            default => self::student(),
+            $user->hasRole(Role::Institute->value) => self::institute($user),
+            $user->hasRole(Role::Employer->value) => self::employer($user),
+            $user->hasRole([Role::Student->value, Role::Alumni->value]) => self::student($user),
+            default => self::student($user),
         };
     }
 
     /**
      * @return array{portalLabel: string, breadcrumbPrefix: string, contextTitle: string, contextMeta: string, contextVariant: string, pill: string, items: list<array<string, mixed>>}
      */
-    public static function student(): array
+    public static function student(User $user): array
     {
+        $user->loadMissing(['studentProfile.institution', 'studentProfile.program', 'institution']);
+        $profile = $user->studentProfile;
+        $institutionName = $profile?->institution?->name ?? $user->institution?->name ?? __('Student');
+        $meta = collect([
+            $profile?->student_id ? __('ID: :id', ['id' => $profile->student_id]) : null,
+            $profile?->program?->name,
+        ])->filter()->implode(' · ');
+
+        $pill = match ($profile?->documents_status) {
+            DocumentsStatus::Approved => __('Documents approved'),
+            DocumentsStatus::Pending => __('Documents in review'),
+            DocumentsStatus::Rejected => __('Documents rejected'),
+            default => __('Student'),
+        };
+
         return [
             'portalLabel' => 'Student Portal',
             'breadcrumbPrefix' => 'PORTAL',
-            'contextTitle' => 'Polytechnic Institute',
-            'contextMeta' => 'ID: STU-2026-8492 • MSc CS',
+            'contextTitle' => $institutionName,
+            'contextMeta' => $meta !== '' ? $meta : __('Complete your profile'),
             'contextVariant' => 'default',
-            'pill' => 'Work-Right Active',
+            'pill' => $pill,
             'items' => [
-                ['key' => 'overview', 'label' => 'Overview', 'route' => 'student.overview'],
+                ['key' => 'overview', 'label' => 'Dashboard', 'route' => 'student.overview'],
+                ['key' => 'student-profile', 'label' => 'My profile', 'route' => 'settings.student-profile'],
                 [
                     'key' => 'jobs',
                     'label' => 'Verified Jobs',
@@ -52,9 +70,8 @@ class PortalNav
                     'label' => 'Applications',
                     'route' => 'student.applications',
                     'children' => [
-                        ['key' => 'applications', 'label' => 'All Submitted', 'route' => 'student.applications', 'badge' => '03'],
-                        ['key' => 'applications-interview', 'label' => 'Interview Invites', 'route' => 'student.applications', 'query' => ['filter' => 'interview']],
-                        ['key' => 'applications-review', 'label' => 'Under Review', 'route' => 'student.applications', 'query' => ['filter' => 'review']],
+                        ['key' => 'applications', 'label' => 'My applications', 'route' => 'student.applications'],
+                        ['key' => 'offers', 'label' => 'Open offers', 'route' => 'student.offers'],
                     ],
                 ],
                 [
@@ -67,6 +84,7 @@ class PortalNav
                         ['key' => 'credentials-hours', 'label' => 'Term-Time Hour Cap', 'route' => 'student.credentials', 'query' => ['section' => 'hours']],
                     ],
                 ],
+                ['key' => 'schedule', 'label' => 'Class timetable', 'route' => 'student.schedule'],
                 ['key' => 'office', 'label' => 'Career Office', 'route' => 'student.office'],
             ],
         ];
@@ -75,17 +93,22 @@ class PortalNav
     /**
      * @return array{portalLabel: string, breadcrumbPrefix: string, contextTitle: string, contextMeta: string, contextVariant: string, pill: string, items: list<array<string, mixed>>}
      */
-    public static function employer(): array
+    public static function employer(?User $user = null): array
     {
+        $employer = $user?->employer;
+        $status = $employer?->approval_status?->label();
+
         return [
             'portalLabel' => 'Employer Portal',
             'breadcrumbPrefix' => 'EMPLOYER',
-            'contextTitle' => 'Northwind Analytics Ltd',
-            'contextMeta' => 'KYB Verified • Sponsor Ready',
-            'contextVariant' => 'default',
-            'pill' => 'KYB Active',
+            'contextTitle' => $employer?->company_name ?? __('Your company'),
+            'contextMeta' => $employer?->registration_id
+                ? __('Registration :id', ['id' => $employer->registration_id])
+                : __('Company profile missing'),
+            'contextVariant' => 'employer',
+            'pill' => $status ?? __('Employer'),
             'items' => [
-                ['key' => 'overview', 'label' => 'Overview', 'route' => 'employer.overview'],
+                ['key' => 'overview', 'label' => 'Dashboard', 'route' => 'employer.overview'],
                 [
                     'key' => 'candidates',
                     'label' => 'Verified CVs',
@@ -99,25 +122,33 @@ class PortalNav
                 ],
                 [
                     'key' => 'jobs',
-                    'label' => 'Job Postings',
+                    'label' => 'Vacancies',
                     'route' => 'employer.jobs',
                     'children' => [
-                        ['key' => 'jobs', 'label' => 'All Posted Roles', 'route' => 'employer.jobs'],
-                        ['key' => 'jobs-live', 'label' => 'Live & Verified', 'route' => 'employer.jobs', 'query' => ['filter' => 'live']],
-                        ['key' => 'jobs-pending', 'label' => 'Pending Review', 'route' => 'employer.jobs', 'query' => ['filter' => 'pending']],
-                        ['key' => 'jobs-new', 'label' => '+ Post New Role', 'route' => 'employer.jobs', 'query' => ['action' => 'create']],
+                        ['key' => 'jobs', 'label' => 'All Openings', 'route' => 'employer.jobs'],
+                        ['key' => 'jobs-create', 'label' => 'New Job', 'route' => 'employer.jobs.create'],
+                    ],
+                ],
+                [
+                    'key' => 'applications',
+                    'label' => 'Applications',
+                    'route' => 'employer.applications',
+                    'children' => [
+                        ['key' => 'applications', 'label' => 'All Applications', 'route' => 'employer.applications'],
+                        ['key' => 'applications-pending', 'label' => 'Pending', 'route' => 'employer.applications', 'query' => ['filter' => 'pending']],
+                        ['key' => 'applications-offers', 'label' => 'Offers', 'route' => 'employer.applications', 'query' => ['filter' => 'offered']],
+                        ['key' => 'applications-placements', 'label' => 'Placements', 'route' => 'employer.applications', 'query' => ['filter' => 'accepted']],
                     ],
                 ],
                 [
                     'key' => 'institutes',
-                    'label' => 'Institutes & KYB',
+                    'label' => 'Institutes',
                     'route' => 'employer.institutes',
                     'children' => [
-                        ['key' => 'institutes', 'label' => 'Partner Universities', 'route' => 'employer.institutes'],
-                        ['key' => 'institutes-kyb', 'label' => 'KYB & Sponsor Vault', 'route' => 'employer.institutes', 'query' => ['section' => 'kyb']],
+                        ['key' => 'institutes', 'label' => 'All Institutes', 'route' => 'employer.institutes'],
+                        ['key' => 'institutes-collaborate', 'label' => 'Collaborate New', 'route' => 'employer.institutes.collaborate'],
                     ],
                 ],
-                ['key' => 'office', 'label' => 'Career Office Desk', 'route' => 'employer.office'],
             ],
         ];
     }
@@ -125,48 +156,91 @@ class PortalNav
     /**
      * @return array{portalLabel: string, breadcrumbPrefix: string, contextTitle: string, contextMeta: string, contextVariant: string, pill: string, items: list<array<string, mixed>>}
      */
-    public static function institute(): array
+    public static function institute(?User $user = null): array
     {
+        $institution = $user?->institution;
+        $counts = InstituteActionCounts::for($user?->institution_id);
+
+        $badge = static fn (int $count): ?string => $count > 0 ? (string) $count : null;
+
         return [
-            'portalLabel' => 'Institute Admin',
+            'portalLabel' => 'Career Office',
             'breadcrumbPrefix' => 'CAREER OFFICE',
-            'contextTitle' => 'Polytechnic Institute',
-            'contextMeta' => 'Career Services Node',
+            'contextTitle' => $institution?->name ?? __('Your institution'),
+            'contextMeta' => $institution ? __('Career Services') : __('Link your account to an institution'),
             'contextVariant' => 'default',
             'pill' => 'Governance',
             'items' => [
-                ['key' => 'overview', 'label' => 'Overview', 'route' => 'institute.overview'],
+                ['key' => 'overview', 'label' => 'Dashboard', 'route' => 'institute.overview'],
+                [
+                    'key' => 'students',
+                    'label' => 'Students',
+                    'route' => 'institute.students',
+                    'badge' => $badge($counts['students']),
+                    'children' => [
+                        ['key' => 'students', 'label' => 'All Students', 'route' => 'institute.students'],
+                        ['key' => 'approvals-students', 'label' => 'Approval Request', 'route' => 'institute.approvals.students', 'badge' => $badge($counts['students'])],
+                        ['key' => 'students-assign', 'label' => 'Assign New', 'route' => 'institute.students.create'],
+                    ],
+                ],
                 [
                     'key' => 'employers',
-                    'label' => 'Employer KYB',
+                    'label' => 'Employers',
                     'route' => 'institute.employers',
+                    'badge' => $badge($counts['employers']),
                     'children' => [
-                        ['key' => 'employers', 'label' => 'All Organizations', 'route' => 'institute.employers'],
-                        ['key' => 'employers-pending', 'label' => 'Pending KYB Queue', 'route' => 'institute.employers', 'query' => ['filter' => 'pending']],
-                        ['key' => 'employers-approved', 'label' => 'Approved Employers', 'route' => 'institute.employers', 'query' => ['filter' => 'approved']],
+                        ['key' => 'employers', 'label' => 'All partners', 'route' => 'institute.employers'],
+                        ['key' => 'approvals-employers', 'label' => 'Requests', 'route' => 'institute.approvals.employers', 'badge' => $badge($counts['employers'])],
+                        ['key' => 'employers-collaborate', 'label' => 'Collaborate New', 'route' => 'institute.employers.collaborate'],
                     ],
                 ],
                 [
-                    'key' => 'jobs',
-                    'label' => 'Job Vetting',
-                    'route' => 'institute.jobs',
+                    'key' => 'vacancies',
+                    'label' => 'Vacancies',
+                    'route' => 'institute.vacancies',
+                    'badge' => $badge($counts['reported']),
                     'children' => [
-                        ['key' => 'jobs', 'label' => 'All Submitted Roles', 'route' => 'institute.jobs'],
-                        ['key' => 'jobs-pending', 'label' => 'Pending Approval', 'route' => 'institute.jobs', 'query' => ['filter' => 'pending']],
-                        ['key' => 'jobs-live', 'label' => 'Verified & Live', 'route' => 'institute.jobs', 'query' => ['filter' => 'live']],
+                        ['key' => 'vacancies', 'label' => 'All Openings', 'route' => 'institute.vacancies'],
+                        ['key' => 'vacancies-create', 'label' => 'New Job', 'route' => 'institute.vacancies.create'],
+                        ['key' => 'approvals-reported', 'label' => 'Reported', 'route' => 'institute.approvals.reported', 'badge' => $badge($counts['reported'])],
                     ],
                 ],
                 [
-                    'key' => 'registry',
-                    'label' => 'Student Registry',
-                    'route' => 'institute.registry',
+                    'key' => 'applications',
+                    'label' => 'Applications',
+                    'route' => 'institute.applications',
+                    'badge' => $badge($counts['applications'] + $counts['internships']),
                     'children' => [
-                        ['key' => 'registry', 'label' => 'All Verified Cohorts', 'route' => 'institute.registry'],
-                        ['key' => 'registry-term', 'label' => 'Term-Time (≤20h/wk)', 'route' => 'institute.registry', 'query' => ['filter' => 'term-time']],
-                        ['key' => 'registry-alumni', 'label' => 'Post-Study & Alumni', 'route' => 'institute.registry', 'query' => ['filter' => 'alumni']],
+                        ['key' => 'applications', 'label' => 'All Applications', 'route' => 'institute.applications'],
+                        ['key' => 'applications-pending', 'label' => 'Pending', 'route' => 'institute.applications', 'query' => ['filter' => 'pending'], 'badge' => $badge($counts['applications'])],
+                        ['key' => 'applications-offers', 'label' => 'Offers', 'route' => 'institute.applications', 'query' => ['filter' => 'offered']],
+                        ['key' => 'applications-placements', 'label' => 'Placements', 'route' => 'institute.applications', 'query' => ['filter' => 'accepted']],
+                        ['key' => 'approvals-internships', 'label' => 'Internship confirmations', 'route' => 'institute.approvals.internships', 'badge' => $badge($counts['internships'])],
                     ],
                 ],
-                ['key' => 'audit', 'label' => 'Compliance Audit', 'route' => 'institute.audit'],
+                ['key' => 'reports', 'label' => 'Reports & export', 'route' => 'institute.reports'],
+                [
+                    'key' => 'academic',
+                    'label' => 'Academic setup',
+                    'route' => 'institute.academic.setup-guide',
+                    'children' => [
+                        ['key' => 'academic-setup-guide', 'label' => 'Setup guide', 'route' => 'institute.academic.setup-guide'],
+                        ['key' => 'academic-calendar', 'label' => 'Academic calendar', 'route' => 'institute.academic.calendar'],
+                        ['key' => 'academic-courses', 'label' => 'Sessions & Programs', 'route' => 'institute.academic.courses'],
+                        ['key' => 'academic-class-routine', 'label' => 'Class Routine', 'route' => 'institute.academic.class-routine'],
+                    ],
+                ],
+                [
+                    'key' => 'settings',
+                    'label' => 'Settings',
+                    'route' => 'institute.settings.profile',
+                    'children' => [
+                        ['key' => 'settings-profile', 'label' => 'Institution profile', 'route' => 'institute.settings.profile'],
+                        ['key' => 'settings-staff', 'label' => 'Staff users', 'route' => 'institute.settings.staff'],
+                        ['key' => 'account-settings', 'label' => 'Account settings', 'route' => 'profile.edit'],
+                    ],
+                ],
+                ['key' => 'compliance', 'label' => 'Compliance rules', 'route' => 'institute.compliance'],
             ],
         ];
     }
@@ -177,56 +251,70 @@ class PortalNav
     public static function superadmin(): array
     {
         return [
-            'portalLabel' => 'Platform Root',
-            'breadcrumbPrefix' => 'ROOT',
-            'contextTitle' => 'studentsjob.work Network',
-            'contextMeta' => 'Global Master Access',
+            'portalLabel' => 'Super Admin',
+            'breadcrumbPrefix' => 'ADMIN',
+            'contextTitle' => 'StudentsJob',
+            'contextMeta' => 'Platform administration',
             'contextVariant' => 'root',
-            'pill' => 'MASTER ROOT ACCESS',
+            'pill' => 'Super Admin',
             'items' => [
-                ['key' => 'overview', 'label' => 'Overview', 'route' => 'admin.overview'],
+                ['key' => 'overview', 'label' => 'Dashboard', 'route' => 'admin.overview'],
                 [
                     'key' => 'institutes',
                     'label' => 'Institutes',
                     'route' => 'admin.institutes',
                     'children' => [
-                        ['key' => 'institutes', 'label' => 'All Institute Nodes', 'route' => 'admin.institutes'],
-                        ['key' => 'institutes-pending', 'label' => 'Pending Approval', 'route' => 'admin.institutes', 'query' => ['filter' => 'pending']],
-                        ['key' => 'institutes-active', 'label' => 'Active Nodes', 'route' => 'admin.institutes', 'query' => ['filter' => 'active']],
-                        ['key' => 'institutes-new', 'label' => '+ Onboard Institute', 'route' => 'admin.institutes', 'query' => ['action' => 'onboard']],
+                        ['key' => 'institutes', 'label' => 'All Institutes', 'route' => 'admin.institutes'],
+                        ['key' => 'institutes-active', 'label' => 'Active', 'route' => 'admin.institutes', 'query' => ['filter' => 'active']],
+                        ['key' => 'institutes-inactive', 'label' => 'Inactive', 'route' => 'admin.institutes', 'query' => ['filter' => 'inactive']],
+                        ['key' => 'institutes-create', 'label' => 'Create Institute', 'route' => 'admin.institutes.create'],
                     ],
                 ],
                 [
                     'key' => 'employers',
-                    'label' => 'Companies',
+                    'label' => 'Employers',
                     'route' => 'admin.employers',
                     'children' => [
-                        ['key' => 'employers', 'label' => 'All Employers', 'route' => 'admin.employers'],
-                        ['key' => 'employers-kyb', 'label' => 'KYB Queue', 'route' => 'admin.employers', 'query' => ['filter' => 'kyb']],
-                        ['key' => 'employers-verified', 'label' => 'Verified & Active', 'route' => 'admin.employers', 'query' => ['filter' => 'verified']],
+                        ['key' => 'employers', 'label' => 'All Employers', 'route' => 'admin.employers', 'query' => ['filter' => 'all']],
+                        ['key' => 'employers-pending', 'label' => 'Pending', 'route' => 'admin.employers', 'query' => ['filter' => 'pending']],
+                        ['key' => 'employers-approved', 'label' => 'Approved', 'route' => 'admin.employers', 'query' => ['filter' => 'approved']],
+                        ['key' => 'employers-suspended', 'label' => 'Suspended', 'route' => 'admin.employers', 'query' => ['filter' => 'suspended']],
+                        ['key' => 'employers-create', 'label' => 'Create Employer', 'route' => 'admin.employers.create'],
                     ],
                 ],
                 [
                     'key' => 'students',
-                    'label' => 'Students & Alumni',
+                    'label' => 'Students',
                     'route' => 'admin.students',
                     'children' => [
-                        ['key' => 'students', 'label' => 'All Verified Users', 'route' => 'admin.students'],
-                        ['key' => 'students-term', 'label' => 'Term-Time (≤20h/wk)', 'route' => 'admin.students', 'query' => ['filter' => 'term-time']],
-                        ['key' => 'students-alumni', 'label' => 'Post-Study & Alumni', 'route' => 'admin.students', 'query' => ['filter' => 'alumni']],
+                        ['key' => 'students', 'label' => 'All Students', 'route' => 'admin.students'],
+                        ['key' => 'students-pending', 'label' => 'Pending documents', 'route' => 'admin.students', 'query' => ['filter' => 'pending']],
+                        ['key' => 'students-alumni', 'label' => 'Alumni', 'route' => 'admin.students', 'query' => ['filter' => 'alumni']],
+                        ['key' => 'students-create', 'label' => 'Create Student', 'route' => 'admin.students.create'],
                     ],
                 ],
                 [
                     'key' => 'jobs',
-                    'label' => 'Global Jobs',
+                    'label' => 'Vacancies',
                     'route' => 'admin.jobs',
                     'children' => [
-                        ['key' => 'jobs', 'label' => 'All Network Roles', 'route' => 'admin.jobs'],
-                        ['key' => 'jobs-live', 'label' => 'Verified & Live', 'route' => 'admin.jobs', 'query' => ['filter' => 'live']],
-                        ['key' => 'jobs-pending', 'label' => 'Pending / On Hold', 'route' => 'admin.jobs', 'query' => ['filter' => 'pending']],
+                        ['key' => 'jobs', 'label' => 'All Vacancies', 'route' => 'admin.jobs', 'query' => ['filter' => 'all']],
+                        ['key' => 'jobs-published', 'label' => 'Active', 'route' => 'admin.jobs', 'query' => ['filter' => 'published']],
+                        ['key' => 'jobs-paused', 'label' => 'Paused', 'route' => 'admin.jobs', 'query' => ['filter' => 'paused']],
+                        ['key' => 'jobs-closed', 'label' => 'Closed', 'route' => 'admin.jobs', 'query' => ['filter' => 'closed']],
+                        ['key' => 'jobs-draft', 'label' => 'Draft', 'route' => 'admin.jobs', 'query' => ['filter' => 'draft']],
+                        ['key' => 'jobs-reported', 'label' => 'Reported', 'route' => 'admin.jobs', 'query' => ['filter' => 'reported']],
+                        ['key' => 'jobs-create', 'label' => 'Create Vacancy', 'route' => 'admin.jobs.create'],
                     ],
                 ],
-                ['key' => 'governance', 'label' => 'Platform Governance', 'route' => 'admin.governance'],
+                [
+                    'key' => 'settings',
+                    'label' => 'Settings',
+                    'route' => 'admin.settings.email',
+                    'children' => [
+                        ['key' => 'settings-email', 'label' => 'Email', 'route' => 'admin.settings.email'],
+                    ],
+                ],
             ],
         ];
     }

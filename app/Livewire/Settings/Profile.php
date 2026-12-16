@@ -3,7 +3,8 @@
 namespace App\Livewire\Settings;
 
 use App\Concerns\ProfileValidationRules;
-use Flux\Flux;
+use App\Enums\Role;
+use App\Livewire\Concerns\InteractsWithPortal;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
@@ -14,6 +15,7 @@ use Livewire\Component;
 #[Title('Profile settings')]
 class Profile extends Component
 {
+    use InteractsWithPortal;
     use ProfileValidationRules;
 
     public string $name = '';
@@ -29,6 +31,18 @@ class Profile extends Component
         $this->email = Auth::user()->email;
     }
 
+    public function render()
+    {
+        return $this->portalView(
+            'livewire.settings.profile',
+            'account-settings',
+            'Settings',
+            'Account',
+            [],
+            __('Account settings'),
+        );
+    }
+
     /**
      * Update the profile information for the currently authenticated user.
      */
@@ -40,7 +54,21 @@ class Profile extends Component
             $this->email = Str::lower($this->email);
         }
 
-        $validated = $this->validate($this->profileRules($user->id));
+        if ($user->hasAnyRole([Role::Student->value, Role::Alumni->value])) {
+            if (Str::lower(trim($this->email)) !== Str::lower($user->email)) {
+                $this->email = $user->email;
+                $this->addError('email', __('Students cannot change their email. Contact your institute.'));
+
+                return;
+            }
+
+            $this->email = $user->email;
+            $validated = $this->validate([
+                'name' => $this->nameRules(),
+            ]);
+        } else {
+            $validated = $this->validate($this->profileRules($user->id));
+        }
 
         $user->fill($validated);
 
@@ -50,7 +78,7 @@ class Profile extends Component
 
         $user->save();
 
-        Flux::toast(variant: 'success', text: __('Profile updated.'));
+        $this->toast(__('Profile updated.'));
     }
 
     /**
@@ -68,7 +96,7 @@ class Profile extends Component
 
         $user->sendEmailVerificationNotification();
 
-        Flux::toast(text: __('A new verification link has been sent to your email address.'));
+        $this->toast(__('A new verification link has been sent to your email address.'));
     }
 
     #[Computed]
@@ -84,6 +112,16 @@ class Profile extends Component
     {
         $user = Auth::user();
 
+        if ($user->hasAnyRole([Role::Student->value, Role::Alumni->value])) {
+            return false;
+        }
+
         return ! $user instanceof MustVerifyEmail || $user->hasVerifiedEmail();
+    }
+
+    #[Computed]
+    public function locksInstitutionAccount(): bool
+    {
+        return Auth::user()->hasAnyRole([Role::Student->value, Role::Alumni->value]);
     }
 }

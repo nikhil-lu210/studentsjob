@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Auth;
 
+use App\Models\Institution;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Fortify\Features;
 use Tests\TestCase;
@@ -17,6 +18,19 @@ class RegistrationTest extends TestCase
         $this->skipUnlessFortifyHas(Features::registration());
     }
 
+    protected function validStudentPayload(Institution $institution, array $overrides = []): array
+    {
+        return array_merge([
+            'role' => 'student',
+            'name' => 'John Doe',
+            'institution_id' => $institution->id,
+            'student_id' => 'STU-REG-1',
+            'email_local' => 'test',
+            'password' => 'password',
+            'password_confirmation' => 'password',
+        ], $overrides);
+    }
+
     public function test_registration_screen_can_be_rendered(): void
     {
         $response = $this->get(route('register'));
@@ -26,12 +40,12 @@ class RegistrationTest extends TestCase
 
     public function test_new_users_can_register(): void
     {
-        $response = $this->post(route('register.store'), [
-            'name' => 'John Doe',
-            'email' => 'test@example.com',
-            'password' => 'password',
-            'password_confirmation' => 'password',
+        $institution = Institution::factory()->create([
+            'is_active' => true,
+            'domain' => 'polytechnic.edu',
         ]);
+
+        $response = $this->post(route('register.store'), $this->validStudentPayload($institution));
 
         $response->assertSessionHasNoErrors()
             ->assertRedirect(route('dashboard', absolute: false));

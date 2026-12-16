@@ -1,34 +1,40 @@
-<section class="mt-10 space-y-6">
-    <div class="relative mb-5">
-        <flux:heading>{{ __('Delete account') }}</flux:heading>
-        <flux:subheading>{{ __('Delete your account and all of its resources') }}</flux:subheading>
+<div class="space-y-4">
+    <div>
+        <h3 class="text-sm font-semibold text-ink">{{ __('Delete account') }}</h3>
+        <p class="mt-1 text-sm text-muted">
+            {{ __('Permanently delete your account and all associated data. This cannot be undone.') }}
+        </p>
     </div>
 
-    <flux:modal.trigger name="confirm-user-deletion">
-        <flux:button variant="danger" x-data="" x-on:click.prevent="$dispatch('open-modal', 'confirm-user-deletion')">
-            {{ __('Delete account') }}
-        </flux:button>
-    </flux:modal.trigger>
+    <x-form.button
+        type="button"
+        variant="secondary"
+        wire:click="$set('confirmOpen', true)"
+        data-test="delete-account-button"
+    >
+        {{ __('Delete account') }}
+    </x-form.button>
 
-    <flux:modal name="confirm-user-deletion" :show="$errors->isNotEmpty()" focusable class="max-w-lg">
-        <form method="POST" wire:submit="deleteUser" class="space-y-6">
-            <div>
-                <flux:heading size="lg">{{ __('Are you sure you want to delete your account?') }}</flux:heading>
+    <x-portal.modal wire:model="confirmOpen" :title="__('Delete account')" maxWidth="max-w-md">
+        <form wire:submit="deleteUser" class="space-y-4">
+            <p class="text-sm leading-relaxed text-muted">
+                {{ __('Once your account is deleted, all of its resources and data will be permanently deleted. Enter your password to confirm.') }}
+            </p>
 
-                <flux:subheading>
-                    {{ __('Once your account is deleted, all of its resources and data will be permanently deleted. Please enter your password to confirm you would like to permanently delete your account.') }}
-                </flux:subheading>
-            </div>
+            <x-form.field>
+                <x-form.label required>{{ __('Password') }}</x-form.label>
+                <x-form.input wire:model="password" type="password" autocomplete="current-password" />
+                <x-form.error name="password" />
+            </x-form.field>
 
-            <flux:input wire:model="password" :label="__('Password')" type="password" viewable />
-
-            <div class="flex justify-end space-x-2 rtl:space-x-reverse">
-                <flux:modal.close>
-                    <flux:button variant="filled">{{ __('Cancel') }}</flux:button>
-                </flux:modal.close>
-
-                <flux:button variant="danger" type="submit">{{ __('Delete account') }}</flux:button>
+            <div class="flex flex-wrap justify-end gap-2 pt-1">
+                <x-form.button type="button" variant="secondary" wire:click="$set('confirmOpen', false)">
+                    {{ __('Cancel') }}
+                </x-form.button>
+                <x-form.button type="submit" variant="danger" data-test="confirm-delete-user-button">
+                    {{ __('Delete account') }}
+                </x-form.button>
             </div>
         </form>
-    </flux:modal>
-</section>
+    </x-portal.modal>
+</div>

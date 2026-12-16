@@ -3,8 +3,8 @@
 namespace App\Livewire\Settings;
 
 use App\Concerns\PasswordValidationRules;
+use App\Livewire\Concerns\InteractsWithPortal;
 use Exception;
-use Flux\Flux;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
 use Laravel\Fortify\Actions\ConfirmTwoFactorAuthentication;
@@ -22,6 +22,7 @@ use Livewire\Component;
 #[Title('Security settings')]
 class Security extends Component
 {
+    use InteractsWithPortal;
     use PasswordValidationRules;
 
     public string $current_password = '';
@@ -114,7 +115,7 @@ class Security extends Component
 
         $this->reset('current_password', 'password', 'password_confirmation');
 
-        Flux::toast(variant: 'success', text: __('Password updated.'));
+        $this->toast(__('Password updated.'));
     }
 
     /**
@@ -314,5 +315,17 @@ class Security extends Component
             'description' => __('To finish enabling two-factor authentication, scan the QR code or enter the setup key in your authenticator app.'),
             'buttonText' => __('Continue'),
         ];
+    }
+
+    public function render()
+    {
+        return $this->portalView(
+            'livewire.settings.security',
+            'account-settings',
+            'Settings',
+            'Security',
+            [],
+            __('Account settings'),
+        );
     }
 }

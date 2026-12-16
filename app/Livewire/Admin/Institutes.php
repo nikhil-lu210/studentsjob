@@ -3,58 +3,91 @@
 namespace App\Livewire\Admin;
 
 use App\Livewire\Concerns\InteractsWithPortal;
-use App\Support\Demo\DemoCatalog;
+use App\Livewire\Concerns\WithSearchableTable;
+use App\Models\Institution;
+use App\Support\Admin\InstitutionCohortStats;
 use Livewire\Component;
 
 class Institutes extends Component
 {
     use InteractsWithPortal;
+    use WithSearchableTable;
 
     public string $filter = 'all';
 
-    public bool $drawerOpen = false;
+    public bool $statsOpen = false;
 
-    public bool $modalOpen = false;
+    public ?int $statsInstitutionId = null;
 
-    public ?string $selectedId = null;
-
-    public function mount(): void
+    public function updatedStatsOpen(bool $open): void
     {
-        $this->filter = (string) request()->query('filter', request()->query('section', request()->query('action', 'all')));
-
-        if (in_array($this->filter, ['create', 'onboard'], true)) {
-            $this->modalOpen = true;
+        if (! $open) {
+            $this->statsInstitutionId = null;
         }
     }
 
-    public function openDrawer(?string $id = null): void
+    public function openStudentStats(int $institutionId): void
     {
-        $this->selectedId = $id;
-        $this->drawerOpen = true;
+        Institution::query()->whereKey($institutionId)->firstOrFail();
+        $this->statsInstitutionId = $institutionId;
+        $this->statsOpen = true;
     }
 
-    public function openModal(): void
+    public function mount(): void
     {
-        $this->modalOpen = true;
+        $filter = (string) request()->query('filter', 'all');
+        $this->filter = in_array($filter, ['all', 'active', 'inactive'], true) ? $filter : 'all';
     }
 
     public function render()
     {
-                return $this->portalView(
+        $term = trim($this->search);
+
+        $institutions = Institution::query()
+            ->withCount('students')
+            ->when($this->filter === 'active', fn ($query) => $query->where('is_active', true))
+            ->when($this->filter === 'inactive', fn ($query) => $query->where('is_active', false))
+            ->when($term !== '', function ($query) use ($term): void {
+                $like = '%'.$term.'%';
+                $query->where(function ($inner) use ($like): void {
+                    $inner->where('name', 'like', $like)
+                        ->orWhere('domain', 'like', $like)
+                        ->orWhere('support_email', 'like', $like);
+                });
+            })
+            ->orderBy('name')
+            ->paginate($this->perPage);
+
+        return $this->portalView(
             'livewire.admin.institutes',
-            'institutes',
+            $this->navKey(),
             'Institutes',
-            'Institutes Workspace',
-            [
-                'jobs' => collect(DemoCatalog::jobs()),
-                'applications' => collect(DemoCatalog::applications()),
-                'candidates' => collect(DemoCatalog::candidates()),
-                'employers' => collect(DemoCatalog::employers()),
-                'institutes' => collect(DemoCatalog::institutes()),
-                'students' => collect(DemoCatalog::students()),
-                'auditLogs' => collect(DemoCatalog::auditLogs()),
-            ],
-            'Platform Root',
+            'All Institutes',
+            ['institutions' => $institutions, 'cohort' => $this->cohort()],
+            'Super Admin',
         );
+    }
+
+    protected function navKey(): string
+    {
+        return match ($this->filter) {
+            'active' => 'institutes-active',
+            'inactive' => 'institutes-inactive',
+            default => 'institutes',
+        };
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    protected function cohort(): ?array
+    {
+        if (! $this->statsOpen || $this->statsInstitutionId === null) {
+            return null;
+        }
+
+        $institution = Institution::query()->find($this->statsInstitutionId);
+
+        return $institution === null ? null : app(InstitutionCohortStats::class)->forInstitution($institution);
     }
 }

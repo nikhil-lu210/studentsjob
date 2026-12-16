@@ -49,7 +49,7 @@
             <form method="POST" action="{{ route('logout') }}">
                 @csrf
                 <button type="submit" class="w-full text-left px-4 py-3 text-sm text-ink hover:bg-subtle border-t border-hairline" role="menuitem">
-                    Sign out
+                    {{ \App\Support\Auth\Impersonation::logoutLabel() }}
                 </button>
             </form>
         </div>

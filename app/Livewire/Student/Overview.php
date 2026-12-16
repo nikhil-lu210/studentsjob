@@ -2,57 +2,94 @@
 
 namespace App\Livewire\Student;
 
+use App\Enums\ApplicationStatus;
 use App\Livewire\Concerns\InteractsWithPortal;
-use App\Support\Demo\DemoCatalog;
+use App\Models\JobApplication;
+use App\Models\JobListing;
+use App\Support\Admin\InstitutionCohortStats;
+use App\Support\Jobs\JobIdEncoder;
+use App\Support\Student\StudentCanApply;
+use App\Support\Student\StudentWorkAllowance;
+use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 
 class Overview extends Component
 {
     use InteractsWithPortal;
 
-    public string $filter = 'all';
-
-    public bool $drawerOpen = false;
-
-    public bool $modalOpen = false;
-
-    public ?string $selectedId = null;
-
-    public function mount(): void
+    public function render(JobIdEncoder $encoder, StudentWorkAllowance $allowance, InstitutionCohortStats $stats)
     {
-        $this->filter = (string) request()->query('filter', request()->query('section', request()->query('action', 'all')));
+        $user = Auth::user();
+        $profile = $user?->studentProfile;
+        $applications = $profile === null
+            ? collect()
+            : $profile->jobApplications()->with('jobListing')->latest()->get();
 
-        if (in_array($this->filter, ['create', 'onboard'], true)) {
-            $this->modalOpen = true;
+        $chart = $stats->forApplications($applications);
+        foreach ($chart['outcomes'] as $index => $item) {
+            if ($item['key'] === ApplicationStatus::Submitted->value) {
+                $chart['outcomes'][$index]['label'] = __('Submitted');
+            }
         }
-    }
+        foreach ($chart['lines'] as $index => $line) {
+            if ($line['key'] === ApplicationStatus::Submitted->value) {
+                $chart['lines'][$index]['label'] = __('Submitted');
+            }
+        }
 
-    public function openDrawer(?string $id = null): void
-    {
-        $this->selectedId = $id;
-        $this->drawerOpen = true;
-    }
+        $hours = $allowance->resolve($user);
+        $openOffers = $applications->filter(fn (JobApplication $application): bool => $application->status === ApplicationStatus::Offered)->count();
+        $active = $applications->filter(fn (JobApplication $application): bool => $application->status !== null && ! $application->status->isTerminal())->count();
 
-    public function openModal(): void
-    {
-        $this->modalOpen = true;
-    }
+        $jobs = JobListing::query()
+            ->openToStudents()
+            ->visibleToStudentInstitution($user?->campusId())
+            ->withinWorkAllowance($user)
+            ->with('sector')
+            ->where('is_recommended', true)
+            ->where('is_student_eligible', true)
+            ->orderByDesc('published_at')
+            ->limit(3)
+            ->get()
+            ->map(function (JobListing $job) use ($encoder) {
+                $job->setAttribute('hash', $encoder->encode($job->id));
 
-    public function render()
-    {
-                return $this->portalView(
+                return $job;
+            });
+
+        $eligibleCount = JobListing::query()
+            ->openToStudents()
+            ->visibleToStudentInstitution($user?->campusId())
+            ->withinWorkAllowance($user)
+            ->count();
+
+        return $this->portalView(
             'livewire.student.overview',
             'overview',
-            'Overview',
-            'Dashboard Summary',
+            'Dashboard',
+            'Dashboard',
             [
-                'jobs' => collect(DemoCatalog::jobs()),
-                'applications' => collect(DemoCatalog::applications()),
-                'candidates' => collect(DemoCatalog::candidates()),
-                'employers' => collect(DemoCatalog::employers()),
-                'institutes' => collect(DemoCatalog::institutes()),
-                'students' => collect(DemoCatalog::students()),
-                'auditLogs' => collect(DemoCatalog::auditLogs()),
+                'jobs' => $jobs,
+                'recentApplications' => $applications->take(5)->map(function (JobApplication $application) use ($encoder): array {
+                    $listing = $application->jobListing;
+
+                    return [
+                        'title' => $listing?->title ?? __('Job'),
+                        'company' => $listing?->company_name ?? $listing?->employer?->company_name,
+                        'status' => $application->status?->label() ?? '',
+                        'updated' => $application->updated_at?->timezone(config('app.business_timezone'))->format('j M Y, H:i'),
+                        'url' => $listing === null ? route('student.applications') : route('student.jobs.show', ['hash' => $encoder->encode($listing->id)]),
+                    ];
+                })->all(),
+                'applicationStats' => $chart,
+                'activeApplicationCount' => $active,
+                'openOfferCount' => $openOffers,
+                'eligibleCount' => $eligibleCount,
+                'hoursLabel' => $hours['unlimited'] ? __('No weekly cap') : __(':hours h/wk', ['hours' => $hours['max_hours']]),
+                'hoursHint' => $hours['unlimited'] ? __('Thesis, alumni, or finished programme') : __('Weekly hours you can work'),
+                'studentProfile' => $profile,
+                'canApply' => StudentCanApply::check($user),
+                'campusName' => $profile?->institution?->name ?? $user?->institution?->name,
             ],
             'Student Portal',
         );
