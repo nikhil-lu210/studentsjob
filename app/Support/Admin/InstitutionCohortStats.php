@@ -19,6 +19,31 @@ class InstitutionCohortStats
     /**
      * @return array<string, mixed>
      */
+    /**
+     * @return array<string, mixed>
+     */
+    public function forPlatform(): array
+    {
+        return $this->forApplications(JobApplication::query()->get(['status', 'created_at']));
+    }
+
+    /**
+     * @param  Collection<int, JobApplication>  $applications
+     * @return array<string, mixed>
+     */
+    public function forApplications(Collection $applications): array
+    {
+        $now = BusinessClock::now();
+
+        return [
+            'applied' => $applications->count(),
+            'outcomes' => $this->outcomes($applications),
+            'lines' => $this->lines(),
+            'monthly' => $this->periods($applications, $this->months($now), 'month'),
+            'yearly' => $this->periods($applications, $this->years($applications, $now), 'year'),
+        ];
+    }
+
     public function forInstitution(Institution $institution): array
     {
         $applications = JobApplication::query()

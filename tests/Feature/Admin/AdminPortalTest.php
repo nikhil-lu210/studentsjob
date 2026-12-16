@@ -54,6 +54,8 @@ class AdminPortalTest extends TestCase
         Livewire::actingAs($admin)
             ->test(Overview::class)
             ->assertSee('Dashboard')
+            ->assertSee('Applications over time')
+            ->assertSee('Employers waiting for approval')
             ->assertDontSee('KYB')
             ->assertDontSee('Global Network Command Center');
 

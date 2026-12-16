@@ -51,7 +51,7 @@ class PortalNav
             'contextVariant' => 'default',
             'pill' => $pill,
             'items' => [
-                ['key' => 'overview', 'label' => 'Overview', 'route' => 'student.overview'],
+                ['key' => 'overview', 'label' => 'Dashboard', 'route' => 'student.overview'],
                 ['key' => 'student-profile', 'label' => 'My profile', 'route' => 'settings.student-profile'],
                 [
                     'key' => 'jobs',

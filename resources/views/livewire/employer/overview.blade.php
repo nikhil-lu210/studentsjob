@@ -41,80 +41,139 @@
             </p>
         </x-ui.card>
     @else
-        <x-ui.card class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-            <div class="space-y-2">
-                <div class="inline-flex items-center gap-2 font-mono text-[11px] text-muted">
-                    <span class="w-1.5 h-1.5 rounded-full bg-ink"></span>
-                    <span>{{ __('APPROVED EMPLOYER') }}</span>
-                </div>
-                <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight text-ink">{{ $employer->company_name }}</h1>
-                <p class="text-xs sm:text-sm text-muted max-w-2xl leading-relaxed">
-                    {{ __('Post a role, preview it, then publish. Students see live listings straight away.') }}
-                </p>
+        <div class="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
+            <div class="min-w-0">
+                <h1 class="text-2xl font-semibold tracking-tight text-ink">{{ $employer->company_name }}</h1>
+                <p class="mt-1.5 max-w-2xl text-sm text-muted">{{ __('Vacancies, applications, and campus partnerships for your company.') }}</p>
             </div>
-            <a
-                href="{{ route('employer.jobs.create') }}"
-                wire:navigate
-                class="px-4 py-2.5 text-xs font-mono bg-ink text-paper rounded-xl shadow-soft hover:bg-neutral-800 transition-all shrink-0"
-            >
-                {{ __('Post a job') }}
+            <a href="{{ route('employer.jobs.create') }}" wire:navigate class="inline-flex h-10 shrink-0 items-center rounded-xl bg-ink px-4 font-mono text-[11px] text-paper">{{ __('Post a job') }}</a>
+        </div>
+
+        <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <a href="{{ route('employer.jobs', ['filter' => 'all']) }}" wire:navigate class="block rounded-2xl border border-hairline bg-paper p-4 shadow-soft transition-colors hover:border-ink sm:p-5">
+                <p class="font-mono text-[10px] uppercase tracking-wider text-muted">{{ __('Vacancies') }}</p>
+                <p class="mt-2 text-2xl font-semibold tracking-tight text-ink">{{ $listings->count() }}</p>
+                <p class="mt-1 font-mono text-[11px] text-muted">{{ __(':count active', ['count' => $publishedCount]) }}</p>
             </a>
-        </x-ui.card>
+            <a href="{{ route('employer.applications') }}" wire:navigate class="block rounded-2xl border border-hairline bg-paper p-4 shadow-soft transition-colors hover:border-ink sm:p-5">
+                <p class="font-mono text-[10px] uppercase tracking-wider text-muted">{{ __('Applications') }}</p>
+                <p class="mt-2 text-2xl font-semibold tracking-tight text-ink">{{ $applicationStats['applied'] }}</p>
+                <p class="mt-1 font-mono text-[11px] text-muted">{{ __(':count still open', ['count' => $openApplicationCount]) }}</p>
+            </a>
+            <a href="{{ route('employer.applications', ['filter' => 'accepted']) }}" wire:navigate class="block rounded-2xl border border-hairline bg-paper p-4 shadow-soft transition-colors hover:border-ink sm:p-5">
+                <p class="font-mono text-[10px] uppercase tracking-wider text-muted">{{ __('Hired') }}</p>
+                <p class="mt-2 text-2xl font-semibold tracking-tight text-ink">{{ $hiredCount }}</p>
+                <p class="mt-1 font-mono text-[11px] text-muted">{{ __('Accepted offers') }}</p>
+            </a>
+            <a href="{{ route('employer.institutes') }}" wire:navigate class="block rounded-2xl border border-hairline bg-paper p-4 shadow-soft transition-colors hover:border-ink sm:p-5">
+                <p class="font-mono text-[10px] uppercase tracking-wider text-muted">{{ __('Campuses') }}</p>
+                <p class="mt-2 text-2xl font-semibold tracking-tight text-ink">{{ $acceptedCampusCount }}</p>
+                <p class="mt-1 font-mono text-[11px] text-muted">{{ __(':count waiting', ['count' => $pendingCollaborationCount]) }}</p>
+            </a>
+        </div>
 
-        @if ($pendingCollaborationCount > 0)
-            <x-ui.card class="p-4 bg-subtle border border-hairline">
-                <p class="text-sm text-muted leading-relaxed">
-                    {{ __(':count institute collaboration(s) pending', ['count' => $pendingCollaborationCount]) }}
-                </p>
-            </x-ui.card>
-        @endif
-
-        @if ($listings->isEmpty())
-            <x-ui.card class="space-y-4 text-center py-12">
-                <h2 class="text-lg font-semibold text-ink">{{ __('No jobs yet') }}</h2>
-                <p class="text-sm text-muted">{{ __('When you are ready, post your first listing. Drafts stay private until you publish.') }}</p>
-                <a
-                    href="{{ route('employer.jobs.create') }}"
-                    wire:navigate
-                    class="inline-flex px-4 py-2.5 text-xs font-mono bg-ink text-paper rounded-xl shadow-soft hover:bg-neutral-800 transition-all"
-                >
-                    {{ __('Post a job') }}
-                </a>
-            </x-ui.card>
-        @else
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <x-ui.stat label="Published" :value="(string) $publishedCount" hint="Visible to students" />
-                <x-ui.stat label="Drafts" :value="(string) $draftCount" hint="Not live yet" />
-                <x-ui.stat label="All listings" :value="(string) $listings->count()" hint="Your company only" />
+        <x-ui.card class="space-y-4">
+            <div>
+                <h2 class="text-sm font-semibold text-ink">{{ __('Applications') }}</h2>
+                <p class="mt-1 text-sm text-muted">{{ __(':count received for your jobs. The boxes are the current outcome of each one.', ['count' => $applicationStats['applied']]) }}</p>
             </div>
-
-            <div class="space-y-3">
-                <div class="flex items-center justify-between">
-                    <h2 class="text-lg font-semibold text-ink">{{ __('Your listings') }}</h2>
-                    <a href="{{ route('employer.jobs') }}" wire:navigate class="font-mono text-xs underline underline-offset-4">{{ __('Manage all →') }}</a>
-                </div>
-                @foreach ($listings->take(5) as $listing)
-                    <x-ui.card class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                        <div>
-                            <p class="font-semibold text-ink">{{ $listing->title }}</p>
-                            <p class="text-xs text-muted">
-                                {{ $listing->lifecycle_status->label() }}
-                                <span class="opacity-40">·</span>
-                                <x-job.facts :listing="$listing" />
-                                <span class="opacity-40">·</span>
-                                {{ $listing->location }}
-                            </p>
-                        </div>
-                        <a
-                            href="{{ route('employer.jobs.edit', app(\App\Support\Jobs\JobIdEncoder::class)->encode($listing->id)) }}"
-                            wire:navigate
-                            class="font-mono text-xs underline underline-offset-4"
-                        >
-                            {{ __('Edit') }}
-                        </a>
-                    </x-ui.card>
+            <div class="grid gap-3" style="grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));">
+                @foreach ($applicationStats['outcomes'] as $item)
+                    <a href="{{ route('employer.applications', ['filter' => $item['key']]) }}" wire:navigate class="rounded-xl border border-hairline px-3 py-3 hover:border-ink">
+                        <p class="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-wider text-muted">
+                            <span class="inline-block h-2 w-2 rounded-full" style="background: {{ $item['color'] }}"></span>
+                            {{ $item['label'] }}
+                        </p>
+                        <p class="mt-1 text-xl font-semibold text-ink">{{ $item['value'] }}</p>
+                    </a>
                 @endforeach
             </div>
-        @endif
+            @include('livewire.admin.partials.institution-student-stats', ['stats' => $applicationStats, 'section' => 'chart'])
+        </x-ui.card>
+
+        <div class="grid gap-4 lg:grid-cols-2">
+            <x-ui.card>
+                <h2 class="text-sm font-semibold text-ink">{{ __('Vacancies') }}</h2>
+                <div class="mt-4 space-y-3">
+                    @foreach ($jobCounts as $item)
+                        @php $width = $listings->count() > 0 ? round($item['value'] / $listings->count() * 100) : 0; @endphp
+                        <a href="{{ $item['url'] }}" wire:navigate class="block rounded-xl border border-transparent px-1 py-1 hover:border-hairline">
+                            <span class="flex items-center justify-between gap-3 text-sm">
+                                <span class="text-ink">{{ $item['label'] }}</span>
+                                <span class="font-mono text-muted">{{ $item['value'] }}</span>
+                            </span>
+                            <span class="mt-1 block h-2 overflow-hidden rounded-full bg-subtle">
+                                <span class="block h-full rounded-full bg-ink" style="width: {{ $width }}%"></span>
+                            </span>
+                        </a>
+                    @endforeach
+                </div>
+            </x-ui.card>
+            <x-ui.card>
+                <h2 class="text-sm font-semibold text-ink">{{ __('Campuses') }}</h2>
+                <div class="mt-4 space-y-3">
+                    @foreach ($campusCounts as $item)
+                        @php $total = collect($campusCounts)->sum('value'); $width = $total > 0 ? round($item['value'] / $total * 100) : 0; @endphp
+                        <a href="{{ route('employer.institutes') }}" wire:navigate class="block rounded-xl border border-transparent px-1 py-1 hover:border-hairline">
+                            <span class="flex items-center justify-between gap-3 text-sm">
+                                <span class="text-ink">{{ $item['label'] }}</span>
+                                <span class="font-mono text-muted">{{ $item['value'] }}</span>
+                            </span>
+                            <span class="mt-1 block h-2 overflow-hidden rounded-full bg-subtle">
+                                <span class="block h-full rounded-full bg-ink" style="width: {{ $width }}%"></span>
+                            </span>
+                        </a>
+                    @endforeach
+                </div>
+            </x-ui.card>
+        </div>
+
+        <div class="grid gap-4 lg:grid-cols-2">
+            <x-ui.card>
+                <div class="flex items-center justify-between gap-3">
+                    <h2 class="text-sm font-semibold text-ink">{{ __('Recent applications') }}</h2>
+                    <a href="{{ route('employer.applications') }}" wire:navigate class="font-mono text-[11px] text-muted hover:text-ink">{{ __('See all') }}</a>
+                </div>
+                @if ($recentApplications === [])
+                    <p class="mt-3 text-sm text-muted">{{ __('No applications yet.') }}</p>
+                @else
+                    <ul class="mt-4 divide-y divide-hairline">
+                        @foreach ($recentApplications as $application)
+                            <li class="flex items-center justify-between gap-3 py-3">
+                                <div class="min-w-0">
+                                    <p class="truncate text-sm font-medium text-ink">{{ $application['student'] }}</p>
+                                    <p class="mt-0.5 truncate text-xs text-muted">{{ $application['job'] }}</p>
+                                </div>
+                                <div class="shrink-0 text-right">
+                                    <p class="text-xs font-medium text-ink">{{ $application['status'] }}</p>
+                                    <p class="mt-0.5 font-mono text-[10px] text-muted">{{ $application['updated'] }}</p>
+                                </div>
+                            </li>
+                        @endforeach
+                    </ul>
+                @endif
+            </x-ui.card>
+            <x-ui.card>
+                <div class="flex items-center justify-between gap-3">
+                    <h2 class="text-sm font-semibold text-ink">{{ __('Your listings') }}</h2>
+                    <a href="{{ route('employer.jobs') }}" wire:navigate class="font-mono text-[11px] text-muted hover:text-ink">{{ __('Manage all') }}</a>
+                </div>
+                @if ($listings->isEmpty())
+                    <p class="mt-3 text-sm text-muted">{{ __('No jobs yet. Drafts stay private until you publish.') }}</p>
+                @else
+                    <ul class="mt-4 divide-y divide-hairline">
+                        @foreach ($listings->take(5) as $listing)
+                            <li class="flex items-center justify-between gap-3 py-3">
+                                <div class="min-w-0">
+                                    <p class="truncate text-sm font-medium text-ink">{{ $listing->title }}</p>
+                                    <p class="mt-0.5 truncate text-xs text-muted">{{ $listing->lifecycle_status->label() }} · {{ $listing->location }}</p>
+                                </div>
+                                <a href="{{ route('employer.jobs.edit', app(\App\Support\Jobs\JobIdEncoder::class)->encode($listing->id)) }}" wire:navigate class="shrink-0 font-mono text-[11px] text-ink underline decoration-hairline underline-offset-2">{{ __('Edit') }}</a>
+                            </li>
+                        @endforeach
+                    </ul>
+                @endif
+            </x-ui.card>
+        </div>
     @endif
 </div>

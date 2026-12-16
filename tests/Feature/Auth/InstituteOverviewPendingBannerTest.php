@@ -33,6 +33,7 @@ class InstituteOverviewPendingBannerTest extends TestCase
             ->assertSee('WAITING FOR SUPER ADMIN ACTIVATION', false)
             ->assertSee('A Super Admin still needs to activate it', false)
             ->assertSee('Students cannot sign up with your email domain until then', false)
-            ->assertSee('Pending Polytechnic', false);
+            ->assertSee('Pending Polytechnic', false)
+            ->assertSee('Applications over time', false);
     }
 }
