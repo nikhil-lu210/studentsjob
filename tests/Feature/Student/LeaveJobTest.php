@@ -21,10 +21,12 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
 use Spatie\Permission\Models\Role as RoleModel;
+use Tests\Concerns\CreatesComplianceReadyStudent;
 use Tests\TestCase;
 
 class LeaveJobTest extends TestCase
 {
+    use CreatesComplianceReadyStudent;
     use RefreshDatabase;
 
     public function test_student_can_leave_an_accepted_job_and_the_hours_stop_counting(): void
@@ -39,6 +41,7 @@ class LeaveJobTest extends TestCase
         $profile = StudentProfile::factory()->documentsApproved()->for($student)->create([
             'institution_id' => $institution->id,
         ]);
+        $this->seedFullWeekAvailability($profile);
         User::factory()->create(['institution_id' => $institution->id])->assignRole(Role::Institute->value);
 
         $employer = Employer::factory()->approved()->create(['company_name' => 'Harbour Cafe']);

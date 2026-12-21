@@ -11,6 +11,7 @@ use App\Models\AcademicTerm;
 use App\Models\ComplianceRule;
 use App\Models\ComplianceRuleSet;
 use App\Models\JobListing;
+use App\Models\StudentAvailabilityPeriod;
 use App\Models\StudentClassSlot;
 use App\Models\StudentProfile;
 use App\Models\StudentTimetable;
@@ -129,6 +130,9 @@ class ComplianceChecker
             $overlapResult = $this->checkClassOverlap($rules, $listing, $timetable);
             $this->mergeCheck($overlapResult, $outcome, $reasons, $notes);
         }
+
+        $availabilityResult = $this->checkAvailability($profile, $listing);
+        $this->mergeCheck($availabilityResult, $outcome, $reasons, $notes);
 
         return new ComplianceResult(
             outcome: $outcome,
@@ -501,6 +505,121 @@ class ComplianceChecker
         }
 
         return ['outcome' => ComplianceOutcome::Pass, 'reasons' => [], 'notes' => []];
+    }
+
+    /**
+     * @return array{outcome: ComplianceOutcome, reasons: list<string>, notes: list<string>}
+     */
+    protected function checkAvailability(StudentProfile $profile, JobListing $listing): array
+    {
+        $periods = $profile->availabilityPeriods()->get();
+
+        if ($periods->isEmpty()) {
+            return [
+                'outcome' => ComplianceOutcome::Block,
+                'reasons' => [__('Save your work availability before applying. Open Work availability, add the times you can work, then return here.')],
+                'notes' => [],
+            ];
+        }
+
+        $workDays = array_values(array_filter(
+            is_array($listing->work_days) ? $listing->work_days : [],
+            fn ($day): bool => is_string($day) && in_array($day, self::WEEKDAYS, true),
+        ));
+        $hasTimes = $workDays !== []
+            && filled($listing->work_starts_at)
+            && filled($listing->work_ends_at);
+
+        if (! $hasTimes) {
+            return ['outcome' => ComplianceOutcome::Pass, 'reasons' => [], 'notes' => []];
+        }
+
+        $jobStart = $this->normalizeTime((string) $listing->work_starts_at);
+        $jobEnd = $this->normalizeTime((string) $listing->work_ends_at);
+        $windowsByDay = $this->mergedAvailabilityByDay($periods);
+        $reasons = [];
+
+        foreach ($workDays as $day) {
+            $dayLabel = self::WEEKDAY_LABELS[$day] ?? $day;
+            $windows = $windowsByDay[$day] ?? [];
+
+            if ($windows === []) {
+                $reasons[] = __(
+                    'This job needs you on :day :start to :end, and you have not marked yourself available that day.',
+                    ['day' => $dayLabel, 'start' => $jobStart, 'end' => $jobEnd],
+                );
+
+                continue;
+            }
+
+            if (! $this->shiftIsCovered($windows, $jobStart, $jobEnd)) {
+                $reasons[] = __(
+                    'This job runs :day :start to :end, which is not fully inside your availability that day.',
+                    ['day' => $dayLabel, 'start' => $jobStart, 'end' => $jobEnd],
+                );
+            }
+        }
+
+        if ($reasons !== []) {
+            return [
+                'outcome' => ComplianceOutcome::Block,
+                'reasons' => $reasons,
+                'notes' => [],
+            ];
+        }
+
+        return ['outcome' => ComplianceOutcome::Pass, 'reasons' => [], 'notes' => []];
+    }
+
+    /**
+     * @param  Collection<int, StudentAvailabilityPeriod>  $periods
+     * @return array<string, list<array{start: string, end: string}>>
+     */
+    protected function mergedAvailabilityByDay(Collection $periods): array
+    {
+        $grouped = [];
+
+        foreach ($periods as $period) {
+            $day = (string) $period->day;
+            $grouped[$day][] = [
+                'start' => $this->normalizeTime((string) $period->starts_at),
+                'end' => $this->normalizeTime((string) $period->ends_at),
+            ];
+        }
+
+        foreach ($grouped as $day => $windows) {
+            usort($windows, fn (array $left, array $right): int => $left['start'] <=> $right['start']);
+            $merged = [];
+
+            foreach ($windows as $window) {
+                $last = count($merged) - 1;
+                if ($last >= 0 && $window['start'] <= $merged[$last]['end']) {
+                    $merged[$last]['end'] = max($merged[$last]['end'], $window['end']);
+
+                    continue;
+                }
+
+                $merged[] = $window;
+            }
+
+            $grouped[$day] = $merged;
+        }
+
+        return $grouped;
+    }
+
+    /**
+     * @param  list<array{start: string, end: string}>  $windows
+     */
+    protected function shiftIsCovered(array $windows, string $jobStart, string $jobEnd): bool
+    {
+        foreach ($windows as $window) {
+            if ($window['start'] <= $jobStart && $window['end'] >= $jobEnd) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

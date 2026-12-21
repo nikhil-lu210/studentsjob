@@ -130,7 +130,7 @@ class SaveJobListing
             'pay_max.gt' => __('Maximum pay must be greater than zero.'),
             'sector_id.exists' => __('Choose a sector from the statutory list.'),
             'work_days.required' => __('Select at least one work day.'),
-            'work_ends_at.after' => __('Work end time must be after the start time.'),
+            'work_ends_at.after' => __('Shifts must start and end on the same day. Overnight shifts cannot be posted.'),
         ]);
 
         $validator->after(function ($validator) use ($input, $today): void {

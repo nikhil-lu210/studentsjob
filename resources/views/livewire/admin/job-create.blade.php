@@ -108,6 +108,7 @@
                 <x-form.error name="work_ends_at" />
             </x-form.field>
         </div>
+        <p class="text-xs text-muted">{{ __('Shifts must start and end on the same day. Overnight shifts cannot be posted.') }}</p>
         <x-form.field>
             <x-form.label required>{{ __('Location') }}</x-form.label>
             <x-form.input wire:model="location" />

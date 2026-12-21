@@ -327,6 +327,7 @@ Seeded checks include:
 - A weekly cap for teaching periods (20) and non-teaching periods (38).
 - Sector permission.
 - Overlap between the vacancy's working days and times and the student's class slots.
+- Cover of the whole shift on every work day by the student's saved availability. Periods that touch end to end count as one continuous window. A student with no availability cannot apply.
 
 The checker runs when a student applies. The result is stored in `compliance_decisions`.
 
@@ -334,7 +335,7 @@ Alumni, a finished programme, and the last teaching semester when it is thesis w
 
 Class routines belong to the institution, session, and programme. A student timetable is the student's own copy of the classes they attend. A routine upload that collides with an existing hire notifies both the student and the Career Office.
 
-Students record weekly work availability on **Work availability**. They can add, change, and remove periods. A period must end after it starts, and periods on the same day must not overlap. They may ask for suggested free periods from the published class routine, between 08:00 and 20:00, and those suggestions are saved only after the student confirms them. The student, that student's Career Office, and a Super Admin can see the periods. Employers cannot. Job eligibility still uses the class timetable and the existing compliance checks.
+Students record weekly work availability on **Work availability**. They can add, change, and remove periods. A period must end after it starts, and periods on the same day must not overlap. They may ask for suggested free periods from the published class routine, between 08:00 and 20:00, and those suggestions are saved only after the student confirms them. The student, that student's Career Office, and a Super Admin can see the periods. Employers cannot. A job is eligible only when that availability covers the whole shift on every work day. Shifts must start and end on the same day; overnight shifts cannot be posted.
 
 ## 11. Notifications
 

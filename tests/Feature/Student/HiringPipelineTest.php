@@ -33,10 +33,12 @@ use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Validation\ValidationException;
 use Spatie\Permission\Models\Role as RoleModel;
+use Tests\Concerns\CreatesComplianceReadyStudent;
 use Tests\TestCase;
 
 class HiringPipelineTest extends TestCase
 {
+    use CreatesComplianceReadyStudent;
     use RefreshDatabase;
 
     protected function setUp(): void
@@ -302,6 +304,8 @@ class HiringPipelineTest extends TestCase
             'academic_term_id' => $term->id,
             'outside_hours_per_week' => 0,
         ]);
+
+        $this->seedFullWeekAvailability($user->studentProfile);
 
         return $user->fresh(['studentProfile']);
     }

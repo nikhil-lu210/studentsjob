@@ -2,6 +2,7 @@
 
 namespace Tests\Concerns;
 
+use App\Actions\Student\SaveStudentAvailability;
 use App\Enums\Role;
 use App\Models\AcademicPeriod;
 use App\Models\AcademicTerm;
@@ -65,7 +66,17 @@ trait CreatesComplianceReadyStudent
             'outside_hours_per_week' => 0,
         ]);
 
+        $this->seedFullWeekAvailability($user->studentProfile);
+
         return $user->fresh(['studentProfile']);
+    }
+
+    protected function seedFullWeekAvailability(StudentProfile $profile): void
+    {
+        app(SaveStudentAvailability::class)->handle($profile, array_map(
+            fn (string $day): array => ['day' => $day, 'starts_at' => '00:00', 'ends_at' => '23:59'],
+            ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'],
+        ));
     }
 
     /**

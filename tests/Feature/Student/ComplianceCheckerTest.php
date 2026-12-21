@@ -30,10 +30,12 @@ use Database\Seeders\SectorSeeder;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Spatie\Permission\Models\Role as RoleModel;
+use Tests\Concerns\CreatesComplianceReadyStudent;
 use Tests\TestCase;
 
 class ComplianceCheckerTest extends TestCase
 {
+    use CreatesComplianceReadyStudent;
     use RefreshDatabase;
 
     protected function setUp(): void
@@ -308,6 +310,8 @@ class ComplianceCheckerTest extends TestCase
             'is_student_eligible' => true,
             'scheduled_hours_per_week' => 10,
         ], $listingOverrides));
+
+        $this->seedFullWeekAvailability($user->studentProfile);
 
         return [$user->fresh(['studentProfile']), $listing];
     }
