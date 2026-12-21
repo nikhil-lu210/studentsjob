@@ -96,6 +96,41 @@
             </div>
         </section>
 
+        <section class="mb-6 space-y-4">
+            <div>
+                <h2 class="text-sm font-semibold text-ink">{{ __('Work preferences') }}</h2>
+                <p class="mt-1 text-xs text-muted">{{ __('Optional. Preferences never hide a job. They only change the order of the jobs list.') }}</p>
+            </div>
+
+            <x-form.field>
+                <x-form.label>{{ __('Preferred job categories') }}</x-form.label>
+                <x-form.select2-multiple
+                    model="preferredSectorIds"
+                    :value="$preferredSectorIds"
+                    :placeholder="__('Search and choose categories')"
+                    :options="$catalogueSectors->map(fn ($sector) => ['value' => $sector->id, 'label' => $sector->name])->values()->all()"
+                />
+                <x-form.error name="preferredSectorIds" />
+                <x-form.error name="preferredSectorIds.0" />
+            </x-form.field>
+
+            <x-form.field>
+                <x-form.label>{{ __('Preferred job types') }}</x-form.label>
+                <x-form.select2-multiple
+                    model="preferredEmploymentTypes"
+                    :value="$preferredEmploymentTypes"
+                    :placeholder="__('Search and choose job types')"
+                    :options="$employmentTypeOptions"
+                />
+                <x-form.error name="preferredEmploymentTypes" />
+                <x-form.error name="preferredEmploymentTypes.0" />
+            </x-form.field>
+
+            <div class="flex flex-wrap items-center gap-3">
+                <x-form.button type="button" wire:click="savePreferences" variant="primary">{{ __('Save preferences') }}</x-form.button>
+            </div>
+        </section>
+
         <form wire:submit="save" class="space-y-5">
             <x-form.field>
                 <x-form.label required>{{ __('House address') }}</x-form.label>

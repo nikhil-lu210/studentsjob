@@ -13,6 +13,7 @@
     <div>
         <span class="font-mono text-xs text-muted uppercase tracking-wider">{{ __('Campus-vetted feed') }}</span>
         <h1 class="text-2xl font-semibold tracking-tight mt-1 text-ink">{{ __('Verified jobs') }}</h1>
+        <p class="mt-1.5 text-sm text-muted">{{ __('Jobs are ordered by preferred skills, then by your preferred categories and job types, then by publish date. Preferences never hide a job.') }}</p>
     </div>
 
     <section class="space-y-4 rounded-2xl border border-hairline bg-paper p-4 shadow-card sm:p-5">

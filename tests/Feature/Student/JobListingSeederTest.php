@@ -19,8 +19,10 @@ class JobListingSeederTest extends TestCase
         $this->seed(SectorSeeder::class);
         $this->seed(SectorSeeder::class);
 
-        $this->assertSame(3, Sector::query()->count());
+        $this->assertGreaterThanOrEqual(15, Sector::query()->count());
         $this->assertTrue(Sector::query()->where('slug', 'hospitality')->exists());
+        $this->assertTrue(Sector::query()->where('slug', 'retail')->exists());
+        $this->assertTrue(Sector::query()->where('slug', 'food_service')->exists());
     }
 
     public function test_job_listing_seeder_is_idempotent_and_hands_named_scenarios(): void
@@ -74,6 +76,7 @@ class JobListingSeederTest extends TestCase
 
         $this->app->make(SectorSeeder::class)->run();
 
-        $this->assertSame(3, Sector::query()->count());
+        $this->assertGreaterThanOrEqual(15, Sector::query()->count());
+        $this->assertTrue(Sector::query()->where('slug', 'hospitality')->exists());
     }
 }

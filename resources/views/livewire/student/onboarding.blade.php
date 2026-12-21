@@ -361,6 +361,22 @@
                         />
                     </x-onboarding.field>
                     <p class="text-xs text-muted">{{ __('Other experience is not used for matching.') }}</p>
+                    <x-onboarding.field :label="__('Preferred job categories')" :error="$errors->first('preferredSectorIds') ?: $errors->first('preferredSectorIds.0')" :hint="__('Optional. Preferences never hide a job.')">
+                        <x-form.select2-multiple
+                            model="preferredSectorIds"
+                            :value="$preferredSectorIds"
+                            :placeholder="__('Search and choose categories')"
+                            :options="$catalogueSectors->map(fn ($sector) => ['value' => $sector->id, 'label' => $sector->name])->values()->all()"
+                        />
+                    </x-onboarding.field>
+                    <x-onboarding.field :label="__('Preferred job types')" :error="$errors->first('preferredEmploymentTypes') ?: $errors->first('preferredEmploymentTypes.0')" :hint="__('Optional. They only change ranking.')">
+                        <x-form.select2-multiple
+                            model="preferredEmploymentTypes"
+                            :value="$preferredEmploymentTypes"
+                            :placeholder="__('Search and choose job types')"
+                            :options="$employmentTypeOptions"
+                        />
+                    </x-onboarding.field>
                 </div>
             @elseif ($onboardingStep === 5)
                 <div class="space-y-4" data-test="onboarding-contact-step">

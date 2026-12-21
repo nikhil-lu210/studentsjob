@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Settings;
 
+use App\Actions\Student\SaveStudentJobPreferences;
 use App\Actions\Student\SaveStudentSkills;
 use App\Enums\Role;
 use App\Livewire\Concerns\InteractsWithPortal;
@@ -43,6 +44,12 @@ class EditStudentProfile extends Component
     /** @var list<string> */
     public array $otherExperiences = [];
 
+    /** @var list<int|string> */
+    public array $preferredSectorIds = [];
+
+    /** @var list<string> */
+    public array $preferredEmploymentTypes = [];
+
     public ?TemporaryUploadedFile $cv_upload = null;
 
     public ?TemporaryUploadedFile $certificate_upload = null;
@@ -73,6 +80,9 @@ class EditStudentProfile extends Component
         $selection = app(SaveStudentSkills::class)->selectionFromProfile($profile);
         $this->selectedSkillIds = $selection['selectedSkillIds'];
         $this->otherExperiences = $selection['otherExperiences'];
+        $preferences = app(SaveStudentJobPreferences::class)->selectionFromProfile($profile);
+        $this->preferredSectorIds = $preferences['preferredSectorIds'];
+        $this->preferredEmploymentTypes = $preferences['preferredEmploymentTypes'];
     }
 
     public function save(): void
@@ -124,6 +134,30 @@ class EditStudentProfile extends Component
         $this->toast(__('Skills saved.'));
     }
 
+    public function savePreferences(SaveStudentJobPreferences $save): void
+    {
+        $profile = $this->profile();
+
+        if ($profile === null) {
+            $this->redirect(route('student.onboarding'), navigate: true);
+
+            return;
+        }
+
+        try {
+            $save->handle($profile, $this->preferredSectorIds, $this->preferredEmploymentTypes);
+        } catch (ValidationException $exception) {
+            $this->setErrorBag($exception->validator->getMessageBag());
+
+            return;
+        }
+
+        $preferences = $save->selectionFromProfile($profile->fresh());
+        $this->preferredSectorIds = $preferences['preferredSectorIds'];
+        $this->preferredEmploymentTypes = $preferences['preferredEmploymentTypes'];
+        $this->toast(__('Preferences saved.'));
+    }
+
     public function updatedCvUpload(): void
     {
         $this->storeStudentFile('cv_path', $this->cv_upload, 'cv_upload');
@@ -171,6 +205,8 @@ class EditStudentProfile extends Component
             [
                 'profile' => $profile,
                 'catalogueSkills' => JobSkills::catalogue(),
+                'catalogueSectors' => app(SaveStudentJobPreferences::class)->catalogueSectors(),
+                'employmentTypeOptions' => app(SaveStudentJobPreferences::class)->employmentTypeOptions(),
             ],
             __('Student profile'),
         );

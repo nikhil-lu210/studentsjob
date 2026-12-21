@@ -204,6 +204,8 @@ class JobSkills
             );
         }
 
+        JobPreferences::rank($query, $profile);
+
         return $query->orderByDesc('published_at');
     }
 

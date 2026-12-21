@@ -163,9 +163,9 @@ The sidebar shows the campus, student id, programme, and whether documents are a
 
 **Dashboard.** Open roles that fit the campus and the hour cap, applications still in progress, offers waiting for an answer, and the current weekly work cap. Outcome boxes and a monthly or yearly chart of the student's own applications. Recommended roles. The latest applications, with job, company, status, and date. A warning when documents are rejected or still blocking new applications.
 
-**My profile.** Personal and academic details after onboarding. Students pick skills here with a searchable Select2 multi-select from the shared list. Other experience can still be free text.
+**My profile.** Personal and academic details after onboarding. Students pick skills here with a searchable Select2 multi-select from the shared list. Other experience can still be free text. Preferred job categories and preferred job types are optional and can be changed here later.
 
-**Verified Jobs.** Vacancies the student is allowed to see. Each card says **Already applied** with the application status, or **Not applied**. Filters for full-time, part-time, internship, visa sponsorship, sector, weekly hours, and text search. Jobs are ordered by how many preferred skills match the student's skills, then by publish date. A locked role explains why it cannot be applied to. The job page shows the same **Already applied** or **Not applied** badge, the schedule, pay, description, and the job's required and preferred skills. A missing required skill blocks apply, with the skill named. A missing preferred skill does not. Apply sends a note. From that page the student can withdraw, accept or decline an offer, or leave an accepted job. Report sends the vacancy to the Career Office.
+**Verified Jobs.** Vacancies the student is allowed to see. Each card says **Already applied** with the application status, or **Not applied**. Filters for full-time, part-time, internship, visa sponsorship, sector, weekly hours, and text search. Jobs are ordered by how many preferred skills match the student's skills, then by whether the job matches a preferred category or job type, then by publish date. Preferences never hide a job. A student with no preferences keeps the skill-then-date order. A locked role explains why it cannot be applied to. The job page shows the same **Already applied** or **Not applied** badge, the schedule, pay, description, and the job's required and preferred skills. A missing required skill blocks apply, with the skill named. A missing preferred skill does not. Apply sends a note. From that page the student can withdraw, accept or decline an offer, or leave an accepted job. Report sends the vacancy to the Career Office.
 
 **Applications.** Every application, filterable by status. Withdraw while the status is submitted, viewed, or shortlisted. Accept or decline an offer. After accepting, **Leave this job** ends the placement and frees those weekly hours. **Open offers** is the same pipeline limited to offers that still need an answer.
 
@@ -241,7 +241,7 @@ The sidebar is the platform, not one campus. Danger actions (ban, deactivate, un
 ### 7.1 Student
 
 1. Register with an institutional email. Verify the inbox.
-2. Finish onboarding: personal data, student status (`cypriot`, `eu`, or `third_country`), programme, intake, passport and, when required, a residence document. Requirements live in `config/student_documents.php`.
+2. Finish onboarding: personal data, student status (`cypriot`, `eu`, or `third_country`), programme, intake, passport and, when required, a residence document. Skills come from the shared list. Preferred job categories and job types are optional. Requirements live in `config/student_documents.php`.
 3. Wait for document approval. Rejection shows the reason on the dashboard. Updating the documents returns them to `pending`.
 4. Open **Class timetable** and record classes for the current term. Apply is blocked with an explanation if the timetable required by the rules is missing.
 5. Browse **Verified Jobs**. The list is already limited to published, unfilled, in-date vacancies that the campus may see and that fit the weekly allowance.
@@ -342,6 +342,8 @@ Students record weekly work availability on **Work availability**. They can add,
 
 Jobs and students use the same skills list, which has at least 50 skills. During onboarding a student picks skills from that list with a searchable Select2 multi-select, and later they can change those skills on **My profile**. Employers, the Career Office, and Super Admin pick required and preferred job skills the same way. Other experience can still be free text and is not used for matching. An older free-text skill still matches when its name is the same as a catalogue skill.
 
+Students can also say what kind of work they prefer: preferred job categories (sectors) and preferred job types (part-time, full-time, internship). The category list is the shared sector catalogue, which has at least 15 active categories, including the original Hospitality, Retail, and Food service. These preferences are optional during onboarding and can be changed later on **My profile**. A preference never excludes a job and is not a compliance check. Matching jobs rank higher after preferred-skill overlap. A student with no preferences is ranked by preferred skills, then publish date, as before.
+
 ## 11. Notifications
 
 The bell shows the latest notices. **New** marks anything with `read_at` still empty. **See all** opens `/notifications`. **Mark all as read** is on both the menu and that page.
@@ -377,6 +379,7 @@ Mail delivery uses the saved mail server when one exists, otherwise `.env`. A ro
 | `institutions` | Campus name, unique domain, active flag, support contact |
 | `student_profiles` | Student id, status, programme, intake, document status, hour override |
 | `student_educations`, `student_experiences`, `student_skills` | Profile history |
+| `student_preferred_sectors`, `student_preferred_employment_types` | Optional work preferences used only for ranking |
 | `employers` | Company, registration id, approval status |
 | `employer_institution` | Collaboration status between one company and one campus |
 | `sectors`, `skills` | Taxonomies |

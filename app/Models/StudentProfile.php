@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Validation\ValidationException;
@@ -193,6 +194,17 @@ class StudentProfile extends Model
     public function skills(): HasMany
     {
         return $this->hasMany(StudentSkill::class);
+    }
+
+    public function preferredSectors(): BelongsToMany
+    {
+        return $this->belongsToMany(Sector::class, 'student_preferred_sectors')
+            ->withTimestamps();
+    }
+
+    public function preferredEmploymentTypes(): HasMany
+    {
+        return $this->hasMany(StudentPreferredEmploymentType::class);
     }
 
     public function documentPath(string $kind): ?string

@@ -21,8 +21,10 @@ class ComplianceRuleSeeder extends Seeder
         $existing = ComplianceRuleSet::query()->where('version', self::VERSION)->first();
 
         if ($existing !== null) {
+            $this->ensureSectorPermissionRules($existing);
+
             if ($this->command) {
-                $this->command->info('Compliance rule set '.self::VERSION.' already exists — leaving it unchanged.');
+                $this->command->info('Compliance rule set '.self::VERSION.' already exists — missing sector rules were filled in.');
             }
 
             return;
@@ -131,7 +133,38 @@ class ComplianceRuleSeeder extends Seeder
                 ]);
             }
 
+            $this->ensureSectorPermissionRules($set, $status);
+        }
+
+        ComplianceRule::query()->create([
+            'compliance_rule_set_id' => $set->id,
+            'check_key' => ComplianceCheckKey::ClassOverlap,
+            'student_status' => null,
+            'config' => ['enabled' => true],
+            'is_verified' => false,
+            'unverified_label' => 'Class timetable overlap check',
+        ]);
+    }
+
+    protected function ensureSectorPermissionRules(ComplianceRuleSet $set, ?StudentStatus $onlyStatus = null): void
+    {
+        $statuses = $onlyStatus === null ? StudentStatus::cases() : [$onlyStatus];
+
+        foreach ($statuses as $status) {
+            $isThirdCountry = $status === StudentStatus::ThirdCountry;
+
             foreach (Sector::query()->orderBy('id')->get() as $sector) {
+                $exists = ComplianceRule::query()
+                    ->where('compliance_rule_set_id', $set->id)
+                    ->where('check_key', ComplianceCheckKey::SectorPermission)
+                    ->where('student_status', $status)
+                    ->where('sector_id', $sector->id)
+                    ->exists();
+
+                if ($exists) {
+                    continue;
+                }
+
                 ComplianceRule::query()->create([
                     'compliance_rule_set_id' => $set->id,
                     'check_key' => ComplianceCheckKey::SectorPermission,
@@ -145,14 +178,5 @@ class ComplianceRuleSeeder extends Seeder
                 ]);
             }
         }
-
-        ComplianceRule::query()->create([
-            'compliance_rule_set_id' => $set->id,
-            'check_key' => ComplianceCheckKey::ClassOverlap,
-            'student_status' => null,
-            'config' => ['enabled' => true],
-            'is_verified' => false,
-            'unverified_label' => 'Class timetable overlap check',
-        ]);
     }
 }
