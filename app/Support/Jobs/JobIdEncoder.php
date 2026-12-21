@@ -46,7 +46,7 @@ class JobIdEncoder
             ->openToStudents()
             ->visibleToStudentInstitution(Auth::user()?->campusId())
             ->withinWorkAllowance(Auth::user())
-            ->with('sector')
+            ->with(['sector', 'skills.skill'])
             ->find($id);
     }
 
@@ -76,7 +76,7 @@ class JobIdEncoder
             ->where(function ($query) use ($today): void {
                 $query->whereNull('ends_on')->orWhereDate('ends_on', '>=', $today);
             })
-            ->with('sector')
+            ->with(['sector', 'skills.skill'])
             ->withHiredCount()
             ->find($id);
 
@@ -94,6 +94,6 @@ class JobIdEncoder
             return null;
         }
 
-        return JobListing::query()->with('sector')->find($id);
+        return JobListing::query()->with(['sector', 'skills.skill'])->find($id);
     }
 }

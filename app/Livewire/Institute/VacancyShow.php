@@ -55,7 +55,7 @@ class VacancyShow extends Component
         $institutionId = (int) Auth::user()->institution_id;
 
         $listing = JobListing::query()
-            ->with(['employer', 'sector', 'postedByInstitution', 'creator'])
+            ->with(['employer', 'sector', 'postedByInstitution', 'creator', 'skills.skill'])
             ->withCount('applications')
             ->where(function ($q) use ($institutionId): void {
                 $q->where('posted_by_institution_id', $institutionId)

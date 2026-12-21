@@ -61,6 +61,41 @@
             </section>
         @endif
 
+        <section class="mb-6 space-y-4">
+            <div>
+                <h2 class="text-sm font-semibold text-ink">{{ __('Skills') }}</h2>
+                <p class="mt-1 text-xs text-muted">{{ __('Choose skills from the shared list so they can be compared with job skills. Other experience is not used for matching.') }}</p>
+            </div>
+
+            <x-form.field>
+                <x-form.select2-multiple
+                    model="selectedSkillIds"
+                    :value="$selectedSkillIds"
+                    :placeholder="__('Search and choose skills')"
+                    :options="$catalogueSkills->map(fn ($skill) => ['value' => $skill->id, 'label' => $skill->name])->values()->all()"
+                />
+                <x-form.error name="selectedSkillIds" />
+                <x-form.error name="selectedSkillIds.0" />
+            </x-form.field>
+
+            <x-form.field>
+                <x-form.label>{{ __('Other experience') }}</x-form.label>
+                <x-form.select2-multiple
+                    model="otherExperiences"
+                    :value="$otherExperiences"
+                    :placeholder="__('Type and press Enter')"
+                    :options="collect($otherExperiences)->map(fn ($name) => ['value' => $name, 'label' => $name])->values()->all()"
+                    :tags="true"
+                />
+                <x-form.error name="otherExperiences" />
+                <x-form.error name="otherExperiences.0" />
+            </x-form.field>
+
+            <div class="flex flex-wrap items-center gap-3">
+                <x-form.button type="button" wire:click="saveSkills" variant="primary">{{ __('Save skills') }}</x-form.button>
+            </div>
+        </section>
+
         <form wire:submit="save" class="space-y-5">
             <x-form.field>
                 <x-form.label required>{{ __('House address') }}</x-form.label>

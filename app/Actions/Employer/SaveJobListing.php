@@ -11,6 +11,7 @@ use App\Models\JobListing;
 use App\Models\Sector;
 use App\Models\User;
 use App\Support\BusinessClock;
+use App\Support\Jobs\JobSkills;
 use App\Support\Text\PlainTextSanitizer;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Validator;
@@ -51,6 +52,7 @@ class SaveJobListing
         }
 
         $validated = $this->validate($input);
+        $incomingSkills = JobSkills::fromInput($input);
 
         $payload = $this->toListingAttributes($validated, $employer);
 
@@ -84,11 +86,13 @@ class SaveJobListing
         }
 
         $this->assertPlacesCoverHires($listing, (int) $payload['positions_to_fill']);
+        JobSkills::assertUnchangedIfApplied($listing->exists ? $listing : null, $incomingSkills);
 
         $listing->fill($payload);
         $listing->save();
+        JobSkills::syncIfPresent($listing, $incomingSkills);
 
-        return $listing->refresh();
+        return $listing->refresh()->load('skills');
     }
 
     /**
@@ -101,10 +105,14 @@ class SaveJobListing
         $input['title'] = $this->sanitizer->clean((string) ($input['title'] ?? ''));
         $input['location'] = $this->sanitizer->clean((string) ($input['location'] ?? ''));
         $input['description'] = $this->sanitizer->clean((string) ($input['description'] ?? ''));
+        $normalizedSkills = JobSkills::fromInput($input);
+        if ($normalizedSkills !== null) {
+            $input['skills'] = $normalizedSkills;
+        }
 
         $today = BusinessClock::todayDateString();
 
-        $validator = Validator::make($input, [
+        $rules = [
             'title' => ['required', 'string', 'min:3', 'max:160'],
             'sector_id' => [
                 'required',
@@ -125,13 +133,19 @@ class SaveJobListing
             'location' => ['required', 'string', 'min:2', 'max:160'],
             'ends_on' => ['required', 'date'],
             'description' => ['required', 'string', 'min:20', 'max:5000'],
-        ], [
+        ];
+
+        if ($normalizedSkills !== null) {
+            $rules = array_merge($rules, JobSkills::rules());
+        }
+
+        $validator = Validator::make($input, $rules, array_merge([
             'pay_min.gt' => __('Pay must be greater than zero for a paid role.'),
             'pay_max.gt' => __('Maximum pay must be greater than zero.'),
             'sector_id.exists' => __('Choose a sector from the statutory list.'),
             'work_days.required' => __('Select at least one work day.'),
             'work_ends_at.after' => __('Shifts must start and end on the same day. Overnight shifts cannot be posted.'),
-        ]);
+        ], JobSkills::messages()));
 
         $validator->after(function ($validator) use ($input, $today): void {
             if (($input['ends_on'] ?? null) !== null && (string) $input['ends_on'] < $today) {

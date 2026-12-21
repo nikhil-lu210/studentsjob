@@ -8,6 +8,7 @@ use App\Models\JobApplication;
 use App\Models\JobListing;
 use App\Support\Admin\InstitutionCohortStats;
 use App\Support\Jobs\JobIdEncoder;
+use App\Support\Jobs\JobSkills;
 use App\Support\Student\StudentCanApply;
 use App\Support\Student\StudentWorkAllowance;
 use Illuminate\Support\Facades\Auth;
@@ -41,14 +42,16 @@ class Overview extends Component
         $openOffers = $applications->filter(fn (JobApplication $application): bool => $application->status === ApplicationStatus::Offered)->count();
         $active = $applications->filter(fn (JobApplication $application): bool => $application->status !== null && ! $application->status->isTerminal())->count();
 
-        $jobs = JobListing::query()
-            ->openToStudents()
-            ->visibleToStudentInstitution($user?->campusId())
-            ->withinWorkAllowance($user)
-            ->with('sector')
-            ->where('is_recommended', true)
-            ->where('is_student_eligible', true)
-            ->orderByDesc('published_at')
+        $jobs = JobSkills::rankByPreferred(
+            JobListing::query()
+                ->openToStudents()
+                ->visibleToStudentInstitution($user?->campusId())
+                ->withinWorkAllowance($user)
+                ->with('sector')
+                ->where('is_recommended', true)
+                ->where('is_student_eligible', true),
+            $profile,
+        )
             ->limit(3)
             ->get()
             ->map(function (JobListing $job) use ($encoder) {

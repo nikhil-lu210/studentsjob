@@ -8,6 +8,7 @@ use App\Enums\Role;
 use App\Models\Employer;
 use App\Models\JobListing;
 use App\Models\User;
+use App\Support\Jobs\JobSkills;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
 
@@ -63,6 +64,7 @@ class SaveInstituteJobListing extends SaveJobListing
         }
 
         $validated = $this->validate($input);
+        $incomingSkills = JobSkills::fromInput($input);
         $payload = $this->toListingAttributes($validated, $employer ?? new Employer(['company_name' => $companyName]));
         $payload['company_name'] = $companyName;
 
@@ -96,10 +98,12 @@ class SaveInstituteJobListing extends SaveJobListing
         }
 
         $this->assertPlacesCoverHires($listing, (int) $payload['positions_to_fill']);
+        JobSkills::assertUnchangedIfApplied($listing->exists ? $listing : null, $incomingSkills);
 
         $listing->fill($payload);
         $listing->save();
+        JobSkills::syncIfPresent($listing, $incomingSkills);
 
-        return $listing->refresh();
+        return $listing->refresh()->load('skills');
     }
 }

@@ -110,6 +110,7 @@ class JobShow extends Component
     public function render(JobIdEncoder $encoder, EvaluateListingCompliance $evaluate)
     {
         $listing = $this->listingForVisitor($encoder);
+        $listing?->loadMissing(['skills.skill']);
         $profile = Auth::user()?->studentProfile;
         $existing = null;
         if ($profile !== null) {

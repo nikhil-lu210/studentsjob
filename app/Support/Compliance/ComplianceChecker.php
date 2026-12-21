@@ -19,6 +19,7 @@ use App\Models\StudentTimetable;
 use App\Support\Academic\ResolveStudentSemester;
 use App\Support\Applications\ActivePlatformHours;
 use App\Support\BusinessClock;
+use App\Support\Jobs\JobSkills;
 use App\Support\Student\StudentWeeklyHours;
 use Illuminate\Support\Collection;
 
@@ -141,6 +142,9 @@ class ComplianceChecker
 
         $availabilityResult = $this->checkAvailability($profile, $listing);
         $this->mergeCheck($availabilityResult, $outcome, $reasons, $notes);
+
+        $skillsResult = $this->checkRequiredSkills($profile, $listing);
+        $this->mergeCheck($skillsResult, $outcome, $reasons, $notes);
 
         return new ComplianceResult(
             outcome: $outcome,
@@ -586,6 +590,29 @@ class ComplianceChecker
         }
 
         return ['outcome' => ComplianceOutcome::Pass, 'reasons' => [], 'notes' => []];
+    }
+
+    /**
+     * @return array{outcome: ComplianceOutcome, reasons: list<string>, notes: list<string>}
+     */
+    protected function checkRequiredSkills(StudentProfile $profile, JobListing $listing): array
+    {
+        $missing = JobSkills::missingRequiredNames($profile, $listing);
+
+        if ($missing === []) {
+            return ['outcome' => ComplianceOutcome::Pass, 'reasons' => [], 'notes' => []];
+        }
+
+        $listed = implode(', ', $missing);
+
+        return [
+            'outcome' => ComplianceOutcome::Block,
+            'reasons' => [__(
+                'This job requires :skills, which you have not listed. A required skill is a hard constraint.',
+                ['skills' => $listed],
+            )],
+            'notes' => [],
+        ];
     }
 
     /**

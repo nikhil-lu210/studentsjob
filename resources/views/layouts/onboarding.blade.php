@@ -45,5 +45,6 @@
     <x-portal.toast />
 
     @fluxScripts
+    @include('partials.form-enhanced-controls')
 </body>
 </html>

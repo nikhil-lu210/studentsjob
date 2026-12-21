@@ -37,7 +37,7 @@ class JobShow extends Component
             abort(404);
         }
 
-        $this->listing = $listing->load(['employer', 'postedByInstitution', 'sector', 'creator', 'reports.user']);
+        $this->listing = $listing->load(['employer', 'postedByInstitution', 'sector', 'creator', 'reports.user', 'skills.skill']);
     }
 
     public function showTab(string $tab): void

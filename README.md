@@ -12,7 +12,7 @@ The design claim is that the institution can be the trust intermediary:
 
 1. A student account is tied to an institutional email domain, then to identity documents that the Career Office approves.
 2. An employer account cannot publish to a campus until that campus accepts a collaboration.
-3. Hour caps, employment type, and class overlap are evaluated from dated rule sets and the student's timetable, not left as text on the vacancy.
+3. Hour caps, employment type, class overlap, availability, and required skills are evaluated from dated rule sets, the student's timetable, and a shared skills list, not left as text on the vacancy.
 4. Each campus only sees its own students. An employer only sees a student who has applied to one of that employer's jobs.
 
 | Research idea | What this build does |
@@ -142,7 +142,7 @@ flowchart LR
 2. The student completes onboarding. Documents move to `pending`. The student can browse. Apply stays locked until documents are `approved`.
 3. The employer registers and stays `pending` until a Career Office or Super Admin approves the company. A rejected or suspended company cannot publish.
 4. Publishing to a campus requires an `accepted` collaboration between that company and that campus. A Career Office post (no employer) is visible only to that campus's students.
-5. On apply, the compliance checker reads the active rule set, the student's status, the current academic period, the student's own weekly hour limit, and the timetable. The verdict is stored. A blocking verdict stops the application.
+5. On apply, the compliance checker reads the active rule set, the student's status, the current academic period, the student's own weekly hour limit, the timetable, availability, and required job skills. The verdict is stored. A blocking verdict stops the application.
 6. The employer moves the application through the pipeline. Accepting an offer counts toward `positions_to_fill`. When accepted hires reach that number, the vacancy leaves the open catalogue.
 7. Notices are written to `notifications` for the bell menu and `/notifications`. Email is sent only when the mail rules allow that actor to send and that recipient to receive. Password reset and email verification are exempt from those rules.
 
@@ -163,9 +163,9 @@ The sidebar shows the campus, student id, programme, and whether documents are a
 
 **Dashboard.** Open roles that fit the campus and the hour cap, applications still in progress, offers waiting for an answer, and the current weekly work cap. Outcome boxes and a monthly or yearly chart of the student's own applications. Recommended roles. The latest applications, with job, company, status, and date. A warning when documents are rejected or still blocking new applications.
 
-**My profile.** Personal and academic details after onboarding.
+**My profile.** Personal and academic details after onboarding. Students pick skills here with a searchable Select2 multi-select from the shared list. Other experience can still be free text.
 
-**Verified Jobs.** Vacancies the student is allowed to see. Each card says **Already applied** with the application status, or **Not applied**. Filters for full-time, part-time, internship, visa sponsorship, sector, weekly hours, and text search. A locked role explains why it cannot be applied to. The job page shows the same **Already applied** or **Not applied** badge, the schedule, pay, and description. Apply sends a note. From that page the student can withdraw, accept or decline an offer, or leave an accepted job. Report sends the vacancy to the Career Office.
+**Verified Jobs.** Vacancies the student is allowed to see. Each card says **Already applied** with the application status, or **Not applied**. Filters for full-time, part-time, internship, visa sponsorship, sector, weekly hours, and text search. Jobs are ordered by how many preferred skills match the student's skills, then by publish date. A locked role explains why it cannot be applied to. The job page shows the same **Already applied** or **Not applied** badge, the schedule, pay, description, and the job's required and preferred skills. A missing required skill blocks apply, with the skill named. A missing preferred skill does not. Apply sends a note. From that page the student can withdraw, accept or decline an offer, or leave an accepted job. Report sends the vacancy to the Career Office.
 
 **Applications.** Every application, filterable by status. Withdraw while the status is submitted, viewed, or shortlisted. Accept or decline an offer. After accepting, **Leave this job** ends the placement and frees those weekly hours. **Open offers** is the same pipeline limited to offers that still need an answer.
 
@@ -185,7 +185,7 @@ Until the company is approved, the only working screen is the dashboard explanat
 
 **Verified CVs.** Students who have applied to this company. This is not a campus-wide student directory. Filters cover new submissions, shortlisted applicants, and offers. Each row can open that student's application counts. The profile a recruiter opens is the applicant view: study summary and the jobs they applied to here. Passport number, residence number, and classroom location are not shown. CV, certificate, and transcript can be downloaded for an applicant. Passport and residence files cannot.
 
-**Vacancies.** All openings, with application count, hired places, status, and deadline. Create and edit a listing: title, sector, employment type, weekly hours, days, start and end times, pay, dates, location, and how many people to hire. Save as draft or publish. On the vacancy page, review applicants, publish, pause, or close. Pause and Close are not on the list. Closing or pausing tells students who already applied.
+**Vacancies.** All openings, with application count, hired places, status, and deadline. Create and edit a listing: title, sector, employment type, weekly hours, days, start and end times, pay, dates, location, how many people to hire, and up to eight skills from the shared list, each marked required or preferred. Save as draft or publish. On the vacancy page, review applicants, publish, pause, or close. Pause and Close are not on the list. Closing or pausing tells students who already applied. After a listing has applications, its skills cannot change.
 
 **Applications.** Every application to this company. Pending means submitted, viewed, and shortlisted. Offers and placements are separate filters. From a row the recruiter can mark the application viewed, shortlist, send an offer (hours and start date), or reject. Rejecting someone who was already hired frees a place only while the listing is still published.
 
@@ -208,7 +208,7 @@ The office cannot ban a student. That action belongs to Super Admin.
 
 **Employers.** Accepted partners, with active vacancies and applications from this campus against the company's total. **Requests** is the pending collaboration queue: accept or reject with a reason. **Collaborate New** adds a company that is not yet a partner. Ending a collaboration is done from the employer page, with a reason, and emails the company. The office cannot suspend the company on the platform. That is a Super Admin action.
 
-**Vacancies.** Openings posted by this office and openings from accepted partners. Create a job for an employer or for the office itself. The vacancy page shows listing facts and applications. Unpublish is on that page, not on the list. **Reported** lists student reports. The office can unpublish a listing it created.
+**Vacancies.** Openings posted by this office and openings from accepted partners. Create a job for an employer or for the office itself, including required and preferred skills from the shared list. The vacancy page shows listing facts, skills, and applications. Unpublish is on that page, not on the list. **Reported** lists student reports. The office can unpublish a listing it created.
 
 **Applications.** All applications from this campus. Pending, offers, and placements are filters. For a job the office posted, the office can shortlist, offer, or reject. Internship confirmations are the accepted internship offers still waiting for the office to confirm or refuse the match.
 
@@ -232,7 +232,7 @@ The sidebar is the platform, not one campus. Danger actions (ban, deactivate, un
 
 **Students.** All, pending documents, and alumni. Create a student by picking the campus. The email is the local part plus that campus's domain, and the password is emailed. The student page matches the Career Office student page and adds passport number, residence number, ban, and unban. **Login as** the student.
 
-**Vacancies.** All, active, paused, closed, draft, and reported. Create a vacancy as an approved employer, as a draft or published. The vacancy page has the listing and its applications. Unpublish is on that page only.
+**Vacancies.** All, active, paused, closed, draft, and reported. Create a vacancy as an approved employer, as a draft or published, including skills from the shared list. The vacancy page has the listing, its skills, and its applications. Unpublish is on that page only.
 
 **Settings → Email.** Three separate forms. **Save mail server** stores the mailer, host, port, encryption, username, password, and from address. A blank password keeps the current one. **Save email rules** sets Receive and Send for Super Admin, Career Office, Employer, Student, and Alumni. In-app notices still appear when mail is off. Password resets and email verification still send. **Save demo warning** adds a highlighted note to every outgoing email, including resets and verification. The note names Nikhil Kurmi, Neapolis University Paphos, the MSc in Information System & Digital Innovation, supervisor Dr. Salomi Evripidou, and the thesis title, and asks unexpected recipients to ignore the message. It stays off until that switch is saved.
 
@@ -253,7 +253,7 @@ The sidebar is the platform, not one campus. Danger actions (ban, deactivate, un
 
 1. Register the company. The dashboard stays on the pending, rejected, or suspended explanation until the company is `approved`.
 2. Request a collaboration with a campus, or wait for a Career Office to add the company. Statuses are `pending`, `accepted`, `rejected`, and `ended`.
-3. Post a vacancy as a draft or publish it. Fields include sector, employment type, hours, days, clock times, pay, dates, and how many people to hire.
+3. Post a vacancy as a draft or publish it. Fields include sector, employment type, hours, days, clock times, pay, dates, how many people to hire, and required or preferred skills from the shared list.
 4. Review applications. **Pending** in the employer list means `submitted`, `viewed`, and `shortlisted`. The employer can view, shortlist, offer, or reject. Rejecting a hire reopens a place only while the listing stays published.
 5. Pause or close a vacancy from the vacancy page. Students who have applied are notified. Those actions are not on the vacancy list.
 
@@ -263,7 +263,7 @@ The office is scoped to `users.institution_id`. It cannot see another campus's s
 
 1. Dashboard: queues for pending documents, partnership requests, internship confirmations, and reported vacancies, plus campus charts.
 2. Approve or reject identity documents. Approve, reject, or end employer collaborations.
-3. Post a vacancy on behalf of the campus, or review vacancies from accepted partners.
+3. Post a vacancy on behalf of the campus, including skills from the shared list, or review vacancies from accepted partners.
 4. Confirm or refuse an internship after a student accepts an internship offer. Hours are not treated as confirmed until the office agrees.
 5. Academic setup: calendar, sessions and programmes, and class routines. Uploading a routine that clashes with an accepted job notifies the student and the office.
 6. Reports and export for the campus. Compliance rules are readable here. Super Admin owns rule changes.
@@ -330,6 +330,7 @@ Seeded checks include:
 - Sector permission.
 - Overlap between the vacancy's working days and times and the student's class slots.
 - Cover of the whole shift on every work day by the student's saved availability. Periods that touch end to end count as one continuous window. A student with no availability cannot apply.
+- Required job skills. A student who does not have every required skill cannot apply. Preferred skills never exclude a job; they only change ranking.
 
 The checker runs when a student applies. The result is stored in `compliance_decisions`.
 
@@ -338,6 +339,8 @@ Alumni are not hour-limited. A finished programme, and the last teaching semeste
 Class routines belong to the institution, session, and programme. A student timetable is the student's own copy of the classes they attend. A routine upload that collides with an existing hire notifies both the student and the Career Office.
 
 Students record weekly work availability on **Work availability**. They can add, change, and remove periods. A period must end after it starts, and periods on the same day must not overlap. They may ask for suggested free periods from the published class routine, between 08:00 and 20:00, and those suggestions are saved only after the student confirms them. The student, that student's Career Office, and a Super Admin can see the periods. Employers cannot. A job is eligible only when that availability covers the whole shift on every work day. Shifts must start and end on the same day; overnight shifts cannot be posted.
+
+Jobs and students use the same skills list, which has at least 50 skills. During onboarding a student picks skills from that list with a searchable Select2 multi-select, and later they can change those skills on **My profile**. Employers, the Career Office, and Super Admin pick required and preferred job skills the same way. Other experience can still be free text and is not used for matching. An older free-text skill still matches when its name is the same as a catalogue skill.
 
 ## 11. Notifications
 
@@ -383,6 +386,7 @@ Mail delivery uses the saved mail server when one exists, otherwise `.env`. A ro
 | `student_timetables`, `student_class_slots` | The student's classes |
 | `compliance_rule_sets`, `compliance_rules`, `compliance_decisions` | Rules and the verdict stored at apply time |
 | `job_listings` | Vacancy, lifecycle, hours, days, times, `positions_to_fill` |
+| `job_listing_skills` | Skills attached to a vacancy, marked required or preferred |
 | `job_applications` | Pipeline status, offer terms, internship confirmation flag |
 | `job_listing_reports` | Student reports |
 | `notifications` | In-app notices |

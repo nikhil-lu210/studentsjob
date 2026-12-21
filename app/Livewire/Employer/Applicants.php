@@ -153,7 +153,7 @@ class Applicants extends Component
             'Vacancies',
             (string) $listing->title,
             [
-                'listing' => $listing->loadMissing(['sector']),
+                'listing' => $listing->loadMissing(['sector', 'skills.skill']),
                 'stats' => $this->stats($listing),
                 'applicants' => $applicants,
                 'selected' => $selected,

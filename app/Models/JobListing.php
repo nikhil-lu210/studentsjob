@@ -125,6 +125,11 @@ class JobListing extends Model
         return $this->hasMany(JobApplication::class);
     }
 
+    public function skills(): HasMany
+    {
+        return $this->hasMany(JobListingSkill::class);
+    }
+
     public function hasApplications(): bool
     {
         if ($this->relationLoaded('applications')) {

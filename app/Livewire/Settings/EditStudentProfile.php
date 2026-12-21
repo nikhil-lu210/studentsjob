@@ -2,13 +2,16 @@
 
 namespace App\Livewire\Settings;
 
+use App\Actions\Student\SaveStudentSkills;
 use App\Enums\Role;
 use App\Livewire\Concerns\InteractsWithPortal;
 use App\Models\StudentProfile;
 use App\Services\Student\StudentDocumentStorage;
+use App\Support\Jobs\JobSkills;
 use App\Support\Student\StudentWeeklyHours;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
@@ -33,6 +36,12 @@ class EditStudentProfile extends Component
     public string $preferred_contact_method = '';
 
     public int $max_weekly_hours = StudentWeeklyHours::DEFAULT;
+
+    /** @var list<int|string> */
+    public array $selectedSkillIds = [];
+
+    /** @var list<string> */
+    public array $otherExperiences = [];
 
     public ?TemporaryUploadedFile $cv_upload = null;
 
@@ -61,6 +70,9 @@ class EditStudentProfile extends Component
         $this->emergency_contact_phone = (string) $profile->emergency_contact_phone;
         $this->preferred_contact_method = (string) $profile->preferred_contact_method;
         $this->max_weekly_hours = StudentWeeklyHours::forProfile($profile);
+        $selection = app(SaveStudentSkills::class)->selectionFromProfile($profile);
+        $this->selectedSkillIds = $selection['selectedSkillIds'];
+        $this->otherExperiences = $selection['otherExperiences'];
     }
 
     public function save(): void
@@ -86,6 +98,30 @@ class EditStudentProfile extends Component
         $profile->update($validated);
 
         $this->toast(__('Profile saved.'));
+    }
+
+    public function saveSkills(SaveStudentSkills $save): void
+    {
+        $profile = $this->profile();
+
+        if ($profile === null) {
+            $this->redirect(route('student.onboarding'), navigate: true);
+
+            return;
+        }
+
+        try {
+            $save->handleSelection($profile, $this->selectedSkillIds, $this->otherExperiences);
+        } catch (ValidationException $exception) {
+            $this->setErrorBag($exception->validator->getMessageBag());
+
+            return;
+        }
+
+        $selection = $save->selectionFromProfile($profile->fresh());
+        $this->selectedSkillIds = $selection['selectedSkillIds'];
+        $this->otherExperiences = $selection['otherExperiences'];
+        $this->toast(__('Skills saved.'));
     }
 
     public function updatedCvUpload(): void
@@ -132,7 +168,10 @@ class EditStudentProfile extends Component
             'student-profile',
             __('Settings'),
             __('Student profile'),
-            ['profile' => $profile],
+            [
+                'profile' => $profile,
+                'catalogueSkills' => JobSkills::catalogue(),
+            ],
             __('Student profile'),
         );
     }

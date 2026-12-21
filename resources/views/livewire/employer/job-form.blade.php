@@ -14,6 +14,17 @@
                 · {{ __(':hours hrs/wk', ['hours' => $scheduled_hours_per_week]) }} · {{ trans_choice(':count place|:count places', $positions_to_fill, ['count' => $positions_to_fill]) }}
             </p>
             <p class="whitespace-pre-wrap text-sm leading-relaxed text-ink/90">{{ $description }}</p>
+            @if ($this->skillPreviewRows() !== [])
+                <div class="flex flex-wrap gap-2">
+                    @foreach ($this->skillPreviewRows() as $row)
+                        @if ($row['name'])
+                            <x-ui.badge :tone="$row['importance'] === 'required' ? 'ink' : 'subtle'">
+                                {{ $row['name'] }} · {{ $row['importance'] === 'required' ? __('Required') : __('Preferred') }}
+                            </x-ui.badge>
+                        @endif
+                    @endforeach
+                </div>
+            @endif
             <p class="text-xs text-muted">
                 {{ __('Work days:') }} {{ implode(', ', $work_days) }} · {{ $work_starts_at }}–{{ $work_ends_at }}
                 · {{ __('Deadline') }} {{ $ends_on }}
@@ -189,6 +200,8 @@
                     <x-form.textarea wire:model="description" rows="8" />
                     <x-form.error name="description" />
                 </x-form.field>
+
+                <x-job.skills-fields :required-skill-ids="$requiredSkillIds" :preferred-skill-ids="$preferredSkillIds" :catalogue-skills="$catalogueSkills" :locked="$skillsLocked" />
             </div>
 
             <div class="flex flex-wrap gap-2 border-t border-hairline pt-4">

@@ -133,6 +133,7 @@
                 @if ($listing->description)
                     <p class="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-ink">{{ $listing->description }}</p>
                 @endif
+                <x-job.skills-list :listing="$listing" class="mt-4" />
                 @if ($responsibilities !== [])
                     <p class="mt-4 font-mono text-[10px] uppercase tracking-wider text-muted">{{ __('Responsibilities') }}</p>
                     <ul class="mt-2 list-disc space-y-1 pl-4 text-sm text-ink">

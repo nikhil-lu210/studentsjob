@@ -8,6 +8,7 @@ use App\Models\JobApplication;
 use App\Models\JobListing;
 use App\Models\Sector;
 use App\Support\Jobs\JobIdEncoder;
+use App\Support\Jobs\JobSkills;
 use App\Support\Student\StudentCanApply;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Auth;
@@ -97,10 +98,12 @@ class Jobs extends Component
             ->orderBy('name')
             ->get(['id', 'name']);
 
-        $query = $this->applyFilters(clone $base)
-            ->with('sector')
-            ->withHiredCount()
-            ->orderByDesc('published_at');
+        $query = JobSkills::rankByPreferred(
+            $this->applyFilters(clone $base)
+                ->with('sector')
+                ->withHiredCount(),
+            Auth::user()?->studentProfile,
+        );
 
         $jobs = $query->paginate(10)->through(function (JobListing $job) use ($encoder) {
             $job->setAttribute('hash', $encoder->encode($job->id));

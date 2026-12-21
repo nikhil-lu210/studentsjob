@@ -57,6 +57,7 @@
         @if ($listing->description)
             <p class="mt-3 whitespace-pre-wrap leading-relaxed text-ink">{{ $listing->description }}</p>
         @endif
+        <x-job.skills-list :listing="$listing" class="mt-4" />
     </section>
 
     <section class="space-y-3">

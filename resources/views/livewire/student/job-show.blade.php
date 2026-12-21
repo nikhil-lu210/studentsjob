@@ -183,6 +183,8 @@
             </div>
         @endif
 
+        <x-job.skills-list :listing="$job" />
+
         <div class="space-y-2">
             <h2 class="text-sm font-semibold text-ink">{{ __('Role overview') }}</h2>
             <p class="text-sm text-ink/90 leading-relaxed">{{ $job->description }}</p>

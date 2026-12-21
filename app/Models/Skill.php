@@ -29,4 +29,9 @@ class Skill extends Model
     {
         return $this->hasMany(StudentSkill::class);
     }
+
+    public function jobListingSkills(): HasMany
+    {
+        return $this->hasMany(JobListingSkill::class);
+    }
 }

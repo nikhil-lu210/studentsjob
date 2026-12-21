@@ -119,6 +119,7 @@
             <x-form.textarea wire:model="description" rows="6" />
             <x-form.error name="description" />
         </x-form.field>
+        <x-job.skills-fields :required-skill-ids="$requiredSkillIds" :preferred-skill-ids="$preferredSkillIds" :catalogue-skills="$catalogueSkills" :locked="$skillsLocked" />
         <div class="flex flex-wrap gap-2 border-t border-hairline pt-4">
             <x-form.button type="button" wire:click="saveDraft" variant="secondary">{{ __('Save draft') }}</x-form.button>
             <x-form.button type="button" wire:click="publish">{{ __('Publish') }}</x-form.button>
