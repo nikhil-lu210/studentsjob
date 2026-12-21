@@ -75,6 +75,21 @@ npm run build
 
 `php artisan db:seed` loads institutions, demo accounts, sectors, skills, the academic calendar, the prototype compliance pack, the NUP programme catalogue, employers, students, vacancies, class routines, timetables, and applications. It refuses to invent employers or institutions when `APP_ENV=production`.
 
+`php artisan db:seed --class=Rq3EvaluationSeeder` loads a separate synthetic RQ3 set: 20 students, 10 employers, and 30 jobs on `rq3.studentsjob.test`. The expected eligibility and ranking for each scenario are written in `tests/Feature/Evaluation/Rq3ScenarioTest.php` before the suite runs. The report counts constraint violations and ranking errors separately. Overnight shifts cannot be posted. Touching availability periods count as continuous. Overlapping periods are rejected.
+
+`php artisan db:seed --class=LoadEvaluationSeeder` loads a separate synthetic performance set on `load.studentsjob.test`: 200 students, 20 employers, and 100 jobs, with applications on every vacancy. It also writes `evaluation/jmeter/data/accounts.csv`, so each virtual user can sign in with a different account. The ordinary `db:seed` command does not load this set. Seed it only on the evaluation database.
+
+Performance efficiency is measured with Apache JMeter in non-GUI mode. Set `JMETER_HOME` to the JMeter folder. `LOAD_BASE_URL` defaults to `http://studentsjob.test`. Then:
+
+```powershell
+powershell -File evaluation/scripts/record-environment.ps1
+powershell -File evaluation/scripts/run-phpunit.ps1
+powershell -File evaluation/scripts/prepare-load-data.ps1
+powershell -File evaluation/scripts/run-jmeter.ps1
+```
+
+The JMeter plan signs in, then requests the student job list, the student recommendations view, and the employer ranked-applicants view. Each thread signs in once. Load levels are 10, 25, 50 and 100 users, with a 30 second ramp-up, about 3 minutes per run, and 3 runs per level. Each run keeps the JTL file, the JMeter log, the HTML report, and CPU and memory samples for the application and database processes. `evaluation/scripts/summarize-jmeter.ps1` writes the per-request mean response time, 95th percentile, throughput and error rate, then averages the three runs at each level. Raw outputs stay under `evaluation/output/`. Record the environment on the frozen commit before the runs. Do not treat a development working tree as the evaluation baseline.
+
 `migrate:fresh` destroys the database. Use it only when a clean synthetic dataset is intended.
 
 Run the test suite with `php artisan test`. Tests use SQLite in memory and do not touch the MySQL database.
@@ -448,6 +463,7 @@ app/Livewire/       Student, Employer, Institute, Admin, and shared notification
 app/Support/        Compliance, academic semester, business clock, navigation, mail gate
 routes/web.php      Portal routes
 database/seeders/   Synthetic Cyprus dataset
+evaluation/         JMeter plan, load scripts, and kept raw outputs
 tests/Feature/      Behaviour the thesis claims depend on
 ```
 
