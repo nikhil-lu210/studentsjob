@@ -8,6 +8,8 @@ The data in a seeded database is synthetic. Do not load real student, passport, 
 
 The dissertation uses Design Science Research: build an artefact, exercise it, and derive design principles. The problem the software addresses is information asymmetry in student hiring. Public job boards do not prove that an applicant is an enrolled student, do not know the student's timetable, and do not enforce weekly work limits. Employers cannot cheaply check legitimacy. Students cannot cheaply check that an employer is known to the university.
 
+Institutional verification in this prototype is simulated. Document approval and campus review are not real university identity checks or work-permit checks. Portal pages say this wherever a verification status is shown.
+
 The design claim is that the institution can be the trust intermediary:
 
 1. A student account is tied to an institutional email domain, then to identity documents that the Career Office approves.
@@ -421,7 +423,8 @@ Create URLs (`/admin/students/create` and the same pattern for institutes, emplo
 - An employer cannot browse the student directory. The candidate appears because that student applied to that employer's vacancy.
 - Employers may download a CV, certificate, or transcript for an applicant. They cannot download passport or residence files, and they do not see those numbers or classroom locations.
 - Career Office and Super Admin use the staff download route. The Super Admin student page shows the identity numbers. Student lists do not.
-- One campus cannot open another campus's students.
+- One campus cannot open another campus's students or another campus's own vacancies.
+- Guests must sign in. Students cannot open employer or staff areas. Employers cannot open student or staff areas, or another company's vacancy. Career Office staff cannot open student, employer, or Super Admin areas.
 - Document files are limited to PDF, JPG, and PNG, at most 5 MB.
 - Passwords are hashed by the framework. New accounts must be saved as plaintext into the `password` attribute. Hashing first and then saving double-hashes the secret, and the person cannot sign in.
 

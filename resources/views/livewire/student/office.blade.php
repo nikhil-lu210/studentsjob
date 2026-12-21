@@ -2,7 +2,7 @@
     <div class="max-w-7xl mx-auto space-y-6">
         <div>
             <span class="font-mono text-xs text-muted uppercase tracking-wider">Institutional Support</span>
-            <h1 class="text-2xl font-semibold tracking-tight mt-1 text-ink">Career Office &amp; Verification Desk</h1>
+            <h1 class="text-2xl font-semibold tracking-tight mt-1 text-ink">{{ __('Career Office') }}</h1>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
@@ -25,8 +25,7 @@
                             <span>YESTERDAY, 14:20</span>
                         </div>
                         <p class="text-xs text-ink leading-relaxed">
-                            Your MSc enrollment and Autumn semester work-eligibility attestation have been verified.
-                            You can now apply directly to all institute-vetted part-time roles on the portal.
+                            {{ __('This sample message is placeholder text. Campus document review on this prototype is simulated and is not a real identity or work-permit check.') }}
                         </p>
                     </div>
                 </div>
@@ -46,7 +45,7 @@
             <x-ui.card class="lg:col-span-5 space-y-4 self-start">
                 <span class="font-mono text-xs font-semibold uppercase">Contact &amp; Advisory</span>
                 <p class="text-xs text-muted leading-relaxed">
-                    Book a 20-minute CV audit or post-study work permit consultation with your faculty advisor.
+                    {{ __('This sample panel is placeholder text, not a live message thread.') }}
                 </p>
                 <div class="p-4 bg-subtle border border-hairline rounded-xl space-y-3 text-xs">
                     <div class="flex items-center justify-between font-mono">
