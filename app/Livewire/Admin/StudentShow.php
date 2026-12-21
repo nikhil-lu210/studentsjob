@@ -20,6 +20,7 @@ use App\Services\Student\StudentDocumentStorage;
 use App\Support\Auth\UniversityEmailGate;
 use App\Support\Notifications\PortalNotifier;
 use App\Support\Student\StudentAcademicSnapshot;
+use App\Support\Student\StudentWeeklyHours;
 use App\Support\Text\PlainTextSanitizer;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
@@ -191,7 +192,7 @@ class StudentShow extends Component
             'editProgramId' => ['nullable', 'integer', Rule::exists('programs', 'id')->where('institution_id', (int) $this->editInstitutionId)],
             'editSessionId' => ['nullable', 'integer', Rule::exists('academic_sessions', 'id')->where('institution_id', (int) $this->editInstitutionId)],
             'editStartYear' => ['nullable', 'integer', 'min:1990', 'max:'.((int) now()->year + 1)],
-            'editHours' => ['nullable', 'integer', 'min:1', 'max:40'],
+            'editHours' => StudentWeeklyHours::rules(),
             'editStatus' => ['required', Rule::in(array_column(StudentStatus::cases(), 'value'))],
             'editDocuments' => ['required', Rule::in(array_column(DocumentsStatus::cases(), 'value'))],
             'editIntake' => ['nullable', Rule::in(array_column(IntakeSeason::cases(), 'value'))],
@@ -256,7 +257,7 @@ class StudentShow extends Component
             'residence_doc_type' => $needsResidence ? $requirements->residenceDocumentType($status) : null,
             'intake_season' => filled($validated['editIntake']) ? IntakeSeason::from($validated['editIntake']) : null,
             'start_year' => filled($validated['editStartYear']) ? (int) $validated['editStartYear'] : null,
-            'max_weekly_hours' => filled($validated['editHours']) ? (int) $validated['editHours'] : null,
+            'max_weekly_hours' => (int) $validated['editHours'],
             'phone' => filled($validated['editPhone']) ? $validated['editPhone'] : null,
             'secondary_phone' => filled($validated['editSecondaryPhone']) ? $validated['editSecondaryPhone'] : null,
             'emergency_contact_name' => filled($validated['editEmergencyName']) ? $validated['editEmergencyName'] : null,
@@ -495,6 +496,7 @@ class StudentShow extends Component
             'educations',
             'experiences',
             'skills.skill',
+            'availabilityPeriods',
             'documentsReviewedBy',
         ]);
 

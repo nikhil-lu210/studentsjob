@@ -10,6 +10,7 @@ use App\Enums\DocumentsStatus;
 use App\Enums\EmployerInstitutionStatus;
 use App\Enums\Role;
 use App\Livewire\Institute\Settings\Staff;
+use App\Models\Employer;
 use App\Models\EmployerInstitution;
 use App\Models\Institution;
 use App\Models\JobApplication;
@@ -33,7 +34,7 @@ class AuditFixesTest extends TestCase
         RoleModel::findOrCreate(Role::Institute->value);
 
         $institution = Institution::factory()->create(['is_active' => true]);
-        $employer = \App\Models\Employer::factory()->approved()->create(['company_name' => 'Harbour View Cafe']);
+        $employer = Employer::factory()->approved()->create(['company_name' => 'Harbour View Cafe']);
         EmployerInstitution::factory()->create([
             'employer_id' => $employer->id,
             'institution_id' => $institution->id,
@@ -124,7 +125,7 @@ class AuditFixesTest extends TestCase
 
     public function test_employer_sidebar_uses_the_company_name(): void
     {
-        $employer = \App\Models\Employer::factory()->approved()->create([
+        $employer = Employer::factory()->approved()->create([
             'company_name' => 'Harbour View Cafe',
         ]);
 

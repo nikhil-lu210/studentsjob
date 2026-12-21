@@ -13,6 +13,7 @@ use App\Models\User;
 use App\Notifications\PortalNotice;
 use App\Support\Jobs\JobIdEncoder;
 use App\Support\Notifications\PortalNotifier;
+use Illuminate\Support\Collection;
 use Spatie\Permission\Models\Role as RoleModel;
 
 class NotifyAboutJobListing
@@ -56,7 +57,7 @@ class NotifyAboutJobListing
         $students = JobApplication::query()
             ->with('studentProfile.user')
             ->where('job_listing_id', $listing->id)
-            ->where('status', '!=', ApplicationStatus::Withdrawn)
+            ->whereNotIn('status', [ApplicationStatus::Withdrawn, ApplicationStatus::Left])
             ->get()
             ->map(fn (JobApplication $application) => $application->studentProfile?->user)
             ->filter();
@@ -115,7 +116,7 @@ class NotifyAboutJobListing
     }
 
     /**
-     * @return \Illuminate\Support\Collection<int, User>
+     * @return Collection<int, User>
      */
     protected function audience(JobListing $listing)
     {

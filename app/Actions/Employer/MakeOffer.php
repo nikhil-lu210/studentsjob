@@ -30,6 +30,7 @@ class MakeOffer
         if (in_array($application->status, [
             ApplicationStatus::Rejected,
             ApplicationStatus::Withdrawn,
+            ApplicationStatus::Left,
             ApplicationStatus::Declined,
             ApplicationStatus::Accepted,
             ApplicationStatus::Offered,
@@ -85,7 +86,9 @@ class MakeOffer
             );
 
             if (! $compliance->allowsApply()) {
-                throw new AuthorizationException($compliance->primaryReason());
+                throw ValidationException::withMessages([
+                    'offered_hours_per_week' => $compliance->primaryReason(),
+                ]);
             }
 
             $application->fill([

@@ -16,6 +16,7 @@ use App\Models\User;
 use App\Notifications\Academic\RoutineReuploadClashNotification;
 use App\Notifications\Academic\ScheduleExceptionNeedsReviewNotification;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
@@ -355,7 +356,7 @@ class UploadSemesterRoutine
     }
 
     /**
-     * @param  \Illuminate\Support\Collection<int, RoutineSlot>|iterable<RoutineSlot>  $slots
+     * @param  Collection<int, RoutineSlot>|iterable<RoutineSlot>  $slots
      */
     protected function listingClashesWithSlots(JobListing $listing, iterable $slots): bool
     {

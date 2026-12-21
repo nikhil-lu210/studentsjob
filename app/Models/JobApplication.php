@@ -89,7 +89,7 @@ class JobApplication extends Model
             ApplicationStatus::Offered => [3, false],
             ApplicationStatus::Accepted => [4, false],
             ApplicationStatus::Declined => [3, true],
-            ApplicationStatus::Rejected, ApplicationStatus::Withdrawn => [$this->stoppedStepIndex(), true],
+            ApplicationStatus::Rejected, ApplicationStatus::Withdrawn, ApplicationStatus::Left => [$this->stoppedStepIndex(), true],
         };
 
         $steps = [];
@@ -137,6 +137,10 @@ class JobApplication extends Model
             ApplicationStatus::Withdrawn => [
                 __('You withdrew this application'),
                 __('This application is closed.'),
+            ],
+            ApplicationStatus::Left => [
+                __('You left this job'),
+                __('This placement has ended. Those hours no longer count toward your weekly cap.'),
             ],
         };
 

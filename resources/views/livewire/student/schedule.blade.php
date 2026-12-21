@@ -29,53 +29,65 @@
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div class="space-y-1.5">
-                <label class="block font-mono text-[11px] uppercase tracking-wider text-muted">{{ __('Academic term') }}</label>
-                <select wire:model="academic_term_id" class="w-full px-3.5 py-2.5 text-sm border border-hairline rounded-lg" @disabled(! $hasInstitution)>
-                    <option value="">{{ __('Select term') }}</option>
-                    @foreach ($terms as $term)
-                        <option value="{{ $term->id }}">{{ $term->name }}</option>
-                    @endforeach
-                </select>
-                @error('academic_term_id') <p class="text-xs text-red-600">{{ $message }}</p> @enderror
-            </div>
-            <div class="space-y-1.5">
-                <label class="block font-mono text-[11px] uppercase tracking-wider text-muted">{{ __('Self-declared hours worked elsewhere / week') }}</label>
-                <input type="number" min="0" max="48" wire:model="outside_hours_per_week" class="w-full px-3.5 py-2.5 text-sm border border-hairline rounded-lg" @disabled(! $hasInstitution) />
+            <x-form.field>
+                <x-form.label>{{ __('Academic term') }}</x-form.label>
+                <x-form.nice-select
+                    model="academic_term_id"
+                    :value="$academic_term_id"
+                    :placeholder="__('Select term')"
+                    :disabled="! $hasInstitution"
+                    :options="$terms->map(fn ($term) => ['value' => $term->id, 'label' => $term->name])->values()->all()"
+                />
+                <x-form.error name="academic_term_id" />
+            </x-form.field>
+            <x-form.field>
+                <x-form.label>{{ __('Self-declared hours worked elsewhere / week') }}</x-form.label>
+                <x-form.input type="number" min="0" max="48" wire:model="outside_hours_per_week" :disabled="! $hasInstitution" />
                 <p class="text-xs text-muted">{{ __('Self-declared. These hours count toward your weekly cap.') }}</p>
-                @error('outside_hours_per_week') <p class="text-xs text-red-600">{{ $message }}</p> @enderror
-            </div>
+                <x-form.error name="outside_hours_per_week" />
+            </x-form.field>
         </div>
 
         <div class="space-y-3">
             <div class="flex items-center justify-between gap-3">
-                <h2 class="text-sm font-semibold text-ink">{{ __('Class blocks') }} ({{ count($slots) }}/{{ $maxSlots }})</h2>
-                <button type="button" wire:click="addSlot" class="text-xs font-mono underline underline-offset-4" @disabled(count($slots) >= $maxSlots || ! $hasInstitution)>
+                <h2 class="text-sm font-semibold text-ink">{{ __('Class blocks') }} ({{ count($classSlots) }}/{{ $maxSlots }})</h2>
+                <button type="button" wire:click="addSlot" class="text-xs font-mono underline underline-offset-4" @disabled(count($classSlots) >= $maxSlots || ! $hasInstitution)>
                     {{ __('Add class') }}
                 </button>
             </div>
 
-            @forelse ($slots as $index => $slot)
-                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-end border border-hairline rounded-xl p-3">
+            @forelse ($classSlots as $index => $slot)
+                <div wire:key="class-slot-{{ $index }}" class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-end border border-hairline rounded-xl p-3">
                     <div class="sm:col-span-3 space-y-1">
-                        <label class="block font-mono text-[10px] uppercase text-muted">{{ __('Day') }}</label>
-                        <select wire:model="slots.{{ $index }}.day" class="w-full px-2.5 py-2 text-sm border border-hairline rounded-lg">
-                            @foreach ($weekdays as $day)
-                                <option value="{{ $day }}">{{ $weekdayLabels[$day] }}</option>
-                            @endforeach
-                        </select>
+                        <x-form.label>{{ __('Day') }}</x-form.label>
+                        <x-form.nice-select
+                            model="classSlots.{{ $index }}.day"
+                            :value="$slot['day']"
+                            :disabled="! $hasInstitution"
+                            :options="collect($weekdays)->map(fn ($day) => ['value' => $day, 'label' => $weekdayLabels[$day]])->values()->all()"
+                        />
                     </div>
                     <div class="sm:col-span-2 space-y-1">
-                        <label class="block font-mono text-[10px] uppercase text-muted">{{ __('Start') }}</label>
-                        <input type="time" wire:model="slots.{{ $index }}.starts_at" class="w-full px-2.5 py-2 text-sm border border-hairline rounded-lg" />
+                        <x-form.label>{{ __('Start') }}</x-form.label>
+                        <x-form.time
+                            model="classSlots.{{ $index }}.starts_at"
+                            :value="$slot['starts_at']"
+                            :disabled="! $hasInstitution"
+                            :placeholder="__('Start time')"
+                        />
                     </div>
                     <div class="sm:col-span-2 space-y-1">
-                        <label class="block font-mono text-[10px] uppercase text-muted">{{ __('End') }}</label>
-                        <input type="time" wire:model="slots.{{ $index }}.ends_at" class="w-full px-2.5 py-2 text-sm border border-hairline rounded-lg" />
+                        <x-form.label>{{ __('End') }}</x-form.label>
+                        <x-form.time
+                            model="classSlots.{{ $index }}.ends_at"
+                            :value="$slot['ends_at']"
+                            :disabled="! $hasInstitution"
+                            :placeholder="__('End time')"
+                        />
                     </div>
                     <div class="sm:col-span-4 space-y-1">
-                        <label class="block font-mono text-[10px] uppercase text-muted">{{ __('Label (optional)') }}</label>
-                        <input type="text" wire:model="slots.{{ $index }}.label" class="w-full px-2.5 py-2 text-sm border border-hairline rounded-lg" />
+                        <x-form.label>{{ __('Label (optional)') }}</x-form.label>
+                        <x-form.input type="text" wire:model="classSlots.{{ $index }}.label" :disabled="! $hasInstitution" />
                     </div>
                     <div class="sm:col-span-1">
                         <button type="button" wire:click="removeSlot({{ $index }})" class="text-xs font-mono text-muted underline">{{ __('Remove') }}</button>

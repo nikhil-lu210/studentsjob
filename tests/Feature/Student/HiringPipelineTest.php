@@ -9,7 +9,6 @@ use App\Actions\Student\AcceptOffer;
 use App\Actions\Student\ApplyToJob;
 use App\Actions\Student\WithdrawApplication;
 use App\Enums\ApplicationStatus;
-use App\Enums\EmployerInstitutionStatus;
 use App\Enums\EmploymentType;
 use App\Enums\Role;
 use App\Models\AcademicPeriod;
@@ -34,10 +33,12 @@ use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Validation\ValidationException;
 use Spatie\Permission\Models\Role as RoleModel;
+use Tests\Concerns\CreatesComplianceReadyStudent;
 use Tests\TestCase;
 
 class HiringPipelineTest extends TestCase
 {
+    use CreatesComplianceReadyStudent;
     use RefreshDatabase;
 
     protected function setUp(): void
@@ -177,7 +178,7 @@ class HiringPipelineTest extends TestCase
 
         app(MakeOffer::class)->handle($employerA->user, $appA, 15, now()->addWeek()->toDateString());
 
-        $this->expectException(AuthorizationException::class);
+        $this->expectException(ValidationException::class);
         app(MakeOffer::class)->handle($employerB->user, $appB, 15, now()->addWeek()->toDateString());
     }
 
@@ -303,6 +304,8 @@ class HiringPipelineTest extends TestCase
             'academic_term_id' => $term->id,
             'outside_hours_per_week' => 0,
         ]);
+
+        $this->seedFullWeekAvailability($user->studentProfile);
 
         return $user->fresh(['studentProfile']);
     }

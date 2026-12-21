@@ -68,7 +68,8 @@
         ],
         "ci:check": [
             "Composer\\Config::disableProcessTimeout",
-            "@test"
+            "@lint:check",
+            "@php artisan test"
         ],
         "types:check": [
             "phpstan analyse"

@@ -19,6 +19,7 @@ return new class extends Migration
             $table->string('from_address')->nullable();
             $table->string('from_name')->nullable();
             $table->json('role_mail');
+            $table->boolean('demo_notice')->default(false);
             $table->timestamps();
         });
     }

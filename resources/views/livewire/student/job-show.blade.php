@@ -33,6 +33,11 @@
                     @if ($job->sponsorship_offered)
                         <x-ui.badge tone="subtle">SPONSORSHIP</x-ui.badge>
                     @endif
+                    @if ($existingApplication)
+                        <x-ui.badge tone="ink">{{ __('Already applied') }} · {{ $existingApplication->status->label() }}</x-ui.badge>
+                    @else
+                        <x-ui.badge tone="subtle">{{ __('Not applied') }}</x-ui.badge>
+                    @endif
                 </div>
 
                 <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight text-ink">{{ $job->title }}</h1>
@@ -67,7 +72,28 @@
                                 <p class="text-xs text-red-600">{{ $message }}</p>
                             @enderror
                         @endif
-                        <button type="button" wire:click="$set('progressOpen', true)" class="inline-flex font-mono text-[11px] text-ink underline underline-offset-4">{{ __('View the full progress') }}</button>
+                        @if ($existingApplication->status->allowsWithdraw())
+                            <button type="button" wire:click="withdraw({{ $existingApplication->id }})" class="inline-flex font-mono text-[11px] text-ink underline underline-offset-4">{{ __('Withdraw application') }}</button>
+                        @endif
+                        @if ($existingApplication->status === \App\Enums\ApplicationStatus::Accepted)
+                            @if ($leaving)
+                                <div class="space-y-2 pt-1">
+                                    <x-form.label>{{ __('Why are you leaving?') }}</x-form.label>
+                                    <x-form.textarea wire:model="leaveReason" rows="2" />
+                                    <x-form.error name="leaveReason" />
+                                    <div class="flex flex-wrap gap-2">
+                                        <x-form.button type="button" variant="danger" wire:click="leave({{ $existingApplication->id }})">{{ __('Leave this job') }}</x-form.button>
+                                        <x-form.button type="button" variant="secondary" wire:click="cancelLeaving">{{ __('Cancel') }}</x-form.button>
+                                    </div>
+                                </div>
+                            @else
+                                <x-form.button type="button" variant="danger" wire:click="startLeaving">{{ __('Leave this job') }}</x-form.button>
+                            @endif
+                        @endif
+                        <div class="flex flex-wrap gap-3 pt-1">
+                            <button type="button" wire:click="$set('progressOpen', true)" class="inline-flex font-mono text-[11px] text-ink underline underline-offset-4">{{ __('View the full progress') }}</button>
+                            <a href="{{ route('student.applications') }}" wire:navigate class="inline-flex font-mono text-[11px] text-ink underline underline-offset-4">{{ __('My applications') }}</a>
+                        </div>
                     </div>
                 @elseif ($job->isFilled())
                     <p class="rounded-lg border border-hairline bg-subtle px-4 py-2.5 text-xs text-ink leading-relaxed">
@@ -156,6 +182,8 @@
                 </p>
             </div>
         @endif
+
+        <x-job.skills-list :listing="$job" />
 
         <div class="space-y-2">
             <h2 class="text-sm font-semibold text-ink">{{ __('Role overview') }}</h2>

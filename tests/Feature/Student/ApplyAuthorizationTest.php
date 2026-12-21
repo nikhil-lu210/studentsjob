@@ -32,6 +32,7 @@ class ApplyAuthorizationTest extends TestCase
         parent::setUp();
 
         RoleModel::findOrCreate(Role::Student->value);
+        RoleModel::findOrCreate(Role::Institute->value);
     }
 
     protected function studentWithProfile(callable $profileState): User

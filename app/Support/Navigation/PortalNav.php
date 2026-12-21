@@ -84,7 +84,9 @@ class PortalNav
                         ['key' => 'credentials-hours', 'label' => 'Term-Time Hour Cap', 'route' => 'student.credentials', 'query' => ['section' => 'hours']],
                     ],
                 ],
+                ['key' => 'recommendations', 'label' => 'Recommendations', 'route' => 'student.recommendations'],
                 ['key' => 'schedule', 'label' => 'Class timetable', 'route' => 'student.schedule'],
+                ['key' => 'availability', 'label' => 'Work availability', 'route' => 'student.availability'],
                 ['key' => 'office', 'label' => 'Career Office', 'route' => 'student.office'],
             ],
         ];

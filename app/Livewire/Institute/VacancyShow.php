@@ -5,8 +5,8 @@ namespace App\Livewire\Institute;
 use App\Actions\Employer\UnpublishJobListing;
 use App\Actions\Institute\ReviewPostedApplication;
 use App\Enums\ApplicationStatus;
-use App\Enums\JobListingLifecycleStatus;
 use App\Enums\EmployerInstitutionStatus;
+use App\Enums\JobListingLifecycleStatus;
 use App\Livewire\Concerns\BelongsToInstitution;
 use App\Livewire\Concerns\InteractsWithPortal;
 use App\Livewire\Concerns\WithSearchableTable;
@@ -55,7 +55,7 @@ class VacancyShow extends Component
         $institutionId = (int) Auth::user()->institution_id;
 
         $listing = JobListing::query()
-            ->with(['employer', 'sector', 'postedByInstitution', 'creator'])
+            ->with(['employer', 'sector', 'postedByInstitution', 'creator', 'skills.skill'])
             ->withCount('applications')
             ->where(function ($q) use ($institutionId): void {
                 $q->where('posted_by_institution_id', $institutionId)

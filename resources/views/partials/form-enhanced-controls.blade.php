@@ -40,18 +40,71 @@
         }
         .select2-container--default .select2-selection--multiple {
             min-height: 2.625rem;
-            padding: 0.25rem 0.35rem;
+            padding: 0.3rem 0.45rem;
             border: 1px solid var(--color-hairline, #e5e5e5);
             border-radius: 0.5rem;
             background-color: var(--color-paper, #fff);
             box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
         }
+        .select2-container--default .select2-selection--multiple .select2-selection__rendered {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.3rem;
+            padding: 0;
+        }
         .select2-container--default .select2-selection--multiple .select2-selection__choice {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            float: none;
+            margin: 0;
+            padding: 0.2rem 1.45rem 0.2rem 0.55rem;
+            overflow: visible;
             background-color: var(--color-subtle, #f5f5f5);
             border: 1px solid var(--color-hairline, #e5e5e5);
             border-radius: 0.375rem;
+            color: var(--color-ink, #171717);
             font-size: 0.75rem;
-            padding: 0.125rem 0.375rem;
+            line-height: 1.2;
+        }
+        .select2-container--default .select2-selection--multiple .select2-selection__choice__display {
+            padding: 0;
+        }
+        .select2-container--default .select2-selection--multiple .select2-selection__choice__remove {
+            position: absolute;
+            top: 50%;
+            right: 0.2rem;
+            left: auto;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 1rem;
+            height: 1rem;
+            margin: 0;
+            padding: 0;
+            border: 0;
+            background: transparent;
+            color: var(--color-muted, #666);
+            font-size: 0.95rem;
+            line-height: 1;
+            transform: translateY(-50%);
+            cursor: pointer;
+        }
+        .select2-container--default .select2-selection--multiple .select2-selection__choice__remove:hover {
+            color: var(--color-ink, #171717);
+            background: transparent;
+        }
+        .select2-container--default .select2-selection--multiple .select2-search--inline {
+            float: none;
+            margin: 0;
+        }
+        .select2-container--default .select2-selection--multiple .select2-search--inline .select2-search__field {
+            min-width: 9rem;
+            height: 1.5rem;
+            margin: 0;
+            padding: 0 0.2rem;
+            font-size: 0.875rem;
         }
         .select2-container--default.select2-container--focus .select2-selection--multiple,
         .select2-container--default.select2-container--open .select2-selection--multiple {
@@ -100,6 +153,50 @@
         .nice-select.disabled {
             opacity: 0.6;
             pointer-events: none;
+        }
+        .nice-select.nice-select-multiple {
+            height: auto;
+            min-height: 2.625rem;
+            padding-top: 0.55rem;
+            padding-bottom: 0.55rem;
+            white-space: normal;
+        }
+        .nice-select.nice-select-multiple .current {
+            display: block;
+            padding-right: 1.5rem;
+            white-space: normal;
+        }
+        .nice-select.nice-select-multiple .list {
+            width: 100%;
+            max-height: none;
+            overflow: hidden;
+            padding: 0;
+        }
+        .nice-select.nice-select-multiple .nice-select-search {
+            display: block;
+            width: 100%;
+            box-sizing: border-box;
+            border: 0;
+            border-bottom: 1px solid var(--color-hairline, #e5e5e5);
+            border-radius: 0;
+            padding: 0.55rem 0.85rem;
+            background: var(--color-paper, #fff);
+            color: var(--color-ink, #171717);
+            font-size: 0.875rem;
+            outline: none;
+        }
+        .nice-select.nice-select-multiple .nice-select-options {
+            max-height: 14rem;
+            overflow-y: auto;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+        .nice-select.nice-select-multiple .nice-select-empty {
+            display: none;
+            padding: 0.65rem 0.85rem;
+            color: var(--color-muted, #666);
+            font-size: 0.8125rem;
         }
 
         /* Flatpickr — app skin */
@@ -274,11 +371,14 @@
                     return;
                 }
 
-                var normalised = value === '' || value == null ? '' : String(value);
+                var isMultiple = Array.isArray(value);
+                var normalised = isMultiple
+                    ? value.map(function (item) { return String(item); })
+                    : (value === '' || value == null ? '' : String(value));
                 var field = wrapper.closest('.js-enhanced-select-field');
                 var hidden = field ? field.querySelector('input.js-enhanced-model') : null;
 
-                if (hidden) {
+                if (hidden && !isMultiple) {
                     hidden.value = normalised;
                     hidden.dispatchEvent(new Event('input', { bubbles: true }));
                     hidden.dispatchEvent(new Event('change', { bubbles: true }));
@@ -291,7 +391,33 @@
                     return;
                 }
 
+                if (isMultiple) {
+                    component.set(model, normalised);
+                    return;
+                }
+
                 component.set(model, normalised === '' ? null : normalised);
+            }
+
+            function isSelect2Mode(mode) {
+                return mode === 'select2'
+                    || mode === 'select2-tags'
+                    || mode === 'select2-multiple'
+                    || mode === 'select2-tags-multiple';
+            }
+
+            function selectedSelectValue(select) {
+                if (!select) {
+                    return '';
+                }
+
+                if (select.multiple) {
+                    return Array.prototype.map.call(select.selectedOptions, function (option) {
+                        return option.value;
+                    });
+                }
+
+                return select.value;
             }
 
             function selectHasEmptyOption(select) {
@@ -313,7 +439,7 @@
                     return;
                 }
 
-                if (mode === 'select2' || mode === 'select2-tags') {
+                if (isSelect2Mode(mode)) {
                     if ($select.data('select2')) {
                         $select.off('.formEnhanced');
                         $select.select2('destroy');
@@ -321,10 +447,11 @@
                     return;
                 }
 
-                if (mode === 'nice-select') {
+                if (mode === 'nice-select' || mode === 'nice-select-multiple') {
                     $select.off('.formEnhanced');
                     var $nice = $select.next('.nice-select');
                     if ($nice.length) {
+                        $nice.off('.formEnhanced');
                         $nice.remove();
                     }
                     $select.css('display', '');
@@ -345,7 +472,7 @@
 
                 destroyEnhancedSelect(wrapper);
 
-                if (mode === 'select2' || mode === 'select2-tags') {
+                if (isSelect2Mode(mode)) {
                     if (!$.fn.select2) {
                         return;
                     }
@@ -354,14 +481,15 @@
                     var config = {
                         width: '100%',
                         theme: 'default',
-                        allowClear: selectHasEmptyOption($select[0]),
+                        allowClear: $select.prop('multiple') ? false : selectHasEmptyOption($select[0]),
+                        minimumResultsForSearch: 0,
                     };
 
                     if (placeholder !== '') {
                         config.placeholder = placeholder;
                     }
 
-                    if (mode === 'select2-tags') {
+                    if (mode === 'select2-tags' || mode === 'select2-tags-multiple') {
                         config.tags = true;
                         config.createTag = function (params) {
                             var term = $.trim(params.term);
@@ -378,8 +506,15 @@
 
                     $select.select2(config);
 
+                    if ($select.prop('multiple') && placeholder !== '') {
+                        $select.next('.select2-container').find('.select2-search__field').attr('placeholder', placeholder);
+                    }
+
                     $select.on('change.formEnhanced', function () {
                         syncToLivewire(wrapper, $select.val());
+                        if ($select.prop('multiple') && placeholder !== '') {
+                            $select.next('.select2-container').find('.select2-search__field').attr('placeholder', placeholder);
+                        }
                     });
 
                     return;
@@ -395,7 +530,121 @@
                     $select.on('change.formEnhanced', function () {
                         syncToLivewire(wrapper, $select.val());
                     });
+                    return;
                 }
+
+                if (mode === 'nice-select-multiple') {
+                    initNiceSelectMultiple(wrapper, $select);
+                }
+            }
+
+            function niceSelectMultipleLabel(select, placeholder) {
+                var labels = Array.prototype.filter.call(select.options, function (option) {
+                    return option.selected && option.value !== '';
+                }).map(function (option) {
+                    return option.textContent;
+                });
+
+                return labels.length ? labels.join(', ') : (placeholder || 'Select');
+            }
+
+            function initNiceSelectMultiple(wrapper, $select) {
+                var placeholder = wrapper.dataset.placeholder || '';
+                $select.css('display', 'none');
+
+                var $dropdown = window.jQuery('<div class="nice-select nice-select-multiple" tabindex="0"></div>');
+                if ($select.prop('disabled')) {
+                    $dropdown.addClass('disabled');
+                }
+
+                var $current = window.jQuery('<span class="current"></span>').text(niceSelectMultipleLabel($select[0], placeholder));
+                var $list = window.jQuery('<div class="list"></div>');
+                var $search = window.jQuery('<input type="search" class="nice-select-search" placeholder="Search" autocomplete="off" />');
+                var $options = window.jQuery('<ul class="nice-select-options"></ul>');
+                var $empty = window.jQuery('<div class="nice-select-empty"></div>').text('No matching skills');
+
+                $select.find('option').each(function () {
+                    if (!this.value) {
+                        return;
+                    }
+
+                    var $option = window.jQuery('<li class="option"></li>')
+                        .attr('data-value', this.value)
+                        .text(this.textContent);
+
+                    if (this.selected) {
+                        $option.addClass('selected');
+                    }
+
+                    $options.append($option);
+                });
+
+                $list.append($search).append($options).append($empty);
+                $dropdown.append($current).append($list);
+                $select.after($dropdown);
+
+                function filterOptions() {
+                    var needle = String($search.val() || '').trim().toLowerCase();
+                    var visible = 0;
+
+                    $options.find('.option').each(function () {
+                        var match = needle === '' || this.textContent.toLowerCase().indexOf(needle) !== -1;
+                        this.style.display = match ? '' : 'none';
+                        if (match) {
+                            visible += 1;
+                        }
+                    });
+
+                    $empty.css('display', visible === 0 ? 'block' : 'none');
+                }
+
+                $dropdown.on('click.formEnhanced', function (event) {
+                    event.stopPropagation();
+                    window.jQuery('.nice-select.open').not(this).removeClass('open');
+                    $dropdown.toggleClass('open');
+
+                    if ($dropdown.hasClass('open')) {
+                        $search.val('');
+                        filterOptions();
+                        window.setTimeout(function () {
+                            $search.trigger('focus');
+                        }, 0);
+                    }
+                });
+
+                $search.on('click.formEnhanced mousedown.formEnhanced', function (event) {
+                    event.stopPropagation();
+                });
+
+                $search.on('keydown.formEnhanced', function (event) {
+                    event.stopPropagation();
+                    if (event.key === 'Escape') {
+                        $dropdown.removeClass('open');
+                    }
+                });
+
+                $search.on('input.formEnhanced', function () {
+                    filterOptions();
+                });
+
+                $dropdown.on('click.formEnhanced', '.option', function (event) {
+                    event.preventDefault();
+                    event.stopPropagation();
+
+                    var value = String(window.jQuery(this).attr('data-value'));
+                    var option = Array.prototype.find.call($select[0].options, function (item) {
+                        return item.value === value;
+                    });
+
+                    if (!option) {
+                        return;
+                    }
+
+                    option.selected = !option.selected;
+                    window.jQuery(this).toggleClass('selected', option.selected);
+                    $current.text(niceSelectMultipleLabel($select[0], placeholder));
+                    syncToLivewire(wrapper, selectedSelectValue($select[0]));
+                });
             }
 
             function destroyEnhancedPicker(wrapper) {
@@ -509,6 +758,23 @@
                         initAllEnhancedSelects(document);
                         initAllEnhancedPickers(document);
 
+                        document.addEventListener('click', function () {
+                            document.querySelectorAll('.nice-select-multiple.open').forEach(function (dropdown) {
+                                dropdown.classList.remove('open');
+                                var search = dropdown.querySelector('.nice-select-search');
+                                if (search) {
+                                    search.value = '';
+                                }
+                                dropdown.querySelectorAll('.option').forEach(function (option) {
+                                    option.style.display = '';
+                                });
+                                var empty = dropdown.querySelector('.nice-select-empty');
+                                if (empty) {
+                                    empty.style.display = 'none';
+                                }
+                            });
+                        });
+
                         document.addEventListener('livewire:navigated', function () {
                             initAllEnhancedSelects(document);
                             initAllEnhancedPickers(document);
@@ -519,8 +785,7 @@
                                 return;
                             }
 
-                            window.Livewire.hook('morph.updated', function (_ref) {
-                                var el = _ref.el;
+                            function refreshEnhancedControls(el) {
                                 if (el && el.matches && el.matches('.js-enhanced-select')) {
                                     destroyEnhancedSelect(el);
                                     initEnhancedSelect(el);
@@ -535,6 +800,31 @@
                                 if (el && el.querySelectorAll) {
                                     reinitEnhancedIn(el);
                                 }
+                            }
+
+                            window.Livewire.hook('morph.updated', function (_ref) {
+                                refreshEnhancedControls(_ref.el);
+                            });
+
+                            window.Livewire.hook('morph.added', function (_ref) {
+                                refreshEnhancedControls(_ref.el);
+                            });
+
+                            window.Livewire.hook('morph.removed', function (_ref) {
+                                var el = _ref.el;
+                                if (!el || !el.querySelectorAll) {
+                                    return;
+                                }
+
+                                if (el.matches && el.matches('.js-enhanced-select')) {
+                                    destroyEnhancedSelect(el);
+                                }
+                                if (el.matches && el.matches('.js-enhanced-picker')) {
+                                    destroyEnhancedPicker(el);
+                                }
+
+                                el.querySelectorAll('.js-enhanced-select').forEach(destroyEnhancedSelect);
+                                el.querySelectorAll('.js-enhanced-picker').forEach(destroyEnhancedPicker);
                             });
                         }
 
@@ -556,7 +846,7 @@
                                     return;
                                 }
 
-                                syncToLivewire(wrapper, select.value);
+                                syncToLivewire(wrapper, selectedSelectValue(select));
                             });
                         }, true);
                     });

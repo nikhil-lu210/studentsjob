@@ -7,8 +7,6 @@ use Livewire\Component;
 
 class NotificationMenu extends Component
 {
-    public bool $open = false;
-
     public function markRead(string $id): void
     {
         $user = Auth::user();
@@ -20,7 +18,6 @@ class NotificationMenu extends Component
 
         $notification->markAsRead();
         $url = $notification->data['url'] ?? null;
-        $this->open = false;
 
         if (is_string($url) && $url !== '') {
             $this->redirect($url, navigate: true);

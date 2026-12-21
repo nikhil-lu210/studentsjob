@@ -2,10 +2,10 @@
 
 namespace Tests\Feature\Jobs;
 
-use App\Actions\Student\AcceptOffer;
-use App\Actions\Student\ApplyToJob;
 use App\Actions\Employer\RejectApplication;
 use App\Actions\Employer\UnpublishJobListing;
+use App\Actions\Student\AcceptOffer;
+use App\Actions\Student\ApplyToJob;
 use App\Enums\ApplicationStatus;
 use App\Enums\Role;
 use App\Models\Employer;
@@ -14,6 +14,7 @@ use App\Models\JobListing;
 use App\Models\StudentProfile;
 use App\Models\User;
 use App\Support\Jobs\JobIdEncoder;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Validation\ValidationException;
 use Spatie\Permission\Models\Role as RoleModel;
@@ -147,7 +148,7 @@ class JobPlacesTest extends TestCase
         $student->assignRole(Role::Alumni->value);
         StudentProfile::factory()->documentsApproved()->for($student)->create();
 
-        $this->expectException(\Illuminate\Database\Eloquent\ModelNotFoundException::class);
+        $this->expectException(ModelNotFoundException::class);
         app(ApplyToJob::class)->apply($student, $listing->fresh());
     }
 }

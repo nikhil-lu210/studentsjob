@@ -13,6 +13,7 @@
     <div>
         <span class="font-mono text-xs text-muted uppercase tracking-wider">{{ __('Campus-vetted feed') }}</span>
         <h1 class="text-2xl font-semibold tracking-tight mt-1 text-ink">{{ __('Verified jobs') }}</h1>
+        <p class="mt-1.5 text-sm text-muted">{{ __('Jobs are ordered by preferred skills, then by your preferred categories and job types, then by publish date. Preferences never hide a job.') }}</p>
     </div>
 
     <section class="space-y-4 rounded-2xl border border-hairline bg-paper p-4 shadow-card sm:p-5">
@@ -64,10 +65,12 @@
                     @endforeach
                 </select>
             </label>
-            <label class="flex items-center gap-2 self-end rounded-lg border border-hairline px-3.5 py-2.5 text-sm text-ink">
-                <input type="checkbox" wire:model.live="sponsorship" class="rounded border-hairline text-ink focus:ring-ink" />
-                {{ __('Visa sponsorship') }}
-            </label>
+            <div class="block">
+                <span class="font-mono text-[10px] uppercase tracking-wider text-muted">{{ __('Sponsorship') }}</span>
+                <div class="mt-1.5 flex items-center" style="min-height: 2.625rem;">
+                    <x-form.checkbox wire:model.live="sponsorship">{{ __('Visa sponsorship only') }}</x-form.checkbox>
+                </div>
+            </div>
         </div>
     </section>
 
@@ -80,6 +83,7 @@
 
     <div class="space-y-3.5">
         @forelse ($jobs as $job)
+            @php $application = $applications->get($job->id); @endphp
             @if ($job->is_student_eligible)
                 <a
                     href="{{ route('student.jobs.show', ['hash' => $job->hash]) }}"
@@ -91,6 +95,11 @@
                         <div class="space-y-2 max-w-2xl">
                             <div class="flex flex-wrap items-center gap-2">
                                 <x-ui.badge :tone="$job->sponsorship_offered ? 'ink' : 'subtle'">{{ strtoupper($job->roleKindLabel()) }}</x-ui.badge>
+                                @if ($application)
+                                    <x-ui.badge tone="ink">{{ __('Already applied') }} · {{ $application->status->label() }}</x-ui.badge>
+                                @else
+                                    <x-ui.badge tone="subtle">{{ __('Not applied') }}</x-ui.badge>
+                                @endif
                                 <span class="font-mono text-[11px] text-muted">{{ $job->sector?->name }}</span>
                             </div>
                             <h3 class="text-lg font-semibold text-ink">{{ $job->title }}</h3>
@@ -110,7 +119,7 @@
                             </div>
                         </div>
                         <div class="flex items-center justify-between lg:justify-end gap-3 pt-3 lg:pt-0 border-t lg:border-t-0 border-hairline shrink-0">
-                            <x-ui.badge tone="ink">VIEW →</x-ui.badge>
+                            <x-ui.badge tone="ink">{{ $application ? __('VIEW APPLICATION →') : __('VIEW →') }}</x-ui.badge>
                         </div>
                     </div>
                 </a>
@@ -124,6 +133,11 @@
                             <div class="flex flex-wrap items-center gap-2">
                                 <x-ui.badge :tone="$job->sponsorship_offered ? 'ink' : 'subtle'">{{ strtoupper($job->roleKindLabel()) }}</x-ui.badge>
                                 <x-ui.badge tone="subtle">LOCKED</x-ui.badge>
+                                @if ($application)
+                                    <x-ui.badge tone="ink">{{ __('Already applied') }} · {{ $application->status->label() }}</x-ui.badge>
+                                @else
+                                    <x-ui.badge tone="subtle">{{ __('Not applied') }}</x-ui.badge>
+                                @endif
                                 <span class="font-mono text-[11px] text-muted">{{ $job->sector?->name }}</span>
                             </div>
                             <h3 class="text-lg font-semibold text-ink">{{ $job->title }}</h3>

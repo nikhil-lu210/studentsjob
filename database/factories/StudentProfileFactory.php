@@ -21,6 +21,7 @@ class StudentProfileFactory extends Factory
             'user_id' => User::factory(),
             'onboarding_step' => 1,
             'has_no_job_experience' => false,
+            'max_weekly_hours' => 20,
         ];
     }
 

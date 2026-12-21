@@ -4,11 +4,11 @@ namespace App\Livewire\Admin;
 
 use App\Enums\Role;
 use App\Livewire\Concerns\InteractsWithPortal;
-use App\Notifications\AccountCredentials;
-use App\Support\Notifications\PortalNotifier;
 use App\Models\Institution;
 use App\Models\StudentProfile;
 use App\Models\User;
+use App\Notifications\AccountCredentials;
+use App\Support\Notifications\PortalNotifier;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;

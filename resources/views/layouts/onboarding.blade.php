@@ -30,14 +30,15 @@
     </header>
 
     <main class="flex-1 w-full">
-        <div class="max-w-3xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
+        <div class="max-w-3xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-4">
+            <x-portal.sim-verification-notice />
             {{ $slot }}
         </div>
     </main>
 
     <footer class="border-t border-hairline bg-paper">
         <div class="max-w-3xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 font-mono text-[11px] text-muted">
-            <span>studentsjob.work // Institute-Verified Career Network</span>
+            <span>studentsjob.work // Simulated campus review</span>
             <span>{{ __('Secure onboarding') }}</span>
         </div>
     </footer>
@@ -45,5 +46,6 @@
     <x-portal.toast />
 
     @fluxScripts
+    @include('partials.form-enhanced-controls')
 </body>
 </html>

@@ -108,6 +108,7 @@
                 <x-form.error name="work_ends_at" />
             </x-form.field>
         </div>
+        <p class="text-xs text-muted">{{ __('Shifts must start and end on the same day. Overnight shifts cannot be posted.') }}</p>
         <x-form.field>
             <x-form.label required>{{ __('Location') }}</x-form.label>
             <x-form.input wire:model="location" />
@@ -118,6 +119,7 @@
             <x-form.textarea wire:model="description" rows="6" />
             <x-form.error name="description" />
         </x-form.field>
+        <x-job.skills-fields :required-skill-ids="$requiredSkillIds" :preferred-skill-ids="$preferredSkillIds" :catalogue-skills="$catalogueSkills" :locked="$skillsLocked" />
         <div class="flex flex-wrap gap-2 border-t border-hairline pt-4">
             <x-form.button type="button" wire:click="saveDraft" variant="secondary">{{ __('Save draft') }}</x-form.button>
             <x-form.button type="button" wire:click="publish">{{ __('Publish') }}</x-form.button>

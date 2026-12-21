@@ -6,7 +6,9 @@ use App\Actions\Student\AcceptOffer;
 use App\Actions\Student\ApplyToJob;
 use App\Actions\Student\DeclineOffer;
 use App\Actions\Student\EvaluateListingCompliance;
+use App\Actions\Student\LeaveJob;
 use App\Actions\Student\ReportJobListing;
+use App\Actions\Student\WithdrawApplication;
 use App\Enums\ComplianceDecisionContext;
 use App\Livewire\Concerns\InteractsWithPortal;
 use App\Models\JobApplication;
@@ -33,6 +35,10 @@ class JobShow extends Component
 
     public bool $progressOpen = false;
 
+    public bool $leaving = false;
+
+    public string $leaveReason = '';
+
     public function mount(string $hash, JobIdEncoder $encoder): void
     {
         if ($this->listingForVisitor($encoder, $hash) === null) {
@@ -56,6 +62,36 @@ class JobShow extends Component
         $this->toast(__('Offer declined.'));
     }
 
+    public function withdraw(int $id, WithdrawApplication $action): void
+    {
+        $application = $this->ownApplication($id);
+        $action->handle(Auth::user(), $application);
+        $this->toast(__('Application withdrawn.'));
+    }
+
+    public function startLeaving(): void
+    {
+        $this->leaving = true;
+        $this->leaveReason = '';
+        $this->resetValidation();
+    }
+
+    public function cancelLeaving(): void
+    {
+        $this->leaving = false;
+        $this->leaveReason = '';
+        $this->resetValidation();
+    }
+
+    public function leave(int $id, LeaveJob $action): void
+    {
+        $application = $this->ownApplication($id);
+        $action->handle(Auth::user(), $application, $this->leaveReason);
+        $this->leaving = false;
+        $this->leaveReason = '';
+        $this->toast(__('You left this job. Those hours no longer count toward your weekly cap.'));
+    }
+
     public function apply(ApplyToJob $applyToJob, JobIdEncoder $encoder): void
     {
         $applyToJob->apply(Auth::user(), $this->resolveOpenListing($encoder), $this->note);
@@ -74,6 +110,7 @@ class JobShow extends Component
     public function render(JobIdEncoder $encoder, EvaluateListingCompliance $evaluate)
     {
         $listing = $this->listingForVisitor($encoder);
+        $listing?->loadMissing(['skills.skill']);
         $profile = Auth::user()?->studentProfile;
         $existing = null;
         if ($profile !== null) {

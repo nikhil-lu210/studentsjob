@@ -14,8 +14,8 @@
 <div class="max-w-7xl mx-auto space-y-6">
     <div class="max-w-7xl mx-auto space-y-6">
         <div>
-            <span class="font-mono text-xs text-muted uppercase tracking-wider">Registrar &amp; Immigration Compliance</span>
-            <h1 class="text-2xl font-semibold tracking-tight mt-1 text-ink">Legal Work-Right &amp; CV Passport</h1>
+            <span class="font-mono text-xs text-muted uppercase tracking-wider">{{ __('Documents and weekly hours') }}</span>
+            <h1 class="text-2xl font-semibold tracking-tight mt-1 text-ink">{{ __('CV and work summary') }}</h1>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
@@ -23,14 +23,14 @@
                 <div class="px-6 py-4 bg-ink text-paper flex items-center justify-between">
                     <div class="flex items-center gap-2 font-mono text-xs">
                         <span class="w-2 h-2 rounded-full bg-paper"></span>
-                        <span>OFFICIAL WORK-ELIGIBILITY ATTESTATION</span>
+                        <span>{{ __('SIMULATED DOCUMENT SUMMARY') }}</span>
                     </div>
                     <span class="font-mono text-[11px] text-neutral-300">2026–2027</span>
                 </div>
                 <div class="p-6 sm:p-7 space-y-6">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-hairline">
                         <div>
-                            <p class="font-mono text-[11px] text-muted uppercase">Verified Candidate</p>
+                            <p class="font-mono text-[11px] text-muted uppercase">{{ __('Student record') }}</p>
                             <h2 class="text-xl font-semibold text-ink mt-0.5">{{ $userName }}</h2>
                             <p class="font-mono text-xs text-muted mt-0.5">{{ $userEmail }}</p>
                         </div>
@@ -40,7 +40,7 @@
                     </div>
 
                     <x-seal.work-right
-                        label="Institute Work-Right Seal"
+                        label="{{ __('Simulated campus review') }}"
                         status="ACTIVE"
                         :detail="$hoursCap . ' • ' . $institutionName"
                     >
@@ -54,28 +54,28 @@
                             <p class="text-muted">{{ $programmeName !== '' ? $programmeName : '—' }}</p>
                         </div>
                         <div class="p-4 bg-subtle border border-hairline rounded-xl space-y-1">
-                            <span class="font-mono text-[10px] text-muted uppercase">Statutory Authorization</span>
-                            <p class="font-semibold text-ink">Student Visa (Term-Time)</p>
-                            <p class="text-muted">Max 20 hrs/week • Full-time in recess</p>
+                            <span class="font-mono text-[10px] text-muted uppercase">{{ __('Weekly hours') }}</span>
+                            <p class="font-semibold text-ink">{{ $hoursCap }}</p>
+                            <p class="text-muted">{{ __('Your own weekly hour limit on this prototype.') }}</p>
                         </div>
                         <div class="p-4 bg-subtle border border-hairline rounded-xl space-y-1">
-                            <span class="font-mono text-[10px] text-muted uppercase">Verification Hash</span>
+                            <span class="font-mono text-[10px] text-muted uppercase">{{ __('Student ID') }}</span>
                             <p class="font-mono font-semibold text-ink">{{ $studentId }}</p>
-                            <p class="text-muted">Auto-attached to all applications</p>
+                            <p class="text-muted">{{ __('Shown with your applications.') }}</p>
                         </div>
                         <div class="p-4 bg-subtle border border-hairline rounded-xl space-y-1">
                             <span class="font-mono text-[10px] text-muted uppercase">Cohort</span>
                             <p class="font-semibold text-ink">{{ $student['cohort'] ?? 'Term-Time' }}</p>
-                            <p class="text-muted">{{ $hoursCap }} verified weekly cap</p>
+                            <p class="text-muted">{{ $hoursCap }} {{ __('weekly hour limit') }}</p>
                         </div>
                     </div>
 
                     <div class="flex flex-wrap items-center gap-3 pt-2">
                         <button type="button" class="px-4 py-2.5 bg-ink text-paper text-xs font-mono rounded-xl shadow-soft hover:bg-neutral-800 transition-colors">
-                            COPY VERIFICATION CODE
+                            {{ __('Copy student ID') }}
                         </button>
                         <button type="button" class="px-4 py-2.5 bg-paper border border-hairline text-ink text-xs font-mono rounded-xl shadow-soft hover:border-ink transition-colors">
-                            DOWNLOAD ATTESTATION PDF
+                            {{ __('Download summary') }}
                         </button>
                     </div>
                 </div>

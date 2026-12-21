@@ -375,7 +375,7 @@ class InstituteShow extends Component
         $this->institution->is_active = ! $this->institution->is_active;
         $this->institution->save();
 
-        if (! $this->institution->is_active && \Spatie\Permission\Models\Role::query()->where('name', Role::Institute->value)->where('guard_name', 'web')->exists()) {
+        if (! $this->institution->is_active && RoleModel::query()->where('name', Role::Institute->value)->where('guard_name', 'web')->exists()) {
             $officers = User::query()
                 ->role(Role::Institute->value)
                 ->where('institution_id', $this->institution->id)

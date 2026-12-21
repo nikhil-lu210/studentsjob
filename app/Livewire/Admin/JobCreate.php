@@ -8,10 +8,12 @@ use App\Enums\EmployerApprovalStatus;
 use App\Enums\EmploymentType;
 use App\Enums\PayPeriod;
 use App\Livewire\Concerns\InteractsWithPortal;
+use App\Livewire\Concerns\ManagesJobListingSkills;
 use App\Models\Employer;
 use App\Models\JobListing;
 use App\Models\Sector;
 use App\Support\Jobs\JobIdEncoder;
+use App\Support\Jobs\JobSkills;
 use App\Support\Jobs\ResolveSectorSelection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
@@ -21,6 +23,7 @@ use Livewire\Component;
 class JobCreate extends Component
 {
     use InteractsWithPortal;
+    use ManagesJobListingSkills;
 
     public string $employerId = '';
 
@@ -112,6 +115,7 @@ class JobCreate extends Component
             'location' => $this->location,
             'ends_on' => $this->ends_on,
             'description' => $this->description,
+            'skills' => $this->skillsPayload(),
         ], null, $employer);
     }
 
@@ -128,6 +132,8 @@ class JobCreate extends Component
                 'employmentTypes' => EmploymentType::cases(),
                 'payPeriods' => PayPeriod::cases(),
                 'workDayOptions' => SaveJobListing::WORK_DAYS,
+                'catalogueSkills' => JobSkills::catalogue(),
+                'skillsLocked' => false,
             ],
             'Super Admin',
         );

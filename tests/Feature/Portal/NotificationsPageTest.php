@@ -23,7 +23,6 @@ class NotificationsPageTest extends TestCase
 
         Livewire::actingAs($user)
             ->test(NotificationMenu::class)
-            ->set('open', true)
             ->assertSee('New')
             ->assertSee('Campus update')
             ->assertSee('See all')

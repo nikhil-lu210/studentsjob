@@ -13,9 +13,11 @@ use App\Enums\JobListingLifecycleStatus;
 use App\Livewire\Concerns\InteractsWithPortal;
 use App\Livewire\Concerns\WithSearchableTable;
 use App\Models\JobApplication;
-use App\Support\Applications\ApplicationDecisionBrief;
 use App\Models\JobListing;
+use App\Support\Applications\ApplicationDecisionBrief;
 use App\Support\Jobs\JobIdEncoder;
+use App\Support\Jobs\JobRecommendationScorer;
+use App\Support\Jobs\VacancyApplicantRanker;
 use App\Support\Student\StudentStudySummary;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Locked;
@@ -112,8 +114,17 @@ class Applicants extends Component
     {
         $listing = $this->assertOwnedListing($encoder, $this->hash);
 
-        $applicants = JobApplication::query()
-            ->with(['studentProfile.user.roles', 'studentProfile.program', 'studentProfile.institution', 'studentProfile.academicSession', 'jobListing'])
+        $applications = JobApplication::query()
+            ->with([
+                'studentProfile.user.roles',
+                'studentProfile.program',
+                'studentProfile.institution',
+                'studentProfile.academicSession',
+                'studentProfile.skills',
+                'studentProfile.preferredSectors',
+                'studentProfile.preferredEmploymentTypes',
+                'jobListing',
+            ])
             ->where('job_listing_id', $listing->id)
             ->when($this->filter !== 'all', function ($q): void {
                 $status = ApplicationStatus::tryFrom($this->filter);
@@ -128,11 +139,18 @@ class Applicants extends Component
                         ->orWhere('email', 'like', $like);
                 });
             })
-            ->latest()
-            ->paginate($this->perPage);
+            ->orderBy('id')
+            ->get();
+
+        $ranked = app(VacancyApplicantRanker::class)->rank($listing, $applications);
+        $applicants = $this->paginateCollection($ranked['eligible']);
+        $ineligibleApplicants = $ranked['ineligible'];
 
         $summary = app(StudentStudySummary::class);
         $applicants->getCollection()->each(function (JobApplication $application) use ($summary): void {
+            $application->setAttribute('study', $summary->forProfile($application->studentProfile));
+        });
+        $ineligibleApplicants->each(function (JobApplication $application) use ($summary): void {
             $application->setAttribute('study', $summary->forProfile($application->studentProfile));
         });
 
@@ -153,9 +171,12 @@ class Applicants extends Component
             'Vacancies',
             (string) $listing->title,
             [
-                'listing' => $listing->loadMissing(['sector']),
+                'listing' => $listing->loadMissing(['sector', 'skills.skill']),
                 'stats' => $this->stats($listing),
                 'applicants' => $applicants,
+                'ineligibleApplicants' => $ineligibleApplicants,
+                'skillsPercent' => (int) round(app(JobRecommendationScorer::class)->skillsWeight() * 100),
+                'preferencesPercent' => (int) round(app(JobRecommendationScorer::class)->preferencesWeight() * 100),
                 'selected' => $selected,
                 'brief' => $selected ? app(ApplicationDecisionBrief::class)->for($selected, hideRooms: true) : null,
                 'rejectTemplates' => (array) config('student_applications.reject_templates', []),

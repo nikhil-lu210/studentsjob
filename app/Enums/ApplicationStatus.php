@@ -12,6 +12,7 @@ enum ApplicationStatus: string
     case Declined = 'declined';
     case Rejected = 'rejected';
     case Withdrawn = 'withdrawn';
+    case Left = 'left';
 
     public function label(): string
     {
@@ -24,6 +25,7 @@ enum ApplicationStatus: string
             self::Declined => 'Declined',
             self::Rejected => 'Rejected',
             self::Withdrawn => 'Withdrawn',
+            self::Left => 'Left',
         };
     }
 
@@ -39,6 +41,7 @@ enum ApplicationStatus: string
             self::Declined,
             self::Rejected,
             self::Withdrawn,
+            self::Left,
         ], true);
     }
 }

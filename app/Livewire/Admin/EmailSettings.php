@@ -31,6 +31,8 @@ class EmailSettings extends Component
     /** @var array<string, array{send: bool, receive: bool}> */
     public array $roleMail = [];
 
+    public bool $demoNotice = false;
+
     public function mount(): void
     {
         $stored = MailSetting::current();
@@ -56,6 +58,7 @@ class EmailSettings extends Component
         $this->fromAddress = (string) $stored->from_address;
         $this->fromName = (string) $stored->from_name;
         $this->roleMail = array_replace_recursive($this->roleMail, $stored->role_mail ?? []);
+        $this->demoNotice = (bool) $stored->demo_notice;
     }
 
     public function saveServer(): void
@@ -122,6 +125,17 @@ class EmailSettings extends Component
         $stored->save();
         $this->roleMail = $roles;
         $this->toast(__('Email rules saved.'));
+    }
+
+    public function saveDemoNotice(): void
+    {
+        $stored = MailSetting::query()->first() ?? new MailSetting([
+            'mailer' => 'smtp',
+            'role_mail' => MailSetting::defaultRoleMail(),
+        ]);
+        $stored->demo_notice = $this->demoNotice;
+        $stored->save();
+        $this->toast(__('Demo warning saved.'));
     }
 
     public function render()

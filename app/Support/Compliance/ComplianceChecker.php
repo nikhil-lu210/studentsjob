@@ -5,18 +5,22 @@ namespace App\Support\Compliance;
 use App\Enums\AcademicPeriodKind;
 use App\Enums\ComplianceCheckKey;
 use App\Enums\ComplianceOutcome;
+use App\Enums\Role;
 use App\Enums\StudentStatus;
 use App\Models\AcademicPeriod;
 use App\Models\AcademicTerm;
 use App\Models\ComplianceRule;
 use App\Models\ComplianceRuleSet;
 use App\Models\JobListing;
+use App\Models\StudentAvailabilityPeriod;
 use App\Models\StudentClassSlot;
 use App\Models\StudentProfile;
 use App\Models\StudentTimetable;
 use App\Support\Academic\ResolveStudentSemester;
 use App\Support\Applications\ActivePlatformHours;
 use App\Support\BusinessClock;
+use App\Support\Jobs\JobSkills;
+use App\Support\Student\StudentWeeklyHours;
 use Illuminate\Support\Collection;
 
 class ComplianceChecker
@@ -120,15 +124,27 @@ class ComplianceChecker
         if ($openWork) {
             $notes[] = __('No class timetable applies, so internships and hiring positions stay open.');
             $details['open_work'] = true;
-        } else {
-            $capResult = $this->checkWeeklyHourCap($rules, $profile, $listing, $periodKind, $timetable, $thisHours, $platformHours);
+        }
+
+        $profile->loadMissing('user');
+        if (! $profile->user?->hasRole(Role::Alumni->value)) {
+            $capResult = $this->checkWeeklyHourCap($rules, $profile, $periodKind, $timetable, $thisHours, $platformHours);
             $this->mergeCheck($capResult, $outcome, $reasons, $notes);
             $details['weekly_cap'] = $capResult['details']['weekly_cap'] ?? null;
             $details['proposed_hours'] = $capResult['details']['proposed_hours'] ?? null;
+            $details['rule_set_weekly_cap'] = $capResult['details']['rule_set_weekly_cap'] ?? null;
+        }
 
+        if (! $openWork && $timetable !== null) {
             $overlapResult = $this->checkClassOverlap($rules, $listing, $timetable);
             $this->mergeCheck($overlapResult, $outcome, $reasons, $notes);
         }
+
+        $availabilityResult = $this->checkAvailability($profile, $listing);
+        $this->mergeCheck($availabilityResult, $outcome, $reasons, $notes);
+
+        $skillsResult = $this->checkRequiredSkills($profile, $listing);
+        $this->mergeCheck($skillsResult, $outcome, $reasons, $notes);
 
         return new ComplianceResult(
             outcome: $outcome,
@@ -374,12 +390,61 @@ class ComplianceChecker
     protected function checkWeeklyHourCap(
         Collection $rules,
         StudentProfile $profile,
-        JobListing $listing,
         AcademicPeriodKind $periodKind,
-        StudentTimetable $timetable,
+        ?StudentTimetable $timetable,
         int $thisHours,
         int $platformHours,
     ): array {
+        $limit = StudentWeeklyHours::forProfile($profile);
+        $outside = (int) ($timetable?->outside_hours_per_week ?? 0);
+        $proposed = $outside + $platformHours + $thisHours;
+        $ruleCap = $this->publishedWeeklyCap($rules, $profile, $periodKind);
+        $notes = [];
+
+        if ($ruleCap !== null && $ruleCap !== $limit) {
+            $notes[] = __(
+                'The current rule set suggests :cap hours a week for this period. Your own weekly limit of :limit hours decides eligibility.',
+                ['cap' => $ruleCap, 'limit' => $limit],
+            );
+        }
+
+        $details = [
+            'weekly_cap' => $limit,
+            'proposed_hours' => $proposed,
+            'rule_set_weekly_cap' => $ruleCap,
+        ];
+
+        if ($proposed > $limit) {
+            return [
+                'outcome' => ComplianceOutcome::Block,
+                'reasons' => [__(
+                    'This job would take you to :proposed hours a week: :outside hours of work outside the platform + :platform hours already accepted + :job hours for this job. Your weekly limit is :limit hours.',
+                    [
+                        'proposed' => $proposed,
+                        'outside' => $outside,
+                        'platform' => $platformHours,
+                        'job' => $thisHours,
+                        'limit' => $limit,
+                    ]
+                )],
+                'notes' => $notes,
+                'details' => $details,
+            ];
+        }
+
+        return [
+            'outcome' => ComplianceOutcome::Pass,
+            'reasons' => [],
+            'notes' => $notes,
+            'details' => $details,
+        ];
+    }
+
+    /**
+     * @param  Collection<int, ComplianceRule>  $rules
+     */
+    protected function publishedWeeklyCap(Collection $rules, StudentProfile $profile, AcademicPeriodKind $periodKind): ?int
+    {
         $rule = $this->matchRule($rules, ComplianceCheckKey::WeeklyHourCap, $profile->student_status, $periodKind);
 
         if ($rule === null) {
@@ -387,52 +452,12 @@ class ComplianceChecker
         }
 
         if ($rule === null) {
-            return [
-                'outcome' => ComplianceOutcome::Block,
-                'reasons' => [__('No weekly hour cap is published for your status and period. Ask the Career Office to publish one, then try again.')],
-                'notes' => [],
-                'details' => [],
-            ];
+            return null;
         }
 
         $cap = (int) ($rule->config['max_hours'] ?? 0);
 
-        if ($cap <= 0) {
-            return [
-                'outcome' => ComplianceOutcome::Block,
-                'reasons' => [__('The weekly hour cap rule is incomplete. Ask the Career Office to fix it, then try again.')],
-                'notes' => [],
-                'details' => [],
-            ];
-        }
-
-        $outside = (int) $timetable->outside_hours_per_week;
-        $proposed = $outside + $platformHours + $thisHours;
-
-        if ($proposed > $cap) {
-            return [
-                'outcome' => ComplianceOutcome::Block,
-                'reasons' => [__(
-                    'This job would take you to :proposed hours a week (including :outside self-declared hours outside the platform and :platform hours already accepted on the platform), above the :cap-hour cap for the current :period.',
-                    [
-                        'proposed' => $proposed,
-                        'outside' => $outside,
-                        'platform' => $platformHours,
-                        'cap' => $cap,
-                        'period' => strtolower($periodKind->label()),
-                    ]
-                )],
-                'notes' => [],
-                'details' => ['weekly_cap' => $cap, 'proposed_hours' => $proposed],
-            ];
-        }
-
-        return [
-            'outcome' => ComplianceOutcome::Pass,
-            'reasons' => [],
-            'notes' => [],
-            'details' => ['weekly_cap' => $cap, 'proposed_hours' => $proposed],
-        ];
+        return $cap > 0 ? $cap : null;
     }
 
     /**
@@ -501,6 +526,144 @@ class ComplianceChecker
         }
 
         return ['outcome' => ComplianceOutcome::Pass, 'reasons' => [], 'notes' => []];
+    }
+
+    /**
+     * @return array{outcome: ComplianceOutcome, reasons: list<string>, notes: list<string>}
+     */
+    protected function checkAvailability(StudentProfile $profile, JobListing $listing): array
+    {
+        $periods = $profile->availabilityPeriods()->get();
+
+        if ($periods->isEmpty()) {
+            return [
+                'outcome' => ComplianceOutcome::Block,
+                'reasons' => [__('Save your work availability before applying. Open Work availability, add the times you can work, then return here.')],
+                'notes' => [],
+            ];
+        }
+
+        $workDays = array_values(array_filter(
+            is_array($listing->work_days) ? $listing->work_days : [],
+            fn ($day): bool => is_string($day) && in_array($day, self::WEEKDAYS, true),
+        ));
+        $hasTimes = $workDays !== []
+            && filled($listing->work_starts_at)
+            && filled($listing->work_ends_at);
+
+        if (! $hasTimes) {
+            return ['outcome' => ComplianceOutcome::Pass, 'reasons' => [], 'notes' => []];
+        }
+
+        $jobStart = $this->normalizeTime((string) $listing->work_starts_at);
+        $jobEnd = $this->normalizeTime((string) $listing->work_ends_at);
+        $windowsByDay = $this->mergedAvailabilityByDay($periods);
+        $reasons = [];
+
+        foreach ($workDays as $day) {
+            $dayLabel = self::WEEKDAY_LABELS[$day] ?? $day;
+            $windows = $windowsByDay[$day] ?? [];
+
+            if ($windows === []) {
+                $reasons[] = __(
+                    'This job needs you on :day :start to :end, and you have not marked yourself available that day.',
+                    ['day' => $dayLabel, 'start' => $jobStart, 'end' => $jobEnd],
+                );
+
+                continue;
+            }
+
+            if (! $this->shiftIsCovered($windows, $jobStart, $jobEnd)) {
+                $reasons[] = __(
+                    'This job runs :day :start to :end, which is not fully inside your availability that day.',
+                    ['day' => $dayLabel, 'start' => $jobStart, 'end' => $jobEnd],
+                );
+            }
+        }
+
+        if ($reasons !== []) {
+            return [
+                'outcome' => ComplianceOutcome::Block,
+                'reasons' => $reasons,
+                'notes' => [],
+            ];
+        }
+
+        return ['outcome' => ComplianceOutcome::Pass, 'reasons' => [], 'notes' => []];
+    }
+
+    /**
+     * @return array{outcome: ComplianceOutcome, reasons: list<string>, notes: list<string>}
+     */
+    protected function checkRequiredSkills(StudentProfile $profile, JobListing $listing): array
+    {
+        $missing = JobSkills::missingRequiredNames($profile, $listing);
+
+        if ($missing === []) {
+            return ['outcome' => ComplianceOutcome::Pass, 'reasons' => [], 'notes' => []];
+        }
+
+        $listed = implode(', ', $missing);
+
+        return [
+            'outcome' => ComplianceOutcome::Block,
+            'reasons' => [__(
+                'This job requires :skills, which you have not listed. A required skill is a hard constraint.',
+                ['skills' => $listed],
+            )],
+            'notes' => [],
+        ];
+    }
+
+    /**
+     * @param  Collection<int, StudentAvailabilityPeriod>  $periods
+     * @return array<string, list<array{start: string, end: string}>>
+     */
+    protected function mergedAvailabilityByDay(Collection $periods): array
+    {
+        $grouped = [];
+
+        foreach ($periods as $period) {
+            $day = (string) $period->day;
+            $grouped[$day][] = [
+                'start' => $this->normalizeTime((string) $period->starts_at),
+                'end' => $this->normalizeTime((string) $period->ends_at),
+            ];
+        }
+
+        foreach ($grouped as $day => $windows) {
+            usort($windows, fn (array $left, array $right): int => $left['start'] <=> $right['start']);
+            $merged = [];
+
+            foreach ($windows as $window) {
+                $last = count($merged) - 1;
+                if ($last >= 0 && $window['start'] <= $merged[$last]['end']) {
+                    $merged[$last]['end'] = max($merged[$last]['end'], $window['end']);
+
+                    continue;
+                }
+
+                $merged[] = $window;
+            }
+
+            $grouped[$day] = $merged;
+        }
+
+        return $grouped;
+    }
+
+    /**
+     * @param  list<array{start: string, end: string}>  $windows
+     */
+    protected function shiftIsCovered(array $windows, string $jobStart, string $jobEnd): bool
+    {
+        foreach ($windows as $window) {
+            if ($window['start'] <= $jobStart && $window['end'] >= $jobEnd) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

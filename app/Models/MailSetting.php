@@ -18,6 +18,7 @@ class MailSetting extends Model
         'from_address',
         'from_name',
         'role_mail',
+        'demo_notice',
     ];
 
     protected function casts(): array
@@ -26,6 +27,7 @@ class MailSetting extends Model
             'port' => 'integer',
             'password' => 'encrypted',
             'role_mail' => 'array',
+            'demo_notice' => 'boolean',
         ];
     }
 

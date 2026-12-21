@@ -343,28 +343,40 @@
                 </div>
             @elseif ($onboardingStep === 4)
                 <div class="space-y-4" data-test="onboarding-skills-step">
-                    @foreach ($skills as $index => $row)
-                        <div class="grid gap-4 rounded-xl border border-hairline p-4 sm:grid-cols-[1fr_160px_auto] sm:items-end" wire:key="skill-{{ $index }}">
-                            <x-onboarding.field :label="__('Skill or experience')">
-                                <input type="text" wire:model="skills.{{ $index }}.name" class="{{ $inputClass }}" placeholder="Customer service" />
-                            </x-onboarding.field>
-                            <x-onboarding.field :label="__('Type')">
-                                <select wire:model="skills.{{ $index }}.type" class="{{ $selectClass }}">
-                                    <option value="skill">{{ __('Skill') }}</option>
-                                    <option value="other_experience">{{ __('Other experience') }}</option>
-                                </select>
-                            </x-onboarding.field>
-                            @if (count($skills) > 1)
-                                <button type="button" wire:click="removeSkill({{ $index }})" class="text-xs font-mono text-muted hover:text-ink underline underline-offset-2 pb-2.5">
-                                    {{ __('Remove') }}
-                                </button>
-                            @endif
-                        </div>
-                    @endforeach
-
-                    <button type="button" wire:click="addSkill" class="inline-flex items-center gap-2 rounded-xl border border-dashed border-hairline px-4 py-3 text-xs font-mono text-ink hover:border-ink transition-all">
-                        + {{ __('Add skill') }}
-                    </button>
+                    <x-onboarding.field :label="__('Skills')" :error="$errors->first('selectedSkillIds') ?: $errors->first('selectedSkillIds.0')">
+                        <x-form.select2-multiple
+                            model="selectedSkillIds"
+                            :value="$selectedSkillIds"
+                            :placeholder="__('Search and choose skills')"
+                            :options="$catalogueSkills->map(fn ($skill) => ['value' => $skill->id, 'label' => $skill->name])->values()->all()"
+                        />
+                    </x-onboarding.field>
+                    <x-onboarding.field :label="__('Other experience')" :error="$errors->first('otherExperiences') ?: $errors->first('otherExperiences.0')">
+                        <x-form.select2-multiple
+                            model="otherExperiences"
+                            :value="$otherExperiences"
+                            :placeholder="__('Type and press Enter')"
+                            :options="collect($otherExperiences)->map(fn ($name) => ['value' => $name, 'label' => $name])->values()->all()"
+                            :tags="true"
+                        />
+                    </x-onboarding.field>
+                    <p class="text-xs text-muted">{{ __('Other experience is not used for matching.') }}</p>
+                    <x-onboarding.field :label="__('Preferred job categories')" :error="$errors->first('preferredSectorIds') ?: $errors->first('preferredSectorIds.0')" :hint="__('Optional. Preferences never hide a job.')">
+                        <x-form.select2-multiple
+                            model="preferredSectorIds"
+                            :value="$preferredSectorIds"
+                            :placeholder="__('Search and choose categories')"
+                            :options="$catalogueSectors->map(fn ($sector) => ['value' => $sector->id, 'label' => $sector->name])->values()->all()"
+                        />
+                    </x-onboarding.field>
+                    <x-onboarding.field :label="__('Preferred job types')" :error="$errors->first('preferredEmploymentTypes') ?: $errors->first('preferredEmploymentTypes.0')" :hint="__('Optional. They only change ranking.')">
+                        <x-form.select2-multiple
+                            model="preferredEmploymentTypes"
+                            :value="$preferredEmploymentTypes"
+                            :placeholder="__('Search and choose job types')"
+                            :options="$employmentTypeOptions"
+                        />
+                    </x-onboarding.field>
                 </div>
             @elseif ($onboardingStep === 5)
                 <div class="space-y-4" data-test="onboarding-contact-step">
@@ -424,7 +436,7 @@
                         @foreach ([
                             2 => [__('Education'), count($educations).' '.__('entries')],
                             3 => [__('Experience'), $has_no_job_experience ? __('None declared') : count($experiences).' '.__('roles')],
-                            4 => [__('Skills'), count($skills).' '.__('listed')],
+                            4 => [__('Skills'), (count($selectedSkillIds) + count($otherExperiences)).' '.__('listed')],
                             5 => [__('Contact'), $phone ?: __('Not saved')],
                         ] as $step => [$title, $meta])
                             <button

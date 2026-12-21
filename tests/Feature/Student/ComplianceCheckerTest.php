@@ -30,10 +30,12 @@ use Database\Seeders\SectorSeeder;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Spatie\Permission\Models\Role as RoleModel;
+use Tests\Concerns\CreatesComplianceReadyStudent;
 use Tests\TestCase;
 
 class ComplianceCheckerTest extends TestCase
 {
+    use CreatesComplianceReadyStudent;
     use RefreshDatabase;
 
     protected function setUp(): void
@@ -162,7 +164,8 @@ class ComplianceCheckerTest extends TestCase
         );
 
         $this->assertSame(ComplianceOutcome::Block, $result->outcome);
-        $this->assertStringContainsString('15 self-declared hours', $result->primaryReason());
+        $this->assertStringContainsString('15 hours of work outside the platform', $result->primaryReason());
+        $this->assertStringContainsString('Your weekly limit is 20 hours', $result->primaryReason());
     }
 
     public function test_apply_enforces_compliance_on_server(): void
@@ -211,6 +214,7 @@ class ComplianceCheckerTest extends TestCase
             'program_id' => $program->id,
             'academic_session_id' => $winter->id,
             'start_year' => 2025,
+            'max_weekly_hours' => 40,
         ])->save();
 
         AcademicTerm::factory()->create([
@@ -287,6 +291,8 @@ class ComplianceCheckerTest extends TestCase
         array $listingOverrides = [],
         StudentStatus $status = StudentStatus::Eu,
     ): array {
+        Carbon::setTestNow(Carbon::parse('2026-12-09 12:00:00', BusinessClock::timezone()));
+
         $institution = Institution::factory()->create();
         $user = User::factory()->create();
         $user->assignRole(Role::Student->value);
@@ -307,7 +313,7 @@ class ComplianceCheckerTest extends TestCase
             'scheduled_hours_per_week' => 10,
         ], $listingOverrides));
 
-        Carbon::setTestNow(Carbon::parse('2026-12-09 12:00:00', BusinessClock::timezone()));
+        $this->seedFullWeekAvailability($user->studentProfile);
 
         return [$user->fresh(['studentProfile']), $listing];
     }

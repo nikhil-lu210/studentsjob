@@ -51,7 +51,8 @@
                 :user-initials="$user?->initials() ?? 'U'"
             />
 
-            <main class="flex-1 px-4 sm:px-6 py-6">
+            <main class="flex-1 px-4 sm:px-6 py-6 space-y-4">
+                <x-portal.sim-verification-notice />
                 {{ $slot }}
             </main>
         </div>

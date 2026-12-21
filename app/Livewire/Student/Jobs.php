@@ -4,9 +4,11 @@ namespace App\Livewire\Student;
 
 use App\Enums\EmploymentType;
 use App\Livewire\Concerns\InteractsWithPortal;
+use App\Models\JobApplication;
 use App\Models\JobListing;
 use App\Models\Sector;
 use App\Support\Jobs\JobIdEncoder;
+use App\Support\Jobs\JobSkills;
 use App\Support\Student\StudentCanApply;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Auth;
@@ -96,16 +98,27 @@ class Jobs extends Component
             ->orderBy('name')
             ->get(['id', 'name']);
 
-        $query = $this->applyFilters(clone $base)
-            ->with('sector')
-            ->withHiredCount()
-            ->orderByDesc('published_at');
+        $query = JobSkills::rankByPreferred(
+            $this->applyFilters(clone $base)
+                ->with('sector')
+                ->withHiredCount(),
+            Auth::user()?->studentProfile,
+        );
 
         $jobs = $query->paginate(10)->through(function (JobListing $job) use ($encoder) {
             $job->setAttribute('hash', $encoder->encode($job->id));
 
             return $job;
         });
+
+        $profileId = Auth::user()?->studentProfile?->id;
+        $applications = $profileId === null
+            ? collect()
+            : JobApplication::query()
+                ->where('student_profile_id', $profileId)
+                ->whereIn('job_listing_id', $jobs->getCollection()->pluck('id'))
+                ->get()
+                ->keyBy('job_listing_id');
 
         return $this->portalView(
             'livewire.student.jobs',
@@ -114,6 +127,7 @@ class Jobs extends Component
             'Jobs Workspace',
             [
                 'jobs' => $jobs,
+                'applications' => $applications,
                 'sectors' => $sectors,
                 'filtersActive' => $this->filtersActive(),
                 'studentProfile' => Auth::user()?->studentProfile,

@@ -2,6 +2,8 @@
 
 namespace App\Livewire\Student;
 
+use App\Actions\Student\SaveStudentJobPreferences;
+use App\Actions\Student\SaveStudentSkills;
 use App\Enums\StudentStatus;
 use App\Models\AcademicSession;
 use App\Models\DegreeType;
@@ -11,6 +13,7 @@ use App\Services\Student\StudentDocumentRequirements;
 use App\Services\Student\StudentDocumentStorage;
 use App\Services\Student\StudentOnboardingCompletion;
 use App\Support\Auth\UniversityEmailGate;
+use App\Support\Jobs\JobSkills;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -31,8 +34,17 @@ class Onboarding extends Component
     /** @var list<array<string, mixed>> */
     public array $experiences = [];
 
-    /** @var list<array<string, mixed>> */
-    public array $skills = [];
+    /** @var list<int|string> */
+    public array $selectedSkillIds = [];
+
+    /** @var list<string> */
+    public array $otherExperiences = [];
+
+    /** @var list<int|string> */
+    public array $preferredSectorIds = [];
+
+    /** @var list<string> */
+    public array $preferredEmploymentTypes = [];
 
     public ?string $student_status = null;
 
@@ -280,27 +292,10 @@ class Onboarding extends Component
 
     public function saveSkills(): void
     {
-        $this->validate([
-            'skills' => ['required', 'array', 'min:1'],
-            'skills.*.name' => ['required', 'string', 'max:255'],
-            'skills.*.type' => ['required', Rule::in(['skill', 'other_experience'])],
-        ]);
-
         $profile = $this->profile() ?? $this->createProfile();
-
-        DB::transaction(function () use ($profile): void {
-            $profile->skills()->delete();
-
-            foreach ($this->skills as $row) {
-                $profile->skills()->create([
-                    'name' => $row['name'],
-                    'type' => $row['type'],
-                    'skill_id' => $row['skill_id'] ?? null,
-                ]);
-            }
-
-            $profile->update(['onboarding_step' => max($profile->onboarding_step, 5)]);
-        });
+        app(SaveStudentSkills::class)->handleSelection($profile, $this->selectedSkillIds, $this->otherExperiences);
+        app(SaveStudentJobPreferences::class)->handle($profile, $this->preferredSectorIds, $this->preferredEmploymentTypes);
+        $profile->update(['onboarding_step' => max($profile->onboarding_step, 5)]);
 
         $this->onboardingStep = max($this->onboardingStep, 5);
     }
@@ -458,21 +453,6 @@ class Onboarding extends Component
         $this->experiences = array_values($this->experiences);
     }
 
-    public function addSkill(): void
-    {
-        $this->skills[] = $this->blankSkill();
-    }
-
-    public function removeSkill(int $index): void
-    {
-        unset($this->skills[$index]);
-        $this->skills = array_values($this->skills);
-
-        if ($this->skills === []) {
-            $this->skills[] = $this->blankSkill();
-        }
-    }
-
     /**
      * @return array{institution: string, programme: string, level: string, field_of_study: string, start_year: string, end_year: string, is_current: bool}
      */
@@ -504,26 +484,10 @@ class Onboarding extends Component
         ];
     }
 
-    /**
-     * @return array{name: string, type: string, skill_id: null}
-     */
-    protected function blankSkill(): array
-    {
-        return [
-            'name' => '',
-            'type' => 'skill',
-            'skill_id' => null,
-        ];
-    }
-
     protected function ensureStepCollections(): void
     {
         if ($this->educations === []) {
             $this->educations[] = $this->blankEducation();
-        }
-
-        if ($this->skills === []) {
-            $this->skills[] = $this->blankSkill();
         }
     }
 
@@ -576,17 +540,12 @@ class Onboarding extends Component
             ])
             ->values()
             ->all();
-        $this->skills = $profile->skills()
-            ->orderBy('id')
-            ->get()
-            ->map(fn ($row) => [
-                'id' => $row->id,
-                'name' => $row->name,
-                'type' => $row->type,
-                'skill_id' => $row->skill_id,
-            ])
-            ->values()
-            ->all();
+        $selection = app(SaveStudentSkills::class)->selectionFromProfile($profile);
+        $this->selectedSkillIds = $selection['selectedSkillIds'];
+        $this->otherExperiences = $selection['otherExperiences'];
+        $preferences = app(SaveStudentJobPreferences::class)->selectionFromProfile($profile);
+        $this->preferredSectorIds = $preferences['preferredSectorIds'];
+        $this->preferredEmploymentTypes = $preferences['preferredEmploymentTypes'];
     }
 
     protected function promotePendingUploads(StudentProfile $profile, StudentDocumentStorage $storage): void
@@ -705,21 +664,17 @@ class Onboarding extends Component
 
     protected function persistSkills(StudentProfile $profile): void
     {
-        $profile->skills()->delete();
+        app(SaveStudentSkills::class)->persistDraftSelection(
+            $profile,
+            $this->selectedSkillIds,
+            $this->otherExperiences,
+        );
 
-        foreach ($this->skills as $row) {
-            $name = trim((string) ($row['name'] ?? ''));
-
-            if ($name === '') {
-                continue;
-            }
-
-            $profile->skills()->create([
-                'name' => $name,
-                'type' => $row['type'] ?? 'skill',
-                'skill_id' => $row['skill_id'] ?? null,
-            ]);
-        }
+        app(SaveStudentJobPreferences::class)->handle(
+            $profile,
+            $this->preferredSectorIds,
+            $this->preferredEmploymentTypes,
+        );
     }
 
     protected function profile(): ?StudentProfile
@@ -792,7 +747,7 @@ class Onboarding extends Component
             1 => __('Confirm your status and upload required identity documents.'),
             2 => __('Add your education history (prior or other studies).'),
             3 => __('Share past roles, or confirm you have no work experience yet.'),
-            4 => __('List skills employers can match against.'),
+            4 => __('Choose skills from the shared list so they can be compared with job skills. Job preferences are optional and only change ranking.'),
             5 => __('How we and employers can reach you.'),
             6 => __('Check everything once, then submit for document review.'),
         ];
@@ -842,6 +797,9 @@ class Onboarding extends Component
             'selectedProgram' => $selectedProgram,
             'academicSessions' => $academicSessions,
             'startYearOptions' => $startYearOptions,
+            'catalogueSkills' => JobSkills::catalogue(),
+            'catalogueSectors' => app(SaveStudentJobPreferences::class)->catalogueSectors(),
+            'employmentTypeOptions' => app(SaveStudentJobPreferences::class)->employmentTypeOptions(),
         ])
             ->layout('layouts.onboarding', [
                 'title' => __('Student onboarding'),

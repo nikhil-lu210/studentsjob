@@ -7,9 +7,11 @@ use App\Actions\Employer\SaveJobListing;
 use App\Enums\EmploymentType;
 use App\Enums\PayPeriod;
 use App\Livewire\Concerns\InteractsWithPortal;
+use App\Livewire\Concerns\ManagesJobListingSkills;
 use App\Models\JobListing;
 use App\Models\Sector;
 use App\Support\Jobs\JobIdEncoder;
+use App\Support\Jobs\JobSkills;
 use App\Support\Jobs\ResolveSectorSelection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
@@ -19,6 +21,7 @@ use Livewire\Component;
 class JobForm extends Component
 {
     use InteractsWithPortal;
+    use ManagesJobListingSkills;
 
     #[Locked]
     public ?string $hash = null;
@@ -156,6 +159,8 @@ class JobForm extends Component
                 'payPeriods' => PayPeriod::cases(),
                 'workDayOptions' => SaveJobListing::WORK_DAYS,
                 'employer' => Auth::user()?->employer,
+                'catalogueSkills' => JobSkills::catalogue(),
+                'skillsLocked' => $this->jobSkillsAreLocked(),
             ],
             'Employer Portal',
         );
@@ -185,6 +190,7 @@ class JobForm extends Component
             'location' => $this->location,
             'ends_on' => $this->ends_on,
             'description' => $this->description,
+            'skills' => $this->skillsPayload(),
         ];
     }
 
@@ -228,5 +234,6 @@ class JobForm extends Component
         $this->location = (string) $listing->location;
         $this->ends_on = $listing->ends_on?->toDateString() ?? now()->addWeeks(4)->toDateString();
         $this->description = (string) $listing->description;
+        $this->fillSkillsFromListing($listing);
     }
 }

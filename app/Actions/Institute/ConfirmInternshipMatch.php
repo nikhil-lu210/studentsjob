@@ -2,6 +2,7 @@
 
 namespace App\Actions\Institute;
 
+use App\Actions\Applications\NotifyApplicationParties;
 use App\Enums\ApplicationStatus;
 use App\Enums\Role;
 use App\Models\JobApplication;
@@ -42,7 +43,7 @@ class ConfirmInternshipMatch
             return $application->refresh();
         });
 
-        app(\App\Actions\Applications\NotifyApplicationParties::class)->internshipConfirmed($saved);
+        app(NotifyApplicationParties::class)->internshipConfirmed($saved);
 
         return $saved;
     }

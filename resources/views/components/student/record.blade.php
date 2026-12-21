@@ -99,6 +99,50 @@
             </p>
             <p class="mt-1 text-sm text-ink">{{ $programme !== '' ? $programme : __('Programme not set') }}</p>
             <p class="mt-1 text-sm text-muted">{{ $semesterLabel }}</p>
+            @php
+                $currentJobs = $applications->filter(fn ($application) => $application->status === \App\Enums\ApplicationStatus::Accepted);
+            @endphp
+            <div class="mt-3 rounded-2xl border border-hairline bg-paper px-4 py-3">
+                <p class="font-mono text-[10px] uppercase tracking-wider text-muted">{{ __('Currently working') }}</p>
+                @if ($currentJobs->isEmpty())
+                    <p class="mt-1 text-sm text-muted">{{ __('Not working in a current role.') }}</p>
+                @else
+                    <ul class="mt-2 space-y-2">
+                        @foreach ($currentJobs as $current)
+                            @php
+                                $currentListing = $current->jobListing;
+                                $currentHash = $currentListing ? app(\App\Support\Jobs\JobIdEncoder::class)->encode($currentListing->id) : null;
+                                $currentJobUrl = $currentHash === null ? null : ($portal === 'admin' ? route('admin.jobs.show', $currentHash) : route('institute.vacancies.show', $currentHash));
+                                $currentEmployer = $currentListing?->employer;
+                                $currentEmployerName = $currentListing?->company_name ?: $currentEmployer?->company_name;
+                                $currentEmployerUrl = $currentEmployer
+                                    ? ($portal === 'admin' ? route('admin.employers.show', $currentEmployer) : route('institute.employers.show', $currentEmployer))
+                                    : null;
+                            @endphp
+                            <li class="text-sm text-ink">
+                                @if ($currentJobUrl)
+                                    <x-ui.entity-link :href="$currentJobUrl" class="font-medium">{{ $currentListing->title }}</x-ui.entity-link>
+                                @else
+                                    <span class="font-medium">{{ $currentListing?->title ?: __('Job') }}</span>
+                                @endif
+                                <span class="text-muted"> · </span>
+                                @if ($currentEmployerUrl)
+                                    <x-ui.entity-link :href="$currentEmployerUrl">{{ $currentEmployerName }}</x-ui.entity-link>
+                                @else
+                                    <span>{{ $currentEmployerName ?: '—' }}</span>
+                                @endif
+                                <span class="text-muted"> · {{ __(':hours hrs/wk', ['hours' => $current->hoursTowardCap()]) }}</span>
+                                @if ($current->offer_starts_on)
+                                    <span class="text-muted"> · {{ __('Started :date', ['date' => $current->offer_starts_on->format('d M Y')]) }}</span>
+                                @endif
+                                @if ($current->internship_awaiting_confirmation)
+                                    <span class="text-muted"> · {{ __('Awaiting Career Office confirmation') }}</span>
+                                @endif
+                            </li>
+                        @endforeach
+                    </ul>
+                @endif
+            </div>
         </div>
         <div class="flex flex-wrap items-center gap-2">
             {{ $actions }}
@@ -217,6 +261,31 @@
                 </div>
             </x-ui.card>
         </div>
+
+        <section class="overflow-hidden rounded-2xl border border-hairline bg-paper shadow-card">
+            <div class="border-b border-hairline px-5 py-4 sm:px-6">
+                <h2 class="text-base font-semibold tracking-tight text-ink">{{ __('Work availability') }}</h2>
+                <p class="mt-1 text-sm text-muted">{{ __('Times this student says they can work. Only the student and appropriate staff can see this.') }}</p>
+            </div>
+            @php
+                $availability = $profile->availabilityPeriods
+                    ->sortBy(fn ($period) => array_search($period->day, ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'], true).$period->starts_at)
+                    ->values();
+                $dayLabels = ['mon' => 'Monday', 'tue' => 'Tuesday', 'wed' => 'Wednesday', 'thu' => 'Thursday', 'fri' => 'Friday', 'sat' => 'Saturday', 'sun' => 'Sunday'];
+            @endphp
+            @if ($availability->isEmpty())
+                <p class="px-5 py-4 text-sm text-muted sm:px-6">{{ __('No availability periods saved.') }}</p>
+            @else
+                <ul class="divide-y divide-hairline">
+                    @foreach ($availability as $period)
+                        <li class="flex items-center justify-between gap-3 px-5 py-3 text-sm text-ink sm:px-6">
+                            <span>{{ __($dayLabels[$period->day] ?? $period->day) }}</span>
+                            <span class="font-mono text-xs">{{ $period->starts_at }}–{{ $period->ends_at }}</span>
+                        </li>
+                    @endforeach
+                </ul>
+            @endif
+        </section>
     @elseif ($tab === 'academic')
         <div class="grid gap-4 lg:grid-cols-2">
             <x-ui.card>

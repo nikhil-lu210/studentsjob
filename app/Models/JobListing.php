@@ -5,9 +5,9 @@ namespace App\Models;
 use App\Enums\ApplicationStatus;
 use App\Enums\EmployerInstitutionStatus;
 use App\Enums\EmploymentType;
-use App\Enums\Role;
 use App\Enums\JobListingLifecycleStatus;
 use App\Enums\PayPeriod;
+use App\Enums\Role;
 use App\Support\BusinessClock;
 use App\Support\Jobs\JobPayFormatter;
 use App\Support\Student\StudentWorkAllowance;
@@ -123,6 +123,11 @@ class JobListing extends Model
     public function applications(): HasMany
     {
         return $this->hasMany(JobApplication::class);
+    }
+
+    public function skills(): HasMany
+    {
+        return $this->hasMany(JobListingSkill::class);
     }
 
     public function hasApplications(): bool

@@ -650,11 +650,24 @@
                 box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
             }
             .select2-container--default .select2-selection--multiple .select2-selection__choice {
+                position: relative;
+                display: inline-flex;
+                align-items: center;
+                padding: 0.2rem 1.45rem 0.2rem 0.55rem;
+                overflow: visible;
                 background-color: var(--color-subtle, #f5f5f5);
                 border: 1px solid var(--color-hairline, #e5e5e5);
                 border-radius: 0.375rem;
                 font-size: 0.75rem;
-                padding: 0.125rem 0.375rem;
+            }
+            .select2-container--default .select2-selection--multiple .select2-selection__choice__remove {
+                position: absolute;
+                top: 50%;
+                right: 0.2rem;
+                left: auto;
+                border: 0;
+                background: transparent;
+                transform: translateY(-50%);
             }
             .select2-container--default.select2-container--focus .select2-selection--multiple,
             .select2-container--default.select2-container--open .select2-selection--multiple {

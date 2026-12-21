@@ -78,7 +78,7 @@
         <div class="space-y-3">
             <div class="flex items-center justify-between gap-3">
                 <h2 class="text-sm font-semibold text-ink">{{ __('Recommended roles') }}</h2>
-                <a href="{{ route('student.jobs') }}" wire:navigate class="font-mono text-[11px] text-muted hover:text-ink">{{ __('Browse all jobs') }}</a>
+                <a href="{{ route('student.recommendations') }}" wire:navigate class="font-mono text-[11px] text-muted hover:text-ink">{{ __('See recommendations') }}</a>
             </div>
             @forelse ($jobs as $job)
                 <a
@@ -90,6 +90,9 @@
                     <p class="font-mono text-[11px] text-muted">{{ __(':hours hrs/wk', ['hours' => $job->scheduled_hours_per_week]) }}</p>
                     <h3 class="mt-1 text-base font-semibold text-ink">{{ $job->title }}</h3>
                     <p class="mt-0.5 text-xs text-muted">{{ $job->company_name }} · {{ $job->location }}</p>
+                    @if (filled($job->recommendation_reason ?? null))
+                        <p class="mt-1 text-xs text-muted">{{ $job->recommendation_reason }}</p>
+                    @endif
                 </a>
             @empty
                 <x-ui.card class="space-y-3 text-center">

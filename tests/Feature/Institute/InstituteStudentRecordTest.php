@@ -4,8 +4,8 @@ namespace Tests\Feature\Institute;
 
 use App\Enums\DocumentsStatus;
 use App\Enums\Role;
-use App\Livewire\Institute\StudentShow;
 use App\Enums\StudentStatus;
+use App\Livewire\Institute\StudentShow;
 use App\Models\AcademicSession;
 use App\Models\DegreeType;
 use App\Models\Institution;

@@ -13,6 +13,7 @@ use App\Models\DegreeType;
 use App\Models\Institution;
 use App\Models\JobListing;
 use App\Models\Program;
+use App\Models\Skill;
 use App\Models\StudentProfile;
 use App\Models\User;
 use App\Support\Jobs\JobIdEncoder;
@@ -126,10 +127,7 @@ class OnboardingWizardTest extends TestCase
             ->call('saveEducations')
             ->set('has_no_job_experience', true)
             ->call('saveExperience')
-            ->set('skills', [[
-                'name' => 'PHP',
-                'type' => 'skill',
-            ]])
+            ->set('selectedSkillIds', [Skill::factory()->create(['name' => 'Customer service'])->id])
             ->call('saveSkills')
             ->set([
                 'phone' => '+35799111222',
@@ -225,7 +223,7 @@ class OnboardingWizardTest extends TestCase
             ->call('saveEducations')
             ->set('has_no_job_experience', true)
             ->call('saveExperience')
-            ->set('skills', [['name' => 'Research', 'type' => 'skill']])
+            ->set('selectedSkillIds', [Skill::factory()->create(['name' => 'English'])->id])
             ->call('saveSkills')
             ->set([
                 'phone' => '+35799110001',

@@ -61,6 +61,76 @@
             </section>
         @endif
 
+        <section class="mb-6 space-y-4">
+            <div>
+                <h2 class="text-sm font-semibold text-ink">{{ __('Skills') }}</h2>
+                <p class="mt-1 text-xs text-muted">{{ __('Choose skills from the shared list so they can be compared with job skills. Other experience is not used for matching.') }}</p>
+            </div>
+
+            <x-form.field>
+                <x-form.select2-multiple
+                    model="selectedSkillIds"
+                    :value="$selectedSkillIds"
+                    :placeholder="__('Search and choose skills')"
+                    :options="$catalogueSkills->map(fn ($skill) => ['value' => $skill->id, 'label' => $skill->name])->values()->all()"
+                />
+                <x-form.error name="selectedSkillIds" />
+                <x-form.error name="selectedSkillIds.0" />
+            </x-form.field>
+
+            <x-form.field>
+                <x-form.label>{{ __('Other experience') }}</x-form.label>
+                <x-form.select2-multiple
+                    model="otherExperiences"
+                    :value="$otherExperiences"
+                    :placeholder="__('Type and press Enter')"
+                    :options="collect($otherExperiences)->map(fn ($name) => ['value' => $name, 'label' => $name])->values()->all()"
+                    :tags="true"
+                />
+                <x-form.error name="otherExperiences" />
+                <x-form.error name="otherExperiences.0" />
+            </x-form.field>
+
+            <div class="flex flex-wrap items-center gap-3">
+                <x-form.button type="button" wire:click="saveSkills" variant="primary">{{ __('Save skills') }}</x-form.button>
+            </div>
+        </section>
+
+        <section class="mb-6 space-y-4">
+            <div>
+                <h2 class="text-sm font-semibold text-ink">{{ __('Work preferences') }}</h2>
+                <p class="mt-1 text-xs text-muted">{{ __('Optional. Preferences never hide a job. They only change the order of the jobs list.') }}</p>
+            </div>
+
+            <x-form.field>
+                <x-form.label>{{ __('Preferred job categories') }}</x-form.label>
+                <x-form.select2-multiple
+                    model="preferredSectorIds"
+                    :value="$preferredSectorIds"
+                    :placeholder="__('Search and choose categories')"
+                    :options="$catalogueSectors->map(fn ($sector) => ['value' => $sector->id, 'label' => $sector->name])->values()->all()"
+                />
+                <x-form.error name="preferredSectorIds" />
+                <x-form.error name="preferredSectorIds.0" />
+            </x-form.field>
+
+            <x-form.field>
+                <x-form.label>{{ __('Preferred job types') }}</x-form.label>
+                <x-form.select2-multiple
+                    model="preferredEmploymentTypes"
+                    :value="$preferredEmploymentTypes"
+                    :placeholder="__('Search and choose job types')"
+                    :options="$employmentTypeOptions"
+                />
+                <x-form.error name="preferredEmploymentTypes" />
+                <x-form.error name="preferredEmploymentTypes.0" />
+            </x-form.field>
+
+            <div class="flex flex-wrap items-center gap-3">
+                <x-form.button type="button" wire:click="savePreferences" variant="primary">{{ __('Save preferences') }}</x-form.button>
+            </div>
+        </section>
+
         <form wire:submit="save" class="space-y-5">
             <x-form.field>
                 <x-form.label required>{{ __('House address') }}</x-form.label>
@@ -90,6 +160,13 @@
                     <x-form.error name="emergency_contact_phone" />
                 </x-form.field>
             </div>
+
+            <x-form.field>
+                <x-form.label required>{{ __('Weekly working-hour limit') }}</x-form.label>
+                <x-form.input type="number" min="{{ \App\Support\Student\StudentWeeklyHours::MIN }}" max="{{ \App\Support\Student\StudentWeeklyHours::MAX }}" wire:model="max_weekly_hours" />
+                <p class="text-xs text-muted">{{ __('Choose between :min and :max hours a week. A job is excluded when your accepted jobs, declared outside work, and this job would go over this limit.', ['min' => \App\Support\Student\StudentWeeklyHours::MIN, 'max' => \App\Support\Student\StudentWeeklyHours::MAX]) }}</p>
+                <x-form.error name="max_weekly_hours" />
+            </x-form.field>
 
             <x-form.field>
                 <x-form.label required>{{ __('Preferred contact method') }}</x-form.label>

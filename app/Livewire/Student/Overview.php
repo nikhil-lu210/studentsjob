@@ -8,6 +8,7 @@ use App\Models\JobApplication;
 use App\Models\JobListing;
 use App\Support\Admin\InstitutionCohortStats;
 use App\Support\Jobs\JobIdEncoder;
+use App\Support\Jobs\JobRecommendationScorer;
 use App\Support\Student\StudentCanApply;
 use App\Support\Student\StudentWorkAllowance;
 use Illuminate\Support\Facades\Auth;
@@ -41,21 +42,17 @@ class Overview extends Component
         $openOffers = $applications->filter(fn (JobApplication $application): bool => $application->status === ApplicationStatus::Offered)->count();
         $active = $applications->filter(fn (JobApplication $application): bool => $application->status !== null && ! $application->status->isTerminal())->count();
 
-        $jobs = JobListing::query()
-            ->openToStudents()
-            ->visibleToStudentInstitution($user?->campusId())
-            ->withinWorkAllowance($user)
-            ->with('sector')
-            ->where('is_recommended', true)
-            ->where('is_student_eligible', true)
-            ->orderByDesc('published_at')
-            ->limit(3)
-            ->get()
-            ->map(function (JobListing $job) use ($encoder) {
-                $job->setAttribute('hash', $encoder->encode($job->id));
+        $jobs = $user === null
+            ? collect()
+            : app(JobRecommendationScorer::class)->forUser($user)['recommended']
+                ->take(3)
+                ->map(function (array $row) {
+                    $job = $row['listing'];
+                    $job->setAttribute('hash', $row['hash']);
+                    $job->setAttribute('recommendation_reason', $row['reason']);
 
-                return $job;
-            });
+                    return $job;
+                });
 
         $eligibleCount = JobListing::query()
             ->openToStudents()
@@ -86,7 +83,7 @@ class Overview extends Component
                 'openOfferCount' => $openOffers,
                 'eligibleCount' => $eligibleCount,
                 'hoursLabel' => $hours['unlimited'] ? __('No weekly cap') : __(':hours h/wk', ['hours' => $hours['max_hours']]),
-                'hoursHint' => $hours['unlimited'] ? __('Thesis, alumni, or finished programme') : __('Weekly hours you can work'),
+                'hoursHint' => $hours['unlimited'] ? __('Alumni') : __('Your weekly hour limit'),
                 'studentProfile' => $profile,
                 'canApply' => StudentCanApply::check($user),
                 'campusName' => $profile?->institution?->name ?? $user?->institution?->name,
