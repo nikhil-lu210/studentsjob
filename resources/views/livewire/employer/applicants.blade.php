@@ -64,10 +64,13 @@
         <div>
             <h2 class="text-sm font-semibold text-ink">{{ __('People who applied') }}</h2>
             <p class="mt-1 text-sm text-muted">
+                {{ __('Applicants who currently pass every hard constraint are ranked with the same score as the student recommendations page: :skills% skills and :preferences% preferences. Documents approval is a label only. It never overrides a hard constraint.', ['skills' => $skillsPercent, 'preferences' => $preferencesPercent]) }}
+            </p>
+            <p class="mt-1 text-sm text-muted">
                 @if ($listing->isFilled())
-                    {{ __('Each row is one student. Open Review to look at them or turn an application down. You cannot send another offer.') }}
+                    {{ __('Open Review to look at a student or turn an application down. You cannot send another offer.') }}
                 @else
-                    {{ __('Each row is one student. Open Review to shortlist them, turn them down, or send an offer.') }}
+                    {{ __('Open Review to shortlist a student, turn them down, or send an offer.') }}
                 @endif
             </p>
         </div>
@@ -76,8 +79,8 @@
         class="w-full"
         :paginator="$applicants"
         :search-placeholder="__('Search by student name')"
-        :empty-title="__('No one in this list')"
-        :empty-description="__('Choose another status, or clear the search.')"
+        :empty-title="__('No eligible applicants in this list')"
+        :empty-description="__('Choose another status, clear the search, or look at applicants who no longer pass a hard constraint.')"
     >
         <x-slot:filters>
             <div class="inline-flex max-w-full flex-wrap rounded-lg border border-hairline bg-paper p-0.5">
@@ -105,11 +108,12 @@
         </x-slot:filters>
 
         <x-slot:head>
-            <x-ui.data-table-th width="28%">{{ __('Student') }}</x-ui.data-table-th>
-            <x-ui.data-table-th width="28%">{{ __('Studies') }}</x-ui.data-table-th>
-            <x-ui.data-table-th width="16%">{{ __('Allowed hours') }}</x-ui.data-table-th>
-            <x-ui.data-table-th width="16%">{{ __('Status') }}</x-ui.data-table-th>
-            <x-ui.data-table-th align="right" width="12%"></x-ui.data-table-th>
+            <x-ui.data-table-th width="22%">{{ __('Student') }}</x-ui.data-table-th>
+            <x-ui.data-table-th width="18%">{{ __('Studies') }}</x-ui.data-table-th>
+            <x-ui.data-table-th width="24%">{{ __('Match') }}</x-ui.data-table-th>
+            <x-ui.data-table-th width="12%">{{ __('Allowed hours') }}</x-ui.data-table-th>
+            <x-ui.data-table-th width="14%">{{ __('Status') }}</x-ui.data-table-th>
+            <x-ui.data-table-th align="right" width="10%"></x-ui.data-table-th>
         </x-slot:head>
 
         <x-slot:body>
@@ -123,13 +127,16 @@
                         default => 'subtle',
                     };
                 @endphp
-                <tr class="transition-colors hover:bg-subtle" wire:key="applicant-{{ $applicant->id }}">
+                <tr class="transition-colors hover:bg-subtle" wire:key="applicant-{{ $applicant->id }}" data-test="ranked-applicant-{{ $applicant->id }}">
                     <x-ui.data-table-td>
                         @if ($applicant->studentProfile)
                             <x-ui.entity-link :href="route('employer.candidates.show', $applicant->studentProfile)" class="font-medium">{{ $applicant->studentProfile->user?->name ?? '—' }}</x-ui.entity-link>
                         @else
                             <p class="font-medium text-ink">—</p>
                         @endif
+                        <p class="mt-1">
+                            <x-ui.badge :tone="$applicant->documents_verified ? 'ink' : 'subtle'">{{ $applicant->documents_label }}</x-ui.badge>
+                        </p>
                         @if ($applicant->study['institution'] ?? null)
                             <p class="mt-1">
                                 @if ($applicant->study['institutionUrl'])
@@ -143,6 +150,10 @@
                     <x-ui.data-table-td>
                         <p class="text-sm text-ink">{{ $applicant->study['programme'] ?? __('Programme not set') }}</p>
                         <p class="mt-1 text-xs text-muted">{{ $applicant->study['semester'] ?? __('Semester not set') }}</p>
+                    </x-ui.data-table-td>
+                    <x-ui.data-table-td>
+                        <p class="font-mono text-sm text-ink">{{ number_format((float) $applicant->ranking_score, 0) }}</p>
+                        <p class="mt-1 text-xs text-muted">{{ $applicant->ranking_reason }}</p>
                     </x-ui.data-table-td>
                     <x-ui.data-table-td>
                         <span class="whitespace-nowrap font-mono text-xs text-ink">{{ $applicant->study['hours'] ?? '—' }}</span>
@@ -161,6 +172,42 @@
             @endforeach
         </x-slot:body>
     </x-ui.data-table>
+    </section>
+
+    <section class="space-y-3">
+        <div>
+            <h2 class="text-sm font-semibold text-ink">{{ __('No longer eligible') }}</h2>
+            <p class="mt-1 text-sm text-muted">{{ __('These applicants no longer pass a hard constraint. They are shown with the reason and are never ranked above eligible applicants.') }}</p>
+        </div>
+
+        @forelse ($ineligibleApplicants as $applicant)
+            <article
+                class="rounded-2xl border border-hairline bg-paper p-5 shadow-soft"
+                data-test="ineligible-applicant-{{ $applicant->id }}"
+                wire:key="ineligible-applicant-{{ $applicant->id }}"
+            >
+                <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                    <div class="min-w-0 space-y-1">
+                        @if ($applicant->studentProfile)
+                            <x-ui.entity-link :href="route('employer.candidates.show', $applicant->studentProfile)" class="font-medium">{{ $applicant->studentProfile->user?->name ?? '—' }}</x-ui.entity-link>
+                        @else
+                            <p class="font-medium text-ink">—</p>
+                        @endif
+                        <p>
+                            <x-ui.badge :tone="$applicant->documents_verified ? 'ink' : 'subtle'">{{ $applicant->documents_label }}</x-ui.badge>
+                            <x-ui.badge tone="subtle">{{ $applicant->status->label() }}</x-ui.badge>
+                        </p>
+                        <p class="text-sm text-muted">{{ $applicant->ranking_reason }}</p>
+                    </div>
+                    <x-ui.data-table-action
+                        type="button"
+                        wire:click="openSummary({{ $applicant->id }})"
+                    >{{ __('Review') }}</x-ui.data-table-action>
+                </div>
+            </article>
+        @empty
+            <p class="text-sm text-muted">{{ __('Every applicant in this list currently passes the hard constraints.') }}</p>
+        @endforelse
     </section>
 
     <x-portal.drawer wire:model="drawerOpen" title="{{ __('Review applicant') }}">
