@@ -62,6 +62,7 @@ use App\Livewire\Student\Offers as StudentOffers;
 use App\Livewire\Student\Office as StudentOffice;
 use App\Livewire\Student\Onboarding as StudentOnboarding;
 use App\Livewire\Student\Overview as StudentOverview;
+use App\Livewire\Student\Recommendations as StudentRecommendations;
 use App\Livewire\Student\Schedule as StudentSchedule;
 use Illuminate\Support\Facades\Route;
 
@@ -83,6 +84,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->group(function () {
             Route::livewire('/', StudentOverview::class)->name('overview');
             Route::livewire('/jobs', StudentJobs::class)->name('jobs');
+            Route::livewire('/recommendations', StudentRecommendations::class)->name('recommendations');
             Route::livewire('/jobs/{hash}', StudentJobShow::class)->name('jobs.show');
             Route::livewire('/applications', StudentApplications::class)->name('applications');
             Route::livewire('/offers', StudentOffers::class)->name('offers');
