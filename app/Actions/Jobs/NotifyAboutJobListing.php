@@ -56,7 +56,7 @@ class NotifyAboutJobListing
         $students = JobApplication::query()
             ->with('studentProfile.user')
             ->where('job_listing_id', $listing->id)
-            ->where('status', '!=', ApplicationStatus::Withdrawn)
+            ->whereNotIn('status', [ApplicationStatus::Withdrawn, ApplicationStatus::Left])
             ->get()
             ->map(fn (JobApplication $application) => $application->studentProfile?->user)
             ->filter();

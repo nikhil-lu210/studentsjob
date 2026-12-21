@@ -49,6 +49,21 @@
                         @if ($application->status->allowsWithdraw())
                             <button type="button" wire:click="withdraw({{ $application->id }})" class="text-xs font-mono underline underline-offset-4">{{ __('Withdraw') }}</button>
                         @endif
+                        @if ($application->status === \App\Enums\ApplicationStatus::Accepted)
+                            @if ($leavingId === $application->id)
+                                <div class="w-full max-w-xs space-y-2 text-left">
+                                    <x-form.label>{{ __('Why are you leaving?') }}</x-form.label>
+                                    <x-form.textarea wire:model="leaveReason" rows="2" />
+                                    <x-form.error name="leaveReason" />
+                                    <div class="flex flex-wrap gap-2">
+                                        <x-form.button type="button" variant="danger" wire:click="leave({{ $application->id }})">{{ __('Leave this job') }}</x-form.button>
+                                        <x-form.button type="button" variant="secondary" wire:click="cancelLeaving">{{ __('Cancel') }}</x-form.button>
+                                    </div>
+                                </div>
+                            @else
+                                <x-form.button type="button" variant="danger" wire:click="startLeaving({{ $application->id }})">{{ __('Leave this job') }}</x-form.button>
+                            @endif
+                        @endif
                     </div>
                 </div>
 

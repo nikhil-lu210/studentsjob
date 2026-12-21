@@ -2,8 +2,10 @@
 
 namespace Tests\Feature\Student;
 
+use App\Enums\ApplicationStatus;
 use App\Enums\Role;
 use App\Livewire\Student\JobShow;
+use App\Models\JobApplication;
 use App\Models\JobListing;
 use App\Models\StudentProfile;
 use App\Models\User;
@@ -202,7 +204,41 @@ class JobShowTest extends TestCase
         $this->actingAs($user)
             ->get(route('student.jobs.show', ['hash' => $hash]))
             ->assertOk()
-            ->assertSee('data-test="apply-job"', false);
+            ->assertSee('data-test="apply-job"', false)
+            ->assertSee('Not applied', false);
+    }
+
+    public function test_job_page_shows_applied_status_and_the_matching_action(): void
+    {
+        $user = $this->studentWithProfile(fn ($factory) => $factory->documentsApproved()->create());
+        $listing = JobListing::factory()->published()->create(['title' => 'Applied harbour role']);
+        JobApplication::factory()->create([
+            'student_profile_id' => $user->studentProfile->id,
+            'job_listing_id' => $listing->id,
+            'status' => ApplicationStatus::Submitted,
+        ]);
+        $hash = app(JobIdEncoder::class)->encode($listing->id);
+
+        $this->actingAs($user)
+            ->get(route('student.jobs.show', ['hash' => $hash]))
+            ->assertOk()
+            ->assertSee('Already applied · Submitted', false)
+            ->assertSee('Withdraw application', false)
+            ->assertSee('My applications', false)
+            ->assertDontSee('data-test="apply-job"', false);
+
+        $hired = JobListing::factory()->published()->create(['title' => 'Hired harbour role']);
+        JobApplication::factory()->accepted(10)->create([
+            'student_profile_id' => $user->studentProfile->id,
+            'job_listing_id' => $hired->id,
+        ]);
+        $hiredHash = app(JobIdEncoder::class)->encode($hired->id);
+
+        $this->actingAs($user)
+            ->get(route('student.jobs.show', ['hash' => $hiredHash]))
+            ->assertOk()
+            ->assertSee('Already applied · Accepted', false)
+            ->assertSee('Leave this job', false);
     }
 
     public function test_eligible_with_pending_docs_sees_documents_message(): void

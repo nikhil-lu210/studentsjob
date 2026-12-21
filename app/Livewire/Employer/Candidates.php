@@ -304,6 +304,7 @@ class Candidates extends Component
                 ['key' => 'rejected', 'label' => __('Rejected'), 'value' => $count(ApplicationStatus::Rejected)],
                 ['key' => 'declined', 'label' => __('Declined'), 'value' => $count(ApplicationStatus::Declined)],
                 ['key' => 'withdrawn', 'label' => __('Withdrawn'), 'value' => $count(ApplicationStatus::Withdrawn)],
+                ['key' => 'left', 'label' => __('Left'), 'value' => $count(ApplicationStatus::Left)],
             ],
             'working' => $active
                 ->filter(fn (JobApplication $application): bool => $application->offer_starts_on === null || $application->offer_starts_on->toDateString() <= $today)
@@ -371,6 +372,7 @@ class Candidates extends Component
             'rejected' => [ApplicationStatus::Rejected],
             'declined' => [ApplicationStatus::Declined],
             'withdrawn' => [ApplicationStatus::Withdrawn],
+            'left' => [ApplicationStatus::Left],
         ];
     }
 
@@ -384,6 +386,7 @@ class Candidates extends Component
             'rejected' => __('Rejected'),
             'declined' => __('Declined'),
             'withdrawn' => __('Withdrawn'),
+            'left' => __('Left'),
             default => __('Applied'),
         };
     }

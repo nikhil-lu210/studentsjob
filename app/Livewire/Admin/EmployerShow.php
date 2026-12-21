@@ -441,6 +441,7 @@ class EmployerShow extends Component
             ['label' => __('Rejected'), 'value' => (int) ($counts[ApplicationStatus::Rejected->value] ?? 0), 'color' => '#dc2626'],
             ['label' => __('Declined'), 'value' => (int) ($counts[ApplicationStatus::Declined->value] ?? 0), 'color' => '#64748b'],
             ['label' => __('Withdrawn'), 'value' => (int) ($counts[ApplicationStatus::Withdrawn->value] ?? 0), 'color' => '#78716c'],
+            ['label' => __('Left'), 'value' => (int) ($counts[ApplicationStatus::Left->value] ?? 0), 'color' => '#57534e'],
         ];
     }
 

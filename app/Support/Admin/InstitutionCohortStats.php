@@ -202,6 +202,7 @@ class InstitutionCohortStats
             ApplicationStatus::Rejected->value => ['label' => 'Rejected', 'color' => '#dc2626'],
             ApplicationStatus::Declined->value => ['label' => 'Declined', 'color' => '#64748b'],
             ApplicationStatus::Withdrawn->value => ['label' => 'Withdrawn', 'color' => '#78716c'],
+            ApplicationStatus::Left->value => ['label' => 'Left', 'color' => '#57534e'],
         ];
     }
 

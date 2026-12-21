@@ -165,9 +165,9 @@ The sidebar shows the campus, student id, programme, and whether documents are a
 
 **My profile.** Personal and academic details after onboarding.
 
-**Verified Jobs.** Vacancies the student is allowed to see. Filters for full-time, part-time, internship, visa sponsorship, sector, weekly hours, and text search. A locked role explains why it cannot be applied to. The job page shows the schedule, pay, and description. Apply sends a note. Report sends the vacancy to the Career Office.
+**Verified Jobs.** Vacancies the student is allowed to see. Each card says **Already applied** with the application status, or **Not applied**. Filters for full-time, part-time, internship, visa sponsorship, sector, weekly hours, and text search. A locked role explains why it cannot be applied to. The job page shows the same **Already applied** or **Not applied** badge, the schedule, pay, and description. Apply sends a note. From that page the student can withdraw, accept or decline an offer, or leave an accepted job. Report sends the vacancy to the Career Office.
 
-**Applications.** Every application, filterable by status. Withdraw while the status is submitted, viewed, or shortlisted. Accept or decline an offer. **Open offers** is the same pipeline limited to offers that still need an answer.
+**Applications.** Every application, filterable by status. Withdraw while the status is submitted, viewed, or shortlisted. Accept or decline an offer. After accepting, **Leave this job** ends the placement and frees those weekly hours. **Open offers** is the same pipeline limited to offers that still need an answer.
 
 **Legal & CV Passport.** A work-eligibility summary for this student: name, email, student id, campus, programme, and weekly cap. Upload a CV, certificate, and transcript (PDF, JPG, or PNG, up to 5 MB).
 
@@ -292,12 +292,17 @@ stateDiagram-v2
   shortlisted --> rejected
   offered --> rejected
   accepted --> rejected: hire ended
+  accepted --> left: student leaves
   submitted --> withdrawn
   viewed --> withdrawn
   shortlisted --> withdrawn
 ```
 
 `viewed` is recorded when the employer opens the application. It does not send a notice. Every other transition notifies the other party. An accepted internship also asks the student's Career Office to confirm the match.
+
+A hired student leaves from **Applications → My applications → Leave this job**, with a short reason. The status becomes `left`, those hours stop counting toward the weekly cap, the employer and the Career Office are told, and the place opens again while the vacancy stays published. The student cannot apply again to that same vacancy. The employer still ends a hire with **Reject hire**.
+
+The Career Office and Super Admin student profile shows **Currently working**: each accepted job and employer, linked to that role's job page and employer page.
 
 A vacancy is open to students only when it is `published`, the business-day deadline has not passed, and accepted hires are fewer than `positions_to_fill`.
 
@@ -339,6 +344,7 @@ The bell shows the latest notices. **New** marks anything with `read_at` still e
 | Shortlisted, offered, rejected, or hire ended | Student |
 | Offer accepted | Employer, and the Career Office if the offer is an internship awaiting confirmation |
 | Offer declined or application withdrawn | Employer |
+| Student leaves a job | Student, employer, and the student's Career Office |
 | Internship confirmed or refused | Student and employer |
 | Documents approved or rejected, including a status change on the student edit form | Student |
 | Employer approved, rejected, or suspended | Employer |

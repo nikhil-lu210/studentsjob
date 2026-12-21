@@ -2,9 +2,11 @@
 
 namespace Tests\Feature\Student;
 
+use App\Enums\ApplicationStatus;
 use App\Enums\EmploymentType;
 use App\Enums\Role;
 use App\Livewire\Student\Jobs;
+use App\Models\JobApplication;
 use App\Models\JobListing;
 use App\Models\Sector;
 use App\Models\StudentProfile;
@@ -71,6 +73,29 @@ class JobListingsBrowseTest extends TestCase
             ->assertSee('Visible harbour role', false)
             ->assertDontSee('Hidden draft role', false)
             ->assertSee(route('student.jobs.show', ['hash' => $hash], absolute: false), false);
+    }
+
+    public function test_jobs_list_marks_roles_the_student_already_applied_to(): void
+    {
+        $user = $this->studentWithProfile(fn ($factory) => $factory->documentsApproved()->create());
+        $applied = JobListing::factory()->published()->create(['title' => 'Applied harbour role']);
+        JobListing::factory()->published()->create(['title' => 'Open harbour role']);
+        JobApplication::factory()->create([
+            'student_profile_id' => $user->studentProfile->id,
+            'job_listing_id' => $applied->id,
+            'status' => ApplicationStatus::Shortlisted,
+        ]);
+
+        $html = $this->actingAs($user)
+            ->get(route('student.jobs'))
+            ->assertOk()
+            ->assertSee('Already applied · Shortlisted', false)
+            ->assertSee('Not applied', false)
+            ->assertSee('VIEW APPLICATION', false)
+            ->getContent();
+
+        $this->assertStringContainsString('Visa sponsorship only', $html);
+        $this->assertStringNotContainsString('rounded-lg border border-hairline px-3.5 py-2.5 text-sm text-ink', $html);
     }
 
     public function test_locked_list_card_has_no_link(): void

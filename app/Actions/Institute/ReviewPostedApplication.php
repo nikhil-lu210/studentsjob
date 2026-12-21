@@ -124,6 +124,7 @@ class ReviewPostedApplication
         if (in_array($application->status, [
             ApplicationStatus::Rejected,
             ApplicationStatus::Withdrawn,
+            ApplicationStatus::Left,
             ApplicationStatus::Declined,
             ApplicationStatus::Accepted,
             ApplicationStatus::Offered,

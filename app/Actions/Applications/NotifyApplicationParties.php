@@ -124,6 +124,51 @@ class NotifyApplicationParties
         );
     }
 
+    public function left(JobApplication $application): void
+    {
+        $application->loadMissing(['studentProfile.user', 'studentProfile.institution', 'jobListing.employer.user']);
+        $student = $this->studentName($application);
+        $job = $this->jobTitle($application);
+        $company = $this->company($application);
+        $reason = is_string($application->rejection_reason) ? $application->rejection_reason : '';
+
+        $this->tellStudent(
+            $application,
+            __('You left a job'),
+            __('You left :job at :company. Those hours no longer count toward your weekly cap.', [
+                'job' => $job,
+                'company' => $company,
+            ]),
+        );
+
+        $this->tellEmployer(
+            $application,
+            __('Student left the job'),
+            __(':student left :job. :reason', [
+                'student' => $student,
+                'job' => $job,
+                'reason' => $reason,
+            ]),
+        );
+
+        $institutionId = $application->studentProfile?->institution_id;
+        $officers = $institutionId === null || ! \Spatie\Permission\Models\Role::query()->where('name', Role::Institute->value)->exists()
+            ? collect()
+            : User::query()->role(Role::Institute->value)->where('institution_id', $institutionId)->get();
+
+        $this->notifier->send($officers, new PortalNotice(
+            __('Student left a job'),
+            __(':student left :job at :company. :reason', [
+                'student' => $student,
+                'job' => $job,
+                'company' => $company,
+                'reason' => $reason,
+            ]),
+            route('institute.applications', absolute: false),
+            __('Open applications'),
+        ));
+    }
+
     public function withdrawn(JobApplication $application): void
     {
         $this->tellEmployer(

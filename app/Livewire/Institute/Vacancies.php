@@ -217,6 +217,7 @@ class Vacancies extends Component
             ['key' => 'rejected', 'label' => __('Rejected'), 'value' => $count(ApplicationStatus::Rejected)],
             ['key' => 'declined', 'label' => __('Declined'), 'value' => $count(ApplicationStatus::Declined)],
             ['key' => 'withdrawn', 'label' => __('Withdrawn'), 'value' => $count(ApplicationStatus::Withdrawn)],
+            ['key' => 'left', 'label' => __('Left'), 'value' => $count(ApplicationStatus::Left)],
         ];
 
         $today = BusinessClock::todayDateString();
@@ -415,6 +416,7 @@ class Vacancies extends Component
             'rejected' => [ApplicationStatus::Rejected],
             'declined' => [ApplicationStatus::Declined],
             'withdrawn' => [ApplicationStatus::Withdrawn],
+            'left' => [ApplicationStatus::Left],
         ];
     }
 
@@ -429,6 +431,7 @@ class Vacancies extends Component
             'rejected' => __('Rejected'),
             'declined' => __('Declined'),
             'withdrawn' => __('Withdrawn'),
+            'left' => __('Left'),
             default => __('Applications'),
         };
     }

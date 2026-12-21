@@ -99,6 +99,50 @@
             </p>
             <p class="mt-1 text-sm text-ink">{{ $programme !== '' ? $programme : __('Programme not set') }}</p>
             <p class="mt-1 text-sm text-muted">{{ $semesterLabel }}</p>
+            @php
+                $currentJobs = $applications->filter(fn ($application) => $application->status === \App\Enums\ApplicationStatus::Accepted);
+            @endphp
+            <div class="mt-3 rounded-2xl border border-hairline bg-paper px-4 py-3">
+                <p class="font-mono text-[10px] uppercase tracking-wider text-muted">{{ __('Currently working') }}</p>
+                @if ($currentJobs->isEmpty())
+                    <p class="mt-1 text-sm text-muted">{{ __('Not working in a current role.') }}</p>
+                @else
+                    <ul class="mt-2 space-y-2">
+                        @foreach ($currentJobs as $current)
+                            @php
+                                $currentListing = $current->jobListing;
+                                $currentHash = $currentListing ? app(\App\Support\Jobs\JobIdEncoder::class)->encode($currentListing->id) : null;
+                                $currentJobUrl = $currentHash === null ? null : ($portal === 'admin' ? route('admin.jobs.show', $currentHash) : route('institute.vacancies.show', $currentHash));
+                                $currentEmployer = $currentListing?->employer;
+                                $currentEmployerName = $currentListing?->company_name ?: $currentEmployer?->company_name;
+                                $currentEmployerUrl = $currentEmployer
+                                    ? ($portal === 'admin' ? route('admin.employers.show', $currentEmployer) : route('institute.employers.show', $currentEmployer))
+                                    : null;
+                            @endphp
+                            <li class="text-sm text-ink">
+                                @if ($currentJobUrl)
+                                    <x-ui.entity-link :href="$currentJobUrl" class="font-medium">{{ $currentListing->title }}</x-ui.entity-link>
+                                @else
+                                    <span class="font-medium">{{ $currentListing?->title ?: __('Job') }}</span>
+                                @endif
+                                <span class="text-muted"> · </span>
+                                @if ($currentEmployerUrl)
+                                    <x-ui.entity-link :href="$currentEmployerUrl">{{ $currentEmployerName }}</x-ui.entity-link>
+                                @else
+                                    <span>{{ $currentEmployerName ?: '—' }}</span>
+                                @endif
+                                <span class="text-muted"> · {{ __(':hours hrs/wk', ['hours' => $current->hoursTowardCap()]) }}</span>
+                                @if ($current->offer_starts_on)
+                                    <span class="text-muted"> · {{ __('Started :date', ['date' => $current->offer_starts_on->format('d M Y')]) }}</span>
+                                @endif
+                                @if ($current->internship_awaiting_confirmation)
+                                    <span class="text-muted"> · {{ __('Awaiting Career Office confirmation') }}</span>
+                                @endif
+                            </li>
+                        @endforeach
+                    </ul>
+                @endif
+            </div>
         </div>
         <div class="flex flex-wrap items-center gap-2">
             {{ $actions }}

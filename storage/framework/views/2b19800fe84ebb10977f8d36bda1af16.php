@@ -1,6 +1,12 @@
 <?php # [BlazeVersion]:{v3} ?>
-<div class="relative" @click.outside="$wire.open = false">
-    <button type="button" class="relative p-2.5 rounded-lg border border-hairline bg-paper shadow-soft" wire:click="$toggle('open')" aria-label="<?php echo e(__('Notifications')); ?>">
+<div class="relative" x-data="{ open: false }" @click.outside="open = false" @keydown.escape.window="open = false">
+    <button
+        type="button"
+        class="relative p-2.5 rounded-lg border border-hairline bg-paper shadow-soft"
+        @click="open = !open"
+        :aria-expanded="open.toString()"
+        aria-label="<?php echo e(__('Notifications')); ?>"
+    >
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 10-12 0v3.2c0 .5-.2 1-.6 1.4L4 17h5m6 0a3 3 0 11-6 0" />
         </svg>
@@ -8,8 +14,7 @@
             <span class="absolute top-1.5 right-1.5 min-w-4 rounded-full bg-ink px-1 text-center font-mono text-[9px] leading-4 text-paper"><?php echo e($unread); ?></span>
         <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
     </button>
-    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($open): ?>
-        <div class="absolute right-0 z-40 mt-2 w-80 overflow-hidden rounded-xl border border-hairline bg-paper shadow-dropdown">
+        <div x-show="open" x-cloak class="absolute right-0 z-40 mt-2 w-80 overflow-hidden rounded-xl border border-hairline bg-paper shadow-dropdown">
             <div class="flex items-center justify-between gap-3 border-b border-hairline px-4 py-3">
                 <span class="text-sm font-semibold text-ink"><?php echo e(__('Notifications')); ?></span>
                 <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($unread > 0): ?>
@@ -38,6 +43,5 @@
                 <a href="<?php echo e(route('notifications')); ?>" wire:navigate class="font-mono text-[11px] text-ink underline decoration-hairline underline-offset-2"><?php echo e(__('See all')); ?></a>
             </div>
         </div>
-    <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
 </div>
 <?php /**PATH C:\laragon\www\studentsjob\resources\views/livewire/portal/notification-menu.blade.php ENDPATH**/ ?>

@@ -4,6 +4,7 @@ namespace App\Livewire\Student;
 
 use App\Enums\EmploymentType;
 use App\Livewire\Concerns\InteractsWithPortal;
+use App\Models\JobApplication;
 use App\Models\JobListing;
 use App\Models\Sector;
 use App\Support\Jobs\JobIdEncoder;
@@ -107,6 +108,15 @@ class Jobs extends Component
             return $job;
         });
 
+        $profileId = Auth::user()?->studentProfile?->id;
+        $applications = $profileId === null
+            ? collect()
+            : JobApplication::query()
+                ->where('student_profile_id', $profileId)
+                ->whereIn('job_listing_id', $jobs->getCollection()->pluck('id'))
+                ->get()
+                ->keyBy('job_listing_id');
+
         return $this->portalView(
             'livewire.student.jobs',
             'jobs',
@@ -114,6 +124,7 @@ class Jobs extends Component
             'Jobs Workspace',
             [
                 'jobs' => $jobs,
+                'applications' => $applications,
                 'sectors' => $sectors,
                 'filtersActive' => $this->filtersActive(),
                 'studentProfile' => Auth::user()?->studentProfile,

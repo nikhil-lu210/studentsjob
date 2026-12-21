@@ -36,6 +36,7 @@ class ApplicationBreakdown
                 ['key' => 'rejected', 'label' => __('Rejected'), 'value' => $count(ApplicationStatus::Rejected)],
                 ['key' => 'declined', 'label' => __('Declined'), 'value' => $count(ApplicationStatus::Declined)],
                 ['key' => 'withdrawn', 'label' => __('Withdrawn'), 'value' => $count(ApplicationStatus::Withdrawn)],
+                ['key' => 'left', 'label' => __('Left'), 'value' => $count(ApplicationStatus::Left)],
             ],
             'current' => $this->placements(clone $applications, false, $nameIsStudent, $includeInstitute, $includeJob),
             'upcoming' => $this->placements(clone $applications, true, $nameIsStudent, $includeInstitute, $includeJob),
@@ -87,6 +88,7 @@ class ApplicationBreakdown
                 'rejected' => __('Rejected'),
                 'declined' => __('Declined'),
                 'withdrawn' => __('Withdrawn'),
+                'left' => __('Left'),
                 default => __('Applications'),
             },
             'rows' => $rows,
@@ -107,6 +109,7 @@ class ApplicationBreakdown
             'rejected' => [ApplicationStatus::Rejected],
             'declined' => [ApplicationStatus::Declined],
             'withdrawn' => [ApplicationStatus::Withdrawn],
+            'left' => [ApplicationStatus::Left],
         ];
     }
 

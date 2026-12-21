@@ -153,6 +153,7 @@ class Institutes extends Component
             'rejected' => [ApplicationStatus::Rejected],
             'declined' => [ApplicationStatus::Declined],
             'withdrawn' => [ApplicationStatus::Withdrawn],
+            'left' => [ApplicationStatus::Left],
         ];
     }
 
@@ -224,6 +225,7 @@ class Institutes extends Component
                 ['key' => 'rejected', 'label' => __('Rejected'), 'value' => $count(ApplicationStatus::Rejected)],
                 ['key' => 'declined', 'label' => __('Declined'), 'value' => $count(ApplicationStatus::Declined)],
                 ['key' => 'withdrawn', 'label' => __('Withdrawn'), 'value' => $count(ApplicationStatus::Withdrawn)],
+                ['key' => 'left', 'label' => __('Left'), 'value' => $count(ApplicationStatus::Left)],
             ],
             'current' => $placements->where('upcoming', false)->map(fn (array $row) => array_diff_key($row, ['upcoming' => true]))->values()->all(),
             'upcoming' => $placements->where('upcoming', true)->map(fn (array $row) => array_diff_key($row, ['upcoming' => true]))->values()->all(),
@@ -275,6 +277,7 @@ class Institutes extends Component
             'rejected' => __('Rejected'),
             'declined' => __('Declined'),
             'withdrawn' => __('Withdrawn'),
+            'left' => __('Left'),
             default => __('Applied'),
         };
 
