@@ -9,7 +9,6 @@ use App\Actions\Employer\NotifyInstitutionStudentsOfPartner;
 use App\Actions\Employer\RejectEmployer;
 use App\Actions\Employer\SuspendEmployer;
 use App\Enums\ApplicationStatus;
-use App\Enums\EmployerApprovalStatus;
 use App\Enums\EmployerInstitutionStatus;
 use App\Enums\Role;
 use App\Livewire\Concerns\InteractsWithPortal;

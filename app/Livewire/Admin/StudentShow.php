@@ -495,6 +495,7 @@ class StudentShow extends Component
             'educations',
             'experiences',
             'skills.skill',
+            'availabilityPeriods',
             'documentsReviewedBy',
         ]);
 

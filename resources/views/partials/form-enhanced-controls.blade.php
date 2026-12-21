@@ -519,8 +519,7 @@
                                 return;
                             }
 
-                            window.Livewire.hook('morph.updated', function (_ref) {
-                                var el = _ref.el;
+                            function refreshEnhancedControls(el) {
                                 if (el && el.matches && el.matches('.js-enhanced-select')) {
                                     destroyEnhancedSelect(el);
                                     initEnhancedSelect(el);
@@ -535,6 +534,31 @@
                                 if (el && el.querySelectorAll) {
                                     reinitEnhancedIn(el);
                                 }
+                            }
+
+                            window.Livewire.hook('morph.updated', function (_ref) {
+                                refreshEnhancedControls(_ref.el);
+                            });
+
+                            window.Livewire.hook('morph.added', function (_ref) {
+                                refreshEnhancedControls(_ref.el);
+                            });
+
+                            window.Livewire.hook('morph.removed', function (_ref) {
+                                var el = _ref.el;
+                                if (!el || !el.querySelectorAll) {
+                                    return;
+                                }
+
+                                if (el.matches && el.matches('.js-enhanced-select')) {
+                                    destroyEnhancedSelect(el);
+                                }
+                                if (el.matches && el.matches('.js-enhanced-picker')) {
+                                    destroyEnhancedPicker(el);
+                                }
+
+                                el.querySelectorAll('.js-enhanced-select').forEach(destroyEnhancedSelect);
+                                el.querySelectorAll('.js-enhanced-picker').forEach(destroyEnhancedPicker);
                             });
                         }
 

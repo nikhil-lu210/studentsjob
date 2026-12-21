@@ -11,10 +11,12 @@ use App\Enums\PayPeriod;
 use App\Enums\Role;
 use App\Livewire\Employer\JobForm;
 use App\Models\Employer;
+use App\Models\Institution;
 use App\Models\JobListing;
 use App\Models\Sector;
 use App\Models\User;
 use App\Support\Jobs\JobIdEncoder;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
@@ -87,7 +89,7 @@ class EmployerJobListingTest extends TestCase
     public function test_career_office_cannot_unpublish_employer_owned_listing(): void
     {
         RoleModel::findOrCreate(Role::Institute->value);
-        $officer = User::factory()->create(['institution_id' => \App\Models\Institution::factory()->create()->id]);
+        $officer = User::factory()->create(['institution_id' => Institution::factory()->create()->id]);
         $officer->assignRole(Role::Institute->value);
 
         $employer = Employer::factory()->approved()->create();
@@ -97,7 +99,7 @@ class EmployerJobListingTest extends TestCase
             'posted_by_institution_id' => null,
         ]);
 
-        $this->expectException(\Illuminate\Auth\Access\AuthorizationException::class);
+        $this->expectException(AuthorizationException::class);
 
         app(UnpublishJobListing::class)->handle($listing, $officer);
     }

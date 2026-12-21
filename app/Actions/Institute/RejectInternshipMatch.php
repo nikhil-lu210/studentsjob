@@ -2,6 +2,7 @@
 
 namespace App\Actions\Institute;
 
+use App\Actions\Applications\NotifyApplicationParties;
 use App\Enums\ApplicationStatus;
 use App\Enums\Role;
 use App\Models\JobApplication;
@@ -57,7 +58,7 @@ class RejectInternshipMatch
             return $application->refresh();
         });
 
-        app(\App\Actions\Applications\NotifyApplicationParties::class)->internshipRejected($saved);
+        app(NotifyApplicationParties::class)->internshipRejected($saved);
 
         return $saved;
     }

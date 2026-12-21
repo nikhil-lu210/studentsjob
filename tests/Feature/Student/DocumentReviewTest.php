@@ -4,6 +4,7 @@ namespace Tests\Feature\Student;
 
 use App\Enums\DocumentsStatus;
 use App\Enums\Role;
+use App\Models\Institution;
 use App\Models\StudentProfile;
 use App\Models\User;
 use App\Services\Student\StudentDocumentReviewer;
@@ -106,9 +107,10 @@ class DocumentReviewTest extends TestCase
 
     public function test_staff_can_download_student_documents_and_access_is_logged(): void
     {
-        [, $profile] = $this->studentWithDocument('staff-view.pdf', 'gamma');
+        $institution = Institution::factory()->create();
+        [, $profile] = $this->studentWithDocument('staff-view.pdf', 'gamma', $institution);
 
-        $staff = User::factory()->create();
+        $staff = User::factory()->create(['institution_id' => $institution->id]);
         $staff->assignRole(Role::Institute->value);
 
         $this->actingAs($staff)
@@ -181,15 +183,18 @@ class DocumentReviewTest extends TestCase
     /**
      * @return array{0: User, 1: StudentProfile}
      */
-    private function studentWithDocument(string $filename, string $passportSuffix): array
+    private function studentWithDocument(string $filename, string $passportSuffix, ?Institution $institution = null): array
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create([
+            'institution_id' => $institution?->id,
+        ]);
         $user->assignRole(Role::Student->value);
 
         $path = 'student-documents/'.$user->id.'/'.$filename;
         Storage::disk('private')->put($path, 'pdf-contents-'.$passportSuffix);
 
         $profile = StudentProfile::factory()->completed()->for($user)->create([
+            'institution_id' => $institution?->id,
             'passport_document_path' => $path,
             'passport_no' => 'TEST-'.$passportSuffix,
         ]);

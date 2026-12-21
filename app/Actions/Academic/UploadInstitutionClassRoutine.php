@@ -471,7 +471,7 @@ class UploadInstitutionClassRoutine
     }
 
     /**
-     * @param  \Illuminate\Support\Collection<int, InstitutionRoutineSlot>|iterable<InstitutionRoutineSlot>  $slots
+     * @param  Collection<int, InstitutionRoutineSlot>|iterable<InstitutionRoutineSlot>  $slots
      */
     protected function listingClashesWithSlots(JobListing $listing, iterable $slots): bool
     {

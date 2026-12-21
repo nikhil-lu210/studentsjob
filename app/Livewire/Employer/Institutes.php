@@ -158,7 +158,7 @@ class Institutes extends Component
     }
 
     /**
-     * @return Builder<\App\Models\JobApplication>
+     * @return Builder<JobApplication>
      */
     protected function campusApplications(int $employerId, int $institutionId)
     {

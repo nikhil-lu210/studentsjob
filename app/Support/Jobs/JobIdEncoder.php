@@ -3,6 +3,7 @@
 namespace App\Support\Jobs;
 
 use App\Models\JobListing;
+use App\Support\BusinessClock;
 use Illuminate\Support\Facades\Auth;
 use Vinkla\Hashids\Facades\Hashids;
 
@@ -67,7 +68,7 @@ class JobIdEncoder
             return null;
         }
 
-        $today = \App\Support\BusinessClock::todayDateString();
+        $today = BusinessClock::todayDateString();
 
         $listing = JobListing::query()
             ->published()

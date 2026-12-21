@@ -14,7 +14,6 @@ class IntakeSemesterPlanner
     /**
      * @param  Collection<int, IntakeSemester>|iterable<IntakeSemester>  $semesters
      * @param  array{starts_on: string, ends_on: string}|null  $candidate
-     * @param  int|null  $ignoreId
      */
     public function assertNoOverlap(iterable $semesters, ?array $candidate = null, ?int $ignoreId = null): void
     {

@@ -11,9 +11,11 @@ use App\Enums\Role;
 use App\Models\Employer;
 use App\Models\EmployerInstitution;
 use App\Models\Institution;
+use App\Models\JobListing;
 use App\Models\Sector;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Gate;
 use Spatie\Permission\Models\Role as RoleModel;
 use Tests\TestCase;
 
@@ -94,10 +96,10 @@ class InstituteJobPostingTest extends TestCase
         $this->assertNull($listing->employer_id);
         $this->assertSame('Harbour Café', $listing->company_name);
         $this->assertSame($institution->id, $listing->posted_by_institution_id);
-        $this->assertTrue(\Illuminate\Support\Facades\Gate::forUser($officer)->allows('update', $listing));
-        $this->assertTrue(\Illuminate\Support\Facades\Gate::forUser($officer)->allows('seeUnregisteredCompany', $listing));
-        $this->assertFalse(\Illuminate\Support\Facades\Gate::forUser($colleague)->allows('update', $listing));
-        $this->assertFalse(\Illuminate\Support\Facades\Gate::forUser($colleague)->allows('seeUnregisteredCompany', $listing));
+        $this->assertTrue(Gate::forUser($officer)->allows('update', $listing));
+        $this->assertTrue(Gate::forUser($officer)->allows('seeUnregisteredCompany', $listing));
+        $this->assertFalse(Gate::forUser($colleague)->allows('update', $listing));
+        $this->assertFalse(Gate::forUser($colleague)->allows('seeUnregisteredCompany', $listing));
     }
 
     public function test_career_office_post_is_only_visible_to_that_institutions_students(): void
@@ -106,7 +108,7 @@ class InstituteJobPostingTest extends TestCase
         $other = Institution::factory()->create();
         $sector = Sector::factory()->create();
 
-        $own = \App\Models\JobListing::factory()->create([
+        $own = JobListing::factory()->create([
             'posted_by_institution_id' => $institution->id,
             'employer_id' => null,
             'company_name' => 'Harbour Café',
@@ -116,7 +118,7 @@ class InstituteJobPostingTest extends TestCase
             'lifecycle_status' => JobListingLifecycleStatus::Published,
             'ends_on' => now()->addMonth(),
         ]);
-        $elsewhere = \App\Models\JobListing::factory()->create([
+        $elsewhere = JobListing::factory()->create([
             'posted_by_institution_id' => $other->id,
             'is_published' => true,
             'published_at' => now()->subHour(),
@@ -124,7 +126,7 @@ class InstituteJobPostingTest extends TestCase
             'ends_on' => now()->addMonth(),
         ]);
 
-        $visible = \App\Models\JobListing::query()
+        $visible = JobListing::query()
             ->openToStudents()
             ->visibleToStudentInstitution($institution->id)
             ->pluck('id');

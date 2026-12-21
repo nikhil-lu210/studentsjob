@@ -334,6 +334,8 @@ Alumni, a finished programme, and the last teaching semester when it is thesis w
 
 Class routines belong to the institution, session, and programme. A student timetable is the student's own copy of the classes they attend. A routine upload that collides with an existing hire notifies both the student and the Career Office.
 
+Students record weekly work availability on **Work availability**. They can add, change, and remove periods. A period must end after it starts, and periods on the same day must not overlap. They may ask for suggested free periods from the published class routine, between 08:00 and 20:00, and those suggestions are saved only after the student confirms them. The student, that student's Career Office, and a Super Admin can see the periods. Employers cannot. Job eligibility still uses the class timetable and the existing compliance checks.
+
 ## 11. Notifications
 
 The bell shows the latest notices. **New** marks anything with `read_at` still empty. **See all** opens `/notifications`. **Mark all as read** is on both the menu and that page.

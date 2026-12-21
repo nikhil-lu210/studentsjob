@@ -3,11 +3,11 @@
 namespace App\Http\Middleware;
 
 use App\Enums\Role;
-use App\Support\Academic\SyncStudentLifecycle;
 use App\Livewire\Settings\DeleteUserForm;
 use App\Livewire\Settings\Profile as SettingsProfile;
 use App\Livewire\Settings\Security as SettingsSecurity;
 use App\Livewire\Student\Onboarding;
+use App\Support\Academic\SyncStudentLifecycle;
 use Closure;
 use Illuminate\Http\Request;
 use Livewire\Mechanisms\HandleComponents\Checksum;

@@ -287,6 +287,8 @@ class ComplianceCheckerTest extends TestCase
         array $listingOverrides = [],
         StudentStatus $status = StudentStatus::Eu,
     ): array {
+        Carbon::setTestNow(Carbon::parse('2026-12-09 12:00:00', BusinessClock::timezone()));
+
         $institution = Institution::factory()->create();
         $user = User::factory()->create();
         $user->assignRole(Role::Student->value);
@@ -306,8 +308,6 @@ class ComplianceCheckerTest extends TestCase
             'is_student_eligible' => true,
             'scheduled_hours_per_week' => 10,
         ], $listingOverrides));
-
-        Carbon::setTestNow(Carbon::parse('2026-12-09 12:00:00', BusinessClock::timezone()));
 
         return [$user->fresh(['studentProfile']), $listing];
     }

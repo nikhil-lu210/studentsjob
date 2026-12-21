@@ -11,11 +11,11 @@ use App\Models\DegreeType;
 use App\Models\Program;
 use App\Models\StudentProfile;
 use App\Models\User;
-use App\Support\Academic\SyncStudentLifecycle;
 use App\Services\Student\StudentAccountPurger;
 use App\Services\Student\StudentDocumentRequirements;
-use App\Services\Student\StudentDocumentStorage;
 use App\Services\Student\StudentDocumentReviewer;
+use App\Services\Student\StudentDocumentStorage;
+use App\Support\Academic\SyncStudentLifecycle;
 use App\Support\Auth\UniversityEmailGate;
 use App\Support\Student\StudentAcademicSnapshot;
 use Carbon\Carbon;
@@ -503,6 +503,7 @@ class StudentShow extends Component
                 'educations',
                 'experiences',
                 'skills.skill',
+                'availabilityPeriods',
                 'documentsReviewedBy',
             ])
             ->forInstitution($institutionId)

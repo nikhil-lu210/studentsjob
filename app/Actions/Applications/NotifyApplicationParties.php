@@ -2,10 +2,10 @@
 
 namespace App\Actions\Applications;
 
+use App\Actions\Institute\NotifyCareerOfficeOfApplication;
 use App\Enums\Role;
 use App\Models\JobApplication;
 use App\Models\User;
-use App\Actions\Institute\NotifyCareerOfficeOfApplication;
 use App\Notifications\PortalNotice;
 use App\Support\Notifications\PortalNotifier;
 
@@ -262,5 +262,4 @@ class NotifyApplicationParties
 
         return $application->studentProfile?->user?->name ?? __('A student');
     }
-
 }

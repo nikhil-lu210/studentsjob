@@ -5,7 +5,6 @@ namespace Tests\Feature\Academic;
 use App\Actions\Academic\UploadSemesterRoutine;
 use App\Enums\IntakeSemesterKind;
 use App\Enums\Role;
-use App\Models\Intake;
 use App\Models\IntakeSemester;
 use App\Models\ScheduleException;
 use App\Models\SemesterRoutine;

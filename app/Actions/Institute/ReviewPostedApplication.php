@@ -2,6 +2,7 @@
 
 namespace App\Actions\Institute;
 
+use App\Actions\Applications\NotifyApplicationParties;
 use App\Actions\Student\EvaluateListingCompliance;
 use App\Enums\ApplicationStatus;
 use App\Enums\ComplianceDecisionContext;
@@ -66,7 +67,7 @@ class ReviewPostedApplication
             ->log('application.shortlisted');
 
         $saved = $application->refresh();
-        app(\App\Actions\Applications\NotifyApplicationParties::class)->shortlisted($saved);
+        app(NotifyApplicationParties::class)->shortlisted($saved);
 
         return $saved;
     }
@@ -112,7 +113,7 @@ class ReviewPostedApplication
             return $application->refresh();
         });
 
-        app(\App\Actions\Applications\NotifyApplicationParties::class)->rejected($saved, $endedHire);
+        app(NotifyApplicationParties::class)->rejected($saved, $endedHire);
 
         return $saved;
     }
@@ -192,7 +193,7 @@ class ReviewPostedApplication
             return $application->refresh();
         });
 
-        app(\App\Actions\Applications\NotifyApplicationParties::class)->offered($saved);
+        app(NotifyApplicationParties::class)->offered($saved);
 
         return $saved;
     }

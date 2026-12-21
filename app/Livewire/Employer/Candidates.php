@@ -12,6 +12,8 @@ use App\Support\Academic\ResolveStudentSemester;
 use App\Support\BusinessClock;
 use App\Support\Jobs\JobIdEncoder;
 use App\Support\Student\StudentWorkAllowance;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 
@@ -182,7 +184,7 @@ class Candidates extends Component
     }
 
     /**
-     * @param  \Illuminate\Support\Collection<int, StudentProfile>  $profiles
+     * @param  Collection<int, StudentProfile>  $profiles
      */
     protected function annotate($profiles): void
     {
@@ -225,7 +227,7 @@ class Candidates extends Component
     }
 
     /**
-     * @param  \Illuminate\Database\Eloquent\Builder<JobApplication>  $application
+     * @param  Builder<JobApplication>  $application
      */
     protected function currentHire($application, ?int $employerId, string $today, bool $started): void
     {

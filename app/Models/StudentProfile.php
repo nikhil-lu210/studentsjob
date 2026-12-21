@@ -9,8 +9,8 @@ use App\Services\Identifiers\IdentifierHasher;
 use App\Services\Student\StudentDocumentRequirements;
 use Database\Factories\StudentProfileFactory;
 use Illuminate\Contracts\Encryption\DecryptException;
-use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -127,6 +127,11 @@ class StudentProfile extends Model
     public function timetables(): HasMany
     {
         return $this->hasMany(StudentTimetable::class);
+    }
+
+    public function availabilityPeriods(): HasMany
+    {
+        return $this->hasMany(StudentAvailabilityPeriod::class);
     }
 
     public function scheduleExceptions(): HasMany

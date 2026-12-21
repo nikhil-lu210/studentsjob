@@ -5,7 +5,6 @@ namespace App\Support\Admin;
 use App\Enums\ApplicationStatus;
 use App\Models\JobApplication;
 use App\Models\JobListing;
-use App\Models\StudentProfile;
 use App\Support\BusinessClock;
 use App\Support\Jobs\JobIdEncoder;
 use Illuminate\Database\Eloquent\Builder;

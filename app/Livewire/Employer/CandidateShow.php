@@ -12,6 +12,7 @@ use App\Support\Academic\ResolveStudentSemester;
 use App\Support\BusinessClock;
 use App\Support\Jobs\JobIdEncoder;
 use App\Support\Student\StudentWorkAllowance;
+use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 use Livewire\Component;
@@ -179,7 +180,7 @@ class CandidateShow extends Component
     /**
      * @return list<string>
      */
-    protected function classes(StudentProfile $profile, \Carbon\CarbonInterface $today): array
+    protected function classes(StudentProfile $profile, CarbonInterface $today): array
     {
         return app(FindValidProgramRoutine::class)
             ->slotsForProfile($profile, $today)

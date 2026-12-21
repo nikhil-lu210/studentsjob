@@ -5,6 +5,10 @@ namespace Tests\Feature\Student;
 use App\Enums\Role;
 use App\Enums\StudentStatus;
 use App\Livewire\Student\Onboarding;
+use App\Models\AcademicSession;
+use App\Models\DegreeType;
+use App\Models\Institution;
+use App\Models\Program;
 use App\Models\StudentProfile;
 use App\Models\User;
 use App\Services\Student\StudentDocumentRequirements;
@@ -36,17 +40,49 @@ class DocumentRequirementsByStatusTest extends TestCase
 
     protected function studentWithProfile(): User
     {
-        $user = User::factory()->create();
+        $institution = Institution::factory()->create(['is_active' => true]);
+        $user = User::factory()->create(['institution_id' => $institution->id]);
         $user->assignRole(Role::Student->value);
-        StudentProfile::factory()->incomplete()->for($user)->create();
+        StudentProfile::factory()->incomplete()->for($user)->create([
+            'institution_id' => $institution->id,
+        ]);
 
         return $user;
     }
 
     /**
-     * @param  array<string, mixed>  $overrides
+     * @return array<string, mixed>
      */
-    protected function identityPayload(array $overrides = []): array
+    protected function academicStateFor(User $user): array
+    {
+        $degree = DegreeType::factory()->create([
+            'institution_id' => $user->institution_id,
+            'name' => 'BSc',
+        ]);
+        $program = Program::factory()->create([
+            'institution_id' => $user->institution_id,
+            'degree_type_id' => $degree->id,
+            'name' => 'Demo Programme',
+            'is_active' => true,
+        ]);
+        $session = AcademicSession::factory()->winter()->create([
+            'institution_id' => $user->institution_id,
+            'name' => 'Winter',
+        ]);
+
+        return [
+            'degree_type_id' => $degree->id,
+            'program_id' => $program->id,
+            'academic_session_id' => $session->id,
+            'start_year' => 2025,
+        ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $overrides
+     * @return array<string, mixed>
+     */
+    protected function identityPayload(User $user, array $overrides = []): array
     {
         return array_merge([
             'student_status' => StudentStatus::Eu->value,
@@ -54,7 +90,7 @@ class DocumentRequirementsByStatusTest extends TestCase
             'student_id' => 'NUP1001',
             'house_address' => '1 Synthetic Street, Paphos',
             'residence_doc_no' => 'EU99001',
-        ], $overrides);
+        ], $this->academicStateFor($user), $overrides);
     }
 
     public function test_cypriot_saves_identity_without_residence_document(): void
@@ -62,7 +98,7 @@ class DocumentRequirementsByStatusTest extends TestCase
         $user = $this->studentWithProfile();
 
         $this->withPassportUpload(Livewire::actingAs($user)->test(Onboarding::class))
-            ->set($this->identityPayload([
+            ->set($this->identityPayload($user, [
                 'student_status' => StudentStatus::Cypriot->value,
                 'residence_doc_no' => null,
                 'residence_document_path' => null,
@@ -85,7 +121,7 @@ class DocumentRequirementsByStatusTest extends TestCase
 
         Livewire::actingAs($user)
             ->test(Onboarding::class)
-            ->set($this->identityPayload([
+            ->set($this->identityPayload($user, [
                 'student_status' => StudentStatus::Eu->value,
                 'residence_doc_no' => null,
                 'residence_document_path' => null,
@@ -100,7 +136,7 @@ class DocumentRequirementsByStatusTest extends TestCase
         $requirements = app(StudentDocumentRequirements::class);
 
         $this->withRequiredIdentityUploads(Livewire::actingAs($user)->test(Onboarding::class))
-            ->set($this->identityPayload([
+            ->set($this->identityPayload($user, [
                 'student_status' => StudentStatus::Eu->value,
             ]))
             ->call('saveIdentity')
@@ -120,7 +156,7 @@ class DocumentRequirementsByStatusTest extends TestCase
         $user = $this->studentWithProfile();
 
         $this->withPassportUpload(Livewire::actingAs($user)->test(Onboarding::class))
-            ->set($this->identityPayload([
+            ->set($this->identityPayload($user, [
                 'student_status' => StudentStatus::ThirdCountry->value,
                 'residence_doc_no' => 'ARC-55001',
                 'residence_document_path' => null,
@@ -135,7 +171,7 @@ class DocumentRequirementsByStatusTest extends TestCase
         $requirements = app(StudentDocumentRequirements::class);
 
         $this->withRequiredIdentityUploads(Livewire::actingAs($user)->test(Onboarding::class))
-            ->set($this->identityPayload([
+            ->set($this->identityPayload($user, [
                 'student_status' => StudentStatus::ThirdCountry->value,
                 'residence_doc_no' => 'ARC-55001',
             ]))
@@ -156,12 +192,13 @@ class DocumentRequirementsByStatusTest extends TestCase
         $requirements = app(StudentDocumentRequirements::class);
 
         $this->withPassportUpload(Livewire::actingAs($user)->test(Onboarding::class))
-            ->set($this->identityPayload([
+            ->set($this->identityPayload($user, [
                 'student_status' => StudentStatus::Cypriot->value,
                 'residence_doc_no' => null,
                 'residence_document_path' => null,
             ]))
-            ->call('saveIdentity');
+            ->call('saveIdentity')
+            ->assertHasNoErrors();
 
         $summary = $requirements->reviewSummary($user->studentProfile->fresh());
         $attributes = array_column($summary, 'attribute');

@@ -261,6 +261,31 @@
                 </div>
             </x-ui.card>
         </div>
+
+        <section class="overflow-hidden rounded-2xl border border-hairline bg-paper shadow-card">
+            <div class="border-b border-hairline px-5 py-4 sm:px-6">
+                <h2 class="text-base font-semibold tracking-tight text-ink">{{ __('Work availability') }}</h2>
+                <p class="mt-1 text-sm text-muted">{{ __('Times this student says they can work. Only the student and appropriate staff can see this.') }}</p>
+            </div>
+            @php
+                $availability = $profile->availabilityPeriods
+                    ->sortBy(fn ($period) => array_search($period->day, ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'], true).$period->starts_at)
+                    ->values();
+                $dayLabels = ['mon' => 'Monday', 'tue' => 'Tuesday', 'wed' => 'Wednesday', 'thu' => 'Thursday', 'fri' => 'Friday', 'sat' => 'Saturday', 'sun' => 'Sunday'];
+            @endphp
+            @if ($availability->isEmpty())
+                <p class="px-5 py-4 text-sm text-muted sm:px-6">{{ __('No availability periods saved.') }}</p>
+            @else
+                <ul class="divide-y divide-hairline">
+                    @foreach ($availability as $period)
+                        <li class="flex items-center justify-between gap-3 px-5 py-3 text-sm text-ink sm:px-6">
+                            <span>{{ __($dayLabels[$period->day] ?? $period->day) }}</span>
+                            <span class="font-mono text-xs">{{ $period->starts_at }}–{{ $period->ends_at }}</span>
+                        </li>
+                    @endforeach
+                </ul>
+            @endif
+        </section>
     @elseif ($tab === 'academic')
         <div class="grid gap-4 lg:grid-cols-2">
             <x-ui.card>

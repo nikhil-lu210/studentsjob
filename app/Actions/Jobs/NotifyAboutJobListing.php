@@ -13,6 +13,7 @@ use App\Models\User;
 use App\Notifications\PortalNotice;
 use App\Support\Jobs\JobIdEncoder;
 use App\Support\Notifications\PortalNotifier;
+use Illuminate\Support\Collection;
 use Spatie\Permission\Models\Role as RoleModel;
 
 class NotifyAboutJobListing
@@ -115,7 +116,7 @@ class NotifyAboutJobListing
     }
 
     /**
-     * @return \Illuminate\Support\Collection<int, User>
+     * @return Collection<int, User>
      */
     protected function audience(JobListing $listing)
     {

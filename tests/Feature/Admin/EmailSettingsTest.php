@@ -15,8 +15,8 @@ use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Notification;
 use Livewire\Livewire;
-use Symfony\Component\Mime\Email;
 use Spatie\Permission\Models\Role as RoleModel;
+use Symfony\Component\Mime\Email;
 use Tests\TestCase;
 
 class EmailSettingsTest extends TestCase

@@ -85,6 +85,7 @@ class PortalNav
                     ],
                 ],
                 ['key' => 'schedule', 'label' => 'Class timetable', 'route' => 'student.schedule'],
+                ['key' => 'availability', 'label' => 'Work availability', 'route' => 'student.availability'],
                 ['key' => 'office', 'label' => 'Career Office', 'route' => 'student.office'],
             ],
         ];

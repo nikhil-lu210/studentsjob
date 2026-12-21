@@ -20,7 +20,7 @@ class Schedule extends Component
     public int $outside_hours_per_week = 0;
 
     /** @var list<array{day: string, starts_at: string, ends_at: string, label: string}> */
-    public array $slots = [];
+    public array $classSlots = [];
 
     public function mount(): void
     {
@@ -43,7 +43,7 @@ class Schedule extends Component
 
             if ($timetable !== null) {
                 $this->outside_hours_per_week = (int) $timetable->outside_hours_per_week;
-                $this->slots = $timetable->classSlots->map(fn ($slot): array => [
+                $this->classSlots = $timetable->classSlots->map(fn ($slot): array => [
                     'day' => $slot->day,
                     'starts_at' => $slot->starts_at,
                     'ends_at' => $slot->ends_at,
@@ -52,20 +52,20 @@ class Schedule extends Component
             }
         }
 
-        if ($this->slots === []) {
+        if ($this->classSlots === []) {
             $this->addSlot();
         }
     }
 
     public function addSlot(): void
     {
-        if (count($this->slots) >= SaveStudentTimetable::MAX_SLOTS) {
-            $this->addError('slots', __('You can save at most :max class blocks.', ['max' => SaveStudentTimetable::MAX_SLOTS]));
+        if (count($this->classSlots) >= SaveStudentTimetable::MAX_SLOTS) {
+            $this->addError('classSlots', __('You can save at most :max class blocks.', ['max' => SaveStudentTimetable::MAX_SLOTS]));
 
             return;
         }
 
-        $this->slots[] = [
+        $this->classSlots[] = [
             'day' => 'mon',
             'starts_at' => '09:00',
             'ends_at' => '11:00',
@@ -75,8 +75,8 @@ class Schedule extends Component
 
     public function removeSlot(int $index): void
     {
-        unset($this->slots[$index]);
-        $this->slots = array_values($this->slots);
+        unset($this->classSlots[$index]);
+        $this->classSlots = array_values($this->classSlots);
     }
 
     public function save(SaveStudentTimetable $save): void
@@ -92,7 +92,7 @@ class Schedule extends Component
         $save->handle($profile, [
             'academic_term_id' => $this->academic_term_id,
             'outside_hours_per_week' => $this->outside_hours_per_week,
-        ], $this->slots);
+        ], $this->classSlots);
 
         $this->toast(__('Timetable saved for this term.'));
     }

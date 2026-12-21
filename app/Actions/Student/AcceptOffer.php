@@ -2,6 +2,7 @@
 
 namespace App\Actions\Student;
 
+use App\Actions\Applications\NotifyApplicationParties;
 use App\Enums\ApplicationStatus;
 use App\Enums\ComplianceDecisionContext;
 use App\Enums\EmploymentType;
@@ -90,7 +91,7 @@ class AcceptOffer
             return $application->refresh();
         });
 
-        app(\App\Actions\Applications\NotifyApplicationParties::class)->accepted($saved);
+        app(NotifyApplicationParties::class)->accepted($saved);
 
         return $saved;
     }

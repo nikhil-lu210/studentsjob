@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Enums\ApplicationStatus;
 use App\Enums\ComplianceOutcome;
 use App\Enums\DocumentsStatus;
+use App\Enums\EmployerInstitutionStatus;
 use App\Enums\EmploymentType;
 use App\Models\JobApplication;
 use App\Models\JobListing;
@@ -74,7 +75,7 @@ class JobApplicationSeeder extends Seeder
 
                     return $job->employer?->collaborations()
                         ->where('institution_id', $student->institution_id)
-                        ->where('status', \App\Enums\EmployerInstitutionStatus::Accepted)
+                        ->where('status', EmployerInstitutionStatus::Accepted)
                         ->exists() ?? false;
                 })
                 ->values();

@@ -2,6 +2,7 @@
 
 namespace App\Actions\Student;
 
+use App\Actions\Applications\NotifyApplicationParties;
 use App\Enums\ApplicationStatus;
 use App\Models\JobApplication;
 use App\Models\User;
@@ -40,7 +41,7 @@ class DeclineOffer
             return $application->refresh();
         });
 
-        app(\App\Actions\Applications\NotifyApplicationParties::class)->declined($saved);
+        app(NotifyApplicationParties::class)->declined($saved);
 
         return $saved;
     }
