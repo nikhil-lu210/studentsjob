@@ -164,7 +164,8 @@ class ComplianceCheckerTest extends TestCase
         );
 
         $this->assertSame(ComplianceOutcome::Block, $result->outcome);
-        $this->assertStringContainsString('15 self-declared hours', $result->primaryReason());
+        $this->assertStringContainsString('15 hours of work outside the platform', $result->primaryReason());
+        $this->assertStringContainsString('Your weekly limit is 20 hours', $result->primaryReason());
     }
 
     public function test_apply_enforces_compliance_on_server(): void
@@ -213,6 +214,7 @@ class ComplianceCheckerTest extends TestCase
             'program_id' => $program->id,
             'academic_session_id' => $winter->id,
             'start_year' => 2025,
+            'max_weekly_hours' => 40,
         ])->save();
 
         AcademicTerm::factory()->create([

@@ -136,7 +136,7 @@
             </div>
             <div>
                 <x-form.label for="edit-hours">{{ __('Weekly hours') }}</x-form.label>
-                <x-form.input id="edit-hours" type="number" wire:model="editHours" class="mt-1" />
+                <x-form.input id="edit-hours" type="number" min="{{ \App\Support\Student\StudentWeeklyHours::MIN }}" max="{{ \App\Support\Student\StudentWeeklyHours::MAX }}" wire:model="editHours" class="mt-1" />
                 @error('editHours') <p class="mt-1 text-xs text-ink">{{ $message }}</p> @enderror
             </div>
             <div>

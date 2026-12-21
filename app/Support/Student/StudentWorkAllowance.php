@@ -2,7 +2,6 @@
 
 namespace App\Support\Student;
 
-use App\Enums\AcademicPeriodKind;
 use App\Enums\ComplianceCheckKey;
 use App\Enums\Role;
 use App\Models\ComplianceRule;
@@ -15,8 +14,8 @@ use App\Support\Compliance\ComplianceChecker;
 use Illuminate\Support\Collection;
 
 /**
- * What a student may see and apply for, based on hour permission and employment type.
- * Alumni, and students in a thesis or finished programme, are not hour-limited.
+ * What a student may see and apply for, based on the student's own weekly hour limit
+ * and employment-type permission. Alumni are not hour-limited.
  */
 class StudentWorkAllowance
 {
@@ -81,15 +80,19 @@ class StudentWorkAllowance
             return $closed;
         }
 
+        $limit = StudentWeeklyHours::forProfile($profile);
+
         if ($this->openWork($profile)) {
-            return $this->open();
+            return [
+                'unlimited' => false,
+                'max_hours' => $limit,
+                'blocked_employment_types' => [],
+            ];
         }
 
         $today = BusinessClock::todayDateString();
         $rules = $this->compliance->activeRuleSet($today)?->rules ?? collect();
-        $periodKind = $this->periodKind($profile, $today);
         $blocked = $this->blockedEmploymentTypes($rules, $profile);
-        $legal = $this->legalWeeklyCap($rules, $profile, $periodKind);
 
         if ($profile->is_first_semester) {
             $firstSemester = $this->firstSemesterCap($rules, $profile);
@@ -103,13 +106,13 @@ class StudentWorkAllowance
             }
 
             if ($firstSemester !== null) {
-                $legal = $legal === null ? $firstSemester : min($legal, $firstSemester);
+                $limit = min($limit, $firstSemester);
             }
         }
 
         return [
             'unlimited' => false,
-            'max_hours' => $legal ?? (int) $profile->max_weekly_hours,
+            'max_hours' => $limit,
             'blocked_employment_types' => $blocked,
         ];
     }
@@ -134,21 +137,6 @@ class StudentWorkAllowance
             || ($resolution['reason'] ?? null) === 'after_program_end';
     }
 
-    protected function periodKind(StudentProfile $profile, string $today): AcademicPeriodKind
-    {
-        $period = $this->compliance->currentPeriod($profile, $today);
-
-        if ($period !== null) {
-            return $period->kind;
-        }
-
-        $resolution = $this->semesters->forProfile($profile);
-
-        return ($resolution['is_teaching'] ?? false)
-            ? AcademicPeriodKind::Teaching
-            : AcademicPeriodKind::NonTeaching;
-    }
-
     /**
      * @param  Collection<int, ComplianceRule>  $rules
      * @return list<string>
@@ -163,29 +151,6 @@ class StudentWorkAllowance
             'strval',
             $rule->config['blocked_employment_types'] ?? [],
         ));
-    }
-
-    /**
-     * @param  Collection<int, ComplianceRule>  $rules
-     */
-    protected function legalWeeklyCap(Collection $rules, StudentProfile $profile, AcademicPeriodKind $periodKind): ?int
-    {
-        $rule = $rules
-            ->where('check_key', ComplianceCheckKey::WeeklyHourCap)
-            ->first(function (ComplianceRule $rule) use ($profile, $periodKind): bool {
-                $statusMatches = $rule->student_status === null || $rule->student_status === $profile->student_status;
-                $periodMatches = $rule->period_kind === null || $rule->period_kind === $periodKind;
-
-                return $statusMatches && $periodMatches && $rule->period_kind === $periodKind;
-            });
-
-        if ($rule === null) {
-            return null;
-        }
-
-        $cap = (int) ($rule->config['max_hours'] ?? 0);
-
-        return $cap > 0 ? $cap : 0;
     }
 
     /**

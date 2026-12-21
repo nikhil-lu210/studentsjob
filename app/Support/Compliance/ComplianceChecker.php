@@ -5,6 +5,7 @@ namespace App\Support\Compliance;
 use App\Enums\AcademicPeriodKind;
 use App\Enums\ComplianceCheckKey;
 use App\Enums\ComplianceOutcome;
+use App\Enums\Role;
 use App\Enums\StudentStatus;
 use App\Models\AcademicPeriod;
 use App\Models\AcademicTerm;
@@ -18,6 +19,7 @@ use App\Models\StudentTimetable;
 use App\Support\Academic\ResolveStudentSemester;
 use App\Support\Applications\ActivePlatformHours;
 use App\Support\BusinessClock;
+use App\Support\Student\StudentWeeklyHours;
 use Illuminate\Support\Collection;
 
 class ComplianceChecker
@@ -121,12 +123,18 @@ class ComplianceChecker
         if ($openWork) {
             $notes[] = __('No class timetable applies, so internships and hiring positions stay open.');
             $details['open_work'] = true;
-        } else {
-            $capResult = $this->checkWeeklyHourCap($rules, $profile, $listing, $periodKind, $timetable, $thisHours, $platformHours);
+        }
+
+        $profile->loadMissing('user');
+        if (! $profile->user?->hasRole(Role::Alumni->value)) {
+            $capResult = $this->checkWeeklyHourCap($rules, $profile, $periodKind, $timetable, $thisHours, $platformHours);
             $this->mergeCheck($capResult, $outcome, $reasons, $notes);
             $details['weekly_cap'] = $capResult['details']['weekly_cap'] ?? null;
             $details['proposed_hours'] = $capResult['details']['proposed_hours'] ?? null;
+            $details['rule_set_weekly_cap'] = $capResult['details']['rule_set_weekly_cap'] ?? null;
+        }
 
+        if (! $openWork && $timetable !== null) {
             $overlapResult = $this->checkClassOverlap($rules, $listing, $timetable);
             $this->mergeCheck($overlapResult, $outcome, $reasons, $notes);
         }
@@ -378,12 +386,61 @@ class ComplianceChecker
     protected function checkWeeklyHourCap(
         Collection $rules,
         StudentProfile $profile,
-        JobListing $listing,
         AcademicPeriodKind $periodKind,
-        StudentTimetable $timetable,
+        ?StudentTimetable $timetable,
         int $thisHours,
         int $platformHours,
     ): array {
+        $limit = StudentWeeklyHours::forProfile($profile);
+        $outside = (int) ($timetable?->outside_hours_per_week ?? 0);
+        $proposed = $outside + $platformHours + $thisHours;
+        $ruleCap = $this->publishedWeeklyCap($rules, $profile, $periodKind);
+        $notes = [];
+
+        if ($ruleCap !== null && $ruleCap !== $limit) {
+            $notes[] = __(
+                'The current rule set suggests :cap hours a week for this period. Your own weekly limit of :limit hours decides eligibility.',
+                ['cap' => $ruleCap, 'limit' => $limit],
+            );
+        }
+
+        $details = [
+            'weekly_cap' => $limit,
+            'proposed_hours' => $proposed,
+            'rule_set_weekly_cap' => $ruleCap,
+        ];
+
+        if ($proposed > $limit) {
+            return [
+                'outcome' => ComplianceOutcome::Block,
+                'reasons' => [__(
+                    'This job would take you to :proposed hours a week: :outside hours of work outside the platform + :platform hours already accepted + :job hours for this job. Your weekly limit is :limit hours.',
+                    [
+                        'proposed' => $proposed,
+                        'outside' => $outside,
+                        'platform' => $platformHours,
+                        'job' => $thisHours,
+                        'limit' => $limit,
+                    ]
+                )],
+                'notes' => $notes,
+                'details' => $details,
+            ];
+        }
+
+        return [
+            'outcome' => ComplianceOutcome::Pass,
+            'reasons' => [],
+            'notes' => $notes,
+            'details' => $details,
+        ];
+    }
+
+    /**
+     * @param  Collection<int, ComplianceRule>  $rules
+     */
+    protected function publishedWeeklyCap(Collection $rules, StudentProfile $profile, AcademicPeriodKind $periodKind): ?int
+    {
         $rule = $this->matchRule($rules, ComplianceCheckKey::WeeklyHourCap, $profile->student_status, $periodKind);
 
         if ($rule === null) {
@@ -391,52 +448,12 @@ class ComplianceChecker
         }
 
         if ($rule === null) {
-            return [
-                'outcome' => ComplianceOutcome::Block,
-                'reasons' => [__('No weekly hour cap is published for your status and period. Ask the Career Office to publish one, then try again.')],
-                'notes' => [],
-                'details' => [],
-            ];
+            return null;
         }
 
         $cap = (int) ($rule->config['max_hours'] ?? 0);
 
-        if ($cap <= 0) {
-            return [
-                'outcome' => ComplianceOutcome::Block,
-                'reasons' => [__('The weekly hour cap rule is incomplete. Ask the Career Office to fix it, then try again.')],
-                'notes' => [],
-                'details' => [],
-            ];
-        }
-
-        $outside = (int) $timetable->outside_hours_per_week;
-        $proposed = $outside + $platformHours + $thisHours;
-
-        if ($proposed > $cap) {
-            return [
-                'outcome' => ComplianceOutcome::Block,
-                'reasons' => [__(
-                    'This job would take you to :proposed hours a week (including :outside self-declared hours outside the platform and :platform hours already accepted on the platform), above the :cap-hour cap for the current :period.',
-                    [
-                        'proposed' => $proposed,
-                        'outside' => $outside,
-                        'platform' => $platformHours,
-                        'cap' => $cap,
-                        'period' => strtolower($periodKind->label()),
-                    ]
-                )],
-                'notes' => [],
-                'details' => ['weekly_cap' => $cap, 'proposed_hours' => $proposed],
-            ];
-        }
-
-        return [
-            'outcome' => ComplianceOutcome::Pass,
-            'reasons' => [],
-            'notes' => [],
-            'details' => ['weekly_cap' => $cap, 'proposed_hours' => $proposed],
-        ];
+        return $cap > 0 ? $cap : null;
     }
 
     /**

@@ -6,6 +6,7 @@ use App\Enums\Role;
 use App\Livewire\Concerns\InteractsWithPortal;
 use App\Models\StudentProfile;
 use App\Services\Student\StudentDocumentStorage;
+use App\Support\Student\StudentWeeklyHours;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Title;
@@ -30,6 +31,8 @@ class EditStudentProfile extends Component
     public string $emergency_contact_phone = '';
 
     public string $preferred_contact_method = '';
+
+    public int $max_weekly_hours = StudentWeeklyHours::DEFAULT;
 
     public ?TemporaryUploadedFile $cv_upload = null;
 
@@ -57,6 +60,7 @@ class EditStudentProfile extends Component
         $this->emergency_contact_name = (string) $profile->emergency_contact_name;
         $this->emergency_contact_phone = (string) $profile->emergency_contact_phone;
         $this->preferred_contact_method = (string) $profile->preferred_contact_method;
+        $this->max_weekly_hours = StudentWeeklyHours::forProfile($profile);
     }
 
     public function save(): void
@@ -76,6 +80,7 @@ class EditStudentProfile extends Component
             'emergency_contact_name' => ['required', 'string', 'max:255'],
             'emergency_contact_phone' => ['required', 'string', 'max:32'],
             'preferred_contact_method' => ['required', Rule::in(['email', 'phone', 'whatsapp'])],
+            'max_weekly_hours' => StudentWeeklyHours::rules(),
         ]);
 
         $profile->update($validated);

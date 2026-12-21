@@ -128,7 +128,7 @@
                         </x-form.field>
                         <x-form.field>
                             <x-form.label required>{{ __('Weekly hour cap') }}</x-form.label>
-                            <x-form.input wire:model="max_weekly_hours" type="number" />
+                            <x-form.input wire:model="max_weekly_hours" type="number" min="{{ \App\Support\Student\StudentWeeklyHours::MIN }}" max="{{ \App\Support\Student\StudentWeeklyHours::MAX }}" />
                             <x-form.error name="max_weekly_hours" />
                         </x-form.field>
                         <x-form.field>

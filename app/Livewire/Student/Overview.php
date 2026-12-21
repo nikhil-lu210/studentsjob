@@ -86,7 +86,7 @@ class Overview extends Component
                 'openOfferCount' => $openOffers,
                 'eligibleCount' => $eligibleCount,
                 'hoursLabel' => $hours['unlimited'] ? __('No weekly cap') : __(':hours h/wk', ['hours' => $hours['max_hours']]),
-                'hoursHint' => $hours['unlimited'] ? __('Thesis, alumni, or finished programme') : __('Weekly hours you can work'),
+                'hoursHint' => $hours['unlimited'] ? __('Alumni') : __('Your weekly hour limit'),
                 'studentProfile' => $profile,
                 'canApply' => StudentCanApply::check($user),
                 'campusName' => $profile?->institution?->name ?? $user?->institution?->name,

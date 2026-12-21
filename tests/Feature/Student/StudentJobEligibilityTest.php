@@ -109,7 +109,7 @@ class StudentJobEligibilityTest extends TestCase
             ->assertSee('Thirty hour studio role');
     }
 
-    public function test_teaching_period_legal_cap_hides_longer_jobs_even_when_the_profile_cap_is_higher(): void
+    public function test_student_limit_shows_longer_jobs_even_when_the_rule_set_suggests_a_lower_cap(): void
     {
         $user = $this->complianceReadyStudent([
             'student_status' => StudentStatus::ThirdCountry,
@@ -135,7 +135,7 @@ class StudentJobEligibilityTest extends TestCase
         Livewire::actingAs($user)
             ->test(Jobs::class)
             ->assertSee('Fits the twenty hour cap')
-            ->assertDontSee('Over the teaching cap')
+            ->assertSee('Over the teaching cap')
             ->assertDontSee('Full time blocked for this group');
     }
 }

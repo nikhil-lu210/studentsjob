@@ -92,6 +92,13 @@
             </div>
 
             <x-form.field>
+                <x-form.label required>{{ __('Weekly working-hour limit') }}</x-form.label>
+                <x-form.input type="number" min="{{ \App\Support\Student\StudentWeeklyHours::MIN }}" max="{{ \App\Support\Student\StudentWeeklyHours::MAX }}" wire:model="max_weekly_hours" />
+                <p class="text-xs text-muted">{{ __('Choose between :min and :max hours a week. A job is excluded when your accepted jobs, declared outside work, and this job would go over this limit.', ['min' => \App\Support\Student\StudentWeeklyHours::MIN, 'max' => \App\Support\Student\StudentWeeklyHours::MAX]) }}</p>
+                <x-form.error name="max_weekly_hours" />
+            </x-form.field>
+
+            <x-form.field>
                 <x-form.label required>{{ __('Preferred contact method') }}</x-form.label>
                 <x-form.nice-select model="preferred_contact_method" :value="$preferred_contact_method">
                     <option value="">{{ __('Select method') }}</option>

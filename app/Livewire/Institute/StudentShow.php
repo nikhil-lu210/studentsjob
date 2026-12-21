@@ -18,6 +18,7 @@ use App\Services\Student\StudentDocumentStorage;
 use App\Support\Academic\SyncStudentLifecycle;
 use App\Support\Auth\UniversityEmailGate;
 use App\Support\Student\StudentAcademicSnapshot;
+use App\Support\Student\StudentWeeklyHours;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
@@ -290,7 +291,7 @@ class StudentShow extends Component
             'program_id' => ['required', 'integer', Rule::exists('programs', 'id')->where(fn ($query) => $query->where('institution_id', $institutionId)->where('degree_type_id', $this->degree_type_id))],
             'academic_session_id' => ['required', 'integer', Rule::exists('academic_sessions', 'id')->where('institution_id', $institutionId)],
             'start_year' => ['required', 'integer', 'min:1990', 'max:'.((int) now()->year + 1)],
-            'max_weekly_hours' => ['required', 'integer', 'min:1', 'max:40'],
+            'max_weekly_hours' => StudentWeeklyHours::rules(),
             'house_address' => ['required', 'string', 'max:500'],
             'phone' => ['required', 'string', 'max:32'],
             'secondary_phone' => ['nullable', 'string', 'max:32'],

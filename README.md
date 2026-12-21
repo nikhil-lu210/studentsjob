@@ -142,7 +142,7 @@ flowchart LR
 2. The student completes onboarding. Documents move to `pending`. The student can browse. Apply stays locked until documents are `approved`.
 3. The employer registers and stays `pending` until a Career Office or Super Admin approves the company. A rejected or suspended company cannot publish.
 4. Publishing to a campus requires an `accepted` collaboration between that company and that campus. A Career Office post (no employer) is visible only to that campus's students.
-5. On apply, the compliance checker reads the active rule set, the student's status, the current academic period, the weekly cap, and the timetable. The verdict is stored. A blocking verdict stops the application.
+5. On apply, the compliance checker reads the active rule set, the student's status, the current academic period, the student's own weekly hour limit, and the timetable. The verdict is stored. A blocking verdict stops the application.
 6. The employer moves the application through the pipeline. Accepting an offer counts toward `positions_to_fill`. When accepted hires reach that number, the vacancy leaves the open catalogue.
 7. Notices are written to `notifications` for the bell menu and `/notifications`. Email is sent only when the mail rules allow that actor to send and that recipient to receive. Password reset and email verification are exempt from those rules.
 
@@ -172,6 +172,8 @@ The sidebar shows the campus, student id, programme, and whether documents are a
 **Legal & CV Passport.** A work-eligibility summary for this student: name, email, student id, campus, programme, and weekly cap. Upload a CV, certificate, and transcript (PDF, JPG, or PNG, up to 5 MB).
 
 **Class timetable.** The student's own classes for the current term. Apply checks these slots against the vacancy's days and times.
+
+**Weekly hour limit.** Each student sets a maximum number of weekly working hours on **My profile**, from 1 to 40, default 20. A job is excluded when accepted jobs, declared outside work, and this job would go over that limit. The Career Office and Super Admin can edit the same value in the same range.
 
 **Career Office.** A page for the campus careers contact. The sample advisor conversation on that screen is placeholder text, not a live message thread.
 
@@ -324,14 +326,14 @@ Seeded checks include:
 
 - Whether that student status may work, and which employment types are blocked. Third-country students are blocked from full-time in the seed.
 - A first-semester cap (seeded at 20 hours).
-- A weekly cap for teaching periods (20) and non-teaching periods (38).
+- A weekly cap suggested by the rule set for teaching periods (20) and non-teaching periods (38). The student's own weekly limit decides eligibility. The rule-set number is shown as information when it differs.
 - Sector permission.
 - Overlap between the vacancy's working days and times and the student's class slots.
 - Cover of the whole shift on every work day by the student's saved availability. Periods that touch end to end count as one continuous window. A student with no availability cannot apply.
 
 The checker runs when a student applies. The result is stored in `compliance_decisions`.
 
-Alumni, a finished programme, and the last teaching semester when it is thesis with no classes are not hour-limited. Programme length is `teaching_semester_count` on the programme. The seeded BSc Accounting & Finance example uses 3, so the last of those three semesters is the thesis semester.
+Alumni are not hour-limited. A finished programme, and the last teaching semester when it is thesis with no classes, still respect the student's own weekly hour limit. Programme length is `teaching_semester_count` on the programme. The seeded BSc Accounting & Finance example uses 3, so the last of those three semesters is the thesis semester.
 
 Class routines belong to the institution, session, and programme. A student timetable is the student's own copy of the classes they attend. A routine upload that collides with an existing hire notifies both the student and the Career Office.
 
