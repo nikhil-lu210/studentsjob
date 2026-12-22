@@ -79,9 +79,15 @@ class LoadEvaluationSeederTest extends TestCase
         $this->assertStringContainsString('${__P(threads,10)}', $plan);
         $this->assertStringContainsString('${__P(ramp,30)}', $plan);
         $this->assertStringContainsString('${__P(duration,180)}', $plan);
-        $this->assertStringContainsString('Repeat signed-in pages', $plan);
+        $this->assertStringContainsString('Pin account for this thread', $plan);
+        $this->assertStringContainsString('account_pinned', $plan);
+        $this->assertStringContainsString('${__jexl3(&quot;${pinned_role}&quot;==&quot;student&quot;)}', $plan);
+        $this->assertStringContainsString('${__jexl3(&quot;${pinned_role}&quot;==&quot;employer&quot;)}', $plan);
+        $this->assertStringContainsString('/employer/jobs/${pinned_job_hash}', $plan);
         $this->assertStringContainsString('Student Portal|Employer Portal', $plan);
         $this->assertStringNotContainsString('>Portal</stringProp>', $plan);
+        $this->assertStringNotContainsString('Repeat signed-in pages', $plan);
+        $this->assertStringNotContainsString('LoopController.continue_forever">true', $plan);
         $this->assertFileExists(base_path('evaluation/scripts/run-jmeter.ps1'));
         $this->assertFileExists(base_path('evaluation/scripts/run-phpunit.ps1'));
         $this->assertFileExists(base_path('evaluation/scripts/record-environment.ps1'));
@@ -93,12 +99,16 @@ class LoadEvaluationSeederTest extends TestCase
         $this->assertStringContainsString('$runsPerLevel = 3', $runner);
         $this->assertStringContainsString('-n', $runner);
         $this->assertStringContainsString('"{0}"', $runner);
+        $this->assertStringContainsString('-j', $runner);
+        $this->assertStringContainsString('StackOverflowError|Uncaught exception', $runner);
+        $this->assertStringContainsString('evaluation\\output\\jmeter', $runner);
         $this->assertDoesNotMatchRegularExpression('/mean_ms\s*=\s*\d+/', $runner);
 
         $summary = (string) file_get_contents(base_path('evaluation/scripts/summarize-jmeter.ps1'));
         $this->assertStringContainsString('resources.csv', $summary);
         $this->assertStringContainsString('jmeter-exit.txt', $summary);
         $this->assertStringContainsString('failed-runs.csv', $summary);
+        $this->assertStringContainsString('StackOverflowError|Uncaught exception', $summary);
 
         $phpunit = (string) file_get_contents(base_path('evaluation/scripts/run-phpunit.ps1'));
         $this->assertStringContainsString('$ErrorActionPreference = \'Continue\'', $phpunit);

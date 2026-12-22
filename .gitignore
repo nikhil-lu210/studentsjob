@@ -44,3 +44,4 @@ yarn-error.log
 /evaluation/output/**
 !/evaluation/output/.gitkeep
 /evaluation/jmeter/data/accounts.csv
+/jmeter.log

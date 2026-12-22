@@ -65,7 +65,7 @@
         <stringProp name="ThreadGroup.on_sample_error">continue</stringProp>
         <elementProp name="ThreadGroup.main_controller" elementType="LoopController" guiclass="LoopControlPanel" testclass="LoopController" testname="Loop Controller" enabled="true">
           <boolProp name="LoopController.continue_forever">false</boolProp>
-          <intProp name="LoopController.loops">1</intProp>
+          <intProp name="LoopController.loops">-1</intProp>
         </elementProp>
         <stringProp name="ThreadGroup.num_threads">${__P(threads,10)}</stringProp>
         <stringProp name="ThreadGroup.ramp_time">${__P(ramp,30)}</stringProp>
@@ -86,6 +86,26 @@
           <boolProp name="stopThread">false</boolProp>
           <stringProp name="shareMode">shareMode.all</stringProp>
         </CSVDataSet>
+        <hashTree/>
+        <JSR223PreProcessor guiclass="TestBeanGUI" testclass="JSR223PreProcessor" testname="Pin account for this thread" enabled="true">
+          <stringProp name="cacheKey">true</stringProp>
+          <stringProp name="filename"></stringProp>
+          <stringProp name="parameters"></stringProp>
+          <stringProp name="script">def pinned = vars.get('account_pinned')
+if (pinned == null || pinned.isEmpty()) {
+    vars.put('pinned_email', vars.get('email') == null ? '' : vars.get('email'))
+    vars.put('pinned_password', vars.get('password') == null ? '' : vars.get('password'))
+    vars.put('pinned_role', vars.get('role') == null ? '' : vars.get('role'))
+    vars.put('pinned_job_hash', vars.get('job_hash') == null ? '' : vars.get('job_hash'))
+    vars.put('account_pinned', '1')
+} else {
+    vars.put('email', vars.get('pinned_email'))
+    vars.put('password', vars.get('pinned_password'))
+    vars.put('role', vars.get('pinned_role'))
+    vars.put('job_hash', vars.get('pinned_job_hash'))
+}</stringProp>
+          <stringProp name="scriptLanguage">groovy</stringProp>
+        </JSR223PreProcessor>
         <hashTree/>
         <OnceOnlyController guiclass="OnceOnlyControllerGui" testclass="OnceOnlyController" testname="Sign in once" enabled="true"/>
         <hashTree>
@@ -167,13 +187,8 @@
             <hashTree/>
           </hashTree>
         </hashTree>
-        <LoopController guiclass="LoopControlPanel" testclass="LoopController" testname="Repeat signed-in pages" enabled="true">
-          <boolProp name="LoopController.continue_forever">true</boolProp>
-          <intProp name="LoopController.loops">-1</intProp>
-        </LoopController>
-        <hashTree>
         <IfController guiclass="IfControllerPanel" testclass="IfController" testname="Student pages" enabled="true">
-          <stringProp name="IfController.condition">&quot;${role}&quot; == &quot;student&quot;</stringProp>
+          <stringProp name="IfController.condition">${__jexl3(&quot;${pinned_role}&quot;==&quot;student&quot;)}</stringProp>
           <boolProp name="IfController.evaluateAll">false</boolProp>
           <boolProp name="IfController.useExpression">true</boolProp>
         </IfController>
@@ -226,7 +241,7 @@
           </hashTree>
         </hashTree>
         <IfController guiclass="IfControllerPanel" testclass="IfController" testname="Employer pages" enabled="true">
-          <stringProp name="IfController.condition">&quot;${role}&quot; == &quot;employer&quot;</stringProp>
+          <stringProp name="IfController.condition">${__jexl3(&quot;${pinned_role}&quot;==&quot;employer&quot;)}</stringProp>
           <boolProp name="IfController.evaluateAll">false</boolProp>
           <boolProp name="IfController.useExpression">true</boolProp>
         </IfController>
@@ -235,7 +250,7 @@
             <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" testname="User Defined Variables" enabled="true">
               <collectionProp name="Arguments.arguments"/>
             </elementProp>
-            <stringProp name="HTTPSampler.path">/employer/jobs/${job_hash}</stringProp>
+            <stringProp name="HTTPSampler.path">/employer/jobs/${pinned_job_hash}</stringProp>
             <stringProp name="HTTPSampler.method">GET</stringProp>
             <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
             <boolProp name="HTTPSampler.auto_redirects">false</boolProp>
@@ -254,7 +269,6 @@
             </ResponseAssertion>
             <hashTree/>
           </hashTree>
-        </hashTree>
         </hashTree>
       </hashTree>
     </hashTree>

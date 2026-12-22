@@ -28,6 +28,18 @@ function Resolve-JMeter {
     throw 'JMeter was not found. Install Apache JMeter and set JMETER_HOME to its folder.'
 }
 
+function Get-JMeterLogFailure {
+    param([string]$LogPath)
+    if (-not (Test-Path $LogPath)) {
+        return 'JMeter log was not written.'
+    }
+    $crash = Select-String -Path $LogPath -Pattern 'StackOverflowError|Uncaught exception' -Quiet
+    if ($crash) {
+        return 'Uncaught thread error was recorded in the JMeter log.'
+    }
+    return $null
+}
+
 if (-not (Test-Path $accounts)) {
     throw 'Missing evaluation\jmeter\data\accounts.csv. Seed LoadEvaluationSeeder on the evaluation database first.'
 }
@@ -38,6 +50,8 @@ $campaign = Join-Path $root "evaluation\output\jmeter\$stamp"
 New-Item -ItemType Directory -Force -Path $campaign | Out-Null
 
 & (Join-Path $PSScriptRoot 'record-environment.ps1') | Out-Null
+
+$failedRuns = 0
 
 foreach ($users in $levels) {
     for ($run = 1; $run -le $runsPerLevel; $run++) {
@@ -75,10 +89,29 @@ foreach ($users in $levels) {
             ("-Jaccounts=" + ($accounts -replace '\\', '/'))
         )
 
+        $exitCode = 0
         try {
-            & $jmeter @jmeterArgs
-            if ($LASTEXITCODE -ne 0) {
-                Set-Content -Path (Join-Path $runDir 'jmeter-exit.txt') -Value $LASTEXITCODE
+            Push-Location $runDir
+            try {
+                & $jmeter @jmeterArgs
+                if ($null -ne $LASTEXITCODE) {
+                    $exitCode = [int]$LASTEXITCODE
+                }
+            } finally {
+                Pop-Location
+            }
+
+            $logFailure = Get-JMeterLogFailure -LogPath $log
+            if ($exitCode -eq 0 -and $logFailure) {
+                $exitCode = 1
+            }
+            if ($exitCode -ne 0) {
+                $failedRuns++
+                $reason = if ($logFailure) { $logFailure } else { "JMeter exited with status $exitCode." }
+                Set-Content -Path (Join-Path $runDir 'jmeter-exit.txt') -Value $exitCode
+                Write-Warning ("users-{0}-run-{1}: {2}" -f $users, $run, $reason)
+            } elseif (Test-Path (Join-Path $runDir 'jmeter-exit.txt')) {
+                Remove-Item -Path (Join-Path $runDir 'jmeter-exit.txt') -Force
             }
         } finally {
             New-Item -ItemType File -Force -Path $stopFile | Out-Null
@@ -94,3 +127,7 @@ foreach ($users in $levels) {
 
 & (Join-Path $PSScriptRoot 'summarize-jmeter.ps1') -CampaignDir $campaign
 Write-Output $campaign
+
+if ($failedRuns -gt 0) {
+    throw ("JMeter campaign finished with {0} failed run(s). See failed-runs.csv." -f $failedRuns)
+}

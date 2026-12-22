@@ -68,6 +68,13 @@ function Get-ResourceAverages {
 
 function Test-FailedRun {
     param([string]$RunDir)
+    $logPath = Join-Path $RunDir 'jmeter.log'
+    if (Test-Path $logPath) {
+        $crash = Select-String -Path $logPath -Pattern 'StackOverflowError|Uncaught exception' -Quiet
+        if ($crash) {
+            return $true
+        }
+    }
     $exitFile = Join-Path $RunDir 'jmeter-exit.txt'
     if (-not (Test-Path $exitFile)) {
         return $false
@@ -89,13 +96,21 @@ foreach ($runDir in $runDirs) {
     $run = if ($runDir.Name -match '^users-(\d+)-run-(\d+)$') { [int]$Matches[2] } else { 0 }
 
     if (Test-FailedRun -RunDir $runDir.FullName) {
-        $exitCode = (Get-Content -Path (Join-Path $runDir.FullName 'jmeter-exit.txt') -Raw).Trim()
+        $exitFile = Join-Path $runDir.FullName 'jmeter-exit.txt'
+        $exitCode = if (Test-Path $exitFile) { (Get-Content -Path $exitFile -Raw).Trim() } else { '1' }
+        $logPath = Join-Path $runDir.FullName 'jmeter.log'
+        $crashed = (Test-Path $logPath) -and (Select-String -Path $logPath -Pattern 'StackOverflowError|Uncaught exception' -Quiet)
+        $reason = if ($crashed) {
+            'JMeter recorded an uncaught thread error and was excluded from the averages.'
+        } else {
+            'JMeter exited with a non-zero status and was excluded from the averages.'
+        }
         $failedRuns += [pscustomobject]@{
             users = $users
             run = $run
             directory = $runDir.Name
             exit_code = $exitCode
-            reason = 'JMeter exited with a non-zero status and was excluded from the averages.'
+            reason = $reason
         }
         continue
     }
