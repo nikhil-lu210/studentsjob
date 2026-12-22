@@ -311,6 +311,46 @@ class JobRecommendationTest extends TestCase
             ->assertSee('data-test="excluded-job-'.$listing->id.'"', false);
     }
 
+    public function test_jobs_closed_to_students_are_not_recommended(): void
+    {
+        $user = $this->complianceReadyStudent();
+        $open = $this->complianceReadyListing(['title' => 'Open student role']);
+        $closed = $this->complianceReadyListing([
+            'title' => 'Closed student role',
+            'is_student_eligible' => false,
+        ]);
+
+        $result = app(JobRecommendationScorer::class)->forUser($user);
+        $recommended = $result['recommended']->map(fn (array $row): int => (int) $row['listing']->id)->all();
+        $excluded = $result['excluded']->first(fn (array $row): bool => (int) $row['listing']->id === $closed->id);
+
+        $this->assertContains($open->id, $recommended);
+        $this->assertNotContains($closed->id, $recommended);
+        $this->assertNotNull($excluded);
+        $this->assertSame('This role isn’t open for student applications right now.', $excluded['reason']);
+    }
+
+    public function test_jobs_the_student_already_applied_to_are_not_recommended(): void
+    {
+        $user = $this->complianceReadyStudent();
+        $open = $this->complianceReadyListing(['title' => 'Still open role']);
+        $applied = $this->complianceReadyListing(['title' => 'Already applied role']);
+        JobApplication::query()->create([
+            'student_profile_id' => $user->studentProfile->id,
+            'job_listing_id' => $applied->id,
+            'status' => 'submitted',
+        ]);
+
+        $result = app(JobRecommendationScorer::class)->forUser($user);
+        $recommended = $result['recommended']->map(fn (array $row): int => (int) $row['listing']->id)->all();
+        $excluded = $result['excluded']->first(fn (array $row): bool => (int) $row['listing']->id === $applied->id);
+
+        $this->assertContains($open->id, $recommended);
+        $this->assertNotContains($applied->id, $recommended);
+        $this->assertNotNull($excluded);
+        $this->assertSame('You have already applied to this listing.', $excluded['reason']);
+    }
+
     public function test_preferred_job_type_counts_toward_the_preference_score(): void
     {
         $user = $this->complianceReadyStudent();

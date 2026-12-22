@@ -94,4 +94,15 @@ class Rq3EvaluationReport
 
         return implode('. ', array_merge($lines, $this->notes));
     }
+
+    public function publish(?string $path = null): string
+    {
+        $summary = $this->summary();
+        $path ??= storage_path('app/rq3-evaluation-report.txt');
+
+        fwrite(STDOUT, $summary.PHP_EOL);
+        file_put_contents($path, $summary.PHP_EOL);
+
+        return $path;
+    }
 }

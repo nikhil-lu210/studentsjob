@@ -117,7 +117,7 @@
             <div class="px-6 sm:px-8 py-3.5 bg-subtle border-b border-hairline flex items-center justify-between">
                 <div class="flex items-center gap-2 font-mono text-[11px] text-muted">
                     <span class="w-1.5 h-1.5 rounded-full bg-ink"></span>
-                    <span>{{ __('VERIFIED ACCOUNT ONBOARDING') }}</span>
+                    <span>{{ __('ACCOUNT ONBOARDING') }}</span>
                 </div>
                 <span class="font-mono text-[10px] px-2 py-0.5 border border-hairline bg-paper rounded text-ink">
                     {{ __('STEP 01 / 02') }}
@@ -126,9 +126,9 @@
 
             <div class="p-6 sm:p-8 space-y-6">
                 <div class="space-y-1.5">
-                    <h1 class="text-2xl font-semibold tracking-tight text-ink">{{ __('Create your verified account') }}</h1>
+                    <h1 class="text-2xl font-semibold tracking-tight text-ink">{{ __('Create your account') }}</h1>
                     <p class="text-xs sm:text-sm text-muted leading-relaxed">
-                        {{ __('Select your role below. Every profile is verified through accredited institutes to guarantee authentic opportunities and legal work eligibility.') }}
+                        {{ __('Select your role below. Campus document review in this prototype is simulated. It is not a real university identity check or a work-permit check.') }}
                     </p>
                 </div>
 
@@ -559,7 +559,7 @@
                     <label class="flex items-start gap-2.5 pt-1 cursor-pointer select-none">
                         <input type="checkbox" x-model="consent" required class="mt-0.5 shrink-0" />
                         <span class="text-xs text-muted leading-relaxed">
-                            {{ __('I confirm that the provided academic or corporate credentials are accurate and consent to institutional work-eligibility verification.') }}
+                            {{ __('I confirm that the provided academic or corporate details are accurate. Campus review in this prototype is simulated.') }}
                         </span>
                     </label>
 
@@ -576,7 +576,7 @@
                 </form>
 
                 <div class="pt-4 border-t border-hairline flex items-center justify-between text-xs">
-                    <span class="text-muted">{{ __('Already have a verified account?') }}</span>
+                    <span class="text-muted">{{ __('Already have an account?') }}</span>
                     <a href="{{ route('login') }}" wire:navigate class="font-mono font-medium text-ink underline underline-offset-4 hover:opacity-75 transition-opacity">
                         {{ __('Sign in here →') }}
                     </a>

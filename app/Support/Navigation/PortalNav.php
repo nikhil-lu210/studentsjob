@@ -55,12 +55,12 @@ class PortalNav
                 ['key' => 'student-profile', 'label' => 'My profile', 'route' => 'settings.student-profile'],
                 [
                     'key' => 'jobs',
-                    'label' => 'Verified Jobs',
+                    'label' => 'Jobs',
                     'route' => 'student.jobs',
                     'children' => [
-                        ['key' => 'jobs', 'label' => 'All Verified Roles', 'route' => 'student.jobs'],
+                        ['key' => 'jobs', 'label' => 'All roles', 'route' => 'student.jobs'],
                         ['key' => 'jobs-full', 'label' => 'Full-Time', 'route' => 'student.jobs', 'query' => ['filter' => 'full-time']],
-                        ['key' => 'jobs-part', 'label' => 'Part-Time (≤20h Safe)', 'route' => 'student.jobs', 'query' => ['filter' => 'part-time']],
+                        ['key' => 'jobs-part', 'label' => 'Part-Time', 'route' => 'student.jobs', 'query' => ['filter' => 'part-time']],
                         ['key' => 'jobs-visa', 'label' => 'Visa Sponsorship', 'route' => 'student.jobs', 'query' => ['filter' => 'visa']],
                         ['key' => 'jobs-saved', 'label' => 'Saved Opportunities', 'route' => 'student.jobs', 'query' => ['filter' => 'saved'], 'badge' => '02'],
                     ],
@@ -76,11 +76,11 @@ class PortalNav
                 ],
                 [
                     'key' => 'credentials',
-                    'label' => 'Legal & CV Passport',
+                    'label' => 'Documents and hours',
                     'route' => 'student.credentials',
                     'children' => [
-                        ['key' => 'credentials', 'label' => 'Work-Right Certificate', 'route' => 'student.credentials'],
-                        ['key' => 'credentials-cv', 'label' => 'Verified CV & Docs', 'route' => 'student.credentials', 'query' => ['section' => 'cv']],
+                        ['key' => 'credentials', 'label' => 'Work summary', 'route' => 'student.credentials'],
+                        ['key' => 'credentials-cv', 'label' => 'CV and documents', 'route' => 'student.credentials', 'query' => ['section' => 'cv']],
                         ['key' => 'credentials-hours', 'label' => 'Term-Time Hour Cap', 'route' => 'student.credentials', 'query' => ['section' => 'hours']],
                     ],
                 ],
@@ -113,7 +113,7 @@ class PortalNav
                 ['key' => 'overview', 'label' => 'Dashboard', 'route' => 'employer.overview'],
                 [
                     'key' => 'candidates',
-                    'label' => 'Verified CVs',
+                    'label' => 'Applicant CVs',
                     'route' => 'employer.candidates',
                     'children' => [
                         ['key' => 'candidates', 'label' => 'All Eligible CVs', 'route' => 'employer.candidates'],

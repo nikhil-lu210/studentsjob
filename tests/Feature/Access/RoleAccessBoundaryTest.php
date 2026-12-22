@@ -52,6 +52,30 @@ class RoleAccessBoundaryTest extends TestCase
         }
     }
 
+    public function test_career_office_cannot_view_another_campus_student_on_the_staff_panel(): void
+    {
+        $campusA = Institution::factory()->create();
+        $campusB = Institution::factory()->create();
+        $officer = $this->officer($campusA);
+        $ownStudent = $this->completedStudent(name: 'Own Campus Student', institution: $campusA);
+        $otherStudent = $this->completedStudent(name: 'Other Campus Student', institution: $campusB);
+
+        $this->actingAs($officer)
+            ->get('/staff/student-profiles')
+            ->assertOk()
+            ->assertSee('Own Campus Student')
+            ->assertDontSee('Other Campus Student');
+
+        $this->actingAs($officer)
+            ->get('/staff/student-profiles/'.$ownStudent->studentProfile->id)
+            ->assertOk()
+            ->assertSee('Own Campus Student');
+
+        $this->actingAs($officer)
+            ->get('/staff/student-profiles/'.$otherStudent->studentProfile->id)
+            ->assertNotFound();
+    }
+
     public function test_career_office_cannot_use_student_employer_or_admin_areas(): void
     {
         $officer = $this->officer(Institution::factory()->create());

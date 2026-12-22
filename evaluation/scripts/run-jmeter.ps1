@@ -49,9 +49,13 @@ foreach ($users in $levels) {
         $resources = Join-Path $runDir 'resources.csv'
         $stopFile = Join-Path $runDir 'resources.stop'
 
+        $samplerScript = Join-Path $PSScriptRoot 'sample-resources.ps1'
         $sampler = Start-Process -FilePath 'powershell.exe' -ArgumentList @(
-            '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', (Join-Path $PSScriptRoot 'sample-resources.ps1'),
-            '-OutFile', $resources, '-StopFile', $stopFile
+            '-NoProfile',
+            '-ExecutionPolicy', 'Bypass',
+            '-File', ('"{0}"' -f $samplerScript),
+            '-OutFile', ('"{0}"' -f $resources),
+            '-StopFile', ('"{0}"' -f $stopFile)
         ) -PassThru -WindowStyle Hidden
 
         $jmeterArgs = @(

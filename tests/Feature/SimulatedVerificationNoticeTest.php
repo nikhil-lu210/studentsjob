@@ -40,7 +40,10 @@ class SimulatedVerificationNoticeTest extends TestCase
             ->assertOk()
             ->assertSee(self::NOTICE)
             ->assertDontSee('OFFICIAL WORK-ELIGIBILITY ATTESTATION')
-            ->assertDontSee('legal right to work');
+            ->assertDontSee('legal right to work')
+            ->assertDontSee('0 / 20 HRS')
+            ->assertDontSee('statutory limits')
+            ->assertSee('0 / 16 HRS');
 
         $this->actingAs($user)
             ->get(route('student.office'))
@@ -80,6 +83,39 @@ class SimulatedVerificationNoticeTest extends TestCase
             ->assertSee(self::NOTICE);
     }
 
+    public function test_public_login_and_registration_pages_say_verification_is_simulated(): void
+    {
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee(self::NOTICE)
+            ->assertDontSee('statutory work eligibility')
+            ->assertDontSee('verified upfront by the institute')
+            ->assertDontSee('legal right to work are pre-verified');
+
+        $this->get(route('login'))
+            ->assertOk()
+            ->assertSee(self::NOTICE)
+            ->assertDontSee('Institute-Verified Career Network');
+
+        $this->get(route('register'))
+            ->assertOk()
+            ->assertSee(self::NOTICE)
+            ->assertDontSee('legal work eligibility')
+            ->assertDontSee('Create your verified account');
+    }
+
+    public function test_staff_panel_says_verification_is_simulated(): void
+    {
+        $institution = Institution::factory()->create();
+        $officer = User::factory()->create(['institution_id' => $institution->id]);
+        $officer->assignRole(Role::Institute->value);
+
+        $this->actingAs($officer)
+            ->get('/staff')
+            ->assertOk()
+            ->assertSee(self::NOTICE);
+    }
+
     public function test_career_office_and_super_admin_pages_say_verification_is_simulated(): void
     {
         $institution = Institution::factory()->create();
@@ -108,6 +144,7 @@ class SimulatedVerificationNoticeTest extends TestCase
         StudentProfile::factory()->documentsApproved()->create([
             'user_id' => $user->id,
             'institution_id' => $institution->id,
+            'max_weekly_hours' => 16,
         ]);
 
         return $user;

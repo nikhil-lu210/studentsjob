@@ -5,6 +5,7 @@ namespace App\Support\Jobs;
 use App\Actions\Student\EvaluateListingCompliance;
 use App\Enums\ComplianceDecisionContext;
 use App\Enums\EmploymentType;
+use App\Models\JobApplication;
 use App\Models\JobListing;
 use App\Models\StudentProfile;
 use App\Models\User;
@@ -47,7 +48,35 @@ class JobRecommendationScorer
             ->orderBy('id')
             ->get();
 
+        $appliedListingIds = JobApplication::query()
+            ->where('student_profile_id', $profile->id)
+            ->pluck('job_listing_id')
+            ->map(fn ($id): int => (int) $id)
+            ->all();
+
         foreach ($listings as $listing) {
+            $row = [
+                'listing' => $listing,
+                'hash' => $this->encoder->encode($listing->id),
+                'reason' => '',
+            ];
+
+            if (! $listing->is_student_eligible) {
+                $excluded->push(array_merge($row, [
+                    'reason' => __('This role isn’t open for student applications right now.'),
+                ]));
+
+                continue;
+            }
+
+            if (in_array((int) $listing->id, $appliedListingIds, true)) {
+                $excluded->push(array_merge($row, [
+                    'reason' => __('You have already applied to this listing.'),
+                ]));
+
+                continue;
+            }
+
             $result = $this->evaluate->handle(
                 $user,
                 $listing,
@@ -55,11 +84,7 @@ class JobRecommendationScorer
                 persist: false,
             );
 
-            $row = [
-                'listing' => $listing,
-                'hash' => $this->encoder->encode($listing->id),
-                'reason' => $result->primaryReason(),
-            ];
+            $row['reason'] = $result->primaryReason();
 
             if (! $result->allowsApply()) {
                 $excluded->push($row);

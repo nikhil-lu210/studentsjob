@@ -4,7 +4,9 @@ namespace App\Livewire\Student;
 
 use App\Livewire\Concerns\InteractsWithPortal;
 use App\Services\Student\StudentDocumentStorage;
+use App\Support\Applications\ActivePlatformHours;
 use App\Support\Demo\DemoCatalog;
+use App\Support\Student\StudentWeeklyHours;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
@@ -86,6 +88,12 @@ class Credentials extends Component
 
     public function render()
     {
+        $profile = Auth::user()?->studentProfile;
+        $limit = StudentWeeklyHours::forProfile($profile);
+        $platformHours = $profile === null ? 0 : app(ActivePlatformHours::class)->forProfile($profile);
+        $outsideHours = (int) ($profile?->timetables()->latest('id')->value('outside_hours_per_week') ?? 0);
+        $usedHours = $outsideHours + $platformHours;
+
         return $this->portalView(
             'livewire.student.credentials',
             'credentials',
@@ -98,8 +106,10 @@ class Credentials extends Component
                 'employers' => collect(DemoCatalog::employers()),
                 'institutes' => collect(DemoCatalog::institutes()),
                 'students' => collect(DemoCatalog::students()),
-                'profile' => Auth::user()?->studentProfile,
+                'profile' => $profile,
                 'auditLogs' => collect(DemoCatalog::auditLogs()),
+                'usedHours' => $usedHours,
+                'weeklyLimit' => $limit,
             ],
             'Student Portal',
         );

@@ -116,16 +116,15 @@
                     <x-ui.card class="space-y-4" id="hours">
                         <div class="flex items-center justify-between">
                             <span class="font-mono text-xs font-semibold uppercase">Term-Time Hour Cap</span>
-                            <span class="font-mono text-xs font-semibold text-ink">0 / 20 HRS</span>
+                            <span class="font-mono text-xs font-semibold text-ink">{{ $usedHours }} / {{ $weeklyLimit }} HRS</span>
                         </div>
                         <p class="text-xs text-muted leading-relaxed">
-                            Students on academic study permits may work up to 20 hours per week during active lecture weeks.
-                            The portal blocks overlapping part-time contracts that exceed statutory limits.
+                            {{ __('This is the weekly hour limit saved on your profile, plus hours already accepted and any outside work recorded on your timetable. The prototype uses that limit as a hard constraint. It does not apply a statutory or work-permit hour cap.') }}
                         </p>
                         <div class="w-full h-2 bg-subtle border border-hairline rounded-full overflow-hidden">
-                            <div class="w-[5%] h-full bg-ink"></div>
+                            <div class="h-full bg-ink" style="width: {{ $weeklyLimit > 0 ? min(100, (int) round(($usedHours / $weeklyLimit) * 100)) : 0 }}%"></div>
                         </div>
-                        <p class="font-mono text-[11px] text-muted">STATUS: ELIGIBLE FOR PART-TIME &amp; GRADUATE ROLES</p>
+                        <p class="font-mono text-[11px] text-muted">{{ __('Hours shown from your profile and accepted work') }}</p>
                     </x-ui.card>
                 @endif
             </div>

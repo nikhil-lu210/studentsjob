@@ -1,6 +1,8 @@
 # Runs the PHPUnit suite and writes JUnit XML. Raw output is kept.
+# PowerShell 5.1 treats native stderr as an error when ErrorActionPreference is Stop,
+# so PHP warnings must not abort this script.
 
-$ErrorActionPreference = 'Stop'
+$ErrorActionPreference = 'Continue'
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
 $outDir = Join-Path $root "evaluation\output\phpunit\$stamp"

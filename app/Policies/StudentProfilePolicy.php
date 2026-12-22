@@ -11,6 +11,22 @@ class StudentProfilePolicy
     /** @var list<string> */
     private const ALLOWED_DOCUMENT_KINDS = ['passport', 'residence', 'cv', 'certificate', 'transcript'];
 
+    public function viewAny(User $user): bool
+    {
+        return $user->hasRole(Role::Superadmin->value)
+            || ($user->hasRole(Role::Institute->value) && $user->institution_id !== null);
+    }
+
+    public function view(User $user, StudentProfile $studentProfile): bool
+    {
+        if ($user->hasRole(Role::Superadmin->value)) {
+            return true;
+        }
+
+        return $user->hasRole(Role::Institute->value)
+            && $this->belongsToUserInstitution($user, $studentProfile);
+    }
+
     public function viewOwnDocument(User $user, StudentProfile $studentProfile, string $kind): bool
     {
         if (! in_array($kind, self::ALLOWED_DOCUMENT_KINDS, true)) {

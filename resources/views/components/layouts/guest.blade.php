@@ -22,13 +22,14 @@
 
     <main class="flex-1 flex items-center justify-center px-4 py-10 sm:py-16">
         <div class="w-full space-y-5" style="max-width: {{ $maxWidth }};">
+            <x-portal.sim-verification-notice />
             {{ $slot }}
         </div>
     </main>
 
     <footer class="border-t border-hairline bg-paper">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 font-mono text-[11px] text-muted">
-            <span>studentsjob.work // Institute-Verified Career Network</span>
+            <span>studentsjob.work // simulated campus review</span>
             <span>Secure Access Portal</span>
         </div>
     </footer>

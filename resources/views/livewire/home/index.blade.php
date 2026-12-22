@@ -31,12 +31,15 @@
     x-effect="document.body.classList.toggle('overflow-hidden', jobDrawerOpen)"
     @keydown.escape.window="$wire.set('jobDrawerOpen', false)"
 >
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4">
+        <x-portal.sim-verification-notice />
+    </div>
     {{-- TOP INSTITUTIONAL TRUST BAR --}}
     <div class="border-b border-hairline bg-subtle text-xs">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex flex-col sm:flex-row items-center justify-between gap-2">
             <div class="flex items-center gap-2 font-mono text-[11px] tracking-tight text-muted">
                 <span class="inline-block w-2 h-2 rounded-full bg-ink"></span>
-                <span>INSTITUTE-MANAGED NETWORK // 100% VERIFIED LISTINGS &amp; LEGAL WORK-ELIGIBILITY</span>
+                <span>CAMPUS JOB BOARD // SIMULATED DOCUMENT REVIEW</span>
             </div>
             <div class="font-mono text-[11px] text-ink flex items-center gap-3">
                 <span>studentsjob.work</span>
@@ -119,11 +122,11 @@
                     </div>
 
                     <h1 class="text-4xl sm:text-5xl lg:text-[54px] font-semibold tracking-tight leading-[1.08] text-ink">
-                        Verified jobs for students &amp; alumni. Zero unverified noise.
+                        Campus jobs for students and alumni.
                     </h1>
 
                     <p class="text-base sm:text-lg text-muted max-w-2xl leading-relaxed font-normal">
-                        Every full-time, part-time, and visa-sponsored role is vetted by your institute. Employers connect exclusively with candidates whose academic enrollment and legal right to work are pre-verified.
+                        Career offices review campus partnerships in this prototype. That review is simulated and is not a real university identity check or a work-permit check.
                     </p>
 
                     <div class="pt-1 space-y-4">
@@ -186,9 +189,9 @@
                             <div class="p-6 flex items-start gap-4">
                                 <div class="w-7 h-7 rounded-lg bg-subtle border border-hairline flex items-center justify-center font-mono text-xs font-medium shrink-0">02</div>
                                 <div>
-                                    <h2 class="text-sm font-semibold text-ink">Legal Work-Right Pre-Screening</h2>
+                                    <h2 class="text-sm font-semibold text-ink">Schedule and hour checks</h2>
                                     <p class="text-xs text-muted mt-1 leading-relaxed">
-                                        Student visa hour limits, post-study permits, and sponsorship eligibility are verified automatically.
+                                        The prototype checks class times, recorded availability, and the student's own weekly hour limit. It does not check work permits.
                                     </p>
                                 </div>
                             </div>
@@ -197,7 +200,7 @@
                                 <div>
                                     <h2 class="text-sm font-semibold text-ink">Eligible CVs Only for Employers</h2>
                                     <p class="text-xs text-muted mt-1 leading-relaxed">
-                                        Hiring teams receive authenticated applications strictly from legally eligible candidates.
+                                        Hiring teams see applicants from partner campuses. Document approval is a simulated campus review.
                                     </p>
                                 </div>
                             </div>
@@ -270,7 +273,7 @@
             @if ($filter !== 'all')
                 <div class="py-3 px-4 mb-5 bg-paper border border-hairline rounded-xl shadow-soft flex items-center justify-between text-xs font-mono">
                     <span>
-                        Showing {{ $jobs->count() }} verified role{{ $jobs->count() === 1 ? '' : 's' }}
+                        Showing {{ $jobs->count() }} sample role{{ $jobs->count() === 1 ? '' : 's' }}
                         @if ($filter === 'full-time') [Full-Time] @endif
                         @if ($filter === 'part-time') [Part-Time] @endif
                         @if ($filter === 'visa') [Sponsorship] @endif
@@ -348,7 +351,7 @@
                 </div>
             @else
                 <div class="py-16 text-center bg-paper border border-hairline rounded-2xl shadow-soft">
-                    <p class="font-mono text-sm text-muted">No verified roles match your current search or filter.</p>
+                    <p class="font-mono text-sm text-muted">No sample roles match your current search or filter.</p>
                     <button type="button" wire:click="setFilter('all')" @click="search = ''" class="mt-4 px-5 py-2.5 text-xs font-mono bg-ink text-paper rounded-lg shadow-soft hover:bg-neutral-800 transition-colors">
                         RESET FILTERS
                     </button>
@@ -409,7 +412,7 @@
                             </div>
                             <h3 class="text-lg font-semibold mb-2">Log In with Institute ID</h3>
                             <p class="text-sm text-muted leading-relaxed">
-                                Use your official university or alumni account. Your degree status and legal work authorization sync automatically from your institute.
+                                Use your campus email. Enrolment details are recorded on the prototype profile. Legal work authorization is not checked.
                             </p>
                         </div>
                         <div class="mt-8 pt-4 border-t border-hairline font-mono text-[11px] text-ink">✓ Zero manual paperwork</div>
@@ -425,7 +428,7 @@
                                 Browse full-time roles, term-time compliant part-time jobs, and licensed visa-sponsoring employers approved for your cohort.
                             </p>
                         </div>
-                        <div class="mt-8 pt-4 border-t border-hairline font-mono text-[11px] text-ink">✓ 100% verified employers</div>
+                        <div class="mt-8 pt-4 border-t border-hairline font-mono text-[11px] text-ink">Campus partnership required</div>
                     </div>
                     <div class="p-7 bg-paper border border-hairline rounded-2xl shadow-card flex flex-col justify-between">
                         <div>
@@ -435,7 +438,7 @@
                             </div>
                             <h3 class="text-lg font-semibold mb-2">Apply with Institutional Trust</h3>
                             <p class="text-sm text-muted leading-relaxed">
-                                Your CV reaches employers stamped with official institute verification of your graduation status and legal right to work.
+                                Your application reaches employers with the documents the campus office has reviewed in this prototype. That review is simulated.
                             </p>
                         </div>
                         <div class="mt-8 pt-4 border-t border-hairline font-mono text-[11px] text-ink">✓ Direct recruiter visibility</div>
@@ -464,7 +467,7 @@
                             </div>
                             <h3 class="text-lg font-semibold mb-2">Set Work-Right Requirements</h3>
                             <p class="text-sm text-muted leading-relaxed">
-                                Specify unrestricted work authorization, student part-time permits, or visa sponsorship availability. Ineligible applicants are screened out automatically.
+                                Record the hours and sponsorship flags shown on the vacancy. The prototype does not decide legal work rights.
                             </p>
                         </div>
                         <div class="mt-8 pt-4 border-t border-hairline font-mono text-[11px] text-ink">✓ Zero compliance friction</div>
@@ -477,7 +480,7 @@
                             </div>
                             <h3 class="text-lg font-semibold mb-2">Receive Ready-to-Hire CVs</h3>
                             <p class="text-sm text-muted leading-relaxed">
-                                Every CV you receive comes from an institute-verified student or alumnus who is legally eligible to start in your role.
+                                Applications come from students on partner campuses. Document approval is simulated and is not a legal eligibility decision.
                             </p>
                         </div>
                         <div class="mt-8 pt-4 border-t border-hairline font-mono text-[11px] text-ink">✓ Faster, compliant hiring</div>
@@ -492,12 +495,12 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
                 <div class="lg:col-span-5 space-y-4">
-                    <span class="font-mono text-xs text-muted uppercase tracking-wider">Legal Clarity</span>
+                    <span class="font-mono text-xs text-muted uppercase tracking-wider">Prototype checks</span>
                     <h2 class="text-2xl sm:text-3xl font-semibold tracking-tight">
-                        Built around statutory work eligibility.
+                        Built around schedule and hour checks.
                     </h2>
                     <p class="text-sm text-muted leading-relaxed">
-                        Both students and employers save weeks of back-and-forth because work permits, term-time hour limits, and sponsorship licenses are verified upfront by the institute.
+                        The prototype records campus documents and applies timetable, availability, and weekly-hour rules. It does not verify work permits, sponsorship licences, or legal work eligibility.
                     </p>
                 </div>
 
@@ -506,25 +509,25 @@
                         <div class="p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                             <div>
                                 <h3 class="text-sm font-semibold">Term-Time Part-Time Compliance</h3>
-                                <p class="text-xs text-muted mt-1">Matches enrolled students strictly with roles respecting statutory weekly hour caps.</p>
+                                <p class="text-xs text-muted mt-1">Matches enrolled students with roles that fit the student's own weekly hour limit.</p>
                             </div>
                             <span class="font-mono text-[11px] px-3 py-1 bg-subtle border border-hairline rounded-md self-start sm:self-center shrink-0">
-                                STUDENT VISA SAFE
+                                HOUR LIMIT
                             </span>
                         </div>
                         <div class="p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                             <div>
-                                <h3 class="text-sm font-semibold">Post-Study Graduate Permits</h3>
-                                <p class="text-xs text-muted mt-1">Confirms alumni work authorization for immediate full-time onboarding.</p>
+                                <h3 class="text-sm font-semibold">Alumni accounts</h3>
+                                <p class="text-xs text-muted mt-1">Alumni can browse roles. The prototype does not confirm a work permit.</p>
                             </div>
                             <span class="font-mono text-[11px] px-3 py-1 bg-subtle border border-hairline rounded-md self-start sm:self-center shrink-0">
-                                ALUMNI VERIFIED
+                                ALUMNI ACCOUNT
                             </span>
                         </div>
                         <div class="p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                             <div>
                                 <h3 class="text-sm font-semibold">Licensed Visa Sponsorship</h3>
-                                <p class="text-xs text-muted mt-1">Clearly badges employers holding active sponsorship licenses vetted by the institute.</p>
+                                <p class="text-xs text-muted mt-1">Shows the sponsorship flag recorded on the vacancy. The prototype does not vet a licence.</p>
                             </div>
                             <span class="font-mono text-[11px] px-3 py-1 bg-ink text-paper rounded-md self-start sm:self-center shrink-0">
                                 SPONSOR LICENSED
@@ -542,10 +545,10 @@
             <div class="max-w-3xl space-y-6">
                 <span class="font-mono text-xs text-neutral-400 uppercase tracking-widest">studentsjob.work</span>
                 <h2 class="text-3xl sm:text-4xl font-semibold tracking-tight leading-tight">
-                    Access your institute’s verified career portal.
+                    Open the campus job portal.
                 </h2>
                 <p class="text-sm sm:text-base text-neutral-400 leading-relaxed">
-                    Log in with your academic credentials to browse verified opportunities, or register your company to hire legally eligible students and alumni.
+                    Sign in with your campus account to browse roles, or register a company. Document review in this prototype is simulated.
                 </p>
                 <div class="pt-2 flex flex-col sm:flex-row gap-3">
                     <a href="{{ route('login') }}" class="px-6 py-3 text-center bg-paper text-ink text-sm font-medium rounded-lg shadow-soft hover:bg-neutral-200 transition-colors">
@@ -637,7 +640,7 @@
                     <div class="space-y-2">
                         <h4 class="font-mono text-xs uppercase tracking-wider text-muted">Eligible Institute Cohorts</h4>
                         <p class="text-sm text-ink/90">
-                            {{ $selectedJob['eligible'] ? 'Enrolled students and verified alumni meeting institute hour and visa policies.' : 'Candidates with unrestricted work rights or active sponsorship pathways.' }}
+                            {{ $selectedJob['eligible'] ? 'Enrolled students whose recorded hours and timetable fit this role.' : 'This sample listing is marked as needing a separate work-right check outside the prototype.' }}
                         </p>
                     </div>
                 </div>
@@ -650,7 +653,7 @@
                         Login to Apply
                     </a>
                     <p class="text-[11px] font-mono text-center text-muted">
-                        Your legal work right is attached automatically upon institutional login.
+                        Signing in does not attach a legal work right. Campus review is simulated.
                     </p>
                 </div>
             </div>

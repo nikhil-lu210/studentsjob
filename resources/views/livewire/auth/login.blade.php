@@ -198,7 +198,7 @@
                 </form>
 
                 <div class="pt-4 border-t border-hairline flex items-center justify-between text-xs">
-                    <span class="text-muted">{{ __('Don\'t have a verified account?') }}</span>
+                    <span class="text-muted">{{ __('Don\'t have an account?') }}</span>
                     <a href="{{ route('register') }}" wire:navigate class="font-mono font-medium text-ink underline underline-offset-4 hover:opacity-75 transition-opacity">
                         {{ __('Create account →') }}
                     </a>

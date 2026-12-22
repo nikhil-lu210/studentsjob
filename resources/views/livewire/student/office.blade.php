@@ -9,7 +9,7 @@
             <x-ui.card :padding="false" class="lg:col-span-7 overflow-hidden flex flex-col">
                 <div class="px-6 py-4 bg-subtle border-b border-hairline flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
-                        <h2 class="text-sm font-semibold text-ink">Polytechnic Career &amp; Visa Compliance Office</h2>
+                        <h2 class="text-sm font-semibold text-ink">{{ __('Sample Career Office panel') }}</h2>
                         <p class="font-mono text-[11px] text-muted mt-0.5">Advisor: Dr. Elena Vance • careers-office@polytechnic.edu</p>
                     </div>
                     <x-ui.badge tone="ink">
