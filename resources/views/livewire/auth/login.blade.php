@@ -23,7 +23,7 @@
                     return 'INSTITUTE CAREER ADMIN';
                 }
                 if (local === 'employer') {
-                    return 'VERIFIED EMPLOYER';
+                    return 'EMPLOYER';
                 }
                 if (
                     local === 'student' ||
@@ -36,7 +36,7 @@
                     return 'STUDENT & ALUMNI';
                 }
 
-                return 'VERIFIED EMPLOYER';
+                return 'EMPLOYER';
             },
             onEmailInput() {
                 this.roleBadge = this.resolveRole(this.email);

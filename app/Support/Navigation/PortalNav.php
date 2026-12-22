@@ -61,7 +61,7 @@ class PortalNav
                         ['key' => 'jobs', 'label' => 'All roles', 'route' => 'student.jobs'],
                         ['key' => 'jobs-full', 'label' => 'Full-Time', 'route' => 'student.jobs', 'query' => ['filter' => 'full-time']],
                         ['key' => 'jobs-part', 'label' => 'Part-Time', 'route' => 'student.jobs', 'query' => ['filter' => 'part-time']],
-                        ['key' => 'jobs-visa', 'label' => 'Visa Sponsorship', 'route' => 'student.jobs', 'query' => ['filter' => 'visa']],
+                        ['key' => 'jobs-visa', 'label' => 'Job Sponsorship', 'route' => 'student.jobs', 'query' => ['filter' => 'visa']],
                         ['key' => 'jobs-saved', 'label' => 'Saved Opportunities', 'route' => 'student.jobs', 'query' => ['filter' => 'saved'], 'badge' => '02'],
                     ],
                 ],
@@ -81,7 +81,7 @@ class PortalNav
                     'children' => [
                         ['key' => 'credentials', 'label' => 'Work summary', 'route' => 'student.credentials'],
                         ['key' => 'credentials-cv', 'label' => 'CV and documents', 'route' => 'student.credentials', 'query' => ['section' => 'cv']],
-                        ['key' => 'credentials-hours', 'label' => 'Term-Time Hour Cap', 'route' => 'student.credentials', 'query' => ['section' => 'hours']],
+                        ['key' => 'credentials-hours', 'label' => 'Weekly hour limit', 'route' => 'student.credentials', 'query' => ['section' => 'hours']],
                     ],
                 ],
                 ['key' => 'recommendations', 'label' => 'Recommendations', 'route' => 'student.recommendations'],

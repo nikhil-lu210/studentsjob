@@ -115,7 +115,7 @@
                 @if ($showHours)
                     <x-ui.card class="space-y-4" id="hours">
                         <div class="flex items-center justify-between">
-                            <span class="font-mono text-xs font-semibold uppercase">Term-Time Hour Cap</span>
+                            <span class="font-mono text-xs font-semibold uppercase">{{ __('Weekly hour limit') }}</span>
                             <span class="font-mono text-xs font-semibold text-ink">{{ $usedHours }} / {{ $weeklyLimit }} HRS</span>
                         </div>
                         <p class="text-xs text-muted leading-relaxed">

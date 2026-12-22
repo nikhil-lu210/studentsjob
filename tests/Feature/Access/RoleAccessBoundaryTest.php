@@ -2,6 +2,10 @@
 
 namespace Tests\Feature\Access;
 
+use App\Actions\Employer\MakeOffer;
+use App\Actions\Employer\RejectApplication;
+use App\Actions\Employer\ShortlistApplication;
+use App\Enums\ApplicationStatus;
 use App\Enums\Role;
 use App\Models\Employer;
 use App\Models\Institution;
@@ -10,7 +14,9 @@ use App\Models\JobListing;
 use App\Models\StudentProfile;
 use App\Models\User;
 use App\Support\Jobs\JobIdEncoder;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
 use Spatie\Permission\Models\Role as RoleModel;
 use Tests\TestCase;
 
@@ -171,6 +177,118 @@ class RoleAccessBoundaryTest extends TestCase
             ->assertSee('Home Student');
     }
 
+    public function test_employer_cannot_download_another_companys_applicant_documents(): void
+    {
+        Storage::fake('private');
+
+        $owner = Employer::factory()->approved()->create();
+        $intruder = Employer::factory()->approved()->create();
+        $student = $this->completedStudent();
+        $cvPath = 'student-documents/'.$student->id.'/cv.pdf';
+        $passportPath = 'student-documents/'.$student->id.'/passport.pdf';
+        Storage::disk('private')->put($cvPath, 'cv-contents');
+        Storage::disk('private')->put($passportPath, 'passport-contents');
+        $student->studentProfile->update([
+            'cv_path' => $cvPath,
+            'passport_document_path' => $passportPath,
+        ]);
+
+        $listing = JobListing::factory()->published()->create([
+            'employer_id' => $owner->id,
+            'company_name' => $owner->company_name,
+        ]);
+        JobApplication::factory()->create([
+            'student_profile_id' => $student->studentProfile->id,
+            'job_listing_id' => $listing->id,
+        ]);
+
+        $this->actingAs($owner->user)
+            ->get(route('staff.documents.download', ['studentProfile' => $student->studentProfile->id, 'kind' => 'cv']))
+            ->assertOk();
+
+        $this->actingAs($intruder->user)
+            ->get(route('staff.documents.download', ['studentProfile' => $student->studentProfile->id, 'kind' => 'cv']))
+            ->assertForbidden();
+
+        $this->actingAs($owner->user)
+            ->get(route('staff.documents.download', ['studentProfile' => $student->studentProfile->id, 'kind' => 'passport']))
+            ->assertForbidden();
+    }
+
+    public function test_employer_cannot_review_another_companys_application(): void
+    {
+        $owner = Employer::factory()->approved()->create();
+        $intruder = Employer::factory()->approved()->create();
+        $student = $this->completedStudent();
+        $listing = JobListing::factory()->published()->create([
+            'employer_id' => $owner->id,
+            'company_name' => $owner->company_name,
+        ]);
+        $application = JobApplication::factory()->create([
+            'student_profile_id' => $student->studentProfile->id,
+            'job_listing_id' => $listing->id,
+            'status' => ApplicationStatus::Submitted,
+        ]);
+        $hash = app(JobIdEncoder::class)->encode($listing->id);
+
+        $this->actingAs($intruder->user)
+            ->get(route('employer.jobs.applicants', $hash))
+            ->assertForbidden();
+
+        try {
+            app(ShortlistApplication::class)->handle($intruder->user, $application);
+            $this->fail('Expected shortlist to be refused for another company.');
+        } catch (AuthorizationException $exception) {
+            $this->assertSame('You can only review applicants for your own listings.', $exception->getMessage());
+        }
+
+        try {
+            app(RejectApplication::class)->handle($intruder->user, $application->fresh(), 'other');
+            $this->fail('Expected reject to be refused for another company.');
+        } catch (AuthorizationException $exception) {
+            $this->assertSame('You can only review applicants for your own listings.', $exception->getMessage());
+        }
+
+        try {
+            app(MakeOffer::class)->handle($intruder->user, $application->fresh(), 8, now()->addWeek()->toDateString());
+            $this->fail('Expected offer to be refused for another company.');
+        } catch (AuthorizationException $exception) {
+            $this->assertSame('You can only review applicants for your own listings.', $exception->getMessage());
+        }
+
+        $this->assertSame(ApplicationStatus::Submitted, $application->fresh()->status);
+    }
+
+    public function test_alumni_can_use_the_student_portal_and_cannot_use_other_areas(): void
+    {
+        $alumni = $this->completedAlumni();
+
+        $this->actingAs($alumni)
+            ->get(route('student.overview'))
+            ->assertOk();
+
+        foreach (['/employer', '/employer/jobs', '/institute', '/institute/students', '/admin', '/admin/students', '/staff'] as $path) {
+            $this->actingAs($alumni)->get($path)->assertForbidden();
+        }
+    }
+
+    public function test_career_office_cannot_download_another_campus_student_document(): void
+    {
+        Storage::fake('private');
+
+        $home = Institution::factory()->create();
+        $other = Institution::factory()->create();
+        $officer = $this->officer($home);
+        $otherStudent = $this->completedStudent(['institution_id' => $other->id], $other, 'Other Campus Student');
+        $path = 'student-documents/'.$otherStudent->id.'/passport.pdf';
+        Storage::disk('private')->put($path, 'passport-contents');
+        $otherStudent->studentProfile->update(['passport_document_path' => $path]);
+
+        $this->actingAs($officer)
+            ->get(route('staff.documents.download', ['studentProfile' => $otherStudent->studentProfile->id, 'kind' => 'passport']))
+            ->assertForbidden();
+    }
+
     public function test_career_office_cannot_open_another_campus_vacancy(): void
     {
         $home = Institution::factory()->create();
@@ -205,6 +323,19 @@ class RoleAccessBoundaryTest extends TestCase
             'user_id' => $user->id,
             'institution_id' => $institution->id,
         ], $profileOverrides));
+
+        return $user->fresh(['studentProfile']);
+    }
+
+    protected function completedAlumni(): User
+    {
+        $institution = Institution::factory()->create();
+        $user = User::factory()->create(['institution_id' => $institution->id]);
+        $user->assignRole(Role::Alumni->value);
+        StudentProfile::factory()->documentsApproved()->create([
+            'user_id' => $user->id,
+            'institution_id' => $institution->id,
+        ]);
 
         return $user->fresh(['studentProfile']);
     }

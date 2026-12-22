@@ -33,7 +33,9 @@ class SimulatedVerificationNoticeTest extends TestCase
         $this->actingAs($user)
             ->get(route('student.overview'))
             ->assertOk()
-            ->assertSee(self::NOTICE);
+            ->assertSee(self::NOTICE)
+            ->assertDontSee('Visa Sponsorship')
+            ->assertDontSee('Term-Time Hour Cap');
 
         $this->actingAs($user)
             ->get(route('student.credentials'))
@@ -43,7 +45,9 @@ class SimulatedVerificationNoticeTest extends TestCase
             ->assertDontSee('legal right to work')
             ->assertDontSee('0 / 20 HRS')
             ->assertDontSee('statutory limits')
-            ->assertSee('0 / 16 HRS');
+            ->assertDontSee('Term-Time Hour Cap')
+            ->assertSee('0 / 16 HRS')
+            ->assertSee('Weekly hour limit');
 
         $this->actingAs($user)
             ->get(route('student.office'))
@@ -90,18 +94,28 @@ class SimulatedVerificationNoticeTest extends TestCase
             ->assertSee(self::NOTICE)
             ->assertDontSee('statutory work eligibility')
             ->assertDontSee('verified upfront by the institute')
-            ->assertDontSee('legal right to work are pre-verified');
+            ->assertDontSee('legal right to work are pre-verified')
+            ->assertDontSee('Licensed Visa Sponsor')
+            ->assertDontSee('LEGAL ELIGIBILITY')
+            ->assertDontSee('licensed visa-sponsoring employers')
+            ->assertDontSee('SPONSOR LICENSED')
+            ->assertDontSee('Legal Eligibility')
+            ->assertDontSee('Legal Work-Eligibility')
+            ->assertDontSee('How Verification Works')
+            ->assertDontSee('Campus-Verified Feed');
 
         $this->get(route('login'))
             ->assertOk()
             ->assertSee(self::NOTICE)
-            ->assertDontSee('Institute-Verified Career Network');
+            ->assertDontSee('Institute-Verified Career Network')
+            ->assertDontSee('VERIFIED EMPLOYER');
 
         $this->get(route('register'))
             ->assertOk()
             ->assertSee(self::NOTICE)
             ->assertDontSee('legal work eligibility')
-            ->assertDontSee('Create your verified account');
+            ->assertDontSee('Create your verified account')
+            ->assertDontSee('Verify & Create Student Account');
     }
 
     public function test_staff_panel_says_verification_is_simulated(): void

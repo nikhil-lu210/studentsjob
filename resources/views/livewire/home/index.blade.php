@@ -14,10 +14,10 @@
     };
 
     $jobEligibility = fn (array $job) => match (true) {
-        ($job['visa'] ?? false) && ! ($job['eligible'] ?? true) => 'Visa Sponsorship Eligible',
-        ($job['visa'] ?? false) => 'Licensed Visa Sponsor',
-        ($job['eligible'] ?? false) => 'Student Visa Compliant (' . ($job['hours'] ?? 'Term-time') . ')',
-        default => 'Work-Right Verification Required',
+        ($job['visa'] ?? false) && ! ($job['eligible'] ?? true) => 'Sponsorship flag recorded',
+        ($job['visa'] ?? false) => 'Sponsorship flag recorded',
+        ($job['eligible'] ?? false) => 'Sample role marked as fitting recorded hours (' . ($job['hours'] ?? 'Term-time') . ')',
+        default => 'Separate work-right check outside the prototype',
     };
 @endphp
 
@@ -57,9 +57,9 @@
             <x-brand />
 
             <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-muted">
-                <a href="#opportunities" class="hover:text-ink transition-colors">Verified Jobs</a>
+                <a href="#opportunities" class="hover:text-ink transition-colors">Campus jobs</a>
                 <a href="#how-it-works" class="hover:text-ink transition-colors">How It Works</a>
-                <a href="#eligibility" class="hover:text-ink transition-colors">Legal Eligibility</a>
+                <a href="#eligibility" class="hover:text-ink transition-colors">Prototype checks</a>
             </nav>
 
             <div class="hidden md:flex items-center gap-3">
@@ -94,9 +94,9 @@
 
         <div x-show="mobileOpen" x-cloak class="md:hidden border-t border-hairline bg-paper px-4 pt-4 pb-6 space-y-4 shadow-card">
             <div class="flex flex-col space-y-2 text-sm font-medium">
-                <a href="#opportunities" @click="mobileOpen = false" class="py-2 px-2 rounded-md hover:bg-subtle text-ink">Verified Jobs</a>
+                <a href="#opportunities" @click="mobileOpen = false" class="py-2 px-2 rounded-md hover:bg-subtle text-ink">Campus jobs</a>
                 <a href="#how-it-works" @click="mobileOpen = false" class="py-2 px-2 rounded-md hover:bg-subtle text-ink">How It Works</a>
-                <a href="#eligibility" @click="mobileOpen = false" class="py-2 px-2 rounded-md hover:bg-subtle text-ink">Legal Eligibility</a>
+                <a href="#eligibility" @click="mobileOpen = false" class="py-2 px-2 rounded-md hover:bg-subtle text-ink">Prototype checks</a>
             </div>
             @guest
                 <div class="pt-3 border-t border-hairline flex flex-col gap-2.5">
@@ -147,7 +147,7 @@
                                 />
                             </div>
                             <button type="submit" class="px-6 py-2.5 bg-ink text-paper text-sm font-medium rounded-lg shadow-soft hover:bg-neutral-800 transition-colors whitespace-nowrap">
-                                Find Verified Jobs
+                                Find campus jobs
                             </button>
                         </form>
 
@@ -172,8 +172,8 @@
                 <div class="lg:col-span-5">
                     <div class="border border-hairline rounded-2xl bg-paper shadow-card overflow-hidden">
                         <div class="px-6 py-4 border-b border-hairline bg-subtle flex items-center justify-between">
-                            <span class="font-mono text-xs font-medium tracking-wider uppercase">Institutional Guarantee</span>
-                            <span class="font-mono text-[11px] px-2.5 py-0.5 bg-ink text-paper rounded-md">VERIFIED</span>
+                            <span class="font-mono text-xs font-medium tracking-wider uppercase">Prototype notes</span>
+                            <span class="font-mono text-[11px] px-2.5 py-0.5 bg-ink text-paper rounded-md">SIMULATED</span>
                         </div>
 
                         <div class="divide-y divide-hairline">
@@ -250,8 +250,8 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-8">
                 <div>
-                    <span class="font-mono text-xs text-muted uppercase tracking-wider">Campus-Verified Feed</span>
-                    <h2 class="text-2xl sm:text-3xl font-semibold tracking-tight mt-1">Verified Opportunities</h2>
+                    <span class="font-mono text-xs text-muted uppercase tracking-wider">Campus sample feed</span>
+                    <h2 class="text-2xl sm:text-3xl font-semibold tracking-tight mt-1">Campus opportunities</h2>
                 </div>
 
                 <div class="flex flex-wrap gap-2" role="tablist">
@@ -373,7 +373,7 @@
             <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
                 <div>
                     <span class="font-mono text-xs text-muted uppercase tracking-wider">Simple Workflow</span>
-                    <h2 class="text-2xl sm:text-3xl font-semibold tracking-tight mt-1">How Verification Works</h2>
+                    <h2 class="text-2xl sm:text-3xl font-semibold tracking-tight mt-1">How the prototype works</h2>
                 </div>
 
                 <div class="inline-flex p-1 rounded-xl border border-hairline bg-subtle shadow-soft self-start">
@@ -425,7 +425,7 @@
                             </div>
                             <h3 class="text-lg font-semibold mb-2">Explore Eligible Roles</h3>
                             <p class="text-sm text-muted leading-relaxed">
-                                Browse full-time roles, term-time compliant part-time jobs, and licensed visa-sponsoring employers approved for your cohort.
+                                Browse full-time roles, part-time jobs that fit recorded hours, and roles whose vacancy lists a sponsorship flag.
                             </p>
                         </div>
                         <div class="mt-8 pt-4 border-t border-hairline font-mono text-[11px] text-ink">Campus partnership required</div>
@@ -434,7 +434,7 @@
                         <div>
                             <div class="flex items-center justify-between font-mono text-xs text-muted mb-6">
                                 <span>STEP 03</span>
-                                <span>VERIFIED SEAL</span>
+                                <span>SIMULATED REVIEW</span>
                             </div>
                             <h3 class="text-lg font-semibold mb-2">Apply with Institutional Trust</h3>
                             <p class="text-sm text-muted leading-relaxed">
@@ -476,7 +476,7 @@
                         <div>
                             <div class="flex items-center justify-between font-mono text-xs text-muted mb-6">
                                 <span>STEP 03</span>
-                                <span>VERIFIED CVs</span>
+                                <span>CAMPUS CVS</span>
                             </div>
                             <h3 class="text-lg font-semibold mb-2">Receive Ready-to-Hire CVs</h3>
                             <p class="text-sm text-muted leading-relaxed">
@@ -490,7 +490,7 @@
         </div>
     </section>
 
-    {{-- LEGAL ELIGIBILITY GUARANTEE SECTION --}}
+    {{-- PROTOTYPE CHECKS SECTION --}}
     <section id="eligibility" class="border-b border-hairline py-16 sm:py-20 bg-subtle/50">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
@@ -526,11 +526,11 @@
                         </div>
                         <div class="p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                             <div>
-                                <h3 class="text-sm font-semibold">Licensed Visa Sponsorship</h3>
+                                <h3 class="text-sm font-semibold">Sponsorship flag on the vacancy</h3>
                                 <p class="text-xs text-muted mt-1">Shows the sponsorship flag recorded on the vacancy. The prototype does not vet a licence.</p>
                             </div>
                             <span class="font-mono text-[11px] px-3 py-1 bg-ink text-paper rounded-md self-start sm:self-center shrink-0">
-                                SPONSOR LICENSED
+                                FLAG ONLY
                             </span>
                         </div>
                     </div>
@@ -568,10 +568,10 @@
             <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 pb-8 border-b border-hairline">
                 <div>
                     <span class="font-semibold text-base tracking-tight">studentsjob.work</span>
-                    <p class="text-xs text-muted mt-1">Institute-Managed Recruitment &amp; Legal Work-Eligibility Network.</p>
+                    <p class="text-xs text-muted mt-1">Campus job board with simulated document review.</p>
                 </div>
                 <div class="flex flex-wrap gap-6 text-xs font-mono text-muted">
-                    <a href="#opportunities" class="hover:text-ink transition-colors">VERIFIED JOBS</a>
+                    <a href="#opportunities" class="hover:text-ink transition-colors">CAMPUS JOBS</a>
                     <a href="#how-it-works" class="hover:text-ink transition-colors">HOW IT WORKS</a>
                     <a href="#eligibility" class="hover:text-ink transition-colors">ELIGIBILITY</a>
                     <a href="{{ route('login') }}" class="hover:text-ink transition-colors">INSTITUTE ADMIN</a>
@@ -619,11 +619,11 @@
 
                     <div class="p-5 bg-subtle border border-hairline rounded-xl shadow-soft space-y-3 text-xs">
                         <div class="flex items-center justify-between gap-2">
-                            <span class="font-mono text-muted">VERIFIED BY</span>
+                            <span class="font-mono text-muted">LISTED BY</span>
                             <span class="font-mono font-medium text-ink text-right">{{ $selectedJob['institute'] }} Career Office</span>
                         </div>
                         <div class="flex items-center justify-between gap-2">
-                            <span class="font-mono text-muted">LEGAL ELIGIBILITY</span>
+                            <span class="font-mono text-muted">PROTOTYPE NOTE</span>
                             <span class="font-mono font-medium text-ink text-right">{{ $jobEligibility($selectedJob) }}</span>
                         </div>
                         <div class="flex items-center justify-between gap-2">

@@ -31,9 +31,9 @@
             consent: true,
             submitLabel() {
                 return {
-                    student: '{{ __('Verify & Create Student Account') }}',
+                    student: '{{ __('Create Student Account') }}',
                     employer: '{{ __('Create Employer Account') }}',
-                    institute: '{{ __('Register Accredited Career Office') }}',
+                    institute: '{{ __('Register Career Office') }}',
                 }[this.role];
             },
             resolvedName() {
