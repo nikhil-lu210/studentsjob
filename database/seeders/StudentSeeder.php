@@ -62,23 +62,21 @@ class StudentSeeder extends Seeder
         $prefix = strtoupper(substr(preg_replace('/[^a-z0-9]/i', '', $institution->slug) ?: 'STU', 0, 3));
 
         for ($i = 1; $i <= $count; $i++) {
-            $isKurmi = $institution->slug === 'nup' && $i === 1;
-            $email = $isKurmi
-                ? 'n.kurmi@nup.ac.cy'
-                : sprintf('student%03d@%s', $i, $institution->domain);
-            $name = $isKurmi ? 'NIKHIL KURMI' : fake()->name();
-            $program = $isKurmi
+            $isNupFixture = $institution->slug === 'nup' && $i === 1;
+            $email = sprintf('student%03d@%s', $i, $institution->domain);
+            $name = $isNupFixture ? 'Synthetic Student 001' : fake()->name();
+            $program = $isNupFixture
                 ? ($programs->first(fn (Program $program) => $program->name === 'Accounting & Finance' && $program->degreeType?->name === 'BSc') ?? $programs->first())
                 : $programs[($i - 1) % $programs->count()];
-            $session = $isKurmi
+            $session = $isNupFixture
                 ? ($sessions->firstWhere('name', 'Winter') ?? $sessions->first())
                 : $sessions[($i - 1) % $sessions->count()];
-            $status = $isKurmi
+            $status = $isNupFixture
                 ? StudentStatus::ThirdCountry
                 : [StudentStatus::Cypriot, StudentStatus::Eu, StudentStatus::ThirdCountry][$i % 3];
 
             $documents = match (true) {
-                $isKurmi => DocumentsStatus::Approved,
+                $isNupFixture => DocumentsStatus::Approved,
                 $institution->slug === 'nup' && $i === 3 => DocumentsStatus::Pending,
                 $institution->slug === 'nup' && $i === 4 => DocumentsStatus::Rejected,
                 default => DocumentsStatus::Approved,
@@ -105,21 +103,21 @@ class StudentSeeder extends Seeder
                     'degree_type_id' => $program->degree_type_id,
                     'program_id' => $program->id,
                     'academic_session_id' => $session->id,
-                    'start_year' => $isKurmi ? 2025 : [2023, 2024, 2025][$i % 3],
+                    'start_year' => $isNupFixture ? 2025 : [2023, 2024, 2025][$i % 3],
                     'student_status' => $status,
                     'is_first_semester' => false,
                     'max_weekly_hours' => 20,
-                    'student_id' => $isKurmi ? '1251114979' : sprintf('%s%05d', $prefix, 10000 + $i),
-                    'house_address' => $isKurmi ? 'Ekalis 5, Geroskipou 8200, Paphos, Cyprus' : fake()->streetAddress().', Paphos',
-                    'phone' => $isKurmi ? '+357 99 000001' : '+357 99 '.str_pad((string) $serial, 6, '0', STR_PAD_LEFT),
-                    'secondary_phone' => $isKurmi ? '+357 99 000002' : '+357 98 '.str_pad((string) $serial, 6, '0', STR_PAD_LEFT),
-                    'emergency_contact_name' => $isKurmi ? 'Trevion Ortiz' : fake()->name(),
-                    'emergency_contact_phone' => $isKurmi ? '+357 96 200001' : '+357 96 '.str_pad((string) $serial, 6, '0', STR_PAD_LEFT),
-                    'preferred_contact_method' => $isKurmi ? 'whatsapp' : ['email', 'phone', 'whatsapp'][$i % 3],
+                    'student_id' => $isNupFixture ? 'SYN10001' : sprintf('%s%05d', $prefix, 10000 + $i),
+                    'house_address' => $isNupFixture ? '1 Synthetic Street, Example Campus, Paphos' : fake()->streetAddress().', Paphos',
+                    'phone' => '+357 99 '.str_pad((string) $serial, 6, '0', STR_PAD_LEFT),
+                    'secondary_phone' => '+357 98 '.str_pad((string) $serial, 6, '0', STR_PAD_LEFT),
+                    'emergency_contact_name' => $isNupFixture ? 'Synthetic Emergency Contact' : fake()->name(),
+                    'emergency_contact_phone' => '+357 96 '.str_pad((string) $serial, 6, '0', STR_PAD_LEFT),
+                    'preferred_contact_method' => $isNupFixture ? 'whatsapp' : ['email', 'phone', 'whatsapp'][$i % 3],
                     'passport_no' => 'P'.str_pad((string) $serial, 8, '0', STR_PAD_LEFT),
                     'residence_doc_no' => $needsResidence ? 'R'.str_pad((string) $serial, 8, '0', STR_PAD_LEFT) : null,
                     'residence_doc_type' => $needsResidence ? $requirements->residenceDocumentType($status) : null,
-                    'has_no_job_experience' => $isKurmi ? false : $i % 7 === 0,
+                    'has_no_job_experience' => $isNupFixture ? false : $i % 7 === 0,
                     'onboarding_step' => 6,
                     'profile_completed_at' => now()->subDays($i % 40),
                     'documents_status' => DocumentsStatus::Pending,

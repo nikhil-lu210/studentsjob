@@ -41,23 +41,6 @@
             onEmailInput() {
                 this.roleBadge = this.resolveRole(this.email);
             },
-            fillDemo(role) {
-                this.recovery = false;
-                const demos = {
-                    student: { email: 'n.kurmi@nup.ac.cy', password: '12345678' },
-                    employer: { email: 'employer@studentsjob.work', password: 'password' },
-                    institute: { email: 'career@nup.ac.cy', password: '12345678' },
-                    admin: { email: 'admin@studentsjob.work', password: 'password' },
-                };
-                const demo = demos[role] || demos.student;
-                this.email = demo.email;
-                this.password = demo.password;
-                this.onEmailInput();
-                this.$nextTick(() => {
-                    document.getElementById('email')?.dispatchEvent(new Event('input', { bubbles: true }));
-                    document.getElementById('password')?.dispatchEvent(new Event('input', { bubbles: true }));
-                });
-            },
         }"
         x-init="onEmailInput()"
     >
@@ -253,48 +236,6 @@
                     {{ __('← Return to Sign In') }}
                 </button>
             </div>
-        </div>
-
-        <div class="bg-paper border border-hairline rounded-xl p-3.5 shadow-soft space-y-2.5">
-            <div class="flex items-center justify-between text-[11px] font-mono text-muted">
-                <span>{{ __('TEST ROLE AUTO-ROUTING:') }}</span>
-                <span>{{ __('1-CLICK FILL') }}</span>
-            </div>
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                <button
-                    type="button"
-                    x-on:click="fillDemo('student')"
-                    class="py-1.5 px-2 text-[11px] font-mono bg-subtle border border-hairline rounded-lg hover:border-ink hover:bg-paper transition-all text-center truncate"
-                >
-                    {{ __('Student') }}
-                </button>
-                <button
-                    type="button"
-                    x-on:click="fillDemo('employer')"
-                    class="py-1.5 px-2 text-[11px] font-mono bg-subtle border border-hairline rounded-lg hover:border-ink hover:bg-paper transition-all text-center truncate"
-                >
-                    {{ __('Employer') }}
-                </button>
-                <button
-                    type="button"
-                    x-on:click="fillDemo('institute')"
-                    class="py-1.5 px-2 text-[11px] font-mono bg-subtle border border-hairline rounded-lg hover:border-ink hover:bg-paper transition-all text-center truncate"
-                >
-                    {{ __('Institute') }}
-                </button>
-                <button
-                    type="button"
-                    x-on:click="fillDemo('admin')"
-                    class="py-1.5 px-2 text-[11px] font-mono bg-subtle border border-hairline rounded-lg hover:border-ink hover:bg-paper transition-all text-center truncate"
-                >
-                    {{ __('Admin') }}
-                </button>
-            </div>
-            <p class="font-mono text-[10px] text-muted text-center">
-                {{ __('Student and Institute:') }} <span class="text-ink">12345678</span>
-                <span class="mx-1">·</span>
-                {{ __('Employer and Admin:') }} <span class="text-ink">password</span>
-            </p>
         </div>
     </div>
 </x-layouts::guest>
