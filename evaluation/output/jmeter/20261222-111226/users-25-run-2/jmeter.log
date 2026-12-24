@@ -1,0 +1,492 @@
+2026-12-22 11:26:05,644 INFO o.a.j.u.JMeterUtils: Setting Locale to en_EN
+2026-12-22 11:26:05,682 INFO o.a.j.JMeter: Loading user properties from: C:\Users\User\AppData\Local\Programs\JMeter\bin\user.properties
+2026-12-22 11:26:05,684 INFO o.a.j.JMeter: Loading system properties from: C:\Users\User\AppData\Local\Programs\JMeter\bin\system.properties
+2026-12-22 11:26:05,684 INFO o.a.j.JMeter: Loading additional properties from: C:\laragon\www\studentsjob\evaluation\jmeter\csv-results.properties
+2026-12-22 11:26:05,686 INFO o.a.j.JMeter: Setting JMeter property: threads=25
+2026-12-22 11:26:05,686 INFO o.a.j.JMeter: Setting JMeter property: ramp=30
+2026-12-22 11:26:05,686 INFO o.a.j.JMeter: Setting JMeter property: duration=180
+2026-12-22 11:26:05,686 INFO o.a.j.JMeter: Setting JMeter property: protocol=https
+2026-12-22 11:26:05,686 INFO o.a.j.JMeter: Setting JMeter property: host=studentsjob.test
+2026-12-22 11:26:05,686 INFO o.a.j.JMeter: Setting JMeter property: port=443
+2026-12-22 11:26:05,686 INFO o.a.j.JMeter: Setting JMeter property: accounts=C:/laragon/www/studentsjob/evaluation/jmeter/data/accounts.csv
+2026-12-22 11:26:05,712 INFO o.a.j.JMeter: Copyright (c) 1998-2024 The Apache Software Foundation
+2026-12-22 11:26:05,712 INFO o.a.j.JMeter: Version 5.6.3
+2026-12-22 11:26:05,712 INFO o.a.j.JMeter: java.version=21.0.13.1
+2026-12-22 11:26:05,712 INFO o.a.j.JMeter: java.vm.name=OpenJDK 64-Bit Server VM
+2026-12-22 11:26:05,714 INFO o.a.j.JMeter: os.name=Windows 11
+2026-12-22 11:26:05,714 INFO o.a.j.JMeter: os.arch=amd64
+2026-12-22 11:26:05,714 INFO o.a.j.JMeter: os.version=10.0
+2026-12-22 11:26:05,714 INFO o.a.j.JMeter: file.encoding=UTF-8
+2026-12-22 11:26:05,714 INFO o.a.j.JMeter: java.awt.headless=true
+2026-12-22 11:26:05,714 INFO o.a.j.JMeter: Max memory     =1073741824
+2026-12-22 11:26:05,714 INFO o.a.j.JMeter: Available Processors =4
+2026-12-22 11:26:05,729 INFO o.a.j.JMeter: Default Locale=English (EN)
+2026-12-22 11:26:05,729 INFO o.a.j.JMeter: JMeter  Locale=English (EN)
+2026-12-22 11:26:05,729 INFO o.a.j.JMeter: JMeterHome=C:\Users\User\AppData\Local\Programs\JMeter
+2026-12-22 11:26:05,729 INFO o.a.j.JMeter: user.dir  =C:\laragon\www\studentsjob\evaluation\output\jmeter\20261222-111226\users-25-run-2
+2026-12-22 11:26:05,731 INFO o.a.j.JMeter: PWD       =C:\laragon\www\studentsjob\evaluation\output\jmeter\20261222-111226\users-25-run-2
+2026-12-22 11:26:05,733 INFO o.a.j.JMeter: IP: 192.168.10.58 Name: DESKTOP-BJ9P6SU FullName: DESKTOP-BJ9P6SU
+2026-12-22 11:26:05,745 INFO o.a.j.JMeter: Setting property 'jmeter.reportgenerator.outputdir' to:'C:\laragon\www\studentsjob\evaluation\output\jmeter\20261222-111226\users-25-run-2\html'
+2026-12-22 11:26:05,745 INFO o.a.j.s.FileServer: Default base='C:\laragon\www\studentsjob\evaluation\output\jmeter\20261222-111226\users-25-run-2'
+2026-12-22 11:26:05,760 INFO o.a.j.s.FileServer: Set new base='C:\laragon\www\studentsjob\evaluation\jmeter'
+2026-12-22 11:26:06,234 INFO o.a.j.s.SaveService: Testplan (JMX) version: 2.2. Testlog (JTL) version: 2.2
+2026-12-22 11:26:06,279 INFO o.a.j.s.SaveService: Using SaveService properties version 5.0
+2026-12-22 11:26:06,283 INFO o.a.j.s.SaveService: Using SaveService properties file encoding UTF-8
+2026-12-22 11:26:06,287 INFO o.a.j.s.SaveService: Loading file: C:\laragon\www\studentsjob\evaluation\jmeter\studentsjob-load.jmx
+2026-12-22 11:26:06,344 INFO o.a.j.p.h.c.CookieManager: Settings: Delete null: true Check: true Allow variable: true Save: false Prefix: COOKIE_
+2026-12-22 11:26:06,431 INFO o.a.j.p.h.s.HTTPSamplerBase: Parser for text/html is org.apache.jmeter.protocol.http.parser.LagartoBasedHtmlParser
+2026-12-22 11:26:06,431 INFO o.a.j.p.h.s.HTTPSamplerBase: Parser for application/xhtml+xml is org.apache.jmeter.protocol.http.parser.LagartoBasedHtmlParser
+2026-12-22 11:26:06,431 INFO o.a.j.p.h.s.HTTPSamplerBase: Parser for application/xml is org.apache.jmeter.protocol.http.parser.LagartoBasedHtmlParser
+2026-12-22 11:26:06,431 INFO o.a.j.p.h.s.HTTPSamplerBase: Parser for text/xml is org.apache.jmeter.protocol.http.parser.LagartoBasedHtmlParser
+2026-12-22 11:26:06,431 INFO o.a.j.p.h.s.HTTPSamplerBase: Parser for text/vnd.wap.wml is org.apache.jmeter.protocol.http.parser.RegexpHTMLParser
+2026-12-22 11:26:06,434 INFO o.a.j.p.h.s.HTTPSamplerBase: Parser for text/css is org.apache.jmeter.protocol.http.parser.CssParser
+2026-12-22 11:26:06,513 INFO o.a.j.JMeter: Creating summariser <summary>
+2026-12-22 11:26:06,533 INFO o.a.j.r.d.ReportGenerator: ReportGenerator will use for Parsing the separator: ','
+2026-12-22 11:26:06,533 INFO o.a.j.r.d.ReportGenerator: Will generate report at end of test from  results file: C:\laragon\www\studentsjob\evaluation\output\jmeter\20261222-111226\users-25-run-2\results.jtl
+2026-12-22 11:26:06,533 INFO o.a.j.r.d.ReportGenerator: Reading report generator properties from: C:\Users\User\AppData\Local\Programs\JMeter\bin\reportgenerator.properties
+2026-12-22 11:26:06,535 INFO o.a.j.r.d.ReportGenerator: Merging with JMeter properties
+2026-12-22 11:26:06,542 INFO o.a.j.r.c.ReportGeneratorConfiguration: Property 'jmeter.reportgenerator.temp_dir' not found, using default value 'temp' instead.
+2026-12-22 11:26:06,550 INFO o.a.j.r.c.ReportGeneratorConfiguration: Property 'jmeter.reportgenerator.apdex_per_transaction' not found, using default value 'null' instead.
+2026-12-22 11:26:06,550 INFO o.a.j.r.c.ReportGeneratorConfiguration: apdex_per_transaction is empty, not APDEX per transaction customization
+2026-12-22 11:26:06,550 INFO o.a.j.r.c.ReportGeneratorConfiguration: Property 'jmeter.reportgenerator.sample_filter' not found, using default value 'null' instead.
+2026-12-22 11:26:06,550 INFO o.a.j.r.c.ReportGeneratorConfiguration: Property 'jmeter.reportgenerator.report_title' not found, using default value 'null' instead.
+2026-12-22 11:26:06,550 INFO o.a.j.r.c.ReportGeneratorConfiguration: Property 'jmeter.reportgenerator.start_date' not found, using default value 'null' instead.
+2026-12-22 11:26:06,552 INFO o.a.j.r.c.ReportGeneratorConfiguration: Property 'jmeter.reportgenerator.end_date' not found, using default value 'null' instead.
+2026-12-22 11:26:06,552 INFO o.a.j.r.c.ReportGeneratorConfiguration: Property 'jmeter.reportgenerator.date_format' not found, using default value 'null' instead.
+2026-12-22 11:26:06,552 INFO o.a.j.r.c.ReportGeneratorConfiguration: Will use date range start date: null, end date: null
+2026-12-22 11:26:06,560 INFO o.a.j.r.c.ReportGeneratorConfiguration: Property 'jmeter.reportgenerator.graph.totalTPS.exclude_controllers' not found, using default value 'false' instead.
+2026-12-22 11:26:06,560 INFO o.a.j.r.c.ReportGeneratorConfiguration: Property 'jmeter.reportgenerator.graph.activeThreadsOverTime.exclude_controllers' not found, using default value 'false' instead.
+2026-12-22 11:26:06,563 INFO o.a.j.r.c.ReportGeneratorConfiguration: Property 'jmeter.reportgenerator.graph.timeVsThreads.exclude_controllers' not found, using default value 'false' instead.
+2026-12-22 11:26:06,567 INFO o.a.j.r.c.ReportGeneratorConfiguration: Property 'jmeter.reportgenerator.graph.responseTimeDistribution.exclude_controllers' not found, using default value 'false' instead.
+2026-12-22 11:26:06,568 INFO o.a.j.r.c.ReportGeneratorConfiguration: Property 'jmeter.reportgenerator.graph.transactionsPerSecond.exclude_controllers' not found, using default value 'false' instead.
+2026-12-22 11:26:06,568 INFO o.a.j.r.c.ReportGeneratorConfiguration: Property 'jmeter.reportgenerator.graph.responseTimePercentiles.exclude_controllers' not found, using default value 'false' instead.
+2026-12-22 11:26:06,570 INFO o.a.j.r.c.ReportGeneratorConfiguration: Property 'jmeter.reportgenerator.graph.responseTimePercentilesOverTime.exclude_controllers' not found, using default value 'false' instead.
+2026-12-22 11:26:06,570 INFO o.a.j.r.c.ReportGeneratorConfiguration: Property 'jmeter.reportgenerator.graph.responseTimesOverTime.exclude_controllers' not found, using default value 'false' instead.
+2026-12-22 11:26:06,572 INFO o.a.j.r.c.ReportGeneratorConfiguration: Property 'jmeter.reportgenerator.graph.connectTimeOverTime.exclude_controllers' not found, using default value 'false' instead.
+2026-12-22 11:26:06,572 INFO o.a.j.r.c.ReportGeneratorConfiguration: Property 'jmeter.reportgenerator.graph.latenciesOverTime.exclude_controllers' not found, using default value 'false' instead.
+2026-12-22 11:26:06,580 INFO o.a.j.r.c.ReportGeneratorConfiguration: Property 'jmeter.reportgenerator.exporter.json.filters_only_sample_series' not found, using default value 'true' instead.
+2026-12-22 11:26:06,580 INFO o.a.j.r.c.ReportGeneratorConfiguration: Property 'jmeter.reportgenerator.exporter.json.series_filter' not found, using default value '' instead.
+2026-12-22 11:26:06,583 INFO o.a.j.r.c.ReportGeneratorConfiguration: Property 'jmeter.reportgenerator.exporter.json.show_controllers_only' not found, using default value 'false' instead.
+2026-12-22 11:26:06,585 INFO o.a.j.r.c.ReportGeneratorConfiguration: Property 'jmeter.reportgenerator.exporter.html.filters_only_sample_series' not found, using default value 'true' instead.
+2026-12-22 11:26:06,585 INFO o.a.j.r.c.ReportGeneratorConfiguration: Property 'jmeter.reportgenerator.exporter.html.series_filter' not found, using default value '' instead.
+2026-12-22 11:26:06,585 INFO o.a.j.r.c.ReportGeneratorConfiguration: Property 'jmeter.reportgenerator.exporter.html.show_controllers_only' not found, using default value 'false' instead.
+2026-12-22 11:26:06,618 INFO o.a.j.e.StandardJMeterEngine: Running the test!
+2026-12-22 11:26:06,618 INFO o.a.j.s.SampleEvent: List of sample_variables: []
+2026-12-22 11:26:06,618 INFO o.a.j.s.SampleEvent: List of sample_variables: []
+2026-12-22 11:26:06,640 INFO o.a.j.e.u.CompoundVariable: Note: Function class names must contain the string: '.functions.'
+2026-12-22 11:26:06,642 INFO o.a.j.e.u.CompoundVariable: Note: Function class names must not contain the string: '.gui.'
+2026-12-22 11:26:07,393 INFO o.a.j.JMeter: Running test (1797931567393)
+2026-12-22 11:26:07,428 INFO o.a.j.e.StandardJMeterEngine: Starting ThreadGroup: 1 : Virtual users
+2026-12-22 11:26:07,428 INFO o.a.j.e.StandardJMeterEngine: Starting 25 threads for group Virtual users.
+2026-12-22 11:26:07,428 INFO o.a.j.e.StandardJMeterEngine: Thread will continue on error
+2026-12-22 11:26:07,428 INFO o.a.j.t.ThreadGroup: Starting thread group... number=1 threads=25 ramp-up=30 delayedStart=false
+2026-12-22 11:26:07,452 INFO o.a.j.t.JMeterThread: Thread started: Virtual users 1-1
+2026-12-22 11:26:07,460 INFO o.a.j.s.FileServer: Stored: C:/laragon/www/studentsjob/evaluation/jmeter/data/accounts.csv
+2026-12-22 11:26:07,512 INFO o.a.j.t.ThreadGroup: Started thread group number 1
+2026-12-22 11:26:07,512 INFO o.a.j.e.StandardJMeterEngine: All thread groups have been started
+2026-12-22 11:26:08,528 INFO o.a.j.p.h.s.HTTPHCAbstractImpl: Local host = DESKTOP-BJ9P6SU
+2026-12-22 11:26:08,533 INFO o.a.j.p.h.s.HTTPHC4Impl: HTTP request retry count = 0
+2026-12-22 11:26:08,537 INFO o.a.j.s.SampleResult: Note: Sample TimeStamps are START times
+2026-12-22 11:26:08,537 INFO o.a.j.s.SampleResult: sampleresult.default.encoding is set to UTF-8
+2026-12-22 11:26:08,537 INFO o.a.j.s.SampleResult: sampleresult.useNanoTime=true
+2026-12-22 11:26:08,537 INFO o.a.j.s.SampleResult: sampleresult.nanoThreadSleep=5000
+2026-12-22 11:26:08,613 INFO o.a.j.p.h.s.h.LazyLayeredConnectionSocketFactory: Setting up HTTPS TrustAll Socket Factory
+2026-12-22 11:26:08,632 INFO o.a.j.u.JsseSSLManager: Using default SSL protocol: TLS
+2026-12-22 11:26:08,632 INFO o.a.j.u.JsseSSLManager: SSL session context: per-thread
+2026-12-22 11:26:08,661 INFO o.a.j.t.JMeterThread: Thread started: Virtual users 1-2
+2026-12-22 11:26:08,705 INFO o.a.j.u.SSLManager: JmeterKeyStore Location:  type JKS
+2026-12-22 11:26:08,713 INFO o.a.j.u.SSLManager: KeyStore created OK
+2026-12-22 11:26:08,713 WARN o.a.j.u.SSLManager: Keystore file not found, loading empty keystore
+2026-12-22 11:26:09,844 INFO o.a.j.t.JMeterThread: Thread started: Virtual users 1-3
+2026-12-22 11:26:11,045 INFO o.a.j.t.JMeterThread: Thread started: Virtual users 1-4
+2026-12-22 11:26:12,245 INFO o.a.j.t.JMeterThread: Thread started: Virtual users 1-5
+2026-12-22 11:26:13,450 INFO o.a.j.t.JMeterThread: Thread started: Virtual users 1-6
+2026-12-22 11:26:14,655 INFO o.a.j.t.JMeterThread: Thread started: Virtual users 1-7
+2026-12-22 11:26:15,853 INFO o.a.j.t.JMeterThread: Thread started: Virtual users 1-8
+2026-12-22 11:26:17,046 INFO o.a.j.t.JMeterThread: Thread started: Virtual users 1-9
+2026-12-22 11:26:18,245 INFO o.a.j.t.JMeterThread: Thread started: Virtual users 1-10
+2026-12-22 11:26:19,449 INFO o.a.j.t.JMeterThread: Thread started: Virtual users 1-11
+2026-12-22 11:26:20,642 INFO o.a.j.t.JMeterThread: Thread started: Virtual users 1-12
+2026-12-22 11:26:21,837 INFO o.a.j.t.JMeterThread: Thread started: Virtual users 1-13
+2026-12-22 11:26:23,049 INFO o.a.j.t.JMeterThread: Thread started: Virtual users 1-14
+2026-12-22 11:26:24,259 INFO o.a.j.t.JMeterThread: Thread started: Virtual users 1-15
+2026-12-22 11:26:25,455 INFO o.a.j.t.JMeterThread: Thread started: Virtual users 1-16
+2026-12-22 11:26:26,655 INFO o.a.j.t.JMeterThread: Thread started: Virtual users 1-17
+2026-12-22 11:26:27,872 INFO o.a.j.t.JMeterThread: Thread started: Virtual users 1-18
+2026-12-22 11:26:28,133 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:26:29,072 INFO o.a.j.t.JMeterThread: Thread started: Virtual users 1-19
+2026-12-22 11:26:30,269 INFO o.a.j.t.JMeterThread: Thread started: Virtual users 1-20
+2026-12-22 11:26:31,323 INFO o.a.j.r.Summariser: summary +     27 in 00:00:24 =    1.1/s Avg:  4997 Min:   918 Max: 13754 Err:     3 (11.11%) Active: 20 Started: 20 Finished: 0
+2026-12-22 11:26:31,476 INFO o.a.j.t.JMeterThread: Thread started: Virtual users 1-21
+2026-12-22 11:26:32,656 INFO o.a.j.t.JMeterThread: Thread started: Virtual users 1-22
+2026-12-22 11:26:33,629 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:26:33,857 INFO o.a.j.t.JMeterThread: Thread started: Virtual users 1-23
+2026-12-22 11:26:34,721 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:26:34,848 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:26:35,072 INFO o.a.j.t.JMeterThread: Thread started: Virtual users 1-24
+2026-12-22 11:26:35,369 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:26:36,267 INFO o.a.j.t.JMeterThread: Thread started: Virtual users 1-25
+2026-12-22 11:26:37,277 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:26:41,277 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:26:41,320 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:26:43,080 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:26:44,172 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:26:44,335 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:26:46,389 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:26:46,452 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:26:51,197 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:26:53,328 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:26:55,726 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:26:56,646 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:26:57,617 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:26:57,970 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:26:58,532 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:26:59,532 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:27:00,022 INFO o.a.j.r.Summariser: summary +     55 in 00:00:29 =    1.9/s Avg: 12410 Min:  6427 Max: 30397 Err:    26 (47.27%) Active: 25 Started: 25 Finished: 0
+2026-12-22 11:27:00,022 INFO o.a.j.r.Summariser: summary =     82 in 00:00:53 =    1.6/s Avg:  9969 Min:   918 Max: 30397 Err:    29 (35.37%)
+2026-12-22 11:27:00,023 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:27:00,584 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:27:03,350 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:27:03,534 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:27:04,558 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:27:04,885 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:27:05,286 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:27:07,308 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:27:07,367 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:27:07,373 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:27:07,855 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:27:08,535 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:27:10,272 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:27:10,674 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:27:10,925 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:27:11,431 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:27:13,430 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:27:15,519 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:27:17,017 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:27:17,623 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:27:19,543 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:27:19,763 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:27:19,868 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:27:20,317 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:27:20,986 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:27:21,215 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:27:21,251 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:27:21,301 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:27:21,770 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:27:22,255 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:27:23,305 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:27:23,488 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:27:23,618 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:27:24,382 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:27:24,526 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:27:24,965 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:27:26,015 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:27:26,486 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:27:29,397 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:27:29,903 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:27:30,772 INFO o.a.j.r.Summariser: summary +     68 in 00:00:31 =    2.2/s Avg: 10517 Min:  3194 Max: 32120 Err:    32 (47.06%) Active: 25 Started: 25 Finished: 0
+2026-12-22 11:27:30,772 INFO o.a.j.r.Summariser: summary =    150 in 00:01:23 =    1.8/s Avg: 10218 Min:   918 Max: 32120 Err:    61 (40.67%)
+2026-12-22 11:27:30,772 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:27:31,162 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:27:31,644 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:27:32,328 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:27:32,614 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:27:33,090 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:27:33,521 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:27:33,636 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:27:34,398 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:27:34,406 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:27:34,547 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:27:34,566 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:27:34,987 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:27:36,198 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:27:36,834 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:27:37,273 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:27:37,627 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:27:39,154 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:27:39,820 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:27:40,066 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:27:41,702 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:27:43,549 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:27:43,583 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:27:43,648 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:27:44,027 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:27:44,343 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:27:44,453 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:27:44,601 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:27:45,053 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:27:45,448 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:27:45,730 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:27:46,105 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:27:46,429 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:27:46,595 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:27:46,672 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:27:48,148 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:27:48,401 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:27:48,780 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:27:48,964 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:27:49,851 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:27:50,775 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:27:50,835 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:27:50,972 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:27:51,746 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:27:52,458 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:27:53,171 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:27:53,294 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:27:53,560 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:27:53,678 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:27:54,470 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:27:54,620 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:27:54,950 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:27:55,070 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:27:55,072 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:27:55,384 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:27:55,584 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:27:55,701 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:27:56,022 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:27:57,101 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:27:57,181 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:27:57,312 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:27:58,621 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:27:59,779 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:00,283 INFO o.a.j.r.Summariser: summary +     71 in 00:00:30 =    2.4/s Avg: 11107 Min:  5148 Max: 25463 Err:    44 (61.97%) Active: 25 Started: 25 Finished: 0
+2026-12-22 11:28:00,283 INFO o.a.j.r.Summariser: summary =    221 in 00:01:53 =    2.0/s Avg: 10503 Min:   918 Max: 32120 Err:   105 (47.51%)
+2026-12-22 11:28:00,283 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:00,363 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:01,534 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:01,558 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:01,751 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:01,864 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:03,601 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:03,684 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:03,710 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:04,272 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:04,506 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:04,658 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:05,109 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:06,110 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:06,431 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:07,981 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:08,421 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:08,546 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:08,551 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:08,673 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:08,684 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:09,920 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:10,736 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:11,114 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:11,271 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:11,779 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:11,803 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:12,565 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:12,584 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:12,594 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:13,615 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:13,718 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:14,239 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:14,300 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:14,556 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:14,634 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:14,673 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:14,838 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:15,124 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:15,858 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:15,928 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:16,021 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:16,396 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:16,512 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:17,273 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:17,302 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:17,347 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:17,863 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:19,974 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:20,912 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:21,129 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:23,100 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:24,698 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:25,152 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:25,537 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:26,996 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:27,012 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:27,329 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:28,158 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:28,250 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:29,984 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:30,320 INFO o.a.j.r.Summariser: summary +     65 in 00:00:30 =    2.2/s Avg: 10424 Min:  5238 Max: 16797 Err:    42 (64.62%) Active: 25 Started: 25 Finished: 0
+2026-12-22 11:28:30,320 INFO o.a.j.r.Summariser: summary =    286 in 00:02:23 =    2.0/s Avg: 10485 Min:   918 Max: 32120 Err:   147 (51.40%)
+2026-12-22 11:28:30,320 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:30,467 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:30,853 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:30,925 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:31,083 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:31,159 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:31,644 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:32,213 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:32,314 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:32,876 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:33,107 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:33,613 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:33,909 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:34,035 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:34,575 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:34,733 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:35,200 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:35,549 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:35,690 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:37,012 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:37,043 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:37,117 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:37,200 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:37,221 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:37,348 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:37,633 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:37,924 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:38,818 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:39,874 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:40,338 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:40,486 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:40,892 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:40,943 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:41,113 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:41,176 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:41,316 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:41,352 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:41,682 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:42,236 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:43,005 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:43,134 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:43,838 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:45,218 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:45,273 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:45,585 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:45,736 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:45,742 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:46,468 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:47,026 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:47,061 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:47,364 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:47,959 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:48,399 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:48,931 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:50,626 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:50,712 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:50,810 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:50,846 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:51,202 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:52,486 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:52,554 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:53,220 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:57,071 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:57,078 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:57,379 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:58,462 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:58,564 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:28:59,265 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:29:00,207 INFO o.a.j.r.Summariser: summary +     68 in 00:00:30 =    2.3/s Avg: 10479 Min:  2672 Max: 20510 Err:    40 (58.82%) Active: 25 Started: 25 Finished: 0
+2026-12-22 11:29:00,207 INFO o.a.j.r.Summariser: summary =    354 in 00:02:53 =    2.0/s Avg: 10484 Min:   918 Max: 32120 Err:   187 (52.82%)
+2026-12-22 11:29:00,207 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:29:01,227 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:29:02,140 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:29:02,200 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:29:05,687 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:29:05,949 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:29:06,264 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:29:07,094 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:29:07,290 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:29:07,416 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-12-22 11:29:09,019 INFO o.a.j.t.JMeterThread: Stopping because end time detected by thread: Virtual users 1-22
+2026-12-22 11:29:09,021 INFO o.a.j.t.JMeterThread: Thread finished: Virtual users 1-22
+2026-12-22 11:29:09,168 INFO o.a.j.t.JMeterThread: Stopping because end time detected by thread: Virtual users 1-20
+2026-12-22 11:29:09,168 INFO o.a.j.t.JMeterThread: Thread finished: Virtual users 1-20
+2026-12-22 11:29:09,298 INFO o.a.j.t.JMeterThread: Stopping because end time detected by thread: Virtual users 1-19
+2026-12-22 11:29:09,298 INFO o.a.j.t.JMeterThread: Thread finished: Virtual users 1-19
+2026-12-22 11:29:09,385 INFO o.a.j.t.JMeterThread: Stopping because end time detected by thread: Virtual users 1-13
+2026-12-22 11:29:09,387 INFO o.a.j.t.JMeterThread: Thread finished: Virtual users 1-13
+2026-12-22 11:29:10,299 INFO o.a.j.t.JMeterThread: Stopping because end time detected by thread: Virtual users 1-24
+2026-12-22 11:29:10,299 INFO o.a.j.t.JMeterThread: Thread finished: Virtual users 1-24
+2026-12-22 11:29:11,281 INFO o.a.j.t.JMeterThread: Stopping because end time detected by thread: Virtual users 1-5
+2026-12-22 11:29:11,283 INFO o.a.j.t.JMeterThread: Thread finished: Virtual users 1-5
+2026-12-22 11:29:11,545 INFO o.a.j.t.JMeterThread: Stopping because end time detected by thread: Virtual users 1-25
+2026-12-22 11:29:11,545 INFO o.a.j.t.JMeterThread: Thread finished: Virtual users 1-25
+2026-12-22 11:29:12,383 INFO o.a.j.t.JMeterThread: Stopping because end time detected by thread: Virtual users 1-17
+2026-12-22 11:29:12,385 INFO o.a.j.t.JMeterThread: Thread finished: Virtual users 1-17
+2026-12-22 11:29:13,121 INFO o.a.j.t.JMeterThread: Stopping because end time detected by thread: Virtual users 1-3
+2026-12-22 11:29:13,135 INFO o.a.j.t.JMeterThread: Thread finished: Virtual users 1-3
+2026-12-22 11:29:13,292 INFO o.a.j.t.JMeterThread: Stopping because end time detected by thread: Virtual users 1-12
+2026-12-22 11:29:13,292 INFO o.a.j.t.JMeterThread: Thread finished: Virtual users 1-12
+2026-12-22 11:29:13,322 INFO o.a.j.t.JMeterThread: Stopping because end time detected by thread: Virtual users 1-18
+2026-12-22 11:29:13,322 INFO o.a.j.t.JMeterThread: Thread finished: Virtual users 1-18
+2026-12-22 11:29:14,003 INFO o.a.j.t.JMeterThread: Stopping because end time detected by thread: Virtual users 1-14
+2026-12-22 11:29:14,003 INFO o.a.j.t.JMeterThread: Thread finished: Virtual users 1-14
+2026-12-22 11:29:14,028 INFO o.a.j.t.JMeterThread: Stopping because end time detected by thread: Virtual users 1-15
+2026-12-22 11:29:14,028 INFO o.a.j.t.JMeterThread: Thread finished: Virtual users 1-15
+2026-12-22 11:29:14,032 INFO o.a.j.t.JMeterThread: Stopping because end time detected by thread: Virtual users 1-10
+2026-12-22 11:29:14,032 INFO o.a.j.t.JMeterThread: Thread finished: Virtual users 1-10
+2026-12-22 11:29:14,366 INFO o.a.j.t.JMeterThread: Stopping because end time detected by thread: Virtual users 1-4
+2026-12-22 11:29:14,366 INFO o.a.j.t.JMeterThread: Thread finished: Virtual users 1-4
+2026-12-22 11:29:14,448 INFO o.a.j.t.JMeterThread: Stopping because end time detected by thread: Virtual users 1-7
+2026-12-22 11:29:14,448 INFO o.a.j.t.JMeterThread: Thread finished: Virtual users 1-7
+2026-12-22 11:29:14,479 INFO o.a.j.t.JMeterThread: Stopping because end time detected by thread: Virtual users 1-2
+2026-12-22 11:29:14,479 INFO o.a.j.t.JMeterThread: Thread finished: Virtual users 1-2
+2026-12-22 11:29:14,767 INFO o.a.j.t.JMeterThread: Stopping because end time detected by thread: Virtual users 1-11
+2026-12-22 11:29:14,767 INFO o.a.j.t.JMeterThread: Thread finished: Virtual users 1-11
+2026-12-22 11:29:15,055 INFO o.a.j.t.JMeterThread: Stopping because end time detected by thread: Virtual users 1-16
+2026-12-22 11:29:15,055 INFO o.a.j.t.JMeterThread: Thread finished: Virtual users 1-16
+2026-12-22 11:29:15,148 INFO o.a.j.t.JMeterThread: Stopping because end time detected by thread: Virtual users 1-8
+2026-12-22 11:29:15,148 INFO o.a.j.t.JMeterThread: Thread finished: Virtual users 1-8
+2026-12-22 11:29:15,413 INFO o.a.j.t.JMeterThread: Stopping because end time detected by thread: Virtual users 1-21
+2026-12-22 11:29:15,415 INFO o.a.j.t.JMeterThread: Thread finished: Virtual users 1-21
+2026-12-22 11:29:15,914 INFO o.a.j.t.JMeterThread: Stopping because end time detected by thread: Virtual users 1-9
+2026-12-22 11:29:15,914 INFO o.a.j.t.JMeterThread: Thread finished: Virtual users 1-9
+2026-12-22 11:29:15,968 INFO o.a.j.t.JMeterThread: Stopping because end time detected by thread: Virtual users 1-1
+2026-12-22 11:29:15,968 INFO o.a.j.t.JMeterThread: Thread finished: Virtual users 1-1
+2026-12-22 11:29:16,894 INFO o.a.j.t.JMeterThread: Stopping because end time detected by thread: Virtual users 1-23
+2026-12-22 11:29:16,896 INFO o.a.j.t.JMeterThread: Thread finished: Virtual users 1-23
+2026-12-22 11:29:16,901 INFO o.a.j.t.JMeterThread: Stopping because end time detected by thread: Virtual users 1-6
+2026-12-22 11:29:16,901 INFO o.a.j.t.JMeterThread: Thread finished: Virtual users 1-6
+2026-12-22 11:29:16,901 INFO o.a.j.e.StandardJMeterEngine: Notifying test listeners of end of test
+2026-12-22 11:29:16,901 INFO o.a.j.s.FileServer: Close: C:/laragon/www/studentsjob/evaluation/jmeter/data/accounts.csv
+2026-12-22 11:29:16,909 INFO o.a.j.r.Summariser: summary +     34 in 00:00:17 =    2.0/s Avg: 16841 Min:  7766 Max: 33364 Err:    16 (47.06%) Active: 0 Started: 25 Finished: 25
+2026-12-22 11:29:16,909 INFO o.a.j.r.Summariser: summary =    388 in 00:03:10 =    2.0/s Avg: 11041 Min:   918 Max: 33364 Err:   203 (52.32%)
+2026-12-22 11:29:16,911 INFO o.a.j.JMeter: Generating Dashboard
+2026-12-22 11:29:16,911 INFO o.a.j.r.d.ReportGenerator: Flushing result collector before report Generation
+2026-12-22 11:29:16,933 INFO o.a.j.r.p.NormalizerSampleConsumer: Using format, 'ms', to parse timeStamp field
+2026-12-22 11:29:17,185 INFO o.a.j.r.p.AbstractSampleConsumer: class org.apache.jmeter.report.processor.AggregateConsumer#stopProducing(): beginDate produced 0 samples
+2026-12-22 11:29:17,185 INFO o.a.j.r.p.AbstractSampleConsumer: class org.apache.jmeter.report.processor.AggregateConsumer#stopProducing(): endDate produced 0 samples
+2026-12-22 11:29:17,189 INFO o.a.j.r.p.AbstractSampleConsumer: class org.apache.jmeter.report.processor.ApdexSummaryConsumer#stopProducing(): apdexSummary produced 0 samples
+2026-12-22 11:29:17,189 INFO o.a.j.r.p.AbstractSampleConsumer: class org.apache.jmeter.report.processor.RequestsSummaryConsumer#stopProducing(): requestsSummary produced 0 samples
+2026-12-22 11:29:17,199 INFO o.a.j.r.p.AbstractSampleConsumer: class org.apache.jmeter.report.processor.StatisticsSummaryConsumer#stopProducing(): statisticsSummary produced 0 samples
+2026-12-22 11:29:17,203 INFO o.a.j.r.p.AbstractSampleConsumer: class org.apache.jmeter.report.processor.Top5ErrorsBySamplerConsumer#stopProducing(): top5ErrorsBySampler produced 0 samples
+2026-12-22 11:29:17,203 INFO o.a.j.r.p.AbstractSampleConsumer: class org.apache.jmeter.report.processor.ErrorsSummaryConsumer#stopProducing(): errorsSummary produced 0 samples
+2026-12-22 11:29:17,203 INFO o.a.j.r.p.AbstractSampleConsumer: class org.apache.jmeter.report.processor.graph.impl.HitsPerSecondGraphConsumer#stopProducing(): hitsPerSecond produced 0 samples
+2026-12-22 11:29:18,802 INFO o.a.j.r.p.AbstractSampleConsumer: class org.apache.jmeter.report.processor.graph.impl.LatencyVSRequestGraphConsumer#stopProducing(): latencyVsRequest produced 0 samples
+2026-12-22 11:29:18,804 INFO o.a.j.r.p.AbstractSampleConsumer: class org.apache.jmeter.report.processor.graph.impl.SyntheticResponseTimeDistributionGraphConsumer#stopProducing(): syntheticResponseTimeDistribution produced 0 samples
+2026-12-22 11:29:18,806 INFO o.a.j.r.p.AbstractSampleConsumer: class org.apache.jmeter.report.processor.graph.impl.BytesThroughputGraphConsumer#stopProducing(): bytesThroughputOverTime produced 0 samples
+2026-12-22 11:29:18,806 INFO o.a.j.r.p.AbstractSampleConsumer: class org.apache.jmeter.report.processor.graph.impl.CodesPerSecondGraphConsumer#stopProducing(): codesPerSecond produced 0 samples
+2026-12-22 11:29:18,916 INFO o.a.j.r.p.AbstractSampleConsumer: class org.apache.jmeter.report.processor.graph.impl.ResponseTimeVSRequestGraphConsumer#stopProducing(): responseTimeVsRequest produced 0 samples
+2026-12-22 11:29:18,918 INFO o.a.j.r.p.AbstractSampleConsumer: class org.apache.jmeter.report.processor.FilterConsumer#stopProducing(): startIntervalControlerFilter produced 4158 samples
+2026-12-22 11:29:18,918 INFO o.a.j.r.p.AbstractSampleConsumer: class org.apache.jmeter.report.processor.graph.impl.TotalTPSGraphConsumer#stopProducing(): totalTPS produced 0 samples
+2026-12-22 11:29:18,918 INFO o.a.j.r.p.AbstractSampleConsumer: class org.apache.jmeter.report.processor.graph.impl.ActiveThreadsGraphConsumer#stopProducing(): activeThreadsOverTime produced 0 samples
+2026-12-22 11:29:18,918 INFO o.a.j.r.p.AbstractSampleConsumer: class org.apache.jmeter.report.processor.graph.impl.TimeVSThreadGraphConsumer#stopProducing(): timeVsThreads produced 0 samples
+2026-12-22 11:29:18,920 INFO o.a.j.r.p.AbstractSampleConsumer: class org.apache.jmeter.report.processor.graph.impl.ResponseTimeDistributionGraphConsumer#stopProducing(): responseTimeDistribution produced 0 samples
+2026-12-22 11:29:18,920 INFO o.a.j.r.p.AbstractSampleConsumer: class org.apache.jmeter.report.processor.graph.impl.TransactionsPerSecondGraphConsumer#stopProducing(): transactionsPerSecond produced 0 samples
+2026-12-22 11:29:18,920 INFO o.a.j.r.p.AbstractSampleConsumer: class org.apache.jmeter.report.processor.graph.impl.ResponseTimePercentilesGraphConsumer#stopProducing(): responseTimePercentiles produced 0 samples
+2026-12-22 11:29:18,930 INFO o.a.j.r.p.AbstractSampleConsumer: class org.apache.jmeter.report.processor.graph.impl.ResponseTimePercentilesOverTimeGraphConsumer#stopProducing(): responseTimePercentilesOverTime produced 0 samples
+2026-12-22 11:29:18,930 INFO o.a.j.r.p.AbstractSampleConsumer: class org.apache.jmeter.report.processor.graph.impl.ResponseTimeOverTimeGraphConsumer#stopProducing(): responseTimesOverTime produced 0 samples
+2026-12-22 11:29:18,932 INFO o.a.j.r.p.AbstractSampleConsumer: class org.apache.jmeter.report.processor.graph.impl.ConnectTimeOverTimeGraphConsumer#stopProducing(): connectTimeOverTime produced 0 samples
+2026-12-22 11:29:18,932 INFO o.a.j.r.p.AbstractSampleConsumer: class org.apache.jmeter.report.processor.graph.impl.LatencyOverTimeGraphConsumer#stopProducing(): latenciesOverTime produced 0 samples
+2026-12-22 11:29:18,932 INFO o.a.j.r.p.AbstractSampleConsumer: class org.apache.jmeter.report.processor.FilterConsumer#stopProducing(): nameFilter produced 8910 samples
+2026-12-22 11:29:18,932 INFO o.a.j.r.p.AbstractSampleConsumer: class org.apache.jmeter.report.processor.FilterConsumer#stopProducing(): dateRangeFilter produced 1782 samples
+2026-12-22 11:29:18,932 INFO o.a.j.r.p.AbstractSampleConsumer: class org.apache.jmeter.report.processor.NormalizerSampleConsumer#stopProducing(): normalizer produced 594 samples
+2026-12-22 11:29:18,932 INFO o.a.j.r.p.CsvFileSampleSource: produce(): 594 samples produced in 1s 949 ms on channel 0
+2026-12-22 11:29:18,932 INFO o.a.j.r.d.ReportGenerator: Exporting data using exporter:'json' of className:'org.apache.jmeter.report.dashboard.JsonExporter'
+2026-12-22 11:29:19,145 INFO o.a.j.r.d.JsonExporter: Found data for consumer statisticsSummary in context
+2026-12-22 11:29:19,145 INFO o.a.j.r.d.JsonExporter: Creating statistics for overall
+2026-12-22 11:29:19,145 INFO o.a.j.r.d.JsonExporter: Creating statistics for other transactions
+2026-12-22 11:29:19,147 INFO o.a.j.r.d.JsonExporter: Checking output folder
+2026-12-22 11:29:19,149 INFO o.a.j.r.d.JsonExporter: Writing statistics JSON to C:\laragon\www\studentsjob\evaluation\output\jmeter\20261222-111226\users-25-run-2\html\statistics.json
+2026-12-22 11:29:19,254 INFO o.a.j.r.d.ReportGenerator: Exporting data using exporter:'html' of className:'org.apache.jmeter.report.dashboard.HtmlTemplateExporter'
+2026-12-22 11:29:19,263 INFO o.a.j.r.d.HtmlTemplateExporter: Will generate dashboard in folder: C:\laragon\www\studentsjob\evaluation\output\jmeter\20261222-111226\users-25-run-2\html
+2026-12-22 11:29:19,551 INFO o.a.j.r.d.HtmlTemplateExporter: Report will be generated in: C:\laragon\www\studentsjob\evaluation\output\jmeter\20261222-111226\users-25-run-2\html, creating folder structure
+2026-12-22 11:29:19,557 INFO o.a.j.r.d.TemplateVisitor: Copying folder from 'C:\Users\User\AppData\Local\Programs\JMeter\bin\report-template' to 'C:\laragon\www\studentsjob\evaluation\output\jmeter\20261222-111226\users-25-run-2\html', got message: C:\laragon\www\studentsjob\evaluation\output\jmeter\20261222-111226\users-25-run-2\html, found non empty folder with following content [C:\laragon\www\studentsjob\evaluation\output\jmeter\20261222-111226\users-25-run-2\html\statistics.json], will be ignored
+2026-12-22 11:29:20,270 INFO o.a.j.JMeter: Dashboard generated
