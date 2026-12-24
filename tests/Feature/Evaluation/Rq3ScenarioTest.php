@@ -14,6 +14,7 @@ use App\Support\Evaluation\Rq3EvaluationReport;
 use App\Support\Jobs\JobRecommendationScorer;
 use App\Support\Jobs\VacancyApplicantRanker;
 use Carbon\Carbon;
+use Database\Seeders\DatabaseSeeder;
 use Database\Seeders\Rq3EvaluationSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Validation\ValidationException;
@@ -132,6 +133,18 @@ class Rq3ScenarioTest extends TestCase
         RoleModel::findOrCreate(Role::Student->value);
         RoleModel::findOrCreate(Role::Employer->value);
         RoleModel::findOrCreate(Role::Institute->value);
+    }
+
+    public function test_ordinary_database_seeder_includes_the_rq3_edge_case_set(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+
+        $this->assertGreaterThanOrEqual(20, User::role(Role::Student->value)->where('email', 'like', 'rq3.student%@rq3.studentsjob.test')->count());
+        $this->assertTrue(JobListing::query()->where('scenario_key', 'rq3-extends-beyond')->exists());
+        $this->assertTrue(JobListing::query()->where('scenario_key', 'rq3-hour-limit')->exists());
+        $this->assertTrue(JobListing::query()->where('scenario_key', 'rq3-required-skill')->exists());
+        $this->assertFalse(User::query()->where('email', 'n.kurmi@nup.ac.cy')->exists());
+        $this->assertTrue(User::query()->where('email', 'student001@nup.ac.cy')->exists());
     }
 
     public function test_rq3_seeder_creates_reproducible_synthetic_counts_without_real_personal_data(): void

@@ -2,14 +2,15 @@
 
 namespace Tests\Feature\Student;
 
+use App\Enums\ApplicationStatus;
 use App\Enums\DocumentsStatus;
 use App\Enums\Role;
 use App\Livewire\Student\Overview;
+use App\Models\JobApplication;
 use App\Models\StudentProfile;
 use App\Models\User;
 use App\Support\Student\StudentCanApply;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Schema;
 use Livewire\Livewire;
 use Spatie\Permission\Models\Role as RoleModel;
 use Tests\TestCase;
@@ -88,12 +89,31 @@ class DocumentReopenApplyGateTest extends TestCase
             ->assertSee(StudentCanApply::APPLY_BLOCKED_MESSAGE, false);
     }
 
-    public function test_active_placement_unchanged_when_documents_reopened(): void
+    public function test_accepted_application_stays_accepted_when_documents_reopen(): void
     {
-        if (! Schema::hasTable('placements')) {
-            $this->markTestSkipped('TODO: assert active placement survives document re-open when placements table exists.');
-        }
+        $user = $this->studentWithProfile(fn ($factory) => $factory->completed()->create());
+        $profile = $user->studentProfile;
 
-        $this->fail('Implement placement continuation assertion when placements table exists.');
+        $profile->passport_no = 'SYNTH-PASS-2001';
+        $profile->passport_document_path = 'private/passports/synth-two.pdf';
+        $profile->save();
+
+        $profile->documents_status = DocumentsStatus::Approved;
+        $profile->documents_reviewed_at = now();
+        $profile->save();
+
+        $application = JobApplication::factory()->accepted()->create([
+            'student_profile_id' => $profile->id,
+        ]);
+
+        $profile->passport_no = 'SYNTH-PASS-2999';
+        $profile->save();
+        $profile->refresh();
+        $application->refresh();
+
+        $this->assertSame(DocumentsStatus::Pending, $profile->documents_status);
+        $this->assertFalse(StudentCanApply::check($user->fresh()));
+        $this->assertSame(ApplicationStatus::Accepted, $application->status);
+        $this->assertSame($profile->id, $application->student_profile_id);
     }
 }

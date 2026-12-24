@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Student;
 
+use App\Actions\Student\SaveStudentAvailability;
 use App\Enums\ApplicationStatus;
 use App\Enums\EmploymentType;
 use App\Enums\Role;
@@ -290,6 +291,36 @@ class JobListingsBrowseTest extends TestCase
             ->assertSet('paginators.page', 2)
             ->set('filter', 'internship')
             ->assertSet('paginators.page', 1);
+    }
+
+    public function test_jobs_list_keeps_ineligible_jobs_visible_with_the_hard_constraint_reason(): void
+    {
+        $user = $this->complianceReadyStudent();
+        app(SaveStudentAvailability::class)->handle($user->studentProfile, [
+            ['day' => 'mon', 'starts_at' => '18:00', 'ends_at' => '21:00'],
+        ]);
+
+        $blocked = $this->complianceReadyListing([
+            'title' => 'Tuesday evening harbour role',
+            'work_days' => ['tue'],
+            'work_starts_at' => '18:00',
+            'work_ends_at' => '22:00',
+        ]);
+        $open = $this->complianceReadyListing([
+            'title' => 'Monday evening harbour role',
+            'work_days' => ['mon'],
+            'work_starts_at' => '18:00',
+            'work_ends_at' => '21:00',
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('student.jobs'))
+            ->assertOk()
+            ->assertSee('Tuesday evening harbour role', false)
+            ->assertSee('This job needs you on Tuesday 18:00 to 22:00, and you have not marked yourself available that day.', false)
+            ->assertSee('Monday evening harbour role', false)
+            ->assertSee('data-test="job-card-'.$blocked->id.'"', false)
+            ->assertSee('data-test="job-card-'.$open->id.'"', false);
     }
 
     public function test_scenario_key_never_appears_on_student_screens(): void

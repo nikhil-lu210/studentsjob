@@ -2,6 +2,8 @@
 
 namespace App\Livewire\Student;
 
+use App\Actions\Student\EvaluateListingCompliance;
+use App\Enums\ComplianceDecisionContext;
 use App\Enums\EmploymentType;
 use App\Livewire\Concerns\InteractsWithPortal;
 use App\Models\JobApplication;
@@ -86,12 +88,13 @@ class Jobs extends Component
         $this->resetPage();
     }
 
-    public function render(JobIdEncoder $encoder)
+    public function render(JobIdEncoder $encoder, EvaluateListingCompliance $evaluate)
     {
+        $user = Auth::user();
         $base = JobListing::query()
             ->openToStudents()
-            ->visibleToStudentInstitution(Auth::user()?->campusId())
-            ->withinWorkAllowance(Auth::user());
+            ->visibleToStudentInstitution($user?->campusId())
+            ->withinWorkAllowance($user);
 
         $sectors = Sector::query()
             ->whereIn('id', (clone $base)->whereNotNull('sector_id')->distinct()->pluck('sector_id'))
@@ -100,18 +103,34 @@ class Jobs extends Component
 
         $query = JobSkills::rankByPreferred(
             $this->applyFilters(clone $base)
-                ->with('sector')
+                ->with(['sector', 'skills.skill'])
                 ->withHiredCount(),
-            Auth::user()?->studentProfile,
+            $user?->studentProfile,
         );
 
-        $jobs = $query->paginate(10)->through(function (JobListing $job) use ($encoder) {
+        $jobs = $query->paginate(10)->through(function (JobListing $job) use ($encoder, $evaluate, $user) {
             $job->setAttribute('hash', $encoder->encode($job->id));
+            $job->setAttribute('constraint_ok', true);
+            $job->setAttribute('constraint_reason', null);
+
+            if ($user?->studentProfile !== null) {
+                $result = $evaluate->handle(
+                    $user,
+                    $job,
+                    ComplianceDecisionContext::View,
+                    persist: false,
+                );
+                $job->setAttribute('constraint_ok', $result->allowsApply());
+                $job->setAttribute(
+                    'constraint_reason',
+                    $result->allowsApply() ? null : $result->primaryReason(),
+                );
+            }
 
             return $job;
         });
 
-        $profileId = Auth::user()?->studentProfile?->id;
+        $profileId = $user?->studentProfile?->id;
         $applications = $profileId === null
             ? collect()
             : JobApplication::query()
@@ -130,8 +149,8 @@ class Jobs extends Component
                 'applications' => $applications,
                 'sectors' => $sectors,
                 'filtersActive' => $this->filtersActive(),
-                'studentProfile' => Auth::user()?->studentProfile,
-                'canApply' => StudentCanApply::check(Auth::user()),
+                'studentProfile' => $user?->studentProfile,
+                'canApply' => StudentCanApply::check($user),
             ],
             'Student Portal',
         );

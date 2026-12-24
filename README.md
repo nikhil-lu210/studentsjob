@@ -73,9 +73,11 @@ npm install
 npm run build
 ```
 
-`php artisan db:seed` loads institutions, demo accounts, sectors, skills, the academic calendar, the prototype compliance pack, the NUP programme catalogue, employers, students, vacancies, class routines, timetables, and applications. It refuses to invent employers or institutions when `APP_ENV=production`.
+`php artisan db:seed` loads institutions, demo accounts, sectors, skills, the academic calendar, the prototype compliance pack, the NUP programme catalogue, employers, students, vacancies, class routines, timetables, applications, and the synthetic RQ3 edge-case set. It refuses to invent employers or institutions when `APP_ENV=production`.
 
-`php artisan db:seed --class=Rq3EvaluationSeeder` loads a separate synthetic RQ3 set: 20 students, 10 employers, and 30 jobs on `rq3.studentsjob.test`. The expected eligibility and ranking for each scenario are written in `tests/Feature/Evaluation/Rq3ScenarioTest.php` before the suite runs. The report counts constraint violations and ranking errors separately. Overnight shifts cannot be posted. Touching availability periods count as continuous. Overlapping periods are rejected.
+The RQ3 set can also be loaded on its own with `php artisan db:seed --class=Rq3EvaluationSeeder`: 20 students, 10 employers, and 30 jobs on `rq3.studentsjob.test`. The expected eligibility and ranking for each scenario are written in `tests/Feature/Evaluation/Rq3ScenarioTest.php` before the suite runs. The report counts constraint violations and ranking errors separately. Overnight shifts cannot be posted. Touching availability periods count as continuous. Overlapping periods are rejected.
+
+Matching is a documented rule-based procedure. It is not an AI or machine-learning model. Hard constraints run first: the student must be available for the whole shift on every work day, the job plus accepted hours and declared outside work must stay within the student's own weekly hour limit, and every required job skill must be listed. Eligible jobs are then scored from 0 to 100 for skills and for preferences. The overall score is 60% skills and 40% preferences, from `config/recommendations.php`. Ties use skills score, then preferences score, then newer publish time, then lower listing id. The same checks and score rank employer applicants. Documents approval is a label only.
 
 `php artisan db:seed --class=LoadEvaluationSeeder` loads a separate synthetic performance set on `load.studentsjob.test`: 200 students, 20 employers, and 100 jobs, with applications on every vacancy. It also writes `evaluation/jmeter/data/accounts.csv`, so each virtual user can sign in with a different account. The ordinary `db:seed` command does not load this set. Seed it only on the evaluation database.
 
@@ -105,7 +107,8 @@ Run the test suite with `php artisan test`. Tests use SQLite in memory and do no
 | `alumni@studentsjob.work` | `password` | Alumni |
 | `career@nup.ac.cy` | `12345678` | NUP Career Office |
 | `career@{campus-domain}` | `12345678` | Career Office of each other seeded campus |
-| `n.kurmi@nup.ac.cy` | `12345678` | Named NUP student used in walkthroughs |
+| `student001@nup.ac.cy` | `12345678` | Synthetic NUP student used in walkthroughs |
+| `rq3.student01@rq3.studentsjob.test` | `12345678` | RQ3 scenario student |
 | `{company-slug}@employers.test` | `12345678` | Seeded companies (Blue Jetty Cafe, Coral Bay Inn, and the others in `EmployerSeeder`) |
 
 A freshly created student, employer, or Career Office user receives the temporary password by email. The password is not stored in the in-app notification body.
@@ -184,7 +187,7 @@ The sidebar shows the campus, student id, programme, and whether documents are a
 
 **Recommendations.** Stable URL `/student/recommendations`. Only jobs that pass the hard eligibility checks are ranked. Each ranked job shows a skills score and a preferences score from 0 to 100, and an overall score that starts at 60% skills and 40% preferences. Those weights live in `config/recommendations.php`. A short reason such as schedule compatibility, skills matched, and preferred category or job type is shown with the job. Jobs that fail a hard constraint are listed separately with that reason and are not ranked. Opening this page does not create an application or a compliance decision.
 
-**Verified Jobs.** Vacancies the student is allowed to see. Each card says **Already applied** with the application status, or **Not applied**. Filters for full-time, part-time, internship, visa sponsorship, sector, weekly hours, and text search. The jobs list itself is still ordered by how many preferred skills match the student's skills, then by whether the job matches a preferred category or job type, then by publish date. Preferences never hide a job. A student with no preferences keeps the skill-then-date order. The recommendations page uses the weighted score instead. A locked role explains why it cannot be applied to. The job page shows the same **Already applied** or **Not applied** badge, the schedule, pay, description, and the job's required and preferred skills. A missing required skill blocks apply, with the skill named. A missing preferred skill does not. Apply sends a note. From that page the student can withdraw, accept or decline an offer, or leave an accepted job. Report sends the vacancy to the Career Office.
+**Verified Jobs.** Vacancies the student is allowed to see. Each card says **Already applied** with the application status, or **Not applied**. Filters for full-time, part-time, internship, visa sponsorship, sector, weekly hours, and text search. The jobs list itself is still ordered by how many preferred skills match the student's skills, then by whether the job matches a preferred category or job type, then by publish date. Preferences never hide a job. A student with no preferences keeps the skill-then-date order. A job that fails a hard constraint stays on the list with that reason. The recommendations page uses the weighted score instead. A locked role explains why it cannot be applied to. The job page shows the same **Already applied** or **Not applied** badge, the schedule, pay, description, and the job's required and preferred skills. A missing required skill blocks apply, with the skill named. A missing preferred skill does not. Apply sends a note. From that page the student can withdraw, accept or decline an offer, or leave an accepted job. Report sends the vacancy to the Career Office.
 
 **Applications.** Every application, filterable by status. Withdraw while the status is submitted, viewed, or shortlisted. Accept or decline an offer. After accepting, **Leave this job** ends the placement and frees those weekly hours. **Open offers** is the same pipeline limited to offers that still need an answer.
 
@@ -451,7 +454,7 @@ A short supervised walkthrough:
 
 1. Sign in as `career@nup.ac.cy` and show the campus dashboard, a student with approved documents, and an accepted employer.
 2. Sign in as a partner employer and show that only applicants from collaborating campuses appear.
-3. Sign in as `n.kurmi@nup.ac.cy` and show a vacancy that fits the hour cap, and the explanation when one does not.
+3. Sign in as `student001@nup.ac.cy` and show a vacancy that fits the hour cap, and the explanation when one does not.
 4. Sign in as `admin@studentsjob.work` and show the platform dashboard, email rules, and **Login as**, then return with **Logout & Go back to Superadmin**.
 5. Open Mailpit and show one notice that was allowed and, if a role's receive switch is off, that the matching email was not delivered while the in-app notice remains.
 

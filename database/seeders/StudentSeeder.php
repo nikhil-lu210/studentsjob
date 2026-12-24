@@ -64,7 +64,7 @@ class StudentSeeder extends Seeder
         for ($i = 1; $i <= $count; $i++) {
             $isNupFixture = $institution->slug === 'nup' && $i === 1;
             $email = sprintf('student%03d@%s', $i, $institution->domain);
-            $name = $isNupFixture ? 'Synthetic Student 001' : fake()->name();
+            $name = 'Synthetic Student '.sprintf('%03d', (($institution->id - 1) * $count) + $i);
             $program = $isNupFixture
                 ? ($programs->first(fn (Program $program) => $program->name === 'Accounting & Finance' && $program->degreeType?->name === 'BSc') ?? $programs->first())
                 : $programs[($i - 1) % $programs->count()];
@@ -108,10 +108,10 @@ class StudentSeeder extends Seeder
                     'is_first_semester' => false,
                     'max_weekly_hours' => 20,
                     'student_id' => $isNupFixture ? 'SYN10001' : sprintf('%s%05d', $prefix, 10000 + $i),
-                    'house_address' => $isNupFixture ? '1 Synthetic Street, Example Campus, Paphos' : fake()->streetAddress().', Paphos',
+                    'house_address' => $isNupFixture ? '1 Synthetic Street, Example Campus, Paphos' : sprintf('%d Synthetic Street, Example Campus, Paphos', $serial),
                     'phone' => '+357 99 '.str_pad((string) $serial, 6, '0', STR_PAD_LEFT),
                     'secondary_phone' => '+357 98 '.str_pad((string) $serial, 6, '0', STR_PAD_LEFT),
-                    'emergency_contact_name' => $isNupFixture ? 'Synthetic Emergency Contact' : fake()->name(),
+                    'emergency_contact_name' => 'Synthetic Emergency Contact '.sprintf('%03d', $serial),
                     'emergency_contact_phone' => '+357 96 '.str_pad((string) $serial, 6, '0', STR_PAD_LEFT),
                     'preferred_contact_method' => $isNupFixture ? 'whatsapp' : ['email', 'phone', 'whatsapp'][$i % 3],
                     'passport_no' => 'P'.str_pad((string) $serial, 8, '0', STR_PAD_LEFT),

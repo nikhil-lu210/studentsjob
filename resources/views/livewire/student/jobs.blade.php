@@ -13,7 +13,7 @@
     <div>
         <span class="font-mono text-xs text-muted uppercase tracking-wider">{{ __('Campus-vetted feed') }}</span>
         <h1 class="text-2xl font-semibold tracking-tight mt-1 text-ink">{{ __('Verified jobs') }}</h1>
-        <p class="mt-1.5 text-sm text-muted">{{ __('Jobs are ordered by preferred skills, then by your preferred categories and job types, then by publish date. Preferences never hide a job.') }}</p>
+        <p class="mt-1.5 text-sm text-muted">{{ __('Jobs are ordered by preferred skills, then by your preferred categories and job types, then by publish date. Preferences never hide a job. A job that fails a hard constraint stays visible with that reason.') }}</p>
     </div>
 
     <section class="space-y-4 rounded-2xl border border-hairline bg-paper p-4 shadow-card sm:p-5">
@@ -101,8 +101,14 @@
                                     <x-ui.badge tone="subtle">{{ __('Not applied') }}</x-ui.badge>
                                 @endif
                                 <span class="font-mono text-[11px] text-muted">{{ $job->sector?->name }}</span>
+                                @if ($job->constraint_reason)
+                                    <x-ui.badge tone="subtle">{{ __('Hard constraint') }}</x-ui.badge>
+                                @endif
                             </div>
                             <h3 class="text-lg font-semibold text-ink">{{ $job->title }}</h3>
+                            @if ($job->constraint_reason)
+                                <p class="text-sm text-muted leading-relaxed">{{ $job->constraint_reason }}</p>
+                            @endif
                             @if (filled($job->summary))
                                 <p class="text-sm text-muted leading-relaxed">{{ $job->summary }}</p>
                             @endif
@@ -139,8 +145,14 @@
                                     <x-ui.badge tone="subtle">{{ __('Not applied') }}</x-ui.badge>
                                 @endif
                                 <span class="font-mono text-[11px] text-muted">{{ $job->sector?->name }}</span>
+                                @if ($job->constraint_reason)
+                                    <x-ui.badge tone="subtle">{{ __('Hard constraint') }}</x-ui.badge>
+                                @endif
                             </div>
                             <h3 class="text-lg font-semibold text-ink">{{ $job->title }}</h3>
+                            @if ($job->constraint_reason)
+                                <p class="text-sm text-muted leading-relaxed">{{ $job->constraint_reason }}</p>
+                            @endif
                             @if (filled($job->summary))
                                 <p class="text-sm text-muted leading-relaxed">{{ $job->summary }}</p>
                             @endif

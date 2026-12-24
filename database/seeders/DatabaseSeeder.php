@@ -27,5 +27,6 @@ class DatabaseSeeder extends Seeder
         $this->call(ClassRoutineSeeder::class);
         $this->call(StudentTimetableSeeder::class);
         $this->call(JobApplicationSeeder::class);
+        $this->call(Rq3EvaluationSeeder::class);
     }
 }
