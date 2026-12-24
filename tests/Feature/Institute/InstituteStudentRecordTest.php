@@ -41,8 +41,8 @@ class InstituteStudentRecordTest extends TestCase
 
         $student = User::factory()->create([
             'institution_id' => $institution->id,
-            'name' => 'N. Kurmi',
-            'email' => 'n.kurmi@nup.ac.cy',
+            'name' => 'Synthetic Student 001',
+            'email' => 'student001@nup.ac.cy',
             'email_verified_at' => now(),
         ]);
         $student->assignRole(Role::Student->value);
@@ -66,8 +66,8 @@ class InstituteStudentRecordTest extends TestCase
             'academic_session_id' => $session->id,
             'start_year' => 2025,
             'student_status' => StudentStatus::ThirdCountry,
-            'student_id' => '1251114979',
-            'house_address' => 'Ekalis 5, Geroskipou 8200, Paphos, Cyprus',
+            'student_id' => 'SYN10001',
+            'house_address' => '1 Synthetic Street, Example Campus, Paphos',
             'phone' => '+357 99 000001',
             'preferred_contact_method' => 'whatsapp',
             'max_weekly_hours' => 20,
@@ -78,7 +78,7 @@ class InstituteStudentRecordTest extends TestCase
         Livewire::test(StudentShow::class, ['profile' => $profile->id])
             ->call('startEditing')
             ->set('name', 'Updated Student')
-            ->set('email', 'nabin.kurmi@nup.ac.cy')
+            ->set('email', 'student001.updated@nup.ac.cy')
             ->set('phone', '+357 99 111111')
             ->call('saveStudent')
             ->assertHasNoErrors();
@@ -87,7 +87,7 @@ class InstituteStudentRecordTest extends TestCase
         $profile->refresh();
 
         $this->assertSame('Updated Student', $student->name);
-        $this->assertSame('nabin.kurmi@nup.ac.cy', $student->email);
+        $this->assertSame('student001.updated@nup.ac.cy', $student->email);
         $this->assertSame('+357 99 111111', $profile->phone);
     }
 
@@ -105,7 +105,7 @@ class InstituteStudentRecordTest extends TestCase
 
         $student = User::factory()->create([
             'institution_id' => $institution->id,
-            'email' => 'n.kurmi@nup.ac.cy',
+            'email' => 'student001@nup.ac.cy',
         ]);
         $student->assignRole(Role::Student->value);
 
@@ -135,8 +135,8 @@ class InstituteStudentRecordTest extends TestCase
             'academic_session_id' => $session->id,
             'start_year' => 2025,
             'student_status' => StudentStatus::ThirdCountry,
-            'student_id' => '1251114979',
-            'house_address' => 'Ekalis 5, Geroskipou 8200, Paphos, Cyprus',
+            'student_id' => 'SYN10001',
+            'house_address' => '1 Synthetic Street, Example Campus, Paphos',
             'phone' => '+357 99 000001',
             'preferred_contact_method' => 'whatsapp',
             'max_weekly_hours' => 20,

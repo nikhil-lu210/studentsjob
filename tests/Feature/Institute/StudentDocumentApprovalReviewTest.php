@@ -60,8 +60,8 @@ class StudentDocumentApprovalReviewTest extends TestCase
 
         $student = User::factory()->create([
             'institution_id' => $institution->id,
-            'name' => 'Nikhil Kurmi',
-            'email' => 'n.kurmi@example.test',
+            'name' => 'Synthetic Student 001',
+            'email' => 'student001@example.test',
             'email_verified_at' => now(),
         ]);
         $student->assignRole(Role::Student->value);
@@ -73,7 +73,7 @@ class StudentDocumentApprovalReviewTest extends TestCase
             'program_id' => $program->id,
             'academic_session_id' => $session->id,
             'start_year' => 2026,
-            'student_id' => '12511141917',
+            'student_id' => 'SYN10001',
             'student_status' => StudentStatus::ThirdCountry,
             'documents_status' => DocumentsStatus::Pending,
             'profile_completed_at' => now(),
@@ -90,8 +90,8 @@ class StudentDocumentApprovalReviewTest extends TestCase
         $this->actingAs($officer)
             ->get(route('institute.approvals.students'))
             ->assertOk()
-            ->assertSeeText('Nikhil Kurmi')
-            ->assertSeeText('12511141917')
+            ->assertSeeText('Synthetic Student 001')
+            ->assertSeeText('SYN10001')
             ->assertSeeText('BSc')
             ->assertSeeText('Accounting & Finance')
             ->assertSeeText('Winter')
@@ -106,7 +106,7 @@ class StudentDocumentApprovalReviewTest extends TestCase
         $this->actingAs($officer)
             ->get(route('institute.students'))
             ->assertOk()
-            ->assertSeeText('Nikhil Kurmi')
+            ->assertSeeText('Synthetic Student 001')
             ->assertSeeText('View')
             ->assertDontSee('>—<');
     }
@@ -118,7 +118,7 @@ class StudentDocumentApprovalReviewTest extends TestCase
         $this->actingAs($officer)
             ->get(route('institute.students.show', $profile).'?tab=academic')
             ->assertOk()
-            ->assertSeeText('Nikhil Kurmi')
+            ->assertSeeText('Synthetic Student 001')
             ->assertSeeText('Accounting & Finance')
             ->assertSeeText('Approve')
             ->assertSeeText('Reject')

@@ -143,7 +143,7 @@ class Rq3ScenarioTest extends TestCase
         $this->assertTrue(JobListing::query()->where('scenario_key', 'rq3-extends-beyond')->exists());
         $this->assertTrue(JobListing::query()->where('scenario_key', 'rq3-hour-limit')->exists());
         $this->assertTrue(JobListing::query()->where('scenario_key', 'rq3-required-skill')->exists());
-        $this->assertFalse(User::query()->where('email', 'n.kurmi@nup.ac.cy')->exists());
+        $this->assertFalse(User::query()->where('email', 'like', '%kurmi%')->exists());
         $this->assertTrue(User::query()->where('email', 'student001@nup.ac.cy')->exists());
     }
 
@@ -155,7 +155,7 @@ class Rq3ScenarioTest extends TestCase
         $this->assertGreaterThanOrEqual(10, Employer::query()->where('company_name', 'like', 'RQ3 Employer %')->count());
         $this->assertGreaterThanOrEqual(30, JobListing::query()->where('scenario_key', 'like', 'rq3-%')->count());
         $this->assertSame(0, User::query()->where('email', 'like', '%@nup.ac.cy')->where('email', 'like', 'rq3.%')->count());
-        $this->assertFalse(User::query()->where('email', 'n.kurmi@nup.ac.cy')->exists());
+        $this->assertFalse(User::query()->where('email', 'like', '%kurmi%')->exists());
     }
 
     public function test_each_student_scenario_matches_the_expected_eligibility_and_order(): void

@@ -42,7 +42,7 @@ class StudentProfileUpdateTest extends TestCase
             ->set('house_address', '12 Poseidonos Avenue, Paphos')
             ->set('phone', '+357 99 111111')
             ->set('secondary_phone', '+357 99 222222')
-            ->set('emergency_contact_name', 'Maria Kurmi')
+            ->set('emergency_contact_name', 'Synthetic Emergency Contact')
             ->set('emergency_contact_phone', '+357 99 333333')
             ->set('preferred_contact_method', 'whatsapp')
             ->call('save')
@@ -53,7 +53,7 @@ class StudentProfileUpdateTest extends TestCase
             'house_address' => '12 Poseidonos Avenue, Paphos',
             'phone' => '+357 99 111111',
             'preferred_contact_method' => 'whatsapp',
-            'emergency_contact_name' => 'Maria Kurmi',
+            'emergency_contact_name' => 'Synthetic Emergency Contact',
         ]);
     }
 }

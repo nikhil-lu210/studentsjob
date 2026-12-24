@@ -34,7 +34,7 @@ class DemoNotice
     public static function plain(): string
     {
         return "STUDENTSJOB THESIS DEMO\n"
-            .'This email was sent from the StudentsJob development environment, built by Nikhil Kurmi at Neapolis University Paphos as part of the MSc in Information System & Digital Innovation, supervised by Dr. Salomi Evripidou. '
+            .'This email was sent from the StudentsJob development environment, built by the thesis author at Neapolis University Paphos as part of the MSc in Information System & Digital Innovation, supervised by Dr. Salomi Evripidou. '
             .'The thesis is "Design and Evaluation of a Schedule- and Constraint-Aware Web Platform for Student and Graduate Employment Matching in Cyprus."'."\n"
             .'This is a demonstration message, not an official notice from a university or an employer. '
             .'If you were not expecting it, please ignore it.';

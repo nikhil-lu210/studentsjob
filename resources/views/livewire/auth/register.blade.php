@@ -226,7 +226,7 @@
                                     type="text"
                                     name="name"
                                     x-model="student.name"
-                                    placeholder="Nikhil Kurmi"
+                                    placeholder="Synthetic Student"
                                     autocomplete="name"
                                     class="w-full px-3.5 py-2.5 text-sm bg-paper border border-hairline rounded-lg shadow-soft placeholder:text-neutral-400 focus:border-ink focus:outline-none transition-colors @error('name') border-red-500 @enderror"
                                 />
@@ -282,7 +282,7 @@
                                         name="email_local"
                                         x-model="student.emailLocal"
                                         autocomplete="username"
-                                        placeholder="nikhil.kurmi"
+                                        placeholder="student001"
                                         class="min-w-0 flex-1 px-3.5 py-2.5 text-sm bg-paper border-0 focus:outline-none"
                                     />
                                     <span

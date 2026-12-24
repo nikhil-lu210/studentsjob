@@ -282,7 +282,7 @@ class WeeklyHourLimitTest extends TestCase
             'start_year' => 2025,
             'student_status' => StudentStatus::Eu,
             'student_id' => '1251000001',
-            'house_address' => 'Ekalis 5, Geroskipou',
+            'house_address' => '1 Synthetic Street, Example Campus, Paphos',
             'phone' => '+357 99 000001',
             'preferred_contact_method' => 'email',
             'max_weekly_hours' => 20,

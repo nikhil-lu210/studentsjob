@@ -1,0 +1,68 @@
+﻿StudentsJob evaluation environment
+recorded_at: 2026-12-22T11:12:27.3854230+02:00
+hostname: DESKTOP-BJ9P6SU
+os: Microsoft Windows 11 Pro 10.0.26200 build 26200
+architecture: 64-bit
+cpu: AMD Ryzen 3 PRO 2200GE w/ Radeon Vega Graphics
+cpu_cores: 4
+cpu_logical_processors: 4
+memory_bytes: 7446151168
+disk_C:_size_bytes: 254868975616
+disk_C:_free_bytes: 57415221248
+
+[php]
+PHP 8.3.37 (cli) (built: Nov 18 2026 00:57:04) (ZTS Visual C++ 2019 x64)
+Copyright (c) The PHP Group
+Zend Engine v4.3.37, Copyright (c) Zend Technologies
+
+[composer]
+Composer version 2.11.4 2026-12-09 16:36:26
+PHP version 8.3.37 (C:\laragon\bin\php\php-8.3.37-Win32-vs16-x64\php.exe)
+Run the "diagnose" command to get more detailed diagnostics output.
+
+[node]
+v22.24.0
+
+[npm]
+10.9.9
+
+[java]
+openjdk version "21.0.13.1" 2026-11-17 LTS
+OpenJDK Runtime Environment Microsoft-16142612 (build 21.0.13.1+2-LTS)
+OpenJDK 64-Bit Server VM Microsoft-16142612 (build 21.0.13.1+2-LTS, mixed mode, sharing)
+
+[mysql]
+C:\laragon\bin\mysql\mysql-8.4.3-winx64\bin\mysql.exe  Ver 8.4.3 for Win64 on x86_64 (MySQL Community Server - GPL)
+
+[apache]
+Server version: Apache/2.4.71 (Win64)
+Apache Lounge VS18 Server built:   Nov 11 2026 08:56:23
+
+[jmeter]
+WARN StatusConsoleListener The use of package scanning to locate plugins is deprecated and will be removed in a future release
+WARN StatusConsoleListener The use of package scanning to locate plugins is deprecated and will be removed in a future release
+WARN StatusConsoleListener The use of package scanning to locate plugins is deprecated and will be removed in a future release
+WARN StatusConsoleListener The use of package scanning to locate plugins is deprecated and will be removed in a future release
+    _    ____   _    ____ _   _ _____       _ __  __ _____ _____ _____ ____
+   / \  |  _ \ / \  / ___| | | | ____|     | |  \/  | ____|_   _| ____|  _ \
+  / _ \ | |_) / _ \| |   | |_| |  _|    _  | | |\/| |  _|   | | |  _| | |_) |
+ / ___ \|  __/ ___ \ |___|  _  | |___  | |_| | |  | | |___  | | | |___|  _ <
+/_/   \_\_| /_/   \_\____|_| |_|_____|  \___/|_|  |_|_____| |_| |_____|_| \_\ 5.6.3
+
+Copyright (c) 1999-2024 The Apache Software Foundation
+
+[git_commit]
+e924df51d7271f0ec116b4193e8862dfea48d2a9
+
+[git_branch]
+develop
+
+[git_tag]
+eval-2026-12-r3
+
+[git_describe]
+eval-2026-12-r3
+
+[git_status]
+not available
+

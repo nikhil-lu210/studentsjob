@@ -151,7 +151,7 @@ class EmailSettingsTest extends TestCase
         $html = (string) $message->getHtmlBody();
         $this->assertSame(1, substr_count($html, DemoNotice::MARKER));
         $this->assertStringContainsString('StudentsJob thesis demo', $html);
-        $this->assertStringContainsString('Nikhil Kurmi', $html);
+        $this->assertStringContainsString('the thesis author', $html);
         $this->assertStringContainsString('Neapolis University Paphos', $html);
         $this->assertStringContainsString('Dr. Salomi Evripidou', $html);
         $this->assertStringContainsString('please ignore it', $html);

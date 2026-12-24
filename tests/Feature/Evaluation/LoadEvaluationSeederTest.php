@@ -36,7 +36,7 @@ class LoadEvaluationSeederTest extends TestCase
         $this->assertGreaterThanOrEqual(100, JobListing::query()->where('scenario_key', 'like', 'load-job-%')->count());
         $this->assertGreaterThan(0, JobApplication::query()->where('note', 'Synthetic load-test application.')->count());
         $this->assertSame(0, User::query()->where('email', 'like', '%@nup.ac.cy')->where('email', 'like', 'load.%')->count());
-        $this->assertFalse(User::query()->where('email', 'n.kurmi@nup.ac.cy')->exists());
+        $this->assertFalse(User::query()->where('email', 'like', '%kurmi%')->exists());
 
         $this->assertFileExists($csv);
         $rows = array_map('str_getcsv', file($csv) ?: []);

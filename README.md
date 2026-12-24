@@ -90,7 +90,7 @@ powershell -File evaluation/scripts/prepare-load-data.ps1
 powershell -File evaluation/scripts/run-jmeter.ps1
 ```
 
-The JMeter plan signs in, then requests the student job list, the student recommendations view, and the employer ranked-applicants view. Each thread reads one account from the CSV and keeps that account for the whole run. A successful login is recognised by the signed-in portal label. Load levels are 10, 25, 50 and 100 users, with a 30 second ramp-up, about 3 minutes per run, and 3 runs per level. Each run keeps the JTL file, the JMeter log, the HTML report, and CPU and memory samples for the application and database processes. `evaluation/scripts/summarize-jmeter.ps1` writes the per-request mean response time, 95th percentile, throughput and error rate, averages CPU and memory for each run, excludes runs whose JMeter exit code is not zero or whose log records an uncaught thread error, and averages the remaining runs at each level. Raw outputs stay under `evaluation/output/`. Record the environment on the frozen commit before the runs. Do not treat a development working tree as the evaluation baseline. The RQ3 scenario test writes the constraint-violation and ranking-error counts to `storage/app/rq3-evaluation-report.txt` even when the test passes.
+The JMeter plan signs in, then requests the student job list, the student recommendations view, and the employer ranked-applicants view. Each thread reads one account from the CSV and keeps that account for the whole run. A successful login is recognised by the signed-in portal label. Load levels are 10, 25, 50 and 100 users, with a 30 second ramp-up, about 3 minutes per run, and 3 runs per level. Each run keeps the JTL file, the JMeter log, the HTML report, and CPU and memory samples for the application and database processes. `evaluation/scripts/summarize-jmeter.ps1` writes the per-request mean response time, 95th percentile, throughput and error rate, averages CPU and memory for each run, excludes runs whose JMeter exit code is not zero or whose log records an uncaught thread error, and averages the remaining runs at each level. Raw outputs stay under `evaluation/output/`. Git tracks the curated audit pack only: PHPUnit JUnit XML and logs, environment records, JMeter summary and per-run metric CSVs, CPU/memory CSVs, `html/statistics.json`, `MANIFEST.md`, and `SHA256SUMS`. Raw `.jtl` files, JMeter HTML dashboards, JMeter logs, and `evaluation/jmeter/data/accounts.csv` stay untracked. Record the environment on the frozen commit before the runs. Do not treat a development working tree as the evaluation baseline. The RQ3 scenario test writes the constraint-violation and ranking-error counts to `storage/app/rq3-evaluation-report.txt` even when the test passes.
 
 `migrate:fresh` destroys the database. Use it only when a clean synthetic dataset is intended.
 
@@ -98,18 +98,20 @@ Run the test suite with `php artisan test`. Tests use SQLite in memory and do no
 
 ### Demo accounts
 
-| Email | Password | Role |
-|---|---|---|
-| `admin@studentsjob.work` | `password` | Super Admin |
-| `institute@studentsjob.work` | `password` | Career Office (first seeded campus) |
-| `employer@studentsjob.work` | `password` | Employer, Northwind Analytics Ltd, partnered with NUP |
-| `student@studentsjob.work` | `password` | Student |
-| `alumni@studentsjob.work` | `password` | Alumni |
-| `career@nup.ac.cy` | `12345678` | NUP Career Office |
-| `career@{campus-domain}` | `12345678` | Career Office of each other seeded campus |
-| `student001@nup.ac.cy` | `12345678` | Synthetic NUP student used in walkthroughs |
-| `rq3.student01@rq3.studentsjob.test` | `12345678` | RQ3 scenario student |
-| `{company-slug}@employers.test` | `12345678` | Seeded companies (Blue Jetty Cafe, Coral Bay Inn, and the others in `EmployerSeeder`) |
+Seeded walkthrough accounts use synthetic emails only. Passwords are local seeder defaults and are not published in this repository.
+
+| Email | Role |
+|---|---|
+| `admin@studentsjob.work` | Super Admin |
+| `institute@studentsjob.work` | Career Office (first seeded campus) |
+| `employer@studentsjob.work` | Employer, Northwind Analytics Ltd, partnered with NUP |
+| `student@studentsjob.work` | Student |
+| `alumni@studentsjob.work` | Alumni |
+| `career@nup.ac.cy` | NUP Career Office |
+| `career@{campus-domain}` | Career Office of each other seeded campus |
+| `student001@nup.ac.cy` | Synthetic NUP student used in walkthroughs |
+| `rq3.student01@rq3.studentsjob.test` | RQ3 scenario student |
+| `{company-slug}@employers.test` | Seeded companies (Blue Jetty Cafe, Coral Bay Inn, and the others in `EmployerSeeder`) |
 
 A freshly created student, employer, or Career Office user receives the temporary password by email. The password is not stored in the in-app notification body.
 
@@ -256,7 +258,7 @@ The sidebar is the platform, not one campus. Danger actions (ban, deactivate, un
 
 **Vacancies.** All, active, paused, closed, draft, and reported. Create a vacancy as an approved employer, as a draft or published, including skills from the shared list. The vacancy page has the listing, its skills, and its applications. Unpublish is on that page only.
 
-**Settings → Email.** Three separate forms. **Save mail server** stores the mailer, host, port, encryption, username, password, and from address. A blank password keeps the current one. **Save email rules** sets Receive and Send for Super Admin, Career Office, Employer, Student, and Alumni. In-app notices still appear when mail is off. Password resets and email verification still send. **Save demo warning** adds a highlighted note to every outgoing email, including resets and verification. The note names Nikhil Kurmi, Neapolis University Paphos, the MSc in Information System & Digital Innovation, supervisor Dr. Salomi Evripidou, and the thesis title, and asks unexpected recipients to ignore the message. It stays off until that switch is saved.
+**Settings → Email.** Three separate forms. **Save mail server** stores the mailer, host, port, encryption, username, password, and from address. A blank password keeps the current one. **Save email rules** sets Receive and Send for Super Admin, Career Office, Employer, Student, and Alumni. In-app notices still appear when mail is off. Password resets and email verification still send. **Save demo warning** adds a highlighted note to every outgoing email, including resets and verification. The note names the thesis author, Neapolis University Paphos, the MSc in Information System & Digital Innovation, supervisor Dr. Salomi Evripidou, and the thesis title, and asks unexpected recipients to ignore the message. It stays off until that switch is saved.
 
 ## 7. Workflows
 

@@ -35,7 +35,7 @@ class HiringNoticeTest extends TestCase
         $officer = User::factory()->create(['institution_id' => $institution->id]);
         $officer->assignRole(Role::Institute->value);
 
-        $student = User::factory()->create(['name' => 'NIKHIL KURMI', 'institution_id' => $institution->id]);
+        $student = User::factory()->create(['name' => 'Synthetic Student 001', 'institution_id' => $institution->id]);
         $student->assignRole(Role::Student->value);
         $profile = StudentProfile::factory()->documentsApproved()->for($student)->create([
             'institution_id' => $institution->id,
@@ -61,7 +61,7 @@ class HiringNoticeTest extends TestCase
         app(NotifyApplicationParties::class)->submitted($application);
 
         Notification::assertSentTo($student, PortalNotice::class, fn (PortalNotice $notice): bool => $notice->title === 'Application sent' && str_contains($notice->body, 'Barista'));
-        Notification::assertSentTo($employerUser, PortalNotice::class, fn (PortalNotice $notice): bool => $notice->title === 'New application' && str_contains($notice->body, 'NIKHIL KURMI'));
+        Notification::assertSentTo($employerUser, PortalNotice::class, fn (PortalNotice $notice): bool => $notice->title === 'New application' && str_contains($notice->body, 'Synthetic Student 001'));
         Notification::assertSentTo($officer, CareerOfficeApplicationReceived::class);
 
         $application->forceFill([

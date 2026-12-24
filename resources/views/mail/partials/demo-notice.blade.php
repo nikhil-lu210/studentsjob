@@ -2,7 +2,7 @@
     <tr>
         <td style="background-color:#fef3c7;border:1px solid #d97706;padding:14px 16px;font-family:ui-sans-serif,system-ui,sans-serif;">
             <p style="margin:0 0 6px;font-size:13px;font-weight:700;letter-spacing:0.02em;color:#92400e;">{{ __('StudentsJob thesis demo') }}</p>
-            <p style="margin:0 0 8px;font-size:13px;line-height:1.5;color:#78350f;">{{ __('This email was sent from the StudentsJob development environment, built by Nikhil Kurmi at Neapolis University Paphos as part of the MSc in Information System & Digital Innovation, supervised by Dr. Salomi Evripidou. The thesis is “Design and Evaluation of a Schedule- and Constraint-Aware Web Platform for Student and Graduate Employment Matching in Cyprus.”') }}</p>
+            <p style="margin:0 0 8px;font-size:13px;line-height:1.5;color:#78350f;">{{ __('This email was sent from the StudentsJob development environment, built by the thesis author at Neapolis University Paphos as part of the MSc in Information System & Digital Innovation, supervised by Dr. Salomi Evripidou. The thesis is “Design and Evaluation of a Schedule- and Constraint-Aware Web Platform for Student and Graduate Employment Matching in Cyprus.”') }}</p>
             <p style="margin:0;font-size:13px;line-height:1.5;color:#78350f;">{{ __('This is a demonstration message, not an official notice from a university or an employer. If you were not expecting it, please ignore it.') }}</p>
         </td>
     </tr>

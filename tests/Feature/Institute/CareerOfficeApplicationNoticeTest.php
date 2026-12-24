@@ -36,7 +36,7 @@ class CareerOfficeApplicationNoticeTest extends TestCase
         $student = User::factory()->create(['institution_id' => $institution->id]);
         $profile = StudentProfile::factory()->documentsApproved()->for($student)->create([
             'institution_id' => $institution->id,
-            'student_id' => '1251114979',
+            'student_id' => 'SYN10001',
         ]);
         $listing = JobListing::factory()->published()->create([
             'posted_by_institution_id' => $institution->id,
@@ -65,11 +65,11 @@ class CareerOfficeApplicationNoticeTest extends TestCase
 
         $student = User::factory()->create([
             'institution_id' => $institution->id,
-            'name' => 'N. Kurmi',
+            'name' => 'Synthetic Student 001',
         ]);
         $profile = StudentProfile::factory()->documentsApproved()->for($student)->create([
             'institution_id' => $institution->id,
-            'student_id' => '1251114979',
+            'student_id' => 'SYN10001',
         ]);
         $listing = JobListing::factory()->published()->create([
             'posted_by_institution_id' => $institution->id,
@@ -85,7 +85,7 @@ class CareerOfficeApplicationNoticeTest extends TestCase
             ->test(Applications::class)
             ->assertSee('12:05')
             ->call('openApplication', $application->id)
-            ->assertSee('1251114979')
+            ->assertSee('SYN10001')
             ->assertSee('Shortlist');
 
         $this->assertSame('viewed', $application->fresh()->status->value);

@@ -3212,11 +3212,11 @@ On a narrow screen the two columns stack, with the details above the list. Refre
 I want to clean some unnessary files and folders.
 Deeply scan the unnessesary files and folders such as: migrations, views etc. remove them and make my things clean.
 also, we need to fetch some new Institutes, students, Employeers, Job Posts etc. So that I can check properly.
-My University account should be: career@nup.ac.cy and pass: 12345678
-My Student account: n.kurmi@nup.ac.cy and pass: 12345678
-create 20-30 companies/employers (pass should be 12345678)
+My University account should be: career@nup.ac.cy and pass: [local seeder password]
+My Student account: student001@nup.ac.cy and pass: [local seeder password]
+create 20-30 companies/employers (pass should be [local seeder password])
 100-200 job posts,
-students 100-200 (use password 12345678).
+students 100-200 (use password [local seeder password]).
 
 i would suggest you to create every seeder for each important tables. so that I can cheack the application properly.
 
@@ -3251,12 +3251,12 @@ Run this when you want the demo data loaded:
 php artisan migrate:fresh --seed
 ```
 
-Log in with password **12345678**:
+Log in with password **[local seeder password]**:
 
 | Account | Email |
 |---|---|
 | Career Office | career@nup.ac.cy |
-| Your student | n.kurmi@nup.ac.cy |
+| Your student | student001@nup.ac.cy |
 | Employers | 25 accounts, such as blue-jetty-cafe@employers.test |
 | Other students | student002@nup.ac.cy through student160@nup.ac.cy |
 
@@ -3280,7 +3280,7 @@ A student can update their profile from **My profile** in the sidebar, or from t
 
 That page shows the institution, student ID, programme, and session, and it lets the student change the address, phone, WhatsApp number, emergency contact, and preferred contact method. The name and email stay on the **Profile** tab. The programme and student ID stay with the career office.
 
-I saved a secondary phone number on N. Kurmi’s profile and the change was stored.
+I saved a secondary phone number on Synthetic Student 001’s profile and the change was stored.
 
 ---
 
@@ -3320,7 +3320,7 @@ The student seed should match your record, and the edit form should use the exis
 
 The career-office form will use the same select component as the rest of the portal, and your student seed will match the record in that form, including the identity fields the office can change.
 
-Your student account is now seeded as **NIKHIL KURMI**, `n.kurmi@nup.ac.cy`, password `12345678`, with student ID `1251114979`, BSc Accounting & Finance, Winter 2025, the Geroskipou address, both phone numbers, WhatsApp, and the emergency contact from the form.
+Your student account is now seeded as **SYNTHETIC STUDENT 001**, `student001@nup.ac.cy`, password `[local seeder password]`, with student ID `SYN10001`, BSc Accounting & Finance, Winter 2025, a synthetic campus address, both phone numbers, WhatsApp, and the emergency contact from the form.
 
 The career-office edit form uses the same select component as the rest of the portal. The fields required to save a student are name, email, student ID, status, degree, programme, session, start year, weekly hour cap, address, phone, and preferred contact. Passport number, residence document number, document status, first semester, and job experience can be updated too.
 
@@ -3343,7 +3343,7 @@ Student lists are still too open: other institutes have no seeded students, and 
 
 Every institute now has a full student roster in the seeder, and student records are limited to the people who are allowed to see them.
 
-**Seeder.** Neapolis University Pafos still has 160 students, including NIKHIL KURMI (`n.kurmi@nup.ac.cy`, student ID `1251114979`). Harbour University, Polytechnic Institute, and Legacy College each get 12 students. Every record includes the programme, session, start year, weekly hour cap, address, phones, emergency contact, preferred contact, passport, residence document when the status needs one, education, a skill, and work experience unless the student is marked as having none. Password is `12345678`. Other institutes sign in as `student001@harbour-uni.test`, `student001@polytechnic.edu`, and `student001@old.legacy-college.test`.
+**Seeder.** Neapolis University Pafos still has 160 students, including SYNTHETIC STUDENT 001 (`student001@nup.ac.cy`, student ID `SYN10001`). Harbour University, Polytechnic Institute, and Legacy College each get 12 students. Every record includes the programme, session, start year, weekly hour cap, address, phones, emergency contact, preferred contact, passport, residence document when the status needs one, education, a skill, and work experience unless the student is marked as having none. Password is `[local seeder password]`. Other institutes sign in as `student001@harbour-uni.test`, `student001@polytechnic.edu`, and `student001@old.legacy-college.test`.
 
 **Who can see a student.** A career office only opens students of its own institute — the student list, the student page, document review, document download, and the export. An employer only sees a student after that student has applied to at least one of that employer’s job posts. The Candidates page lists those applicants only. A student who applied to another company does not appear.
 
@@ -3369,7 +3369,7 @@ Seeding stopped because `IDENTIFIER_HASH_KEY` in `.env` was empty. Passport and 
 
 Saving a passport number also clears an “approved” document status. The seeder was doing both in one step, so every student stayed pending and no applications were created. It now stores the ID numbers first, then sets the document decision.
 
-The seed has been run again. There are 196 students, 182 with approved documents (including NIKHIL KURMI), and 218 job applications.
+The seed has been run again. There are 196 students, 182 with approved documents (including SYNTHETIC STUDENT 001), and 218 job applications.
 
 ---
 
@@ -3390,7 +3390,7 @@ Semester 3 of BSc Accounting & Finance is your thesis semester, so the class tim
 
 You started in Winter 2025, which puts you in semester 3 now (October 2026–January 2027). That last semester is thesis only. The Corporate Finance rows were still on the published routine, and the programme was long enough that the system treated semester 3 as a normal teaching term. The programme length is now 3 semesters, so those classes are not yours.
 
-On NIKHIL KURMI’s record you should see **Semester 3 · Thesis**, **Open for work**, and no class list. Refresh the student page.
+On SYNTHETIC STUDENT 001’s record you should see **Semester 3 · Thesis**, **Open for work**, and no class list. Refresh the student page.
 
 During this semester the work check does not apply the teaching-hour cap, class clashes, or the block on full-time hiring. Internships and hiring positions stay open.
 
@@ -3411,13 +3411,13 @@ The student page is not saving changes correctly, and a finished programme shoul
 
 Dropdown changes can miss the save, because those selects sit outside the form data Livewire sends. I’ll fix that, promote students to Alumni once every semester is finished, and tidy the profile page.
 
-NIKHIL KURMI was marked Alumni while he is still in the thesis semester. I’ll check the semester dates and put the role back if that promotion was wrong.
+SYNTHETIC STUDENT 001 was marked Alumni while he is still in the thesis semester. I’ll check the semester dates and put the role back if that promotion was wrong.
 
 Student updates now save, including the dropdowns, and a finished programme turns that person into an Alumni on its own.
 
 **Saving.** The degree, programme, session, and contact dropdowns were not included in the save. Short lists still use the styled dropdown. The programme list is long, so that one is searchable. Changing the programme also updates the education line on the profile. Saving a passport number no longer clears an approved document status.
 
-**Alumni.** When the last semester has ended, the student role becomes Alumni. That shows on the profile and in the student list. NIKHIL KURMI is still a student: Winter 2025, semester 3, thesis, no classes, and open for internships and hiring. His start year had been 2024, which is already past the end of a 3-semester programme, so the page had marked him Alumni. It is Winter 2025 again.
+**Alumni.** When the last semester has ended, the student role becomes Alumni. That shows on the profile and in the student list. SYNTHETIC STUDENT 001 is still a student: Winter 2025, semester 3, thesis, no classes, and open for internships and hiring. His start year had been 2024, which is already past the end of a 3-semester programme, so the page had marked him Alumni. It is Winter 2025 again.
 
 The profile now shows the role, semester, contact details, documents, and background in one place. While checking the form, preferred contact was saved as Email. Set it back to WhatsApp on Edit student if you want that.
 
@@ -3445,7 +3445,7 @@ On the institute student page, the name, email, student ID, and status sit in th
 
 Students can upload the same CV, certificates, and transcripts from **Student profile** and from **Legal & CV Passport**. Those files are private (PDF, JPG, or PNG, up to 5 MB). The career office can open them from the student record. Uploading a CV, certificate, or transcript does not reset document approval.
 
-The browser is signed in as Nikhil. The header still shows **Alumni** because this record is saved as MSc Information Systems & Digital Innovation, Winter 2024, and that programme has already ended.
+The browser is signed in as the synthetic student. The header still shows **Alumni** because this record is saved as MSc Information Systems & Digital Innovation, Winter 2024, and that programme has already ended.
 
 ---
 
@@ -3559,15 +3559,15 @@ The career office list shows the Kitchen helper application, but it is only a da
 
 The career-office list is only a date and a status, and nothing is told when a student applies to a job the office posted. I’ll send that notice, show the time, and let the office open the application and act on it.
 
-The career office can now see Nikhil Kurmi's Kitchen helper application, with the time, his details, and hiring actions.
+The career office can now see Synthetic Student 001's Kitchen helper application, with the time, his details, and hiring actions.
 
-**Notification.** The bell on the career office dashboard shows "NIKHIL KURMI applied for Kitchen helper (Career Office)" at 14 Dec 2026, 12:08. Opening it goes straight to that application. Future applications to jobs your office posted will notify the office the same way.
+**Notification.** The bell on the career office dashboard shows "SYNTHETIC STUDENT 001 applied for Kitchen helper (Career Office)" at 14 Dec 2026, 12:08. Opening it goes straight to that application. Future applications to jobs your office posted will notify the office the same way.
 
-**Application.** On Applications & placements, every row now includes the time in Cyprus local time. Nikhil's row is **14 Dec 2026, 11:58**. Review opens his record: student ID 1251114979, Information Systems & Digital Innovation, phone, email, and his note ("This is Nikk. Give me Job urgently"). For jobs your office posted, the drawer has **Shortlist**, **Reject**, and **Make offer**. Jobs posted by an employer stay visible, and the hiring actions stay with that employer.
+**Application.** On Applications & placements, every row now includes the time in Cyprus local time. the synthetic student's row is **14 Dec 2026, 11:58**. Review opens his record: student ID SYN10001, Information Systems & Digital Innovation, phone, email, and his note ("Synthetic application note"). For jobs your office posted, the drawer has **Shortlist**, **Reject**, and **Make offer**. Jobs posted by an employer stay visible, and the hiring actions stay with that employer.
 
 Opening this application marked it **Viewed** at 14 Dec 2026, 12:10. That is the same step students see on their progress tracker.
 
-**Email.** The message was sent to the local mail catcher on this machine (Mailpit at http://127.0.0.1:8025), addressed to career@nup.ac.cy. It does not go to a real inbox while mail is pointed at 127.0.0.1:1025. In Mailpit, look for the message to career@nup.ac.cy about Nikhil Kurmi.
+**Email.** The message was sent to the local mail catcher on this machine (Mailpit at http://127.0.0.1:8025), addressed to career@nup.ac.cy. It does not go to a real inbox while mail is pointed at 127.0.0.1:1025. In Mailpit, look for the message to career@nup.ac.cy about Synthetic Student 001.
 
 ---
 
@@ -3663,9 +3663,9 @@ There is no point in keeping those records if the person deciding never sees the
 
 Open any application and the drawer shows a decision block under the note:
 
-- **This semester** — for Nikhil Kurmi that is Alumni. A student still in class shows the semester, including thesis when there are no classes.
+- **This semester** — for Synthetic Student 001 that is Alumni. A student still in class shows the semester, including thesis when there are no classes.
 - **Work permission** — the weekly cap, hours already placed, and the hours this role asks for. Alumni and thesis students show that there is no weekly cap. If the role would go over the cap, that is stated on the same line.
-- **Role hours** — the job’s days and times, so a note like “available on the listed days” can be checked. Nikhil’s Kitchen helper role is mon, wed, fri, 10:00–18:00.
+- **Role hours** — the job’s days and times, so a note like “available on the listed days” can be checked. the synthetic student's Kitchen helper role is mon, wed, fri, 10:00–18:00.
 - **Classes** — the published timetable. Alumni and thesis students are told there is no class routine. Room names stay with the career office.
 - **Files** — CV, certificates, and transcript, each as a download when the student has uploaded one.
 - **Experience** — the roles they listed, or a clear “no experience” line.
@@ -3912,11 +3912,11 @@ Five Cyprus institutes, four students at each, a short employer list, and only a
 
 A fresh seed now builds a small Cyprus set. Run `php artisan migrate:fresh --seed` when you want it loaded.
 
-**Institutes (5).** Three universities: Neapolis University Pafos, University of Cyprus, and Cyprus University of Technology. Two colleges: CDA College and Casa College. Each has a career-office login, `career@` plus the institute domain, password `12345678`.
+**Institutes (5).** Three universities: Neapolis University Pafos, University of Cyprus, and Cyprus University of Technology. Two colleges: CDA College and Casa College. Each has a career-office login, `career@` plus the institute domain, password `[local seeder password]`.
 
-**Students (20).** Four at each institute, same password. At NUP the first account is still `n.kurmi@nup.ac.cy`, then `student002@nup.ac.cy` through `student004@nup.ac.cy`. `student003` is waiting on document review, and `student004` is rejected. The other institutes use `student001` through `student004` on their own domains, and those accounts are approved.
+**Students (20).** Four at each institute, same password. At NUP the first account is still `student001@nup.ac.cy`, then `student002@nup.ac.cy` through `student004@nup.ac.cy`. `student003` is waiting on document review, and `student004` is rejected. The other institutes use `student001` through `student004` on their own domains, and those accounts are approved.
 
-**Employers (8).** Six approved partners: Blue Jetty Cafe, Coral Bay Inn, Harbour Mart, Aphrodite Beach Resort, Paphos Language Studio, and Cyprus Tech Labs. Student Print Shop is pending, and White River Waterpark is rejected. Logins are the company slug at `employers.test`, password `12345678` (for example `blue-jetty-cafe@employers.test`).
+**Employers (8).** Six approved partners: Blue Jetty Cafe, Coral Bay Inn, Harbour Mart, Aphrodite Beach Resort, Paphos Language Studio, and Cyprus Tech Labs. Student Print Shop is pending, and White River Waterpark is rejected. Logins are the company slug at `employers.test`, password `[local seeder password]` (for example `blue-jetty-cafe@employers.test`).
 
 **Applications.** At most about ten, and only where the student has a class timetable and the compliance check would allow the application. An offer that would fail on accept is stored as shortlisted instead.
 
@@ -3958,16 +3958,16 @@ also for 1-CLICK FILL, the institute should be NUP and Student should be nikhil
 
 **Grok Build**
 
-The Institute SSO button comes off the login page. The one-click fill will use the NUP career office and Nikhil’s student account.
+The Institute SSO button comes off the login page. The one-click fill will use the NUP career office and the synthetic student's student account.
 
 The Institute SSO option is gone from the sign-in page.
 
 The one-click fill now uses these accounts:
 
-- **Student** fills `n.kurmi@nup.ac.cy` with password `12345678`.
-- **Institute** fills `career@nup.ac.cy` with password `12345678`.
+- **Student** fills `student001@nup.ac.cy` with password `[local seeder password]`.
+- **Institute** fills `career@nup.ac.cy` with password `[local seeder password]`.
 
-Employer and Admin are unchanged, and still use `password`.
+Employer and Admin are unchanged, and still use the local demo password.
 
 ---
 
@@ -4279,7 +4279,7 @@ The modal shows **Applied**, **Pending** (submitted or viewed, not yet shortlist
 
 Below that, **Working now** lists accepted roles that have already started and whose listing has not ended: company, role, hours, and location. The job title opens that vacancy. Roles with a future start date sit under **Starting soon**. A finished listing is left out of both.
 
-On the current NUP list, Nikhil has 9 applications and is not in a placement yet. Four accepted roles start on 21 Dec 2026, including the Aphrodite Beach Resort internship and Walk-in Catering Co.
+On the current NUP list, the synthetic student has 9 applications and is not in a placement yet. Four accepted roles start on 21 Dec 2026, including the Aphrodite Beach Resort internship and Walk-in Catering Co.
 
 ---
 
@@ -4315,7 +4315,7 @@ The partner employers table now has an **Applications** column. The number is ho
 
 The modal shows **Applied**, **Pending**, **Shortlisted**, **Offered**, **Accepted**, **Rejected**, **Declined**, and **Withdrawn**. Under that, **Working now** lists students who have already started, with their name, role, weekly hours, and joining date. Roles that have not started yet are under **Starting soon**, with the start date. The name opens the student profile, and the role opens the vacancy.
 
-Students from other institutions are not included. For Aphrodite Beach Resort, NUP has 1 application: Nikhil Kurmi, accepted for the front desk internship, starting 21 Dec 2026.
+Students from other institutions are not included. For Aphrodite Beach Resort, NUP has 1 application: Synthetic Student 001, accepted for the front desk internship, starting 21 Dec 2026.
 
 ---
 
@@ -4331,7 +4331,7 @@ Each status count should open a second modal listing those students, earliest ap
 
 Each count on the partner stats modal is now a button. Clicking it opens a second modal with the students in that group, earliest application first.
 
-Each row shows the student’s initials, name, role, and the date and time they applied. Closing that list returns you to the stats. For Blue Jetty Cafe, Pending lists Nikhil Kurmi and Janelle Frami, each on two roles, all applied on 14 Dec 2026 at 14:39.
+Each row shows the student’s initials, name, role, and the date and time they applied. Closing that list returns you to the stats. For Blue Jetty Cafe, Pending lists Synthetic Student 001 and Janelle Frami, each on two roles, all applied on 14 Dec 2026 at 14:39.
 
 ---
 
@@ -4442,7 +4442,7 @@ The employer candidates list now shows each applicant's institution, programme, 
 - **Hired.** "Hired" means they have already started at your company and the role has not ended. A future start date shows "Starting soon". Otherwise it shows "Not hired".
 - **Applications.** The count is only for jobs at your company. Opening it shows the same four-across stats, who is working or starting soon, and a second list of the job posts with the date and time they applied.
 
-On Cyprus Tech Labs, Nikhil's count is 2: Cafe attendant is shortlisted (14 Dec 2026, 14:39), and Barista starts 21 Dec 2026.
+On Cyprus Tech Labs, the synthetic student's count is 2: Cafe attendant is shortlisted (14 Dec 2026, 14:39), and Barista starts 21 Dec 2026.
 
 ---
 
@@ -4486,7 +4486,7 @@ The candidate profile at `/employer/candidates/1` is now two columns.
 
 The left side is the student: name, institution, programme and semester, eligible hours, classes, education, experience, files, and contact. Contact details still appear only after this company has hired them, and identity numbers stay hidden.
 
-The right side is only the applications they sent to this company. Each row shows the role, hours, status, and the date they applied. Nikhil's list is Barista, accepted and starting 21 Dec 2026, and Cafe attendant, shortlisted.
+The right side is only the applications they sent to this company. Each row shows the role, hours, status, and the date they applied. the synthetic student's list is Barista, accepted and starting 21 Dec 2026, and Cafe attendant, shortlisted.
 
 ---
 
@@ -4502,7 +4502,7 @@ The profile is missing the same cards the rest of the portal uses. I’ll look a
 
 The candidate profile now uses the same cards as the rest of the portal.
 
-The left column holds the student: an identity card, then Studies, Background, and Contact. The right column is an Applications card, and each role sits in its own block with the status, hours, and the date they applied. Nikhil’s page shows Barista as accepted, starting 21 Dec 2026, and Cafe attendant as shortlisted.
+The left column holds the student: an identity card, then Studies, Background, and Contact. The right column is an Applications card, and each role sits in its own block with the status, hours, and the date they applied. the synthetic student's page shows Barista as accepted, starting 21 Dec 2026, and Cafe attendant as shortlisted.
 
 ---
 
@@ -4548,7 +4548,7 @@ The Applied list only shows a name and a time. I’ll add each student’s insti
 
 Each applicant in that list now shows their institute, programme, current semester, and allowed weekly hours.
 
-On the Barista Applied list, Casa College students appear as Business Administration or Computer Science with their semester and **20 hrs/wk**. Nikhil is Accounting & Finance, Semester 3 · Thesis, with **No weekly cap**, because a thesis semester has no weekly hour limit. The same details are on the job page and on Applications.
+On the Barista Applied list, Casa College students appear as Business Administration or Computer Science with their semester and **20 hrs/wk**. the synthetic student is Accounting & Finance, Semester 3 · Thesis, with **No weekly cap**, because a thesis semester has no weekly hour limit. The same details are on the job page and on Applications.
 
 ---
 
@@ -4686,7 +4686,7 @@ why its showing hired 2?
 
 The institute modal says 2 accepted, while three people are listed as starting soon. I’ll check how that hired count is calculated.
 
-The **Accepted** count of 2 is only Neapolis University Pafos students. Nikhil and Janelle accepted, so that box is 2.
+The **Accepted** count of 2 is only Neapolis University Pafos students. the synthetic student and Janelle accepted, so that box is 2.
 
 The role itself has 3 hires. The third person is from Casa College, which is why **Starting soon** also lists “Student from Casa College.” That hire is not one of your students, so they are not included in the 2.
 
@@ -4790,7 +4790,7 @@ The column was counting **students**. The modal counts **applications**.
 
 Neapolis University Pafos has two students and three applications:
 
-- **NIKHIL KURMI** is accepted for Barista and shortlisted for Cafe attendant.
+- **SYNTHETIC STUDENT 001** is accepted for Barista and shortlisted for Cafe attendant.
 - **Janelle Frami** is accepted for Barista.
 
 That is why the column said 2 and Applied said 3. Accepted 2 and Shortlisted 1 are those same three applications.
@@ -4848,7 +4848,7 @@ The Neapolis University Pafos page now shows the career office details and the s
 
 Because this campus is a **Partner**, the list is open. It shows **3 applications** from **2 students**:
 
-- **NIKHIL KURMI** — Accounting & Finance, two applications, starting soon
+- **SYNTHETIC STUDENT 001** — Accounting & Finance, two applications, starting soon
 - **Janelle Frami** — Hospitality & Tourism, one application, starting soon
 
 Students at Neapolis who have never applied to your jobs are not listed. A campus that is not a partner, such as Casa College, still shows the application totals, but the names stay hidden until that career office accepts the partnership.
@@ -4868,7 +4868,7 @@ The application counts on this page are plain numbers. I’ll make each one open
 The application counts on the Neapolis University Pafos page now open a stats modal.
 
 - The **3** at the top covers every application from that institution: Applied 3, Shortlisted 1, Accepted 2. Each box opens the student list.
-- A student’s own number, such as Nikhil’s **2**, covers only that student’s applications. His list is Barista and Cafe attendant.
+- A student’s own number, such as the synthetic student's **2**, covers only that student’s applications. His list is Barista and Cafe attendant.
 
 ---
 
@@ -5155,7 +5155,7 @@ The application counts on the Neapolis students tab are buttons now. Clicking on
 
 The same control is on the openings tables for both an institute and an employer. The applications number opens the full breakdown. The hired number opens that breakdown with the accepted list already showing.
 
-Refresh `/admin/institutes/1?tab=students` and click Janelle’s 4 or Nikhil’s 9. Applied, Pending, Shortlisted, Offered, Accepted, Rejected, Declined, and Withdrawn are the eight boxes, four per row. Pending is submitted plus viewed.
+Refresh `/admin/institutes/1?tab=students` and click Janelle’s 4 or the synthetic student's 9. Applied, Pending, Shortlisted, Offered, Accepted, Rejected, Declined, and Withdrawn are the eight boxes, four per row. Pending is submitted plus viewed.
 
 ---
 
@@ -5432,7 +5432,7 @@ The Super Admin student page now has the same record controls as the career offi
 
 On the profile header you get **Edit student**, **Delete student**, **Approve** or **Revoke** / **Reject**, and **Ban**. The Documents tab shows the review state, passport and residence numbers, and the same file rows: CV, certificates, transcripts, passport, and the residence document. Each file can be downloaded, uploaded, or replaced.
 
-Refresh Nikhil’s profile, or open any student from All students and switch to Documents.
+Refresh the synthetic student's profile, or open any student from All students and switch to Documents.
 
 ---
 
@@ -5939,7 +5939,7 @@ The same wording is added to the plain-text version of the message. Saving the w
 built as part of a master’s thesis.
 write about myself also.
 
-Name: Nikhil Kurmi
+Name: Synthetic Student 001
 Course: MSc. in Information System & Digital Innovation
 Supervisor: Dr. Salomi Evripidou
 Thesis Title: Design and Evaluation of a Schedule- and
@@ -5956,7 +5956,7 @@ The highlighted note on every demo email now names you, the course, your supervi
 
 **StudentsJob thesis demo**
 
-This email was sent from the StudentsJob development environment, built by Nikhil Kurmi as part of the MSc in Information System & Digital Innovation, supervised by Dr. Salomi Evripidou. The thesis is “Design and Evaluation of a Schedule- and Constraint-Aware Web Platform for Student and Graduate Employment Matching in Cyprus.”
+This email was sent from the StudentsJob development environment, built by Synthetic Student 001 as part of the MSc in Information System & Digital Innovation, supervised by Dr. Salomi Evripidou. The thesis is “Design and Evaluation of a Schedule- and Constraint-Aware Web Platform for Student and Graduate Employment Matching in Cyprus.”
 
 This is a demonstration message, not an official notice from a university or an employer. If you were not expecting it, please ignore it.
 
@@ -5976,7 +5976,7 @@ I'll add Neapolis University Paphos to the demo warning, in both the email and t
 
 The demo warning now names Neapolis University Paphos.
 
-This email was sent from the StudentsJob development environment, built by Nikhil Kurmi at Neapolis University Paphos as part of the MSc in Information System & Digital Innovation, supervised by Dr. Salomi Evripidou. The thesis is “Design and Evaluation of a Schedule- and Constraint-Aware Web Platform for Student and Graduate Employment Matching in Cyprus.”
+This email was sent from the StudentsJob development environment, built by Synthetic Student 001 at Neapolis University Paphos as part of the MSc in Information System & Digital Innovation, supervised by Dr. Salomi Evripidou. The thesis is “Design and Evaluation of a Schedule- and Constraint-Aware Web Platform for Student and Graduate Employment Matching in Cyprus.”
 
 This is a demonstration message, not an official notice from a university or an employer. If you were not expecting it, please ignore it.
 
@@ -6325,7 +6325,7 @@ Students can now record when they are available to work. Job eligibility is unch
 
 The student, that student's Career Office, and a Super Admin can see the periods. Employers cannot. Staff can view them on the student record and cannot edit them.
 
-The full suite passed: 373 tests, with 1 existing skip. On the live student account I saved a Saturday period, changed it, and saw an overlapping Saturday period rejected. Suggested periods appeared before confirmation and were saved only after confirm. Nikhil is in the thesis semester, so those suggestions were 08:00–20:00 each day. I cleared those verification periods afterwards, so the account is back to no saved availability. The Cafe attendant job page still shows the existing compliance check.
+The full suite passed: 373 tests, with 1 existing skip. On the live student account I saved a Saturday period, changed it, and saw an overlapping Saturday period rejected. Suggested periods appeared before confirmation and were saved only after confirm. the synthetic student is in the thesis semester, so those suggestions were 08:00–20:00 each day. I cleared those verification periods afterwards, so the account is back to no saved availability. The Cafe attendant job page still shows the existing compliance check.
 
 ---
 
@@ -6484,7 +6484,7 @@ Livewire 4 always puts a slot proxy on the view variable `slots`, which overwrit
 
 The class timetable page loads again. Livewire 4 always puts its own `slots` value into the page, and that overwrote the weekly class list, so counting the class blocks crashed.
 
-The timetable now keeps those class blocks under a different name. Adding and removing a class still works, and nothing was saved to Nikhil’s live timetable during the check.
+The timetable now keeps those class blocks under a different name. Adding and removing a class still works, and nothing was saved to the synthetic student's live timetable during the check.
 
 The full suite passed: 375 tests, with 1 existing skip.
 
@@ -6689,7 +6689,7 @@ Employers, the Career Office, and Super Admin can attach up to eight skills to a
 
 A missing required skill is a hard constraint. The job stays visible, the student can open it, and apply is blocked with a reason such as: “This job requires Food hygiene, which you have not listed. A required skill is a hard constraint.” Preferred skills never exclude a job. They only move matching jobs higher in the student list and on the dashboard.
 
-Students see the job’s required and preferred skills on the job page. Onboarding skill rows now pick from the same catalogue. Other experience can still be free text and is not used for matching. An older free-text skill still matches when its name is the same as a catalogue skill. Live student skill rows were left as they are; Nikhil still has Microsoft Excel.
+Students see the job’s required and preferred skills on the job page. Onboarding skill rows now pick from the same catalogue. Other experience can still be free text and is not used for matching. An older free-text skill still matches when its name is the same as a catalogue skill. Live student skill rows were left as they are; the synthetic student still has Microsoft Excel.
 
 The new `job_listing_skills` table is on the live database. Temporary skills used to check Kitchen helper were removed afterwards. The full suite passed: 405 tests, 1 skipped. Nothing was committed.
 
@@ -6740,7 +6740,7 @@ Students can now set and change their skills in two places, both using the same 
 
 A missing required job skill still blocks apply. After a student adds that skill on My profile, the same job can become eligible. Preferred skills still only affect ranking.
 
-Nikhil’s live profile still has Microsoft Excel. The profile page showed that skill and an Add skill row, and nothing was saved.
+the synthetic student's live profile still has Microsoft Excel. The profile page showed that skill and an Add skill row, and nothing was saved.
 
 ---
 
@@ -6889,7 +6889,7 @@ fc_ba36815b-4fba-9502-97dd-89cb7f3c1504_0
 
 **Grok Build**
 
-The live student profile check finished. Nikhil’s saved skills are Accounting basics, Attention to detail, and Microsoft Excel.
+The live student profile check finished. the synthetic student's saved skills are Accounting basics, Attention to detail, and Microsoft Excel.
 
 ---
 
@@ -6914,7 +6914,7 @@ Students can now say what kind of work they prefer: preferred job categories and
 
 Preferences only change ranking. They never hide a job or block an application. Jobs are ordered by preferred-skill overlap, then by a category or job-type match, then by publish date. A student with no preferences keeps the previous skill-then-date order, and every eligible job stays listed.
 
-The jobs page says this in plain language. Unknown or inactive categories and unknown job types are rejected. The full suite is 424 passed and 1 skipped. Live Nikhil data was left unchanged: no preferences were saved, and the three existing skills are still in place.
+The jobs page says this in plain language. Unknown or inactive categories and unknown job types are rejected. The full suite is 424 passed and 1 skipped. Live the synthetic student data was left unchanged: no preferences were saved, and the three existing skills are still in place.
 
 ---
 
@@ -7025,7 +7025,7 @@ Another company gets 403. Opening the page does not create a compliance decision
 
 If an applicant has already accepted this same job, the recheck leaves that job’s hours out, so those hours are not counted twice.
 
-Live check on Harbour cafe attendant: Nikhil was the only currently eligible applicant, score 40, with the reason shown. Four others were listed separately with hour or availability reasons. Search still filtered the list. Live `compliance_decisions` stayed at 9 and `job_applications` stayed at 84. Full suite: 445 tests, 444 passed, 1 skipped.
+Live check on Harbour cafe attendant: the synthetic student was the only currently eligible applicant, score 40, with the reason shown. Four others were listed separately with hour or availability reasons. Search still filtered the list. Live `compliance_decisions` stayed at 9 and `job_applications` stayed at 84. Full suite: 445 tests, 444 passed, 1 skipped.
 
 ---
 
@@ -7174,7 +7174,7 @@ Load the synthetic set with:
 php artisan db:seed --class=Rq3EvaluationSeeder
 ```
 
-That command is separate from the ordinary seeder. It creates 20 students, 10 employers, and 30 jobs on `rq3.studentsjob.test`. Accounts use the form `rq3.student01@rq3.studentsjob.test` and `rq3.employer01@…`, with password `12345678`. No real personal data is used. The expected eligibility and ranking order sit in `tests/Feature/Evaluation/Rq3ScenarioTest.php`.
+That command is separate from the ordinary seeder. It creates 20 students, 10 employers, and 30 jobs on `rq3.studentsjob.test`. Accounts use the form `rq3.student01@rq3.studentsjob.test` and `rq3.employer01@…`, with password `[local seeder password]`. No real personal data is used. The expected eligibility and ranking order sit in `tests/Feature/Evaluation/Rq3ScenarioTest.php`.
 
 | Scenario | Expected result |
 |---|---|
